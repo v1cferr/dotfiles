@@ -259,6 +259,9 @@ with its reason. And every text follows the same habits:
 - **Rename with `git mv`**, never delete and create: the history of a file is the product.
 - **Commits** are conventional (`feat|fix|docs|chore(scope): subject`), in en-US, **one per
   task**, and **MUST NOT** carry a `Co-Authored-By:` trailer: who typed is not who decided.
+- **Commits are ATOMIC**: one task each, made as the task closes, carrying only that task's
+  files (`git commit -- <paths>`). Someone else's staged work, or another session's, is never
+  swept along; a commit that needs "and" in its subject is two commits.
 - **A commit that touches a host other than the desk names it in the subject**
   (`feat(t480s): ...`): the desk (`ex-b560m-v5`) is the default reading of the history.
 - **No em dash and no emoji in prose.** A quoted literal (a program's output, a codepoint being

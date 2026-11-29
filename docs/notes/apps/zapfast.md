@@ -33,6 +33,19 @@ Low, not zero. Accepted for the RAM and the startup time.
   Log out) and go back to WhatsApp Web in Zen. To uninstall, drop the import and the
   `pkgs/zapfast` package.
 
+## Sending a video: `wa-video`
+
+ZapFast sends a file exactly as it is, and WhatsApp only takes H.264 video within a size limit.
+An OBS recording here is AV1, 2560x1440 at 180 fps, ~50 Mb/s (393 MB for one minute on
+29/11/2026), so the send fails with nothing but "an operation failed; details are shown in the
+window" in the journal. Picking it through the attach button or pasting it makes no difference.
+Pasting a video with Ctrl+V does not even try: egui only reads text from the clipboard and logs
+`Wayland paste error: the clipboard holds no text`.
+
+`wa-video <file>...` writes `<name> whatsapp.mp4` next to each original: H.264 High + AAC, the
+longer side at most 1920 px (so a portrait DP-2 recording stays portrait), at most 30 fps, moov
+up front. That minute came out at 46 MB.
+
 ## Updating
 
 `update`/`upgrade` does it: `zapfast-bump` (the package's `passthru.updateScript`, see

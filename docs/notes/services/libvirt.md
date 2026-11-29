@@ -324,3 +324,11 @@ fixed when it started, so it takes a reboot. Until then,
 `sudo prlimit --memlock=unlimited --pid $$` in the launching shell does the same for one
 terminal. The cost is that any process of mine can lock memory without a cap, which is what
 gaming and pro-audio distros ship by default and is acceptable on a single-user desk.
+
+## `ignore_msrs` for macOS guests
+
+macOS reads model-specific registers that KVM does not emulate, and by default KVM answers with
+a #GP that hangs the guest. `kvm ignore_msrs=1` returns 0 instead, and `report_ignored_msrs=0`
+keeps that out of the journal. It is a module option, so it is set at module load through
+`boot.extraModprobeConfig`: a runtime `echo 1 > /sys/module/kvm/parameters/ignore_msrs` was lost
+on the first reboot (29/11/2026). The Windows guest is indifferent to it.

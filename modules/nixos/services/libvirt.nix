@@ -66,6 +66,11 @@ lib.mkIf config.my.services.libvirt {
     DefaultLimitMEMLOCK=infinity
   '';
 
+  # macOS guests read MSRs KVM does not emulate and hang on the #GP; answer 0 instead, quietly.
+  boot.extraModprobeConfig = ''
+    options kvm ignore_msrs=1 report_ignored_msrs=0
+  '';
+
   # THE GUEST REACHES NO HOST SERVICE AND NO PRIVATE NETWORK. Two separate holes: `allowedTCPPorts`
   # opens a port on EVERY interface, and libvirt's FORWARD accepts ANY destination (the note).
   networking.firewall = {

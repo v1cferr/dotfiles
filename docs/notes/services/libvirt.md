@@ -309,10 +309,18 @@ fine for reading a decrypted DLL out of memory and is not fine for playing anyth
 
 The macOS lab (`~/Projects/Local/macos-kvm-lab`) runs qemu directly, not through libvirt, and
 with a game open next to it the host swapped more than half of the guest's RAM out: the cursor
-stuttered on every page fault. `-overcommit mem-lock=on` pins the guest instead, but the default
-`RLIMIT_MEMLOCK` is 8 MiB, inherited from the systemd user manager, which in turn is capped by
-PID 1. So both `DefaultLimitMEMLOCK` values are raised to 7G: a 6 GiB guest plus qemu's own
-overhead. A logout does NOT apply it: linger keeps the user manager alive, and its hard limit was
-fixed when it started, so it takes a reboot. Until then, `sudo prlimit --memlock=7516192768 --pid $$`
-in the launching shell does the same for one terminal. The cost is that any process of mine can
-lock up to 7 GiB, which is acceptable on a single-user desk.
+stuttered on every page fault. Pinning the guest needs `RLIMIT_MEMLOCK`, which defaults to 8 MiB,
+inherited from the systemd user manager, which in turn is capped by PID 1. Both
+`DefaultLimitMEMLOCK` values are therefore `infinity`.
+
+It is not a size because a size does not work, and 7G was tried first (28/11/2026): qemu's
+`mlockall` makes the kernel compare the limit with the process's whole VIRTUAL size, about
+1.8 GiB above guest RAM once GTK, Mesa and thread stacks are mapped, so it failed with
+`mlockall: Cannot allocate memory`. What actually ends up locked is bounded by the lab using
+`mem-lock=on-fault`: a page is pinned only when the guest touches it, nothing is prefaulted.
+
+A logout does NOT apply the limit: linger keeps the user manager alive, and its hard limit was
+fixed when it started, so it takes a reboot. Until then,
+`sudo prlimit --memlock=unlimited --pid $$` in the launching shell does the same for one
+terminal. The cost is that any process of mine can lock memory without a cap, which is what
+gaming and pro-audio distros ship by default and is acceptable on a single-user desk.

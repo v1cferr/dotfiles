@@ -58,11 +58,12 @@ lib.mkIf config.my.services.libvirt {
   # VM action is a password prompt. `kvm` stays out: /dev/kvm is born 0666 (measured 11/08/2026).
   users.users.v1cferr.extraGroups = [ "libvirtd" ];
 
-  # 7 GiB of lockable RAM so a bare-qemu guest can pin its memory (`-overcommit mem-lock=on`)
-  # instead of being swapped out under load. Both halves: PID 1 caps user@, user@ seeds the session.
-  systemd.settings.Manager.DefaultLimitMEMLOCK = "7G";
+  # Unlimited lockable RAM so a bare-qemu guest can pin its memory (`mem-lock=on-fault`) instead
+  # of being swapped out. Not a size: the kernel checks qemu's whole VIRTUAL size (the note).
+  # Both halves: PID 1 caps user@, user@ seeds the session.
+  systemd.settings.Manager.DefaultLimitMEMLOCK = "infinity";
   systemd.user.extraConfig = ''
-    DefaultLimitMEMLOCK=7G
+    DefaultLimitMEMLOCK=infinity
   '';
 
   # THE GUEST REACHES NO HOST SERVICE AND NO PRIVATE NETWORK. Two separate holes: `allowedTCPPorts`

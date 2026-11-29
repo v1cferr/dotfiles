@@ -74,6 +74,11 @@ in
       inherit update;
       # The day-to-day one: what the nightly validated, mostly downloaded from the R2 cache.
       upgrade = ''${sync} && rebuild "$@"'';
+      # The macOS Tahoe VM, from its own lab repo (not here); `RAM=4096 THREADS=4 macos` overrides.
+      macos = ''
+        local lab=$HOME/Projects/Local/macos-kvm-lab
+        nix develop "$lab" -c "$lab/bin/macos-kvm" "$@"
+      '';
     };
 
     shellAliases = {

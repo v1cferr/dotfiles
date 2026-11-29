@@ -314,5 +314,5 @@ stuttered on every page fault. `-overcommit mem-lock=on` pins the guest instead,
 PID 1. So both `DefaultLimitMEMLOCK` values are raised to 7G: a 6 GiB guest plus qemu's own
 overhead. A logout does NOT apply it: linger keeps the user manager alive, and its hard limit was
 fixed when it started, so it takes a reboot. Until then, `sudo prlimit --memlock=7516192768 --pid $$`
-in the launching shell does the same for one terminal. The cost is that any process of mine can lock up to 7 GiB, which is acceptable on a
-single-user desk.
+in the launching shell does the same for one terminal. The cost is that any process of mine can
+lock up to 7 GiB, which is acceptable on a single-user desk.

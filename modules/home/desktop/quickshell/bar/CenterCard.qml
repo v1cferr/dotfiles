@@ -574,8 +574,8 @@ Item {
                     icon: center.profileNow[1]
                     label: center.profileNow[0]
                     name: "Power profile"
-                    stateText: center.profileNow[0] + (center.profileHold ? ", held by " + (center.profileHold.reason || center.profileHold.applicationId) : "")
-                    action: "Click for the profiles"
+                    stateText: center.profileNow[0] + (center.profileHold ? ", held by " + (center.profileHold.reason || center.profileHold.applicationId) : "") + (Battery.present ? " · battery " + Battery.pct + "%" : "")
+                    action: Battery.present ? "Click for the battery and the profiles" : "Click for the profiles"
                     on: PowerProfiles.profile !== PowerProfile.Balanced
                     toggles: false
                     hasPage: true
@@ -897,7 +897,12 @@ Item {
                 }
             }
 
-            // ── Power: the ppd profile; System: the memory behind it (one PowerSection, two halves) ──
+            // ── Power: the battery first, where there is one (BatterySection.qml), then the ppd profile;
+            // System: the memory behind it (one PowerSection, two halves) ──
+            BatterySection {
+                visible: center.page === "power" && Battery.present
+                Layout.fillWidth: true
+            }
             PowerSection {
                 id: powerSection
                 visible: center.page === "power" || center.page === "system"

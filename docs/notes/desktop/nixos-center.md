@@ -52,16 +52,16 @@ of proven or the memory under pressure, the network down); its words are in its 
 its accessible name. A click is its one act: a switch, or its page. A tile that is a switch AND has
 a page carries a mark in its corner, and the right button opens the page.
 
-| Tile      | A click                                       | Its page                                          |
-| --------- | --------------------------------------------- | ------------------------------------------------- |
-| Network   | opens the page                                | the wired links and the Wi-Fi networks            |
-| Bluetooth | the adapter's switch                          | the devices, paired and in range                  |
-| VPN       | connects the one used last, or takes all down | the tunnels, and Tor                              |
-| Focus     | do-not-disturb                                |                                                   |
-| Power     | opens the page                                | Balanced, Gaming, Eco and what the last apply did |
-| Idle      | the idle timeouts                             |                                                   |
-| Capture   | opens the page                                | the two monitors, Both, and where the shot goes   |
-| System    | opens the page                                | the memory and GPU readings, and the boot's proof |
+| Tile      | A click                                       | Its page                                              |
+| --------- | --------------------------------------------- | ----------------------------------------------------- |
+| Network   | opens the page                                | the wired links and the Wi-Fi networks                |
+| Bluetooth | the adapter's switch                          | the devices, paired and in range                      |
+| VPN       | connects the one used last, or takes all down | the tunnels, and Tor                                  |
+| Focus     | do-not-disturb                                |                                                       |
+| Power     | opens the page                                | the battery if any, the profiles and their last apply |
+| Idle      | the idle timeouts                             |                                                       |
+| Capture   | opens the page                                | the two monitors, Both, and where the shot goes       |
+| System    | opens the page                                | the memory and GPU readings, and the boot's proof     |
 
 A tile whose hardware is not there (no Bluetooth adapter) stays, faded, and says so; the VPN tile
 is absent on a host that has no `vpn` command at all (`Theme.hasVpn`, a fact the generated
@@ -332,6 +332,26 @@ Checked on screen on 18/10/2026 with ppd running: Balanced outlined in the accen
 reading `SignalSift balanced · Ollama kept`, and the five cards at 5.4 GB available, 5.1 GB of zram
 data in 1.4 GB, 3.0 GB on the NVMe, 0.0% pressure and 45 W on the GPU board with the desktop idle.
 The zram card's caption elides its ratio at 520 px; the full text is in its accessible name.
+
+## Battery (29/11/2026)
+
+`bar/BatterySection.qml`, at the head of the Power page on a machine that has a battery, above the
+profiles: a laptop's charge and how it is spent are the first thing a power question is about. On
+the desk `Battery.present` is false and the page is the profiles alone, with no Nix flag. It only
+reads `Battery.qml`, the singleton the bar's pill reads too ([bar.md](bar.md#battery)), so the two
+can never disagree.
+
+- **The charge** as a meter, its icon and its colors the pill's: neutral while steady, `colWarn`
+  at 20% or less and `colCrit` at 10% or less, and only while it drains. Beside it, what it is
+  doing and for how long (`On battery · 2h03 left`, `Charging · full in 30 min`).
+- **Four columns**: the rate (drawing or charging, in W), the energy left against the full
+  capacity (Wh), the health against the design and the charge cycles. A column UPower has no
+  number for reads `n/a` in `colUnknown`, never a 0 that looks like a reading.
+
+The Power tile's tip carries the charge too (`Balanced · battery 50%`), and the bar's pill opens
+the Center on this page. The columns are `BatteryMath.readings()`, tested by `tests/tst_battery.qml`.
+Read on the t480s on 29/11/2026 through a minimal Quickshell config over the real singleton:
+50%, discharging, 11.3 W, 23.2 of 46.5 Wh, health 82%, 252 cycles (`upower -d` agreed).
 
 ## Screenshots (18/10/2026)
 

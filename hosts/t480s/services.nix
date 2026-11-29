@@ -9,4 +9,8 @@
     # /.snapshots is @snapshots (disko.nix), and @home holds BOTH homes, so Cesar's is snapshotted too.
     btrbk = true;
   };
+
+  # Claude Code deletes transcripts older than 30 days by default; on this laptop they are kept.
+  # Managed settings, so it holds for both accounts (modules/nixos/services/claude-code.nix).
+  my.claude.managedSettings.cleanupPeriodDays = 100000;
 }

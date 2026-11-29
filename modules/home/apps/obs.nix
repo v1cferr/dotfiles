@@ -1,5 +1,5 @@
 # OBS STUDIO: recording and streaming scenes, through Home Manager's module (idiomatic).
-# Capture is the PipeWire portal source (dmabuf, GPU side); encoding is QSV on the Arc. No note: this is all of it.
+# Capture: PipeWire portal (dmabuf); encoding: QSV on the Arc; audio: the game only. No note: this is all of it.
 {
   config,
   osConfig,
@@ -15,12 +15,36 @@ let
     obs-studio
     symlinkJoin
     writeShellApplication
+    writeText
     ;
   inherit (pkgs.obs-studio-plugins) obs-pipewire-audio-capture;
   # hyprctl from the RUNNING compositor (unstable), never the stable one a bare pkgs.hyprland is.
   hyprland = osConfig.programs.hyprland.package;
 
   recordings = "${config.home.homeDirectory}/Videos/Recordings"; # the folder screenrec.nix keeps
+
+  # Audio is the GAME only: every global desktop/mic device muted (muted, not removed, so the mixer
+  # still shows them) and one app-capture source on the game in every scene. The plugin matches
+  # TargetName against the PipeWire app name, case-insensitive; WoW's binary is a generic
+  # wine-preloader, so the name is what tells it apart. Idempotent, so it runs on every launch.
+  sceneAudio = writeText "obs-scene-audio.jq" ''
+    with_entries(if (.key | test("^(Desktop|Aux)AudioDevice[0-9]$")) then .value.muted = true else . end)
+    | if any(.sources[]; .name == $name) then . else
+        .sources += [{name: $name, uuid: $uuid, settings: {}, mixers: 255, volume: 1.0, balance: 0.5,
+          sync: 0, flags: 0, monitoring_type: 0}]
+      end
+    | .sources |= map(if .name == $name then
+        .id = $id | .versioned_id = $id | .enabled = true | .muted = false
+        | .settings += {CaptureMode: 0, MatchPriorty: 1, TargetName: $app, ExceptApp: false}
+      else . end)
+    | first(.sources[] | select(.name == $name) | .uuid) as $su
+    | .sources |= map(if .id == "scene" and (any(.settings.items[]?; .source_uuid == $su) | not) then
+        .settings.id_counter = ((.settings.id_counter // 0) + 1)
+        | .settings.items = ((.settings.items // []) + [{name: $name, source_uuid: $su,
+            id: .settings.id_counter, visible: true, locked: false, rot: 0.0, align: 5, bounds_type: 0,
+            pos: {x: 0.0, y: 0.0}, scale: {x: 1.0, y: 1.0}, bounds: {x: 0.0, y: 0.0}}])
+      else . end)
+  '';
 
   # obs-sync-profile: OBS rewrites basic.ini on exit, so a store file would fight it; instead each
   # launch patches the keys below into every profile and leaves the rest to the UI.
@@ -71,6 +95,13 @@ let
           { eq = index($0, "="); if (eq && ((cur, substr($0, 1, eq - 1)) in drop)) next; print }
           END { flush(); for (sec in want) if (!(sec in done)) { print ""; print "[" sec "]"; printf "%s", want[sec] } }
         ' "$ini" >"$ini.tmp" && mv "$ini.tmp" "$ini"
+      done
+      # Every scene collection gets the game-only audio (sceneAudio above).
+      for scene in "''${XDG_CONFIG_HOME:-$HOME/.config}"/obs-studio/basic/scenes/*.json; do
+        [ -f "$scene" ] || continue
+        jq --arg name "WoW audio" --arg uuid "0b7e5c3a-6f1d-4e2a-9c84-5d3f2a1b7e90" \
+          --arg id pipewire_audio_application_capture --arg app "World of Warcraft" \
+          -f ${sceneAudio} "$scene" >"$scene.tmp" && mv "$scene.tmp" "$scene"
       done
     '';
   };

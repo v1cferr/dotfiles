@@ -48,8 +48,9 @@ let
 
   # obs-sync-profile: OBS rewrites basic.ini on exit, so a store file would fight it; instead each
   # launch patches the keys below into every profile and leaves the rest to the UI.
-  # Video follows the primary monitor LIVE: its resolution with no downscale, and its refresh as an
-  # exact fraction (179.999 Hz = 179999/1000). The secondary only shows the OBS window.
+  # Video follows the primary monitor's resolution LIVE, with no downscale, but records at a FIXED
+  # 60 fps: nothing that plays it back shows more, and 180 cost 3x the file and encoder time.
+  # The secondary only shows the OBS window.
   syncProfile = writeShellApplication {
     name = "obs-sync-profile";
     runtimeInputs = [
@@ -59,26 +60,25 @@ let
     ];
     text = ''
       # Recording: QSV AV1 on the Arc, "Small" quality (constant QP, so no bitrate to size), next to
-      # the wl-screenrec clips. Not H.264: 1440p at 180 fps is past its level 5.2, QSV rejects every
-      # frame and OBS hangs on "Stopping recording" with a 0 B file. "Section Key=Value", one per line.
+      # the wl-screenrec clips. AV1 and not H.264: same quality in a smaller file; `wa-video`
+      # (zapfast.nix) makes the H.264 copy to share. "Section Key=Value", one per line.
       sets="SimpleOutput RecEncoder=qsv_av1
       SimpleOutput RecQuality=Small
       SimpleOutput RecFormat2=hybrid_mp4
-      SimpleOutput FilePath=${recordings}"
+      SimpleOutput FilePath=${recordings}
+      Video FPSType=2
+      Video FPSNum=60
+      Video FPSDen=1"
       if mon="$(hyprctl monitors -j 2>/dev/null \
         | jq -ec --arg n "${osConfig.my.monitors.primary}" '.[] | select(.name == $n)')"; then
         w="$(jq -r .width <<<"$mon")"
         h="$(jq -r .height <<<"$mon")"
-        num="$(jq -r '.refreshRate * 1000 | round' <<<"$mon")"
         sets="$sets
       Video BaseCX=$w
       Video BaseCY=$h
       Video OutputCX=$w
-      Video OutputCY=$h
-      Video FPSType=2
-      Video FPSNum=$num
-      Video FPSDen=1000"
-      fi # no Hyprland or the monitor is off: the video keys stay as they were
+      Video OutputCY=$h"
+      fi # no Hyprland or the monitor is off: the resolution stays as it was
       for ini in "''${XDG_CONFIG_HOME:-$HOME/.config}"/obs-studio/basic/profiles/*/basic.ini; do
         [ -f "$ini" ] || continue
         # Replaces or adds each key inside its section (adding the section if missing).
@@ -131,12 +131,10 @@ in
     ];
   };
 
-  # The portal (xdph) caps a capture at 120 fps by default, so 180 Hz would be recorded at 120;
-  # 0 follows the output's own refresh. The token box comes pre-ticked, so picking the primary once
-  # in OBS's PipeWire source is remembered in the scene (no picker on the next launch).
+  # The token box comes pre-ticked, so picking the primary once in OBS's PipeWire source is
+  # remembered in the scene (no picker on the next launch). The portal's 120 fps cap is above 60.
   xdg.configFile."hypr/xdph.conf".text = ''
     screencopy {
-      max_fps = 0
       allow_token_by_default = true
     }
   '';

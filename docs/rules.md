@@ -259,6 +259,8 @@ with its reason. And every text follows the same habits:
 - **Rename with `git mv`**, never delete and create: the history of a file is the product.
 - **Commits** are conventional (`feat|fix|docs|chore(scope): subject`), in en-US, **one per
   task**, and **MUST NOT** carry a `Co-Authored-By:` trailer: who typed is not who decided.
+- **A commit that touches a host other than the desk names it in the subject**
+  (`feat(t480s): ...`): the desk (`ex-b560m-v5`) is the default reading of the history.
 - **No em dash and no emoji in prose.** A quoted literal (a program's output, a codepoint being
   discussed, a glyph used on screen) is the exception.
 - **First person, not my name**: "my dotfiles"; second person is for the reader. A literal
@@ -267,7 +269,7 @@ with its reason. And every text follows the same habits:
 **Why**: reach. The repo is public and the most detailed record of how I work, and it is meant for
 people who do not read Portuguese. Half-translated is the worst of the three states.
 
-**Enforced by**: `prose-style` (em dash, emoji, the trailer), `convco` (the commit grammar); the
+**Enforced by**: `prose-style` (em dash, emoji, the trailer, the host), `convco` (the commit grammar); the
 language itself by review.
 
 **Detail**: [the long form](notes/repo/prose-style.md#the-long-form-of-rule-17).

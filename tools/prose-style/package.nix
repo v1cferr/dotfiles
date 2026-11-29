@@ -62,7 +62,7 @@ writeShellApplication {
       if ((''${#found[@]})); then
         printf 'prose-style: %d finding(s) in %s\n\n' "''${#found[@]}" "$1" >&2
         printf '  %s\n' "''${found[@]}" >&2
-        printf '\nRule 17: no em dash, no emoji, no shared authorship. A LITERAL being quoted is the exception; see docs/rules.md.\n' >&2
+        printf '\nRule 17: no em dash, no emoji, no shared authorship, a host other than the desk named. A LITERAL being quoted is the exception; see docs/rules.md.\n' >&2
         exit 1
       fi
       echo "prose-style: $1, clean"
@@ -88,6 +88,18 @@ writeShellApplication {
         check "commit message" "$n" "$(sed -E "$literals" <<<"$line")"
       done <"$2"
       found=("''${trailers[@]}" "''${found[@]}")
+
+      # A HOST OTHER THAN THE DESK is named in the subject: the desk is the default reading, so a
+      # change to any other machine has to say which one, or `git log --oneline` cannot tell.
+      subject=$(sed -nE '/^#/d; /^[[:space:]]*$/d; p; q' "$2")
+      declare -A seen=()
+      while IFS= read -r host; do
+        [[ "$host" == ex-b560m-v5 || -n "''${seen[$host]:-}" ]] && continue
+        seen[$host]=1
+        if [[ "$subject" != *"$host"* ]]; then
+          found+=("commit message:1: touches hosts/$host/ but the subject does not name $host"$'\n'"    ''${subject:0:96}")
+        fi
+      done < <(git diff --cached --name-only | sed -nE 's|^hosts/([^/]+)/.*|\1|p')
       report "commit message"
     fi
 

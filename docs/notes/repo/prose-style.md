@@ -9,13 +9,18 @@ Rule 17 bans three things mechanically: the em dash in prose, the emoji anywhere
 memory is not a standard: **3 commits carry a `Co-Authored-By` trailer**, written before the rule
 was. History is append-only, so those stay; what this stops is the fourth.
 
-## The three checks
+One check asks for something instead of banning it (29/11/2026): a commit that stages a path under
+`hosts/<host>/`, for any host but the desk, names that host in its subject. It reads the staged
+paths, so a change to a shared module that only one host uses is still on me to name.
+
+## The four checks
 
 | Check            | Where it looks                               | Why it is silent otherwise                                                                                       |
 | ---------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | em dash          | markdown prose and code COMMENTS             | nothing breaks, the paragraph just flattens into the same shape as every other one                               |
 | emoji            | the same two places, plus the commit message | a warning sign is a claim that THIS paragraph matters more, and when every trap has one the marker means nothing |
 | `Co-Authored-By` | the commit message only                      | git accepts it, GitHub renders it, and the authorship of this repo is not shared                                 |
+| host name        | the commit message, against the staged paths | a change to another machine reads as the desk's in `git log --oneline`, the history's default reading            |
 
 The grammar of the message itself (`feat|fix|docs(scope): subject`) is NOT here: that is `convco`,
 a hook that already exists (see [`flake.md`](flake.md)).

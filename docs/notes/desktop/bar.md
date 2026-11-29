@@ -93,7 +93,8 @@ Nothing at rest; the accent only while an item's panel is open.
 | off by choice (`off`) | content at 55%: muted, VPN down                                                                 |
 
 The highlight fades over `motionHover`, the workspace highlight slides over `motionNormal`, and both
-are zero under `my.theme.motion = "off"` ([motion.md](motion.md)). Nothing on the bar animates on its own.
+are zero under `my.theme.motion = "off"` ([motion.md](motion.md)). Nothing on the bar animates on its own,
+with one exception: the battery at 10% or less while it drains breathes slowly (also off under `"off"`).
 
 **The logo sits on the screen's EXACT center, and nothing beside it can move it.** Its slot's x is
 `floor(width / 2) - 20`, computed from the bar's width alone, never from its neighbors. Each side is
@@ -241,6 +242,27 @@ Rates are bits per second, SI (`fmtBits` in `Bar.qml`), because the ISP plan and
 are written that way: `108.6M` in bytes had to be multiplied by 8 in the head to be compared with a
 "1 giga" plan. Volumes (moved, since boot) stay in bytes, which is how files are counted.
 Each face is padded on its own, and the row's width maths measures whichever is showing.
+
+### Battery (29/11/2026)
+
+A laptop is glanced at for its charge, so on a machine with a battery the pill is ALWAYS there,
+icon plus `%`, right of the sound and left of the tray. It is one of the few standing items, unlike
+the alerts. `Battery.qml` owns the state: UPower's display device gives the charge and what it is
+doing, the laptop battery behind it gives the health, and sysfs gives the cycle count (UPower does
+not carry it). `present` is false on the desk, so the desk is unchanged with no Nix flag.
+
+| State                           | Icon                      | Color                                    |
+| ------------------------------- | ------------------------- | ---------------------------------------- |
+| draining, over 20%              | fill in 7 bars            | neutral                                  |
+| draining, 20% or less           | fill                      | `colWarn`, tinted                        |
+| draining, 10% or less           | `battery_alert`           | `colCrit`, tinted, a slow breath         |
+| charging                        | `battery_charging_<step>` | the icon in `colText`                    |
+| plugged in, held at the limit   | fill                      | neutral (the hover says "held at 80%")   |
+
+On the charger the attention colors never show: a low battery that is charging is already being
+answered. Hover: what it is doing and for how long, the watts, and the health with the cycles. Click
+opens the Center on its Power page, which the battery heads. The icon, the level and the hover
+lines are pure functions in `data/BatteryMath.qml`, tested by `tests/tst_battery.qml`.
 
 ## Contextual expansion: one panel at a time (17/10/2026)
 

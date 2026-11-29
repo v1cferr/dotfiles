@@ -1035,6 +1035,12 @@ Scope {
                 lines: [root.hypridleOn ? "Enabled: the screens lock and sleep on idle" : "Disabled: nothing happens on idle"],
                 action: root.hypridleOn ? "Click to disable" : "Click to enable"
             };
+        if (key === "battery")
+            return {
+                title: "Battery " + Battery.pct + "%",
+                lines: Battery.lines,
+                action: "Click for its detail and the power profile"
+            };
         if (key === "disk")
             return {
                 title: "Disk " + root.diskPct + "% used",

@@ -147,6 +147,28 @@ RowLayout {
         onScrolledUp: Audio.changeVolume(0.05)
         onScrolledDown: Audio.changeVolume(-0.05)
     }
+    Pill {
+        // The battery, on a machine that has one: always there with its %, since a laptop is
+        // glanced at for it. Neutral while steady; the attention colors only while it drains low.
+        id: batPill
+        visible: !right.bar.compact && Battery.present
+        icon: Battery.icon
+        label: Battery.pct + "%"
+        readonly property color levelColor: Battery.level === "crit" ? Theme.colCrit : (Battery.level === "warn" ? Theme.colWarn : Theme.colSubtext)
+        accent: Battery.charging ? Theme.colText : batPill.levelColor
+        labelColor: Battery.level === "ok" ? Theme.colText : batPill.levelColor
+        tint: Battery.level === "ok" ? "transparent" : batPill.levelColor
+        onHoveredChanged: right.host.hoverHint("battery", batPill, right.barContent, right.bar, hovered)
+        onClicked: right.host.openCenter("power")
+        // Critical and draining: a slow breath, the one item on the strip allowed to move.
+        SequentialAnimation on opacity {
+            running: Battery.level === "crit" && !Theme.motionReduced
+            loops: Animation.Infinite
+            alwaysRunToEnd: true
+            NumberAnimation { to: 0.45; duration: 900; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
+        }
+    }
 
     // ── The tray, then the clock on the edge ──
     TrayStrip {

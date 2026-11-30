@@ -1,4 +1,4 @@
-# GRADRADAR: the app stack up at BOOT plus the tracking chain on a timer (collect, verify, notify).
+# GRADRADAR: the app stack up ON DEMAND around the tracking chain on a timer (collect, verify, notify).
 # Why systemd, why the working-tree path and why that order: docs/notes/services/grad-radar.md
 {
   config,
@@ -14,6 +14,7 @@ let
     docker
     docker-buildx
     docker-compose
+    systemd
     writeShellScript
     ;
 
@@ -36,6 +37,26 @@ let
 
   # `-p grad-radar` matches the compose's `name:`, so `just dev` and the service share volumes.
   dc = "${docker}/bin/docker compose -p grad-radar -f ${composeFile}";
+
+  # ON DEMAND since 30/11/2026: the stack comes up for the run, its database dump is refreshed (the
+  # 03:00 backup finds no container), and it goes back down, unless it was already up by hand.
+  onDemand = writeShellScript "grad-radar-on-demand" ''
+    set -u
+    # A Persistent catch-up fires right at boot: the build still waits 2 min for the desktop.
+    up=$(cut -d. -f1 /proc/uptime)
+    [ "$up" -ge 120 ] || sleep $((120 - up))
+    was=$(${systemd}/bin/systemctl is-active grad-radar.service || true)
+    ${systemd}/bin/systemctl start grad-radar.service
+    finish() {
+      ${config.my.backup.postgresDump.grad-radar}/bin/backup-dump-grad-radar || true
+      [ "$was" = active ] || ${systemd}/bin/systemctl stop grad-radar.service
+    }
+    trap finish EXIT
+    set -e
+    ${dc} exec -T backend python -m app.monitor --quiet
+    ${dc} exec -T backend python -m app.verify
+    ${dc} exec -T backend python -m app.notify
+  '';
 in
 lib.mkIf config.my.services.grad-radar {
   my.backup.postgres.grad-radar = "grad-radar-db-1"; # a logical dump before each snapshot, never the hot volume
@@ -80,28 +101,16 @@ lib.mkIf config.my.services.grad-radar {
     };
   };
 
-  # Delayed past the desktop, the same as ./duo.nix: the build must not race the session.
-  systemd.timers.grad-radar = {
-    wantedBy = [ "timers.target" ];
-    timerConfig.OnBootSec = "2min";
-  };
-
   # The monitor. Up to here the collector only ran when somebody typed `just monitor`.
   systemd.services.grad-radar-monitor = {
     description = "GradRadar: checks the official sources once";
-    after = [ "grad-radar.service" ];
-    requires = [ "grad-radar.service" ];
     path = [ docker ];
     unitConfig.ConditionPathExists = composeFile;
     serviceConfig = {
       Type = "oneshot";
       # The order matters: `notify` reads what the two before it wrote. `verify` reports and does
       # NOT write, since a divergence can be a new schedule or a broken extractor. See the notes.
-      ExecStart = [
-        "${dc} exec -T backend python -m app.monitor --quiet"
-        "${dc} exec -T backend python -m app.verify"
-        "${dc} exec -T backend python -m app.notify"
-      ];
+      ExecStart = onDemand;
     };
   };
 

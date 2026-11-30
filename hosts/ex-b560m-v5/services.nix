@@ -11,8 +11,8 @@
     immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
     ollama = true; # local AI (the Duolingo solver)
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
-    grad-radar = true; # GradRadar at boot plus the call-for-applications monitor 2x/day (V1C-72)
-    credit-radar = true; # CreditRadar at boot, reachable from home only (V1C-76)
+    grad-radar = true; # GradRadar: the call-for-applications monitor 2x/day, the stack up only around it (V1C-72)
+    credit-radar = true; # CreditRadar: the daily collection, the stack up only around it, home only (V1C-76)
     sunshine = true; # screen streaming for Moonlight
     qbittorrent = true; # the torrent client
     tor = true; # a local SOCKS5 at 127.0.0.1:9050, ON DEMAND (client only; raised by `mega-dl --tor`)

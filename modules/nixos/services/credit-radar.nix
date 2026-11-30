@@ -1,4 +1,4 @@
-# CREDITRADAR: the app stack (Next.js + FastAPI + Postgres) up at BOOT plus the daily market
+# CREDITRADAR: the app stack (Next.js + FastAPI + Postgres) up ON DEMAND around the daily market
 # collection, home only. Why boot and why that window: docs/notes/services/credit-radar.md
 {
   config,
@@ -14,6 +14,7 @@ let
     docker
     docker-buildx
     docker-compose
+    systemd
     writeShellScript
     ;
 
@@ -40,6 +41,23 @@ let
   # `-p credit-radar` matches the compose's `name:`, so running compose by hand and this service
   # share the same containers and volumes instead of fighting over 3007/8007.
   dc = "${docker}/bin/docker compose -p credit-radar -f ${composeFile}";
+
+  # ON DEMAND since 30/11/2026: the stack comes up for the run, its database dump is refreshed (the
+  # 03:00 backup finds no container), and it goes back down, unless it was already up by hand.
+  onDemand = writeShellScript "credit-radar-on-demand" ''
+    set -u
+    # A Persistent catch-up fires right at boot: the build still waits 2 min for the desktop.
+    up=$(cut -d. -f1 /proc/uptime)
+    [ "$up" -ge 120 ] || sleep $((120 - up))
+    was=$(${systemd}/bin/systemctl is-active credit-radar.service || true)
+    ${systemd}/bin/systemctl start credit-radar.service
+    finish() {
+      ${config.my.backup.postgresDump.credit-radar}/bin/backup-dump-credit-radar || true
+      [ "$was" = active ] || ${systemd}/bin/systemctl stop credit-radar.service
+    }
+    trap finish EXIT
+    ${dc} exec -T backend credit-radar collect --quiet
+  '';
 in
 lib.mkIf config.my.services.credit-radar {
   my.backup.postgres.credit-radar = "credit-radar-postgres-1"; # a logical dump before each snapshot, never the hot volume
@@ -87,19 +105,11 @@ lib.mkIf config.my.services.credit-radar {
     };
   };
 
-  # Delayed past the desktop, the same as ./duo.nix: the build must not race the session.
-  systemd.timers.credit-radar = {
-    wantedBy = [ "timers.target" ];
-    timerConfig.OnBootSec = "2min";
-  };
-
   # THE COLLECTOR. Up to here the historical series only grew when somebody fired an HTTP
   # request by hand, which for a project whose whole asset is the history is the failure it
   # exists to avoid, only quieter.
   systemd.services.credit-radar-collect = {
     description = "CreditRadar: collects the market indicators once";
-    after = [ "credit-radar.service" ];
-    requires = [ "credit-radar.service" ];
     path = [ docker ];
     unitConfig.ConditionPathExists = composeFile;
     serviceConfig = {
@@ -109,7 +119,7 @@ lib.mkIf config.my.services.credit-radar {
       #
       # A command and not a `curl`: a scheduled job whose interface is a URL breaks the first
       # time a route is renamed, and this one has to keep working unattended for years.
-      ExecStart = "${dc} exec -T backend credit-radar collect --quiet";
+      ExecStart = onDemand;
     };
   };
 

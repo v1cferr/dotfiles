@@ -52,11 +52,18 @@ in
   # Every store file has mtime 1, so rsync's size+mtime check skipped any edit that kept the size:
   # Questie 12.9.0 kept its old 1858-byte HBDHooks.lua and failed to load a library (14/11/2026),
   # with 38 more stale files. A new bundle is therefore compared by checksum (~25 s over NTFS).
+  #
+  # An unchanged bundle is skipped outright: walking the 2 GiB on NTFS cost 10.7 s on EVERY boot,
+  # in front of the login screen (30/11/2026). Hand edits are repaired on the next bump, or now by
+  # deleting the `bundle` stamp and switching.
   home.activation.wowAddons = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # Only what lacks it: a chmod -R over 2 GiB of NTFS on every switch would cost for nothing.
     writable() { [ ! -e "$1" ] || run find "$1" ! -perm -u+w -exec chmod u+w {} +; }
     if [ ! -d ${lib.escapeShellArg addonDir} ]; then
       echo "wow-addons: ${addonDir} is missing (Windows disk not mounted?), skipped." >&2
+    elif [ "$(cat ${lib.escapeShellArg lastBundle} 2>/dev/null)" = ${wow-addons} ] \
+      && [ -f ${lib.escapeShellArg manifest} ]; then
+      echo "wow-addons: bundle unchanged, skipped."
     else
       run mkdir -p ${lib.escapeShellArg (builtins.dirOf manifest)}
       if [ -f ${lib.escapeShellArg manifest} ]; then

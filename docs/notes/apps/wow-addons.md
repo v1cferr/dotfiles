@@ -53,7 +53,12 @@ put there, so an add-on that leaves the list is deleted, and folders Nix never m
 runs with `--checksum`: every store file has mtime 1, so the default size and mtime check skipped
 any edit that kept a file's size. Questie 12.9.0 kept its old `HBDHooks.lua` that way on
 14/11/2026 and failed to load, with 38 more stale files across 27 add-ons. The checksum pass costs
-about 25 s over NTFS, so a switch with the same bundle keeps the quick check.
+about 25 s over NTFS.
+
+A switch (or boot) with the same bundle skips the copy entirely. Even the quick check walked 2 GiB
+of NTFS for 10.7 s, and it ran on every boot inside `home-manager-v1cferr.service`, which the login
+screen waits on (30/11/2026). The cost: a file edited or deleted by hand inside a managed add-on is
+only repaired on the next bump. To force it now, `rm ~/.local/state/wow-addons/bundle` and switch.
 
 ## The CurseForge key
 

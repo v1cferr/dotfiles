@@ -27,6 +27,8 @@
   # The Windows ESP on the SanDisk, by GPT PARTUUID (stable across ports, unlike /dev/sdX). Read
   # with `lsblk -o NAME,PARTUUID`; Limine chainloads its bootmgfw.efi from there.
   my.boot.windows.efiPartUuid = "8f36a7a5-a54c-4c78-9d3d-1202514df9be";
+  # The macOS USB stick's ESP (OpenCore), same idea; written from the macos-kvm-lab image.
+  my.boot.macos.efiPartUuid = "31ced671-a398-457a-9995-716ef8fe2009";
 
   # The Plymouth splash (docs/notes/boot-and-storage/splash.md). The way back is the previous
   # generation in the boot menu, or deleting this line and `nh os boot`.

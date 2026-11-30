@@ -11,6 +11,7 @@ let
   cfg = config.my.boot;
   p = cfg.themePackage.preset;
   windows = config.my.boot.windows.efiPartUuid; # set by the host, null = no entry
+  macos = config.my.boot.macos.efiPartUuid; # the same, for OpenCore on the macOS USB stick
 in
 {
   options.my.boot.windows.efiPartUuid = lib.mkOption {
@@ -18,6 +19,13 @@ in
     default = null;
     example = "8f36a7a5-a54c-4c78-9d3d-1202514df9be";
     description = "GPT PARTUUID of the ESP holding Windows Boot Manager. Set by the host; null = no entry.";
+  };
+
+  options.my.boot.macos.efiPartUuid = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    example = "31ced671-a398-457a-9995-716ef8fe2009";
+    description = "GPT PARTUUID of the macOS USB stick's ESP (OpenCore, signed with our sbctl keys). Set by the host; null = no entry.";
   };
 
   config = {
@@ -75,12 +83,21 @@ in
 
       # CHAINLOAD, not efi_boot_entry: that one sets BootNext and reboots, so it depends on the NVRAM
       # entry and costs a POST. The firmware still verifies bootmgfw.efi against db (Microsoft CA).
-      extraEntries = lib.optionalString (windows != null) ''
-        /Windows 11
-            comment: Windows Boot Manager on its own disk
-            protocol: efi
-            path: guid(${windows}):/EFI/Microsoft/Boot/bootmgfw.efi
-      '';
+      extraEntries =
+        lib.optionalString (windows != null) ''
+          /Windows 11
+              comment: Windows Boot Manager on its own disk
+              protocol: efi
+              path: guid(${windows}):/EFI/Microsoft/Boot/bootmgfw.efi
+        ''
+        # OpenCore chainloaded the same way; with the stick unplugged Limine reports the missing
+        # partition and returns to the menu. Lab: ~/Projects/Local/macos-kvm-lab.
+        + lib.optionalString (macos != null) ''
+          /macOS Tahoe
+              comment: OpenCore on the macOS USB stick
+              protocol: efi
+              path: guid(${macos}):/EFI/BOOT/BOOTx64.efi
+        '';
     };
   };
 }

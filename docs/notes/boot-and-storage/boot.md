@@ -79,6 +79,12 @@ partition GUID of the SanDisk's ESP, set by the host as `my.boot.windows.efiPart
 on the NVRAM entry. **The price, stated**: if Windows is reinstalled or moves disks, the PARTUUID
 changes and the entry fails at boot. It is a one-line edit; read it with `lsblk -o NAME,PARTUUID`.
 
+**macOS from the USB stick, the same way.** `my.boot.macos.efiPartUuid` adds a "macOS Tahoe" entry
+chainloading OpenCore's `BOOTx64.efi` from the stick's ESP. The firmware only accepts it because
+every OpenCore `.efi` (and macOS's `boot.efi`) is signed with our sbctl keys, which the
+signing script in ~/Projects/Local/macos-kvm-lab does. Unplugged stick: Limine reports the missing
+partition and returns to the menu.
+
 **The TPM.** Limine measures into PCRs 8 and 9 (`common/lib/tpm.h`). The keyring's seal uses PCR 7
 only ([desktop](../desktop/desktop.md)), so it survived the switch from GRUB; if it ever does not,
 the failure is soft (the keyring starts locked) and `keyring-tpm-seal` re-seals it.

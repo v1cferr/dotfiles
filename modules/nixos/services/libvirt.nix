@@ -54,6 +54,10 @@ lib.mkIf config.my.services.libvirt {
     onBoot = "ignore";
   };
 
+  # ON DEMAND: libvirtd.socket (already enabled upstream) starts the daemon at the first virsh or
+  # virt-manager connection, so nothing runs at boot for a guest used now and then.
+  systemd.services.libvirtd.wantedBy = lib.mkForce [ ];
+
   # The module's own polkit rule keys `org.libvirt.unix.manage` on THIS group, so without it every
   # VM action is a password prompt. `kvm` stays out: /dev/kvm is born 0666 (measured 11/08/2026).
   users.users.v1cferr.extraGroups = [ "libvirtd" ];

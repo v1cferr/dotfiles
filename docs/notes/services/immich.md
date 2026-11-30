@@ -4,6 +4,11 @@
 timeline, face recognition and text search over the photos ("beach", "dog"), with the machine
 learning running on this machine.
 
+> **Off since 30/11/2026** (`immich = false` in `hosts/ex-b560m-v5/services.nix`): unused, and
+> bound for another server. The module stays, and so do the photos and their dumps in
+> `/srv/photos`, which the host keeps in the daily backup. `photos.v1cferr.dev` leaves the ingress
+> with the toggle. Turning it back on is that one line.
+
 ## The role: an archive, NOT a Google Photos replacement
 
 Google Photos stays the primary: it keeps backing up the phone. Immich is where photos go to LEAVE

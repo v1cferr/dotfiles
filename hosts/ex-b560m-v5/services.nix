@@ -8,7 +8,7 @@
     tunnel = true; # the Cloudflare Tunnel (inert until `my.net.tunnel.id` and its credentials exist)
     ci-webhook = true; # the FAI GitLab pipeline hook for the glance band (inert until its secret exists)
     jellyfin = true; # the media server (/srv/media)
-    immich = true; # the photo library, a self-hosted Google Photos (/srv/photos)
+    immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
     ollama = true; # local AI (the Duolingo solver)
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
     grad-radar = true; # GradRadar at boot plus the call-for-applications monitor 2x/day (V1C-72)
@@ -64,14 +64,6 @@
       launcher.title = "Jellyfin";
       launcher.glyph = "md-play_box_multiple_outline";
       comment = "It has its own login; exposed at the same level as on Arch. The upstream is on loopback (the native service listens on 0.0.0.0).";
-    };
-
-    photos = {
-      upstream = 2283;
-      expose = "public";
-      launcher.title = "Immich";
-      launcher.glyph = "md-image_multiple_outline";
-      comment = "Immich, the ARCHIVE next to Google Photos: its own login, the same criterion as jellyfin, so the archive is viewable from anywhere.";
     };
 
     torrent = {
@@ -165,5 +157,25 @@
       launcher.glyph = "md-chart_areaspline";
       comment = "Beszel, resource history. It maps every container and unit on the host: `lan` only.";
     };
+  }
+  # Only while Immich runs, so a toggled-off library is no public 502.
+  // lib.optionalAttrs config.services.immich.enable {
+    photos = {
+      upstream = 2283;
+      expose = "public";
+      launcher.title = "Immich";
+      launcher.glyph = "md-image_multiple_outline";
+      comment = "Immich, the ARCHIVE next to Google Photos: its own login, the same criterion as jellyfin, so the archive is viewable from anywhere.";
+    };
+  };
+
+  # The photos stay on disk while Immich is off (a move to another server is planned), so they
+  # stay in the daily backup too; immich.nix only adds them while the service runs.
+  my.backup = lib.mkIf (!config.my.services.immich) {
+    paths = [ "/srv/photos" ];
+    exclude = [
+      "${config.services.immich.mediaLocation}/thumbs"
+      "${config.services.immich.mediaLocation}/encoded-video"
+    ];
   };
 }

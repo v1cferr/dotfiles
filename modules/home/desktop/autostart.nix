@@ -66,10 +66,10 @@ in
     # THE PANEL: edit here to turn on/off what opens at login.
     # Dropbox is not here: it is a sync SERVICE, toggled in hosts/<host>/services.nix.
     my.autostart = {
-      discord = true; # chat/voice
+      discord = false; # chat/voice (off 30/11/2026: ~270 MiB at login, opened by hand)
       localsend = false; # the LAN file receiver, hidden in the tray
       spotifast = false; # music
-      zapfast = true; # WhatsApp, hidden in the tray
+      zapfast = false; # WhatsApp (off 30/11/2026: opened by hand)
     };
 
     # One --user service per enabled app, tied to the session, so nothing survives a logout.

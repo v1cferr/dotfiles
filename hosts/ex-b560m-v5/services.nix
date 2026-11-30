@@ -66,14 +66,6 @@
       comment = "It has its own login; exposed at the same level as on Arch. The upstream is on loopback (the native service listens on 0.0.0.0).";
     };
 
-    torrent = {
-      upstream = 8080;
-      expose = "public";
-      launcher.title = "qBittorrent";
-      launcher.glyph = "md-download_network_outline";
-      comment = "qBittorrent: its own login, the same criterion as jellyfin.";
-    };
-
     duo = {
       upstream = 3010;
       proxyConfig = "flush_interval -1"; # SSE (/api/events) with no buffering
@@ -156,6 +148,15 @@
       launcher.title = "Beszel";
       launcher.glyph = "md-chart_areaspline";
       comment = "Beszel, resource history. It maps every container and unit on the host: `lan` only.";
+    };
+  }
+  // lib.optionalAttrs config.services.qbittorrent.enable {
+    torrent = {
+      upstream = 8080;
+      expose = "public";
+      launcher.title = "qBittorrent";
+      launcher.glyph = "md-download_network_outline";
+      comment = "qBittorrent: its own login, the same criterion as jellyfin.";
     };
   }
   # Only while Immich runs, so a toggled-off library is no public 502.

@@ -37,8 +37,8 @@ let
   # FIXED PLACES, in the order the panel shows them. Dolphin has no custom sections: KIO picks the
   # group by the URL's PROTOCOL, so `file://` lands in "Places" and `sftp://` in "Remote". Inside
   # Places the ORDER is the grouping: work, cloud, personal, system. A place is a local `path` or
-  # a remote `url`.
-  places = [
+  # a remote `url`. `enable` (default on) drops a place whose service is toggled off.
+  places = lib.filter (p: p.enable or true) [
     # Work
     {
       title = "Projects";
@@ -62,11 +62,13 @@ let
       title = "Drive";
       path = config.my.drive.local; # SSOT: modules/home/services/drive-mount.nix (rule 11)
       icon = "folder-gdrive";
+      enable = osConfig.my.services.drive-mount;
     }
     {
       title = "ICMC-USP";
       path = "${config.my.drive.local}/ICMC-USP Compartilhado"; # a Drive SHORTCUT to a shared folder
       icon = "folder-publicshare";
+      enable = osConfig.my.services.drive-mount;
     }
     # Remote: KIO's own sftp through the ~/.ssh/config aliases, so they show under "Remote". The
     # rclone mount (~/FAI-workstation) stays for the terminal and the cache.
@@ -80,6 +82,7 @@ let
       title = "M51";
       path = osConfig.my.phoneSync.local; # SSOT: modules/nixos/services/phone-sync.nix (rule 11)
       icon = "folder-pictures";
+      enable = osConfig.my.services.phone-sync;
     }
     {
       title = "Games";
@@ -98,6 +101,7 @@ let
       title = "Arch antigo";
       path = osConfig.my.archAntigo.local; # SSOT: modules/nixos/services/arch-legacy.nix (rule 11)
       icon = "folder-locked";
+      enable = osConfig.my.services.arch-antigo-mount;
     }
   ];
 

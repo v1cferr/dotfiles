@@ -29,6 +29,9 @@ in
   };
 
   config = {
+    # 1 s, not the default 5: still long enough to tap a key and stop on the menu.
+    boot.loader.timeout = 1;
+
     boot.loader.limine = {
       enable = true;
       package = pkgs.unstable.limine; # layer 2: the newest release (12.9 vs stable's 12.5)

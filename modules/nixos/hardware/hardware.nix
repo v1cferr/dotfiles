@@ -23,4 +23,8 @@
 
   # udisks2: the backend Dolphin/Solid uses to MOUNT removable media on a click.
   services.udisks2.enable = true;
+
+  # KDE Partition Manager: the disk GUI. The module, not the bare package, registers kpmcore's
+  # D-Bus helper and polkit actions (without them: "externalcommand.init is not registered").
+  programs.partition-manager.enable = true;
 }

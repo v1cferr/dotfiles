@@ -34,30 +34,42 @@ let
     "/etc/NetworkManager/system-connections"
   ];
 
-  # Each module's `prepare` plus one dump per container, in a checked script (rule 7). A dump
-  # that fails fails the backup: a visible red unit beats a snapshot missing its database.
-  prepare = writeShellApplication {
-    name = "backup-prepare";
-    runtimeInputs = [
-      coreutils
-      docker
-      findutils
-    ];
-    text = ''
-      install -d -m 0700 ${cfg.dumpDir}/postgres
-    ''
-    + lib.concatStrings (
-      lib.mapAttrsToList (name: container: ''
+  # One dump per Postgres container, also exported as `my.backup.postgresDump` so a stack that is
+  # up only for minutes (the radars) refreshes its own dump before going down.
+  dumpPostgres = lib.mapAttrs (
+    name: container:
+    writeShellApplication {
+      name = "backup-dump-${name}";
+      runtimeInputs = [
+        coreutils
+        docker
+      ];
+      text = ''
+        install -d -m 0700 ${cfg.dumpDir}/postgres
         # A host without the project's clone never started it, so there is nothing to lose.
         if docker container inspect ${container} >/dev/null 2>&1; then
           docker exec ${container} sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
             > ${cfg.dumpDir}/postgres/${name}.dump.tmp
           mv ${cfg.dumpDir}/postgres/${name}.dump.tmp ${cfg.dumpDir}/postgres/${name}.dump
         else
-          echo "backup: no container ${container}, skipping its dump" >&2
+          echo "backup: no container ${container}, keeping its last dump" >&2
         fi
-      '') cfg.postgres
-    )
+      '';
+    }
+  ) cfg.postgres;
+
+  # Each module's `prepare` plus one dump per container, in a checked script (rule 7). A dump
+  # that fails fails the backup: a visible red unit beats a snapshot missing its database.
+  prepare = writeShellApplication {
+    name = "backup-prepare";
+    runtimeInputs = [
+      coreutils
+      findutils
+    ];
+    text = ''
+      install -d -m 0700 ${cfg.dumpDir}/postgres
+    ''
+    + lib.concatMapStrings (dump: "${lib.getExe dump}\n") (lib.attrValues dumpPostgres)
     + cfg.prepare;
   };
 
@@ -215,6 +227,13 @@ in
       readOnly = true;
       default = "/var/backup";
       description = "Where logical dumps land before each snapshot, and where the restore reads them.";
+    };
+
+    postgresDump = lib.mkOption {
+      type = lib.types.attrsOf lib.types.package;
+      readOnly = true;
+      default = dumpPostgres;
+      description = "name = the script that refreshes `<dumpDir>/postgres/<name>.dump` (see `postgres`).";
     };
 
     paths = lib.mkOption {

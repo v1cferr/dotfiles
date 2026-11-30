@@ -14,20 +14,20 @@
     grad-radar = true; # GradRadar: the call-for-applications monitor 2x/day, the stack up only around it (V1C-72)
     credit-radar = true; # CreditRadar: the daily collection, the stack up only around it, home only (V1C-76)
     sunshine = true; # screen streaming for Moonlight
-    qbittorrent = true; # the torrent client
-    tor = true; # a local SOCKS5 at 127.0.0.1:9050, ON DEMAND (client only; raised by `mega-dl --tor`)
+    qbittorrent = false; # the torrent client (off 30/11/2026, unused)
+    tor = false; # a local SOCKS5 at 127.0.0.1:9050, ON DEMAND (client only; raised by `mega-dl --tor`) (off 30/11/2026, unused)
     restic = true; # the daily backup to the local disk (my.backup.device, in hardware.nix)
     btrbk = true; # local @home snapshots (hourly); since 24/09/2026 the ONLY automatic copy
     dropbox = true; # ~/Dropbox syncing
-    drive-mount = true; # ~/Drive = the Drive's root mounted (rclone mount), showing up in Dolphin
-    phone-sync = true; # ~/Pictures/M51 = the phone's DCIM via Syncthing (receive-only), shown in Dolphin
-    arch-antigo-mount = true; # /mnt/arch-antigo = the old Arch archive mounted ALWAYS (restic)
+    drive-mount = false; # ~/Drive = the Drive's root mounted (rclone mount), showing up in Dolphin (off 30/11/2026, unused)
+    phone-sync = false; # ~/Pictures/M51 = the phone's DCIM via Syncthing (receive-only), shown in Dolphin (off 30/11/2026, unused)
+    arch-antigo-mount = false; # /mnt/arch-antigo = the old Arch archive mounted ALWAYS (restic) (off 30/11/2026, the repo stays in ~/Archive for a manual mount)
     discord-rpc = true; # Claude Code's Rich Presence on Discord
     basic-memory = true; # the MCP memory server over ~/context (Claude Code, codex and agy share it)
-    cs2-backup = true; # an hourly mirror of the CS2 saves out of the Bottles prefix (NOT a backup)
+    cs2-backup = false; # an hourly mirror of the CS2 saves out of the Bottles prefix (NOT a backup) (off 30/11/2026, unused)
     libvirt = true; # libvirt/KVM plus virt-manager (a disposable Windows 11 guest)
-    cockpit = true; # start/stop services from the browser at ops.v1cferr.dev (socket-activated)
-    beszel = true; # resource history at stats.v1cferr.dev (the agent waits for my.beszel.hubKey)
+    cockpit = false; # start/stop services from the browser at ops.v1cferr.dev (socket-activated) (off 30/11/2026, unused)
+    beszel = false; # resource history at stats.v1cferr.dev (the agent waits for my.beszel.hubKey) (off 30/11/2026, unopened for a month)
     home-assistant = true; # the daily update of the Home Assistant container (github.com/v1cferr/home-automation)
   };
 

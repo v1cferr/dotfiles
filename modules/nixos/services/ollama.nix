@@ -1,8 +1,18 @@
 # OLLAMA: a runtime for LOCAL models, on the Arc B580 through Vulkan.
 # Why the -vulkan package and not `acceleration`, and the Arc crash: docs/notes/services/ollama.md
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 
 {
+  # Not at boot: duo-stack (its only daemon user) wants it, 2 min into the session. The model
+  # loader is BindsTo ollama, so leaving it on multi-user would pull ollama in at boot anyway.
+  systemd.services.ollama.wantedBy = lib.mkForce [ ];
+  systemd.services.ollama-model-loader.wantedBy = lib.mkForce [ "ollama.service" ];
+
   services.ollama = {
     enable = config.my.services.ollama;
     package = pkgs.ollama-vulkan; # the GPU (Arc B580) through Mesa ANV; see the header

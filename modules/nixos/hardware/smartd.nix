@@ -9,7 +9,7 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) writeShellApplication;
+  inherit (pkgs) smartmontools writeShellApplication;
 
   # smartd hands the details over in the environment; `-M exec` cannot take arguments.
   notify = writeShellApplication {
@@ -41,4 +41,7 @@ in
       autodetected = ""; # the DEFAULT line already covers DEVICESCAN; repeating it warns
     };
   };
+
+  # smartctl on the PATH: the service brings only its daemon, and every alarm says `sudo smartctl`.
+  environment.systemPackages = [ smartmontools ];
 }

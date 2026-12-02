@@ -35,6 +35,8 @@ stdenvNoCC.mkDerivation {
       mkdir "$TMPDIR/${name}"
       # Exit 1 is "warnings only": Remove Questie's zip uses backslash paths, which unzip converts.
       unzip -q ${zip} -d "$TMPDIR/${name}" || [ $? -eq 1 ]
+      # Posty Forever's zip (made on Windows) stores its folders with no read or search bit.
+      chmod -R u+rwX "$TMPDIR/${name}"
       for dir in "$TMPDIR/${name}"/*/; do
         folder=$(basename "$dir")
         if [ -e "$out/$folder" ]; then

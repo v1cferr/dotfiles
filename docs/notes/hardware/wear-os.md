@@ -120,6 +120,14 @@ the request (a token the endpoint checks, not the topic), authorization per acti
 expiry, a one-time nonce against replay, an idempotent endpoint, and an audit log on the desk. No
 test action may be financial, administrative or destructive.
 
+**The round trip, proven on 01/12/2026.** One `http` action that does nothing but answer: its
+button makes the phone POST `ack <nonce>` back to the same topic (`X-Priority: 1`, so the answer
+does not buzz), and the desk reads the topic's history (`/json?poll=1&since=<sent>`) for it. Tapped
+on the watch, the notification cleared itself and exactly ONE ack arrived, 12 s after the send
+(the tap included), carrying the nonce that was sent. So a tap on the wrist reaches the phone as
+one HTTP request that can be matched to its prompt. Nothing on the desk acts on an ack: that is
+the part the requirements above still guard.
+
 ## Home Assistant: the boundary
 
 [home-automation](https://github.com/v1cferr/home-automation) owns Home Assistant, MQTT, the IoT

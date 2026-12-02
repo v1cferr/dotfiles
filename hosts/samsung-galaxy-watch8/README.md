@@ -47,6 +47,12 @@ to an Android 17 base. Reading `90000` as One UI 9 Watch follows the phone's `80
 that mapping is REASONED, not documented by Samsung. The Bluetooth version, the WiFi bands and the
 GPS frequencies are not readable without root and stay unverified.
 
+## The lock screen
+
+The watch has a PIN, confirmed by eye on 01/12/2026. `diff` keeps reporting the lock screen as
+`manual`, and that is correct: over ADB a swipe lock answers the same as a PIN, so the tool can
+only prove the lock is not "None".
+
 ## ADB debugging stays on
 
 Unlike the phone, where USB debugging is held off, Wear OS gates wireless debugging behind

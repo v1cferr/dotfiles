@@ -144,6 +144,7 @@ watch reuses this pairing. Nothing of it is installed now, since there is no pro
 | `no ready device is a SM-L330`                | another device is attached and the watch is not: connect the watch                 |
 | `cannot prove this is samsung-galaxy-watch8`  | `getprop` did not answer: the session dropped, reconnect                           |
 | `nfc` drifts to `off`                         | NFC was turned off on the watch (Settings, Connections, NFC): payments need it     |
+| `nfc` is `manual`, "on power"                 | the watch turns NFC off on its charger (seen 01/12/2026): read it again off it     |
 | a check reads `unknown`                       | that read failed or is closed to `shell`: never a pass, look at the watch          |
 
 ## References

@@ -126,6 +126,15 @@ class Drift(unittest.TestCase):
             self.assertEqual(fs[check].status, Status.DRIFT, check)
         self.assertEqual(compare.exit_code(list(fs.values())), 1)
 
+    def test_nfc_off_on_the_charger_is_manual_and_off_it_is_drift(self) -> None:
+        off = {**watch(), ("shell", "dumpsys", "nfc"): "mState=off\n"}
+        fs = findings(off)  # the fixture's battery is on a wireless charger
+        self.assertEqual(fs["nfc"].status, Status.MANUAL)
+        self.assertIn("off the charger", fs["nfc"].note)
+        unplugged = fixture("dumpsys-battery-watch.txt").replace("Wireless powered: true", "Wireless powered: false")
+        fs = findings({**off, ("shell", "dumpsys", "battery"): unplugged})
+        self.assertEqual(fs["nfc"].status, Status.DRIFT)
+
     def test_missing_evidence_is_unknown(self) -> None:
         answers = {k: v for k, v in watch().items()
                    if k[1:3] not in (("pm", "list"), ("cat", "/proc/meminfo"), ("dumpsys", "sensorservice"))

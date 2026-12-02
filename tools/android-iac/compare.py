@@ -39,6 +39,17 @@ def _eq(check: str, got: Optional[str], want: Optional[str], note: str = "") -> 
     return Finding(Status.IN_SYNC if got == want else Status.DRIFT, check, got, want, note)
 
 
+def _nfc(want: str, o: Observed) -> Finding:
+    """A Galaxy watch turns NFC off on its charger: off while plugged in is no evidence of its
+    state in use, so it is manual there, and drift only off the charger."""
+    f = _eq("nfc", o.nfc, want)
+    plugged = (o.hardware.battery.get("plugged") or ["none"]) if o.hardware is not None else ["none"]
+    if f.status is Status.DRIFT and plugged != ["none"]:
+        return Finding(Status.MANUAL, "nfc", o.nfc, want,
+                       f"on power ({', '.join(plugged).lower()}): re-read it off the charger")
+    return f
+
+
 def _patch(spec: Spec, o: Observed, today: dt.date) -> list[Finding]:
     if spec.max_patch_age_days is None:
         return []
@@ -145,7 +156,7 @@ def findings(spec: Spec, o: Observed, today: Optional[dt.date] = None) -> list[F
     if spec.selinux is not None:
         out.append(_eq("selinux", o.selinux, spec.selinux))
     if spec.nfc is not None:
-        out.append(_eq("nfc", o.nfc, spec.nfc))
+        out.append(_nfc(spec.nfc, o))
     if spec.lock_screen_required:
         if o.lock_disabled is None:
             out.append(Finding(Status.UNKNOWN, "lock screen", None, "secure", "the device did not answer"))

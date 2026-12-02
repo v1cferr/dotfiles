@@ -1,13 +1,13 @@
 # GradRadar: the stack on demand and the monitor on a timer
 
+`modules/nixos/services/grad-radar.nix`. The app stack (Next.js + FastAPI + Postgres) comes up at BOOT,
+and the call-for-applications chain runs on a timer: collect, re-evaluate the schedule, notify.
+
 > **On demand since 30/11/2026.** The stack no longer comes up at boot: the collection timer
 > starts it, runs, refreshes the database dump (`my.backup.postgresDump`, since the 03:00 backup
 > finds no container) and stops it again, unless it was already up by hand. Outside a run the
 > subdomain answers 502; `systemctl start grad-radar` brings it up to work on it. The sections
 > below describe the boot-time setup this replaced.
-
-`modules/nixos/services/grad-radar.nix`. The app stack (Next.js + FastAPI + Postgres) comes up at BOOT,
-and the call-for-applications chain runs on a timer: collect, re-evaluate the schedule, notify.
 
 ## The problem this solves
 

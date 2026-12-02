@@ -1,15 +1,15 @@
 # CreditRadar: why the most sensitive service on the panel never leaves the house
 
+`hosts/ex-b560m-v5/services.nix` (the `credit` entry in `my.ingress`). CreditRadar is my
+personal credit intelligence system (V1C-76): it consolidates what the credit bureaus, Banco
+Central and my creditors each know separately, and keeps the history so a change in the profile
+can be explained afterwards.
+
 > **On demand since 30/11/2026.** The stack no longer comes up at boot: the collection timer
 > starts it, runs, refreshes the database dump (`my.backup.postgresDump`, since the 03:00 backup
 > finds no container) and stops it again, unless it was already up by hand. Outside a run the
 > subdomain answers 502; `systemctl start credit-radar` brings it up to work on it. The sections
 > below describe the boot-time setup this replaced.
-
-`hosts/ex-b560m-v5/services.nix` (the `credit` entry in `my.ingress`). CreditRadar is my
-personal credit intelligence system (V1C-76): it consolidates what the credit bureaus, Banco
-Central and my creditors each know separately, and keeps the history so a change in the profile
-can be explained afterwards.
 
 It answers at `https://credit.<domain>` from home and over WireGuard, with the wildcard
 certificate Caddy already holds. From outside it answers 403.

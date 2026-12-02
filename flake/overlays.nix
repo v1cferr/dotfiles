@@ -9,6 +9,7 @@ let
   router = import ../hosts/cudy-wr3000;
   # The Android devices' facts and posture, for the tool that audits them; the phone is the default.
   android = import ../hosts/motorola-edge-70-fusion;
+  watch = import ../hosts/samsung-galaxy-watch8;
 
   # ONE unstable instance, hoisted OUT of the overlay on purpose: inside it the import would run
   # per pkgs instance AND per splice (pkgsi686Linux), which is the OOM everyone hits.
@@ -156,9 +157,12 @@ let
     usage-audit = final.callPackage ../tools/usage-audit/package.nix { }; # each app next to the traces of its use
     hypr-bench = final.callPackage ../tools/hypr-bench/package.nix { }; # A/B runs of the desktop's effects
     android-iac = final.callPackage ../tools/android-iac/package.nix {
-      devices = [ android ];
+      devices = [
+        android
+        watch
+      ];
       default = android.name;
-    }; # the phone, audited over ADB
+    }; # the phone and the watch, audited over ADB
     rules-index = final.callPackage ../tools/rules-index/package.nix { }; # it fails on a citation of no live rule
     docs-site = final.callPackage ../tools/docs-site/package.nix { }; # docs/ built into the static site
     docs-site-check = final.callPackage ../tools/docs-site/check.nix { }; # the same build, at push time

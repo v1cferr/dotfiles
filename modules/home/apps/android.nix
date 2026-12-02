@@ -48,7 +48,7 @@ in
   # User apps with no root need, hence home (rule 4): no `programs.adb` and no adbusers group,
   # since systemd grants USB access through uaccess and wireless debugging dials OUT to the phone.
   home.packages = [
-    android-iac # the phone's posture against hosts/motorola-edge-70-fusion, read-only
+    android-iac # the phone and watch posture against hosts/, read-only
     android-iac-seal # pulls the phone's apps and seals them into secrets/secrets.yaml
     android-tools # adb and fastboot
     scrcpy # the phone's screen mirrored and driven from here

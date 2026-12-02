@@ -104,8 +104,11 @@ jq -n --arg t "$(tr -d '[:space:]' </run/secrets/ntfy_topic)" '{topic: $t, title
 ```
 
 What the watch does with the button is a bridge behavior, recorded here after each test.
-**01/12/2026:** both tests reached ntfy.sh (its history lists them) and the phone, NOT the watch,
-which was on its charger; the Galaxy Wearable settings and an off-charger retry are pending.
+**01/12/2026:** the first round reached ntfy.sh and the phone, NOT the watch, which was on its
+charger. The retry, off the charger with Do Not Disturb off (`zen_mode=0`, read over ADB), reached
+the watch, and its "Open docs" button opened the page ON THE PHONE: a `view` action runs where the
+subscription lives. Whether the charger or a first notification (Galaxy Wearable lists an app only
+after one) blocked the first round was not isolated.
 
 **What never goes through it:** ntfy.sh is a public server and the topic name is the only
 password; a message is not end-to-end encrypted. So no secrets, codes, addresses or health data

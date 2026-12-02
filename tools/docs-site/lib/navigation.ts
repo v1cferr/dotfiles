@@ -94,6 +94,7 @@ export const navigation: NavItem[] = [
       { title: "Razer", doc: "notes/hardware/razer.md" },
       { title: "Android", doc: "notes/hardware/android.md" },
       { title: "Android IaC", doc: "notes/hardware/android-iac.md" },
+      { title: "Wear OS", doc: "notes/hardware/wear-os.md" },
       { title: "OOM", doc: "notes/hardware/oom.md" },
       { title: "Power and memory baseline", doc: "notes/hardware/power-and-memory-baseline.md" },
       { title: "Power profiles", doc: "notes/hardware/power.md" },

@@ -50,6 +50,29 @@ What was compared and REJECTED:
   the end. Amended 08/11/2026: wireless debugging stays ON by the owner's choice instead of being
   closed after each audit (the trade-off is in the host README); USB debugging stays off.
 
+## Amended 01/12/2026: every Android-based device, the watch first
+
+A Galaxy Watch8 (Wear OS) arrived for payments, notifications and health sensors, with the phone's
+stakes. The decision above is applied to it unchanged: plain data in
+`hosts/samsung-galaxy-watch8/`, audited read-only, the same statuses, root and an unlocked
+bootloader out. What changed is the tool, so it can hold more than one device:
+
+- `android-iac` packages one spec per Android host and takes `--device <name>`; the phone stays the
+  default, so every existing command, the weekly timer and the sealed overlay keep their meaning.
+- The device is selected by its DECLARED identity (the model `adb devices -l` lists), every read is
+  pinned to its transport id, and the identity is proven from `getprop` before any audit: a
+  property that does not answer is a refusal, not a pass.
+- Writes need a `managed` block. A host without one, the watch, cannot be written to, by
+  construction.
+- `audit` no longer needs a fixed address: `--endpoint`, or a pick among the endpoints mDNS
+  announces.
+- `android-iac hardware` reads CPU, memory, display, battery, features, sensor types and the OS
+  through fixed argv shapes, and a host may declare the hardware it expects.
+
+REJECTED: a second tool (`wear-iac`), which would duplicate the allowlist, the parsers, the
+redaction and the statuses, the parts that carry the safety, for a device that answers the same
+ADB; and selecting by serial, which would put the serial in the repo.
+
 ## Phase 2, designed but not built
 
 `plan`, `apply --dry-run`, `apply` and `rollback` come only with:

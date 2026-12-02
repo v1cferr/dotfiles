@@ -17,6 +17,20 @@ never printed), connects, runs `doctor`, `inspect`, `diff`, then `plan` and `app
 reminder for step 3. Its exit code is the diff's. A phone already attached over USB is used as is
 and left attached. The steps below are what it does, for when something fails half-way.
 
+## A watch (Wear OS)
+
+The same session, with `--device samsung-galaxy-watch8`
+([the watch's note](../notes/hardware/wear-os.md)):
+
+1. On the watch, once: Developer options (unlocked from About watch by tapping the software
+   version), **ADB debugging** on (Wear OS needs it for the next step) and **Wireless debugging**
+   on. Keep the watch awake and on WiFi.
+2. The first time, **Pair new device** on the watch, and here
+   `adb pair <ip>:<pairing port> <code>` with what its screen shows.
+3. `android-iac --device samsung-galaxy-watch8 audit`, which lists what mDNS announces and asks
+   which endpoint is the watch (or takes `--endpoint <ip>:<port>`), proves it is an `SM-L330`, and
+   disconnects at the end.
+
 ## 1. Open the session
 
 Developer options must exist once: Settings, About phone, tap **Build number** seven times.

@@ -7,7 +7,8 @@ nothing written to it over ADB. Nix does not run on it, so this folder is DATA.
 
 [`default.nix`](default.nix) holds its identity, its expected hardware and its desired POSTURE.
 `android-iac --device samsung-galaxy-watch8` reads it as JSON and compares it with what the watch
-answers, read-only: the design is [the note](../../docs/notes/hardware/android-iac.md), the decision
+answers, read-only: the design is [the note](../../docs/notes/hardware/android-iac.md), what is
+particular to a watch (ntfy, Home Assistant, troubleshooting) [its own](../../docs/notes/hardware/wear-os.md), the decision
 [ADR 0017](../../docs/decisions/0017-android-device-management.md).
 
 ## Usage

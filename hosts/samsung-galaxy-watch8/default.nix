@@ -1,5 +1,5 @@
 # The watch's facts and desired POSTURE: stock Wear OS, so this is data and not a NixOS module.
-# android-iac reads it as JSON (`--device samsung-galaxy-watch8`): docs/notes/hardware/android-iac.md
+# android-iac reads it as JSON (`--device samsung-galaxy-watch8`): docs/notes/hardware/wear-os.md
 {
   name = "samsung-galaxy-watch8";
   manufacturer = "samsung"; # ro.product.manufacturer, read by the first audit on 01/12/2026

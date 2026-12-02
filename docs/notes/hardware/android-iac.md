@@ -1,8 +1,10 @@
-# android-iac: the phone's posture, read over ADB
+# android-iac: Android devices' posture, read over ADB
 
 `tools/android-iac/`, installed by `modules/home/apps/android.nix`, and run by hand with the
-phone connected. It reads [`hosts/motorola-edge-70-fusion/default.nix`](../../../hosts/motorola-edge-70-fusion/default.nix)
-as JSON and compares it with what the phone answers. Why it exists and what was rejected:
+device connected. It reads each Android device's host file as JSON and compares it with what the
+device answers: [`hosts/motorola-edge-70-fusion/default.nix`](../../../hosts/motorola-edge-70-fusion/default.nix),
+the phone and the default, and [`hosts/samsung-galaxy-watch8/default.nix`](../../../hosts/samsung-galaxy-watch8/default.nix),
+with `--device samsung-galaxy-watch8` ([what is particular to the watch](wear-os.md)). Why it exists and what was rejected:
 [ADR 0017](../../decisions/0017-android-device-management.md). How to open and close a session:
 [the guide](../../guides/android-adb-session.md).
 
@@ -21,10 +23,11 @@ account, the lock screen's strength, most vendor settings, or anything under `/d
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `adb.py`                                                                                | the ONLY process call; an allowlist of read-only argv shapes checked before running         |
 | `parse.py`                                                                              | adb's text output into data, tolerant of noise                                              |
+| `hardware.py`                                                                           | the hardware reads (fixed argv only), each value parsed out, the sanitized report           |
 | `sanitize.py`                                                                           | fail-safe redaction: allowlisted properties, identity-shaped keys dropped, a final scrubber |
 | `spec.py`                                                                               | the host JSON plus the local overlay, validated                                             |
 | `apps.py`, [`android-iac-seal`](../../../tools/android-iac/scripts/android-iac-seal.sh) | the phone's enabled third-party apps, sealed into sops as the overlay                       |
-| `state.py`                                                                              | device selection, the reads, the inspect report                                             |
+| `state.py`                                                                              | device selection by declared identity, the reads, the inspect report                        |
 | `compare.py`                                                                            | declared against observed, one status per check                                             |
 | `managed.py`, `plan.py`, `apply.py`                                                     | phase 2: the managed block, validated, the plan and its rehearsal (read-only)               |
 | `write.py`                                                                              | phase 2: `apply` and `rollback`, the only writes, verified and journaled                    |
@@ -37,9 +40,41 @@ server is connected to. `connect`, `disconnect` and `pair` pass a second allowli
 in an error. nixpkgs' `android-tools` is built without mDNS (`unknown host service 'mdns:check'`,
 measured on 07/11/2026 with 35.0.2), so the port comes from `avahi-browse`, or from a prompt.
 
+The hardware reads are fixed argv shapes too: `cat` of four named files (`/proc/cpuinfo`,
+`/proc/meminfo`, the CPU range, the battery's design capacity) and of `cpuinfo_max_freq` per CPU
+matched digit by digit, `df -k /data`, `wm size`, `wm density`, `uname -a`, `pm list features`,
+and `dumpsys` of `battery`, `sensorservice` and `display`. A path the caller chooses is refused.
+
 The allowlist is the safety property: `settings put`, `pm disable-user`, `pm uninstall`, `reboot`,
 `su`, and an argument that could smuggle a second command into the remote shell are refused
 before anything runs. The tests prove it with a fake adb that records every call.
+
+## Several devices (01/12/2026)
+
+Every folder under `hosts/` that is an Android device is passed to the package, which writes one
+spec per device (`ANDROID_IAC_SPECS`) and keeps the phone as the default (`ANDROID_IAC_SPEC`), so
+every command and the weekly timer work as before. `--device <name>` picks another one.
+
+- **Selection by declared identity.** `adb devices -l` prints each device's model with every
+  non-alphanumeric character as `_`; the declared model keeps only the matching ready devices.
+  With the phone and the watch attached, `--device` alone is unambiguous; none matching is
+  `no ready device is a <model>`, two is a request for `--transport-id`.
+- **Pinned.** Once chosen, every read runs with `-t <transport id>`, so a device that connects
+  mid-run never receives one. Only `ANDROID_SERIAL` set by hand is left to adb.
+- **Identity, strictly.** Before any audit, `ro.product.manufacturer` and `ro.product.model` must
+  equal the declaration; one that does not answer is refused, not passed.
+- **Read-only unless managed.** A device without a `managed` block gets an Adb whose `write`
+  refuses before anything runs. The watch has none.
+- **One overlay per device.** The phone keeps `local.json`; any other device reads
+  `<name>.local.json`, so the phone's sealed app list never applies to the watch.
+- **No fixed address.** `audit --endpoint IPv4:port`, or a pick among the endpoints mDNS
+  announces (endpoints only: the service names carry serials); a wrong pick is refused after
+  connecting, and disconnected.
+
+`android-iac hardware` prints identity, SoC and CPU, memory and `/data`, display, battery,
+connectivity features, sensor types, the OS and the security posture; a host may declare a
+`hardware` block (ABI, cores, a RAM range, display, features present and absent, sensor types) that
+`diff` checks with the same statuses. Storage and battery are state: reported, never declared.
 
 ## Reading the diff
 
@@ -53,7 +88,7 @@ before anything runs. The tests prove it with a fake adb that records every call
 
 Exit codes, the same for `diff` and `verify`: `0` all in sync, `1` any drift, `3` no drift but
 something is unknown, manual or unsupported, `2` the environment blocks the run (no adb, no phone,
-not authorized, several phones, a broken spec).
+not authorized, several devices and no way to tell them apart, a broken spec).
 
 One `manual` result is expected on every audit: the lock screen check can only prove the lock is
 not "None", since a swipe answers the same. Wireless debugging stays on by choice since 08/11/2026

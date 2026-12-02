@@ -1,0 +1,3 @@
+List of devices attached
+ZY22SYNTHETIC          device usb:1-4 product:synthetic model:motorola_edge_70_fusion device:synthetic transport_id:2
+192.168.1.50:41234     device product:synthetic_watch model:SM_L330 device:synthetic_watch transport_id:5

@@ -17,8 +17,9 @@ import plan
 import session
 import state
 import write
-from adb import Adb, AdbError, NoDevice, Runner, subprocess_runner
-from doctor import doctor
+from adb import ENDPOINT, Adb, AdbError, NoDevice, Runner, subprocess_runner
+from doctor import Pin, doctor
+from parse import Device
 from spec import Spec, SpecError, load
 
 ENV_ERROR = 2
@@ -52,11 +53,14 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
     ap = argparse.ArgumentParser(prog="android-iac", description=__doc__)
     ap.add_argument("--spec", help="the declared state as JSON (default: the packaged host spec)")
     ap.add_argument("--local", help="the private overlay (default: $XDG_CONFIG_HOME/android-iac/local.json)")
+    ap.add_argument("--device", help="which declared device (a hosts/ folder name; default: the phone)")
     ap.add_argument("--transport-id", help="which device, when several are attached (see doctor)")
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="check adb, the connection, the authorization and the spec")
-    sub.add_parser("audit", help="the whole session in one go: connect (pairing if needed), doctor, "
-                   "inspect, diff, plan and its dry run, disconnect")
+    aud = sub.add_parser("audit", help="the whole session in one go: connect (pairing if needed), doctor, "
+                         "inspect, diff, plan and its dry run, disconnect")
+    aud.add_argument("--endpoint", help="IPv4:port from the device's Wireless debugging screen, for a "
+                     "device with no fixed address (default: pick among the ones mDNS finds)")
     ins = sub.add_parser("inspect", help="a sanitized report of the device")
     ins.add_argument("--json", action="store_true")
     for name, text in (("diff", "every declared check, against the device"),
@@ -78,21 +82,26 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
         p.add_argument("--permissions", action="store_true",
                        help="also read each third-party app's granted permissions (slower)")
     args = ap.parse_args(argv)
+    if args.spec and args.device:
+        ap.error("--spec and --device name two declarations: pass one")
 
-    target = ["-t", args.transport_id] if args.transport_id else []
-    adb = Adb(runner or subprocess_runner(target))
+    serial_set = "ANDROID_SERIAL" in os.environ
+    adb = Adb(runner or subprocess_runner())  # device listing only: every read goes through a pin
     if args.command == "doctor":
-        return doctor(adb, args.spec, args.local, args.transport_id)
+        return doctor(adb, args.spec, args.local, args.transport_id, args.device,
+                      _pinner(runner, False, serial_set, args.transport_id))
     try:
-        spec, overlay = load(args.spec, args.local)
+        spec, overlay = load(args.spec, args.local, args.device)
     except SpecError as e:
         print(f"android-iac: spec: {e}", file=sys.stderr)
         return ENV_ERROR
+    pin = _pinner(runner, bool(spec.managed), serial_set, args.transport_id)
     if args.command == "audit":
-        return audit(adb, spec, (args.spec, args.local), overlay is not None, args.transport_id, runner)
+        return audit(adb, spec, (args.spec, args.local), overlay is not None, args.transport_id, runner,
+                     device=args.device, endpoint=args.endpoint)
     try:
-        state.select(adb, args.transport_id, "ANDROID_SERIAL" in os.environ)
-        observed = state.observe(adb, spec, getattr(args, "permissions", False))
+        target = pin(state.select(adb, args.transport_id, serial_set, spec.model))
+        observed = state.observe(target, spec, getattr(args, "permissions", False))
         if args.command == "plan":
             return plan.run(spec, observed, args.json)
         if args.command == "apps":
@@ -102,10 +111,10 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
         if args.command in ("apply", "rollback"):
             ask: write.Ask = functools.partial(_ask, secret=False)
             if args.command == "apply":
-                return write.run_apply(spec, observed, adb, args.plan, ask)
-            return write.run_rollback(adb, args.journal, ask)
+                return write.run_apply(spec, observed, target, args.plan, ask)
+            return write.run_rollback(target, args.journal, ask)
         if args.command == "inspect":
-            report = state.report(adb, observed)
+            report = state.report(target, observed)
             if args.json:
                 print(json.dumps(report, indent=2, sort_keys=True))
             else:
@@ -117,6 +126,15 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
     return _compare(spec, observed, overlay is not None, args.command == "verify", args.json)
 
 
+def _pinner(runner: Optional[Runner], writable: bool, serial_set: bool, transport_id: Optional[str]) -> Pin:
+    """An Adb bound to the selected device by transport id, so a second device that connects
+    mid-run cannot receive a read. ANDROID_SERIAL alone is honored as adb's own selection."""
+    def pin(d: Device) -> Adb:
+        tid = d.transport_id if (transport_id is not None or not serial_set) else None
+        return Adb(runner or subprocess_runner(["-t", tid] if tid else []), writable)
+    return pin
+
+
 def _ask(prompt: str, secret: bool) -> str:
     if not sys.stdin.isatty():  # a timer: waiting for an answer nobody gives would hang it
         raise AdbError("the phone needs a person (wireless debugging off, or a new pairing): run `android-iac audit` by hand")
@@ -124,20 +142,23 @@ def _ask(prompt: str, secret: bool) -> str:
 
 
 def audit(adb: Adb, spec: Spec, paths: tuple[Optional[str], Optional[str]], has_overlay: bool, transport_id: Optional[str],
-          runner: Optional[Runner], ask: session.Ask = _ask, browse: session.Browse = session.avahi_browse) -> int:
-    """One command for a whole session. A device already attached is used and left attached."""
-    endpoint = None
+          runner: Optional[Runner], ask: session.Ask = _ask, browse: session.Browse = session.avahi_browse,
+          device: Optional[str] = None, endpoint: Optional[str] = None) -> int:
+    """One command for a whole session. A device already attached is used and left attached; one
+    this run connected is disconnected at the end, whatever happened."""
+    opened = None
+    serial_set = "ANDROID_SERIAL" in os.environ
+    pin = _pinner(runner, bool(spec.managed), serial_set, transport_id)
     try:
         try:
-            state.select(adb, transport_id, "ANDROID_SERIAL" in os.environ)
-            target = adb
+            chosen = state.select(adb, transport_id, serial_set, spec.model)
         except NoDevice:
-            if spec.address is None:
-                raise
-            endpoint = session.open_session(adb, spec.address, ask, browse)
-            target = Adb(runner or subprocess_runner(["-s", endpoint]))
+            address, port = _where(spec, endpoint, ask, browse)
+            opened = session.open_session(adb, address, ask, browse, port)
+            chosen = state.select(adb, None, serial_set, spec.model)
+        target = pin(chosen)
         print("== doctor ==")
-        if doctor(target, *paths, None) == 2:
+        if doctor(adb, *paths, chosen.transport_id, device, lambda _: target) == 2:
             return ENV_ERROR
         observed = state.observe(target, spec)
         print("\n== inspect ==")
@@ -154,7 +175,31 @@ def audit(adb: Adb, spec: Spec, paths: tuple[Optional[str], Optional[str]], has_
         print(f"android-iac: {e}", file=sys.stderr)
         return ENV_ERROR
     finally:
-        session.close_session(adb, endpoint)
+        session.close_session(adb, opened)
+
+
+def _where(spec: Spec, endpoint: Optional[str], ask: session.Ask, browse: session.Browse) -> tuple[str, Optional[str]]:
+    """Where to connect: --endpoint, else the declared fixed address, else a CHOICE among what mDNS
+    announces (never a guess: the identity check refuses the wrong device after connecting)."""
+    if endpoint is not None:
+        if not ENDPOINT.match(endpoint):
+            raise AdbError(f"--endpoint: not IPv4:port: {endpoint!r}")
+        address, port = endpoint.rsplit(":", 1)
+        return address, port
+    if spec.address is not None:
+        return spec.address, None
+    found = session.endpoints(browse)
+    if not found:
+        answer = ask(f"No device announces wireless debugging. {spec.name}'s IP address & Port, "
+                     "from its Wireless debugging screen: ", False).strip()
+        return _where(spec, answer, ask, browse)
+    print(f"{spec.name} has no fixed address; wireless debugging is announced at:")
+    for i, ep in enumerate(found, 1):
+        print(f"  {i}. {ep}")
+    pick = ask(f"Which one is {spec.name}? (the number; check the device's Wireless debugging screen): ", False).strip()
+    if not (pick.isdigit() and 1 <= int(pick) <= len(found)):
+        raise AdbError(f"not one of 1-{len(found)}: {pick!r}")
+    return _where(spec, found[int(pick) - 1], ask, browse)
 
 
 def _compare(spec: Spec, observed: state.Observed, has_overlay: bool, only_problems: bool, as_json: bool) -> int:

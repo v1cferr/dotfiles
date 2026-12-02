@@ -23,6 +23,15 @@ SPEC: dict[str, Any] = {
     "permissions": {"flagged": ["android.permission.RECORD_AUDIO", "android.permission.READ_SMS"]},
 }
 
+# A Wear OS watch: no address, nothing managed (so nothing is ever writable).
+WATCH: dict[str, Any] = {
+    "name": "test-watch", "manufacturer": "samsung", "model": "SM-L330",
+    "security": {"props": {"ro.boot.verifiedbootstate": "green", "ro.boot.flash.locked": "1"},
+                 "selinux": "Enforcing", "nfc": "on", "lockScreenRequired": True, "maxPatchAgeDays": 120},
+    "settings": {"global": {"auto_time": "1"}},
+    "packages": {"mustBeEnabled": ["com.android.nfc"]},
+}
+
 Answer = Union[str, Result, Exception]
 
 
@@ -53,6 +62,17 @@ def healthy() -> dict[tuple[str, ...], Answer]:
         ("shell", "dumpsys", "package", "org.example.notes"): fixture("dumpsys-package.txt"),
         ("shell", "dumpsys", "package", "br.example.bank"): "",
         ("shell", "dumpsys", "package", "com.android.settings"): "",
+    }
+
+
+def watch() -> dict[tuple[str, ...], Answer]:
+    """A healthy watch, with the phone attached too: the phone's answers where they are shared."""
+    return {
+        **healthy(),
+        ("devices", "-l"): fixture("devices-phone-and-watch.txt"),
+        ("shell", "getprop"): fixture("getprop-watch.txt"),
+        ("shell", "pm", "list", "packages", "-e"): "package:com.android.nfc\n",
+        ("shell", "pm", "list", "packages"): "package:com.android.nfc\n",
     }
 
 

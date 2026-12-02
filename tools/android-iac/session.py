@@ -14,7 +14,8 @@ Browse = Callable[[str], str]  # (service type) -> `avahi-browse -tpr` output
 
 CLOSE = """
 Wireless debugging stays on (docs/guides/android-adb-session.md): on the phone, Developer options,
-  Revoke USB debugging authorizations when a computer that paired is no longer mine."""
+  Revoke USB debugging authorizations when a computer that paired is no longer mine (a watch has
+  its own revoke entry under Developer options)."""
 
 
 def avahi_browse(service: str) -> str:
@@ -38,6 +39,17 @@ def discover(browse: Browse, service: str, address: str) -> Optional[str]:
     return None
 
 
+def endpoints(browse: Browse) -> list[str]:
+    """Every IPv4 `address:port` announcing wireless debugging, in a stable order. The service
+    names carry each device's serial, so only the endpoint leaves this function."""
+    out = set()
+    for line in browse("_adb-tls-connect._tcp").splitlines():
+        f = line.split(";")
+        if len(f) >= 9 and f[0] == "=" and f[2] == "IPv4" and f[8].isdigit():
+            out.add(f"{f[7]}:{f[8]}")
+    return sorted(out)
+
+
 def _port(found: Optional[str], ask: Ask, prompt: str) -> str:
     if found:
         return found
@@ -47,16 +59,19 @@ def _port(found: Optional[str], ask: Ask, prompt: str) -> str:
     return answer
 
 
-def open_session(adb: Adb, address: str, ask: Ask, browse: Browse = avahi_browse) -> str:
-    """Connect to `address` over wireless debugging and return the `ip:port` serial."""
-    port = _port(discover(browse, "_adb-tls-connect._tcp", address), ask,
-                 "Wireless debugging is on? Its port, the number after the colon in `IP address & Port`: ")
+def open_session(adb: Adb, address: str, ask: Ask, browse: Browse = avahi_browse,
+                 port: Optional[str] = None) -> str:
+    """Connect to `address` (at `port` when known) over wireless debugging and return the
+    `ip:port` serial."""
+    port = port or _port(discover(browse, "_adb-tls-connect._tcp", address), ask,
+                         "Wireless debugging is on? Its port, the number after the colon in `IP address & Port`: ")
     endpoint = f"{address}:{port}"
     out = adb.session("connect", endpoint)
     if out.startswith(("connected to", "already connected")):
         return endpoint
     print(f"adb connect: {out}")
-    print("Not paired yet: on the phone, Wireless debugging, Pair device with pairing code.")
+    print("Not paired yet: on the device, Wireless debugging, Pair device with pairing code"
+          " (on a watch: Pair new device).")
     pport = _port(discover(browse, "_adb-tls-pairing._tcp", address), ask,
                   "Pairing port, after the colon in the pairing dialog's `IP address & Port` (not the code): ")
     code = ask("Pairing code (six digits): ", True).strip()

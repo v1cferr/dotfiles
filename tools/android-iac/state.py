@@ -3,6 +3,7 @@ which is never the same as a key that answered unset."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -27,31 +28,48 @@ class Observed:
     managed_permissions: dict[str, set[str]] = field(default_factory=dict)  # only the packages read
 
 
-def select(adb: Adb, transport_id: Optional[str] = None, serial_set: bool = False) -> parse.Device:
-    """The one ready device adb will talk to, or an error that says what to do. With several,
-    `--transport-id` picks one; ANDROID_SERIAL is left to adb, which never shows it to us."""
+def adb_model(model: str) -> str:
+    """`adb devices -l` prints the model with every non-alphanumeric character as `_`."""
+    return re.sub(r"[^A-Za-z0-9]", "_", model).lower()
+
+
+def select(adb: Adb, transport_id: Optional[str] = None, serial_set: bool = False,
+           model: Optional[str] = None) -> parse.Device:
+    """The one ready device adb will talk to, or an error that says what to do. A declared `model`
+    keeps only the ready devices adb lists with it, so a phone is never audited as the watch (and
+    the identity is proven again from getprop before any audit); `--transport-id` picks among the
+    rest. ANDROID_SERIAL is left to adb, which never shows it to us."""
     found = parse.devices(adb.call("devices", "-l"))
     if transport_id is not None:
         found = [d for d in found if d.transport_id == transport_id]
         if not found:
             raise NoDevice(f"no device has transport id {transport_id}: see `android-iac doctor`")
     if not found:
-        raise NoDevice("no phone attached: plug USB, or `adb connect <address>:<port>` for wireless debugging")
+        raise NoDevice("no device attached: plug USB, or `adb connect <address>:<port>` for wireless debugging")
     ready = [d for d in found if d.state == "device"]
     if any(d.state == "unauthorized" for d in found) and not ready:
-        raise Unauthorized("the phone has not authorized this computer: unlock it and accept the RSA prompt")
+        raise Unauthorized("the device has not authorized this computer: unlock it and accept the RSA prompt")
     if not ready:
         raise NoDevice(f"no device is ready (states: {', '.join(sorted({d.state for d in found}))})")
-    if len(ready) > 1 and not serial_set:
+    if serial_set:
+        return ready[0]
+    if model is not None:
+        ready = [d for d in ready if d.model is None or d.model.lower() == adb_model(model)]
+        if not ready:
+            raise NoDevice(f"no ready device is a {model}: connect it (see `android-iac doctor`)")
+    if len(ready) > 1:
         ids = ", ".join(f"{d.transport}:{d.transport_id}" for d in ready)
         raise MultipleDevices(f"{len(ready)} devices ready ({ids}): pick one with --transport-id")
     return ready[0]
 
 
 def identity(spec: Spec, props: dict[str, str]) -> None:
-    """Refuse to compare one phone against another's declaration."""
+    """Refuse to compare one device against another's declaration, and refuse when the device
+    cannot prove which one it is: a missing property is no evidence."""
     for want, key in ((spec.manufacturer, "ro.product.manufacturer"), (spec.model, "ro.product.model")):
         got = props.get(key)
+        if want is not None and got is None:
+            raise AdbError(f"cannot prove this is {spec.name}: {key} did not answer")
         if want is not None and got is not None and got.lower() != want.lower():
             raise AdbError(f"this is not {spec.name}: {key} is {got!r}, the spec declares {want!r}")
 

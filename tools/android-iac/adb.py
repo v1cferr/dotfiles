@@ -115,10 +115,12 @@ def subprocess_runner(target: Sequence[str] = ()) -> Runner:
 
 
 class Adb:
-    """Allowlisted access to one adb target: reads through `call`, writes only through `write`."""
+    """Allowlisted access to one adb target: reads through `call`, writes only through `write`,
+    and only when the device declares a `managed` block (`writable`); otherwise never."""
 
-    def __init__(self, runner: Runner) -> None:
+    def __init__(self, runner: Runner, writable: bool = False) -> None:
         self._run = runner
+        self.writable = writable
 
     def call(self, *args: str) -> str:
         if not allowed(args):
@@ -127,6 +129,8 @@ class Adb:
 
     def write(self, *args: str) -> str:
         """The one door for a change on the phone: only `apply` and `rollback` open it."""
+        if not self.writable:
+            raise Refused(f"refused, this device is read-only (no `managed` block): adb {' '.join(args)}")
         if not allowed_write(args):
             raise Refused(f"refused, not an allowed write: adb {' '.join(args)}")
         return self._checked(args)
@@ -141,7 +145,7 @@ class Adb:
             if "no devices" in last or "not found" in last:
                 raise NoDevice("no phone reachable: connect USB or `adb connect <address>:<port>`")
             if "more than one" in last:
-                raise MultipleDevices("several devices: pick one with --serial or --transport-id")
+                raise MultipleDevices("several devices: pick one with --device or --transport-id")
             raise CommandFailed(f"adb {' '.join(args)} failed: {last}")
         return r.stdout
 

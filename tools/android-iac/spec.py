@@ -121,19 +121,33 @@ def parse(data: Any, local: Optional[Any] = None) -> Spec:
         digest=hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest())
 
 
-def local_path() -> Path:
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "android-iac" / "local.json"
+def local_path(device: Optional[str] = None) -> Path:
+    """The private overlay: `local.json` for the default device (the phone, as before the
+    inventory grew), `<device>.local.json` for any other, so no overlay crosses devices."""
+    base = Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "android-iac"
+    default = os.environ.get("ANDROID_IAC_DEFAULT")
+    return base / ("local.json" if device is None or device == default else f"{device}.local.json")
 
 
-def load(spec_path: Optional[str], local: Optional[str]) -> tuple[Spec, Optional[Path]]:
+def device_spec(device: str) -> str:
+    """The packaged spec of one device in the inventory, by its host folder's name."""
+    folder = os.environ.get("ANDROID_IAC_SPECS")
+    if not folder:
+        raise SpecError("no inventory: --device needs the packaged `android-iac` (or pass --spec)")
+    known = sorted(p.stem for p in Path(folder).glob("*.json"))
+    if device not in known:
+        raise SpecError(f"no device {device!r} in the inventory (one of: {', '.join(known)})")
+    return str(Path(folder) / f"{device}.json")
+
+
+def load(spec_path: Optional[str], local: Optional[str], device: Optional[str] = None) -> tuple[Spec, Optional[Path]]:
     """The spec, and the overlay's path when one was read. A missing overlay is not an error."""
-    path = spec_path or os.environ.get("ANDROID_IAC_SPEC")
+    path = spec_path or (device_spec(device) if device else os.environ.get("ANDROID_IAC_SPEC"))
     if not path:
-        raise SpecError("no spec: pass --spec or run the packaged `android-iac`")
+        raise SpecError("no spec: pass --spec or --device, or run the packaged `android-iac`")
     try:
         data = json.loads(Path(path).read_text())
-        overlay = Path(local) if local else local_path()
+        overlay = Path(local) if local else local_path(device)
         if local and not overlay.is_file():
             raise SpecError(f"no local overlay at {overlay}")
         extra = json.loads(overlay.read_text()) if overlay.is_file() else None

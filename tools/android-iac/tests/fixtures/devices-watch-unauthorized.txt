@@ -1,0 +1,2 @@
+List of devices attached
+192.168.1.50:41234     unauthorized transport_id:5

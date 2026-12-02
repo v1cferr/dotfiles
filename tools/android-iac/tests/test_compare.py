@@ -128,6 +128,14 @@ class Spec(unittest.TestCase):
         spec = parse(json.loads(Path(os.environ["ANDROID_IAC_SPEC"]).read_text()))
         self.assertEqual(spec.name, "motorola-edge-70-fusion")
 
+    @unittest.skipUnless(os.environ.get("ANDROID_IAC_SPECS"), "the packaged inventory is set at build")
+    def test_every_packaged_spec_is_valid_and_named_after_its_file(self) -> None:
+        files = sorted(Path(os.environ["ANDROID_IAC_SPECS"]).glob("*.json"))
+        self.assertGreaterEqual(len(files), 1)
+        for f in files:
+            spec = parse(json.loads(f.read_text()))
+            self.assertEqual(spec.name, f.stem)
+
 
 if __name__ == "__main__":
     unittest.main()

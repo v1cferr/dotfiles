@@ -49,7 +49,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(json.loads(out)["exit"], 1)
 
     def test_no_device_unauthorized_and_two_devices(self) -> None:
-        for name, words in (("devices-none.txt", "no phone attached"),
+        for name, words in (("devices-none.txt", "no device attached"),
                             ("devices-unauthorized.txt", "not authorized"),
                             ("devices-two.txt", "--transport-id")):
             code, out, err = self.run_cli("diff", answers={("devices", "-l"): fixture(name)})

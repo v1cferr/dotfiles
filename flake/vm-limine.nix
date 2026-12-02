@@ -53,7 +53,6 @@ let
     boot.initrd.kernelModules = [ "bochs" ];
     # The driver adds console=ttyS0, and a serial console sends Plymouth to its text mode.
     boot.kernelParams = [ "plymouth.ignore-serial-consoles" ];
-    boot.loader.timeout = 3;
     environment.systemPackages = [
       pkgs.mokutil
       pkgs.jq
@@ -68,6 +67,7 @@ pkgs.testers.runNixOSTest {
 
   nodes.secure = {
     imports = [ common ];
+    boot.loader.timeout = pkgs.lib.mkForce 3; # over the module's 1 s, so the screenshots catch the menu
     virtualisation = {
       useSecureBoot = true;
       efi.OVMF = pkgs.OVMFFull.fd;

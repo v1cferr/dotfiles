@@ -376,5 +376,12 @@
     "version": "9966862",
     "url": "https://edge.forgecdn.net/files/9966/862/ForeverDungeonRoutes-1.5.4.zip",
     "hash": "sha256-o+rK0a1BI+28Lc8ACmmhxLM+XOEYiNMEq95sSVuimxY="
+  },
+  "posty-forever": {
+    "source": "curseforge",
+    "projectId": 1715921,
+    "version": "9847401",
+    "url": "https://edge.forgecdn.net/files/9847/401/Posty_Foreverv1.0.15.zip",
+    "hash": "sha256-hgad4L3EqzCrcR9Q6kyDkEK1h0nMnmXFUQzT6Ot71Uw="
   }
 }

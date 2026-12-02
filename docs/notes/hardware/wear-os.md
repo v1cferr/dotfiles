@@ -78,8 +78,11 @@ a service or timer --notify--> ntfy.sh --> ntfy on the phone --> Galaxy Wearable
 its notifications over Bluetooth. The watch keeps no connection of its own, which is what its
 battery wants.
 
-**To enable it, once, on the phone:** Galaxy Wearable, Watch settings, Notifications, then turn on
-ntfy in the app list. The same screen decides WHEN the phone forwards (for instance only while its
+**To enable it, once, on the phone:** subscribe the ntfy app to the topic (server `ntfy.sh`, the
+name in `/run/secrets/ntfy_topic`, read in a local terminal and never pasted into a chat or a
+note); the clean install of November 2026 lost that subscription silently, and nothing reached
+the phone until it was redone on 01/12/2026. Then Galaxy Wearable, Watch settings, Notifications,
+and turn on ntfy in the app list (it may only be listed once ntfy has shown a notification). The same screen decides WHEN the phone forwards (for instance only while its
 own screen is off); the menu names are One UI's and move between versions, so the first test is
 what confirms the path.
 
@@ -100,8 +103,9 @@ jq -n --arg t "$(tr -d '[:space:]' </run/secrets/ntfy_topic)" '{topic: $t, title
   url: "https://dotfiles.v1cferr.dev/"}]}' | curl -sf -H 'Content-Type: application/json' -d @- https://ntfy.sh >/dev/null
 ```
 
-What the watch does with the button is a bridge behavior, recorded in the host README after each
-test.
+What the watch does with the button is a bridge behavior, recorded here after each test.
+**01/12/2026:** both tests reached ntfy.sh (its history lists them) and the phone, NOT the watch,
+which was on its charger; the Galaxy Wearable settings and an off-charger retry are pending.
 
 **What never goes through it:** ntfy.sh is a public server and the topic name is the only
 password; a message is not end-to-end encrypted. So no secrets, codes, addresses or health data

@@ -1,0 +1,1 @@
+  mDisplayDeviceInfo=DisplayDeviceInfo{"Built-in Screen": uniqueId="local:1234567890123456", 480 x 480, modeId 1, supportedModes [{id=1, width=480, height=480, fps=60.000004, alternativeRefreshRates=[]}, {id=2, width=480, height=480, fps=1.0, alternativeRefreshRates=[]}]}

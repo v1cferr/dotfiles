@@ -1,0 +1,14 @@
+processor	: 0
+BogoMIPS	: 52.00
+CPU implementer	: 0x41
+CPU part	: 0xd4b
+processor	: 1
+CPU part	: 0xd4b
+processor	: 2
+CPU part	: 0xd4b
+processor	: 3
+CPU part	: 0xd4b
+processor	: 4
+CPU part	: 0xd4d
+Hardware	: Synthetic W1000
+Serial		: 0000SERIALSYNTHETIC

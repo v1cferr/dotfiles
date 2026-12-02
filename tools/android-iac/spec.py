@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -13,8 +14,24 @@ import managed as managed_block
 from adb import NAMESPACES, PACKAGE, SETTING_KEY
 
 
+FEATURE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
+
+
 class SpecError(Exception):
     """A declaration that cannot be checked as written."""
+
+
+@dataclass(frozen=True)
+class HardwareSpec:
+    """Expected hardware, from the manufacturer unless a comment says it was observed."""
+
+    abi: Optional[str] = None
+    cpu_cores: Optional[int] = None
+    ram_mib: Optional[tuple[int, int]] = None  # MemTotal's accepted range: the kernel keeps a share
+    display: Optional[tuple[int, int]] = None  # physical width, height
+    features_present: list[str] = field(default_factory=list)
+    features_absent: list[str] = field(default_factory=list)
+    sensors: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -34,6 +51,7 @@ class Spec:
     flagged_permissions: list[str]
     must_be_installed: list[str] = field(default_factory=list)  # from the local overlay only
     managed: managed_block.Managed = field(default_factory=managed_block.Managed)
+    hardware: Optional[HardwareSpec] = None
     digest: str = ""  # sha256 of the declaration, so a plan knows which spec it was made from
 
 
@@ -68,6 +86,55 @@ def _packages(raw: Any, where: str) -> list[str]:
     if len(set(raw)) != len(raw):
         raise SpecError(f"{where}: a package is listed twice")
     return list(raw)
+
+
+def _pos_int(v: Any, where: str) -> int:
+    if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+        raise SpecError(f"{where}: a positive integer")
+    return v
+
+
+def _names(raw: Any, where: str) -> list[str]:
+    if not isinstance(raw, list) or not all(isinstance(n, str) and FEATURE.match(n) for n in raw):
+        raise SpecError(f"{where}: expected a list of dotted lowercase names")
+    if len(set(raw)) != len(raw):
+        raise SpecError(f"{where}: a name is listed twice")
+    return list(raw)
+
+
+def _hardware(raw: Any) -> Optional[HardwareSpec]:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise SpecError("hardware: expected an attribute set")
+    unknown = set(raw) - {"abi", "cpuCores", "ramMiB", "display", "features", "sensors"}
+    if unknown:
+        raise SpecError(f"hardware: unknown keys {', '.join(sorted(unknown))}")
+    ram = raw.get("ramMiB")
+    if ram is not None:
+        if not isinstance(ram, dict) or set(ram) != {"min", "max"}:
+            raise SpecError("hardware.ramMiB: { min, max }")
+        lo, hi = _pos_int(ram["min"], "hardware.ramMiB.min"), _pos_int(ram["max"], "hardware.ramMiB.max")
+        if lo > hi:
+            raise SpecError("hardware.ramMiB: min above max")
+    disp = raw.get("display")
+    if disp is not None and (not isinstance(disp, dict) or set(disp) != {"width", "height"}):
+        raise SpecError("hardware.display: { width, height }")
+    feats = raw.get("features") or {}
+    if not isinstance(feats, dict) or set(feats) - {"present", "absent"}:
+        raise SpecError("hardware.features: { present, absent }")
+    present = _names(feats.get("present") or [], "hardware.features.present")
+    absent = _names(feats.get("absent") or [], "hardware.features.absent")
+    if set(present) & set(absent):
+        raise SpecError("hardware.features: a feature both present and absent")
+    return HardwareSpec(
+        abi=_str_or_none(raw.get("abi"), "hardware.abi"),
+        cpu_cores=None if raw.get("cpuCores") is None else _pos_int(raw["cpuCores"], "hardware.cpuCores"),
+        ram_mib=None if ram is None else (ram["min"], ram["max"]),
+        display=None if disp is None else (_pos_int(disp["width"], "hardware.display.width"),
+                                           _pos_int(disp["height"], "hardware.display.height")),
+        features_present=present, features_absent=absent,
+        sensors=_names(raw.get("sensors") or [], "hardware.sensors"))
 
 
 def parse(data: Any, local: Optional[Any] = None) -> Spec:
@@ -118,6 +185,7 @@ def parse(data: Any, local: Optional[Any] = None) -> Spec:
         must_be_enabled=_packages((data.get("packages") or {}).get("mustBeEnabled") or [],
                                   "packages.mustBeEnabled"),
         flagged_permissions=list(flagged), must_be_installed=installed, managed=managed,
+        hardware=_hardware(data.get("hardware")),
         digest=hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest())
 
 

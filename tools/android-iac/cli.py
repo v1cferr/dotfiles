@@ -13,6 +13,7 @@ from typing import Any, Optional, Sequence
 import apply
 import apps
 import compare
+import hardware
 import plan
 import session
 import state
@@ -63,6 +64,9 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
                      "device with no fixed address (default: pick among the ones mDNS finds)")
     ins = sub.add_parser("inspect", help="a sanitized report of the device")
     ins.add_argument("--json", action="store_true")
+    hw = sub.add_parser("hardware", help="a sanitized hardware and OS report (CPU, memory, display, "
+                        "battery, connectivity, sensor types, security); never raw output")
+    hw.add_argument("--json", action="store_true")
     for name, text in (("diff", "every declared check, against the device"),
                        ("verify", "only what is not in sync, and an exit code for scripts")):
         p = sub.add_parser(name, help=text)
@@ -102,6 +106,8 @@ def main(argv: Optional[Sequence[str]] = None, runner: Optional[Runner] = None) 
     try:
         target = pin(state.select(adb, args.transport_id, serial_set, spec.model))
         observed = state.observe(target, spec, getattr(args, "permissions", False))
+        if args.command == "hardware":
+            return _hardware(target, observed, args.json)
         if args.command == "plan":
             return plan.run(spec, observed, args.json)
         if args.command == "apps":
@@ -135,6 +141,21 @@ def _pinner(runner: Optional[Runner], writable: bool, serial_set: bool, transpor
     return pin
 
 
+def _hardware(adb: Adb, o: state.Observed, as_json: bool) -> int:
+    report = hardware.report(o.hardware or hardware.read(adb, o.props), o.props)
+    if as_json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0
+    for section, values in report.items():
+        print(f"[{section}]")
+        items = values.items() if isinstance(values, dict) else [("types", values)]
+        for k, v in items:
+            shown = "unknown" if v is None or v == [] or v == {} else ", ".join(map(str, v)) if isinstance(v, list) else v
+            print(f"  {k:<20} {shown}")
+    print("\nNo raw command output is kept or printed; a value that could not be read says unknown.")
+    return 0
+
+
 def _ask(prompt: str, secret: bool) -> str:
     if not sys.stdin.isatty():  # a timer: waiting for an answer nobody gives would hang it
         raise AdbError("the phone needs a person (wireless debugging off, or a new pairing): run `android-iac audit` by hand")
@@ -163,6 +184,9 @@ def audit(adb: Adb, spec: Spec, paths: tuple[Optional[str], Optional[str]], has_
         observed = state.observe(target, spec)
         print("\n== inspect ==")
         _print_inspect(state.report(target, observed))
+        if spec.hardware is not None:
+            print("\n== hardware ==")
+            _hardware(target, observed, False)
         print("\n== diff ==")
         code = _compare(spec, observed, has_overlay, False, False)
         if spec.managed:

@@ -1,0 +1,9 @@
+feature:reqGlEsVersion=0x30002
+feature:android.hardware.type.watch
+feature:android.hardware.bluetooth
+feature:android.hardware.bluetooth_le
+feature:android.hardware.wifi
+feature:android.hardware.nfc
+feature:android.hardware.nfc.hce
+feature:android.hardware.location.gps
+feature:android.hardware.sensor.heartrate

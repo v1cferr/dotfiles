@@ -100,6 +100,46 @@ def _packages(spec: Spec, o: Observed) -> list[Finding]:
     return out
 
 
+def _hardware(spec: Spec, o: Observed) -> list[Finding]:
+    """Expected hardware against what the device reports; a read that failed is unknown."""
+    hs, h = spec.hardware, o.hardware
+    if hs is None or h is None:
+        return []
+    out = []
+    if hs.abi is not None:
+        out.append(_eq("hardware abi", o.props.get("ro.product.cpu.abi"), hs.abi))
+    if hs.cpu_cores is not None:
+        out.append(_eq("hardware cpu cores", None if h.cpu_possible is None else str(h.cpu_possible),
+                       str(hs.cpu_cores), "from /sys/devices/system/cpu/possible"))
+    if hs.ram_mib is not None:
+        lo, hi = hs.ram_mib
+        want = f"{lo}-{hi} MiB"
+        if h.mem_total_kib is None:
+            out.append(Finding(Status.UNKNOWN, "hardware ram", None, want, "/proc/meminfo did not answer"))
+        else:
+            mib = h.mem_total_kib // 1024
+            out.append(Finding(Status.IN_SYNC if lo <= mib <= hi else Status.DRIFT, "hardware ram",
+                               f"{mib} MiB", want, "MemTotal: the kernel and firmware keep a share of the nominal RAM"))
+    if hs.display is not None:
+        w, ht = h.display.get("physicalWidth"), h.display.get("physicalHeight")
+        out.append(_eq("hardware display", None if w is None else f"{w}x{ht}", f"{hs.display[0]}x{hs.display[1]}",
+                       "`wm size`, physical"))
+    for feat, want_present in [*((f, True) for f in hs.features_present), *((f, False) for f in hs.features_absent)]:
+        want = "present" if want_present else "absent"
+        if h.features is None:
+            out.append(Finding(Status.UNKNOWN, f"feature {feat}", None, want, "`pm list features` did not answer"))
+        else:
+            got = "present" if feat in h.features else "absent"
+            out.append(Finding(Status.IN_SYNC if got == want else Status.DRIFT, f"feature {feat}", got, want))
+    for sensor in hs.sensors:
+        if h.sensors is None:
+            out.append(Finding(Status.UNKNOWN, f"sensor {sensor}", None, "listed", "`dumpsys sensorservice` did not answer"))
+        else:
+            got = "listed" if sensor in h.sensors else "not listed"
+            out.append(Finding(Status.IN_SYNC if got == "listed" else Status.DRIFT, f"sensor {sensor}", got, "listed"))
+    return out
+
+
 def findings(spec: Spec, o: Observed, today: Optional[dt.date] = None) -> list[Finding]:
     out = [_eq(f"prop {k}", o.props.get(k), v) for k, v in sorted(spec.props.items())]
     if spec.selinux is not None:
@@ -117,6 +157,7 @@ def findings(spec: Spec, o: Observed, today: Optional[dt.date] = None) -> list[F
     out += _patch(spec, o, today or dt.date.today())
     out += _settings(spec, o)
     out += _packages(spec, o)
+    out += _hardware(spec, o)
     status = {"in-sync": Status.IN_SYNC, "change": Status.DRIFT, "blocked": Status.UNKNOWN}
     for c in plan.checks(spec, o):
         before = c.op.before  # what a fix would start from; in sync, the phone already reads `after`

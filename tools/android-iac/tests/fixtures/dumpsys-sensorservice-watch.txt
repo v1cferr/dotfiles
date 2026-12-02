@@ -1,0 +1,15 @@
+Sensor Device:
+Total 6 h/w sensors, 6 running 0 disabled clients:
+Sensor List:
+0x00000001) Synthetic Accelerometer | SynthVendor | ver: 1 | type: android.sensor.accelerometer(1) | perm: n/a | flags: 0x00000000
+0x00000002) Synthetic Gyroscope | SynthVendor | ver: 1 | type: android.sensor.gyroscope(4) | perm: n/a | flags: 0x00000000
+0x00000003) Synthetic Barometer | SynthVendor | ver: 1 | type: android.sensor.pressure(6) | perm: n/a | flags: 0x00000000
+0x00000004) Synthetic Magnetometer | SynthVendor | ver: 1 | type: android.sensor.magnetic_field(2) | perm: n/a | flags: 0x00000000
+0x00000005) Synthetic Light | SynthVendor | ver: 1 | type: android.sensor.light(5) | perm: n/a | flags: 0x00000002
+0x00000006) Synthetic Heart Rate | SynthVendor | ver: 1 | type: android.sensor.heart_rate(21) | perm: android.permission.BODY_SENSORS | flags: 0x00000002
+Recent Sensor events:
+android.sensor.heart_rate: last 3 events
+	 1 (ts=100.0, wall=10:00:00.000) 71.00, 3.00,
+	 2 (ts=101.0, wall=10:00:01.000) 7342.00, 3.00,
+android.sensor.accelerometer: last 1 events
+	 1 (ts=100.0, wall=10:00:00.000) 0.12, 9.81, 0.33,

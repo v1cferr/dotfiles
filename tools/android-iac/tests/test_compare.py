@@ -135,6 +135,8 @@ class Spec(unittest.TestCase):
         for f in files:
             spec = parse(json.loads(f.read_text()))
             self.assertEqual(spec.name, f.stem)
+            if spec.hardware is not None:
+                self.assertFalse(spec.managed, f"{spec.name}: a device with hardware checks is read-only here")
 
 
 if __name__ == "__main__":

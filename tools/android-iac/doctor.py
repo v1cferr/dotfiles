@@ -19,6 +19,13 @@ TRAPS = (
     "every paired computer keeps a full shell on the phone: revoke the authorizations of one no longer mine",
     "a Wear OS watch drops WiFi while its phone is in Bluetooth range: wake it, or set WiFi on in its settings",
 )
+# The hardware reads, probed only for a device that declares `hardware`.
+HARDWARE_PROBES = (
+    ("features", ("shell", "pm", "list", "features")),
+    ("memory", ("shell", "cat", "/proc/meminfo")),
+    ("battery", ("shell", "dumpsys", "battery")),
+    ("sensors", ("shell", "dumpsys", "sensorservice")),
+)
 
 # One harmless read per capability the other commands rely on.
 PROBES = (
@@ -91,7 +98,8 @@ def doctor(adb: Adb, spec_path: Optional[str], local: Optional[str], transport_i
                     healthy &= match
                     _line(match, key, f"device {got!r}, spec {want!r}" if got is not None else "did not answer: identity unproven")
         _line(None, "android", f"{props.get('ro.build.version.release', '?')} (API {props.get('ro.build.version.sdk', '?')})")
-        for name, probe in PROBES:
+        probes = PROBES + (HARDWARE_PROBES if spec is not None and spec.hardware is not None else ())
+        for name, probe in probes:
             _line(target.try_call(*probe) is not None, f"read {name}")
 
     print("\nKnown traps:")

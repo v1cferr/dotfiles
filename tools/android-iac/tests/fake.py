@@ -23,12 +23,17 @@ SPEC: dict[str, Any] = {
     "permissions": {"flagged": ["android.permission.RECORD_AUDIO", "android.permission.READ_SMS"]},
 }
 
-# A Wear OS watch: no address, nothing managed (so nothing is ever writable).
+# A Wear OS watch: no address, a hardware block, nothing managed (so nothing is ever writable).
 WATCH: dict[str, Any] = {
     "name": "test-watch", "manufacturer": "samsung", "model": "SM-L330",
     "security": {"props": {"ro.boot.verifiedbootstate": "green", "ro.boot.flash.locked": "1"},
                  "selinux": "Enforcing", "nfc": "on", "lockScreenRequired": True, "maxPatchAgeDays": 120},
     "settings": {"global": {"auto_time": "1"}},
+    "hardware": {"abi": "arm64-v8a", "cpuCores": 5, "ramMiB": {"min": 1536, "max": 2048},
+                 "display": {"width": 480, "height": 480},
+                 "features": {"present": ["android.hardware.type.watch", "android.hardware.nfc"],
+                              "absent": ["android.hardware.telephony"]},
+                 "sensors": ["android.sensor.heart_rate", "android.sensor.pressure"]},
     "packages": {"mustBeEnabled": ["com.android.nfc"]},
 }
 
@@ -66,13 +71,29 @@ def healthy() -> dict[tuple[str, ...], Answer]:
 
 
 def watch() -> dict[tuple[str, ...], Answer]:
-    """A healthy watch, with the phone attached too: the phone's answers where they are shared."""
+    """A healthy watch: the phone's answers where they are shared, the hardware reads on top."""
+    freq = "/sys/devices/system/cpu/cpu{}/cpufreq/cpuinfo_max_freq"
+    cpufreq: dict[tuple[str, ...], Answer] = {("shell", "cat", freq.format(n)): "1500000\n" for n in range(5)}
     return {
         **healthy(),
         ("devices", "-l"): fixture("devices-phone-and-watch.txt"),
         ("shell", "getprop"): fixture("getprop-watch.txt"),
         ("shell", "pm", "list", "packages", "-e"): "package:com.android.nfc\n",
         ("shell", "pm", "list", "packages"): "package:com.android.nfc\n",
+        ("shell", "cat", "/proc/cpuinfo"): fixture("cpuinfo-watch.txt"),
+        ("shell", "cat", "/proc/meminfo"): fixture("meminfo-watch.txt"),
+        ("shell", "cat", "/sys/devices/system/cpu/possible"): "0-4\n",
+        **cpufreq,
+        ("shell", "uname", "-a"): "Linux secret-host 6.6.0-synthetic #1 SMP PREEMPT armv8l Toybox\n",
+        ("shell", "df", "-k", "/data"): fixture("df-watch.txt"),
+        ("shell", "wm", "size"): "Physical size: 480x480\n",
+        ("shell", "wm", "density"): "Physical density: 340\n",
+        ("shell", "dumpsys", "battery"): fixture("dumpsys-battery-watch.txt"),
+        ("shell", "dumpsys", "sensorservice"): fixture("dumpsys-sensorservice-watch.txt"),
+        ("shell", "dumpsys", "display"): fixture("dumpsys-display-watch.txt"),
+        ("shell", "pm", "list", "features"): fixture("features-watch.txt"),
+        ("shell", "settings", "get", "global", "development_settings_enabled"): "1\n",
+        ("shell", "settings", "get", "global", "adb_wifi_enabled"): "1\n",
     }
 
 

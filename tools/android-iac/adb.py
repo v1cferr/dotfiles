@@ -17,6 +17,17 @@ WRITE_VALUE = re.compile(r"^[A-Za-z0-9_.:/$-]{1,256}$")  # numbers and package/c
 ENDPOINT = re.compile(r"^\d{1,3}(\.\d{1,3}){3}:\d{1,5}$")
 TIMEOUT_S = 20
 
+# Hardware reads: fixed files and fixed argv only, never a path or a glob the caller chooses.
+HARDWARE_READS = frozenset({
+    ("shell", "cat", "/proc/cpuinfo"), ("shell", "cat", "/proc/meminfo"),
+    ("shell", "cat", "/sys/devices/system/cpu/possible"),
+    ("shell", "cat", "/sys/class/power_supply/battery/charge_full_design"),
+    ("shell", "uname", "-a"), ("shell", "df", "-k", "/data"), ("shell", "wm", "size"),
+    ("shell", "wm", "density"), ("shell", "dumpsys", "battery"), ("shell", "dumpsys", "sensorservice"),
+    ("shell", "dumpsys", "display"), ("shell", "pm", "list", "features"),
+})
+CPUFREQ = re.compile(r"^/sys/devices/system/cpu/cpu\d{1,2}/cpufreq/cpuinfo_max_freq$")
+
 
 class AdbError(Exception):
     """A failure the user can act on; the message says how."""
@@ -63,6 +74,10 @@ def allowed(args: Sequence[str]) -> bool:
     if a in (["version"], ["devices", "-l"], ["shell", "getprop"], ["shell", "getenforce"],
              ["shell", "dumpsys", "nfc"], ["shell", "cmd", "lock_settings", "get-disabled"]):
         return True
+    if tuple(a) in HARDWARE_READS:
+        return True
+    if a[:2] == ["shell", "cat"] and len(a) == 3:
+        return bool(CPUFREQ.match(a[2]))
     if a[:4] == ["shell", "pm", "list", "packages"]:
         rest = a[4:]
         return len(rest) <= 1 and all(f in PM_FILTERS for f in rest)

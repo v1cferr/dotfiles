@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+import hardware as hw
 import parse
 import sanitize
 from adb import Adb, AdbError, MultipleDevices, NoDevice, Unauthorized
@@ -26,6 +27,7 @@ class Observed:
     third_party: Optional[set[str]] = None
     permissions: Optional[dict[str, set[str]]] = None
     managed_permissions: dict[str, set[str]] = field(default_factory=dict)  # only the packages read
+    hardware: Optional[hw.Hardware] = None  # read only when the spec declares `hardware`
 
 
 def adb_model(model: str) -> str:
@@ -96,6 +98,8 @@ def observe(adb: Adb, spec: Spec, with_permissions: bool = False) -> Observed:
             out = adb.try_call("shell", "dumpsys", "package", pkg)
             if out is not None:
                 o.managed_permissions[pkg] = parse.granted_runtime(out)
+    if spec.hardware is not None:
+        o.hardware = hw.read(adb, o.props)
     if with_permissions and o.third_party is not None:
         o.permissions = {}
         for pkg in sorted(o.third_party):

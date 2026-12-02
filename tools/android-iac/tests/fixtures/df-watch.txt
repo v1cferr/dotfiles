@@ -1,0 +1,2 @@
+Filesystem      1K-blocks    Used Available Use% Mounted on
+/dev/block/dm-9  24117248 6291456  17825792  27% /data

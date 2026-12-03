@@ -43,7 +43,7 @@ default nobody here asked for.
 
 `corefonts` (Arial, Times New Roman, Courier New, Verdana, so Office 2003 and earlier) and
 `vista-fonts` (Calibri, Cambria, Consolas, and the modern `.docx` uses Calibri by default) exist so
-OnlyOffice (`modules/home/apps/office.nix`) opens `.docx`/`.xlsx` with the right layout. Without them
+the office apps (`modules/home/apps/office.nix`) open `.docx`/`.xlsx` with the right layout. Without them
 fontconfig substitutes and the pagination shifts.
 
 ## The defaultFonts ordering

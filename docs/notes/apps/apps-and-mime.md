@@ -15,8 +15,8 @@ qView 843, swayimg 213 but keyboard only). It reads AVIF/HEIF/JXL/SVG/PSD/EXR/RA
 
 Documents went Okular, then Papers (GNOME's GTK4/libadwaita reader), then on 18/11/2026
 [PdfCraft](craft-apps.md), a native Rust reader AND editor. It is the ONE reader, for PDF only: CBZ
-left with Papers and has no default. No EPUB default is declared either, so OnlyOffice takes it
-(see the trap below). Readest (Tauri + Next.js) was tried as a second reader for EPUB and dropped:
+left with Papers and has no default. No EPUB default is declared either, and since OnlyOffice
+left (03/12/2026) no installed app claims EPUB at all. Readest (Tauri + Next.js) was tried as a second reader for EPUB and dropped:
 one reader on the machine, not two. JoPDF was considered and rejected: it is proprietary, from an
 unidentified vendor, ships only as a `.deb` and is not in nixpkgs.
 
@@ -41,24 +41,15 @@ Two more that are easy to miss: `image/vnd.microsoft.icon` (.ico) is not declare
 viewer's `.desktop`, and the AUDIO types all have to be listed explicitly, because
 otherwise whatever `.desktop` claims them wins, so the choice is not declared.
 
-## Office: why OnlyOffice and not LibreOffice
+## Office: the Craft apps
 
-OnlyOffice uses OOXML as its NATIVE format, so `.docx`/`.xlsx`/`.pptx` open with no shifted table
-and no repagination, and the UI is a ribbon, just like Office 365.
+Since 03/12/2026 WordCraft, GridCraft and DeckCraft own `.docx`, `.xlsx` and `.pptx`, each with
+only the types its own `.desktop` declares; the why, the alpha caveat and the gaps are in
+[craft-apps](craft-apps.md#the-office-three). OnlyOffice came before them, picked over
+LibreOffice because OOXML is its native format; LibreOffice is native in ODF and CONVERTS OOXML.
 
-LibreOffice is the NixOS community's default and has more features (Draw, Base, macros), but it is
-native in ODF and CONVERTS OOXML, losing fidelity on a complex document. Switching is 1 line plus
-the defaults.
-
-**The fonts come from `modules/nixos/desktop/fonts.nix`** (corefonts plus vista-fonts). The package is a
-`buildFHSEnv` and `/etc/fonts` comes from the HOST (`build-fhsenv-bubblewrap`), so the system's
-fontconfig already sees them. There is NO need for the "copy the .ttf into
-`~/.local/share/fonts`" that the NixOS wiki tells you to do by hand (rule 3). See
-[`fonts.md`](../hardware/fonts.md).
-
-**A trap**: OnlyOffice's `.desktop` claims 61 mimetypes, pdf, epub, `text/plain`, markdown and csv
-included. The explicit defaults in `media.nix` (PdfCraft) and `xdg.nix` (VS Code) still win, but if
-they ever disappear, OnlyOffice starts opening PDFs and `.txt` files.
+**The fonts come from `modules/nixos/desktop/fonts.nix`** (corefonts plus vista-fonts), so a
+`.docx` keeps its Microsoft metrics. See [`fonts.md`](../hardware/fonts.md).
 
 ## OpenAL: the mute-game fix
 

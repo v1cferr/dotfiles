@@ -14,6 +14,8 @@ let
   dicts = map (
     l: hunspellDicts.${lib.replaceStrings [ "-" ] [ "_" ] l}
   ) config.my.spellcheck.languages;
+
+  hunspellDir = "/run/current-system/sw/share/hunspell"; # where systemPackages lands the dicts
 in
 {
   options.my.spellcheck.languages = lib.mkOption {
@@ -28,8 +30,13 @@ in
   config = {
     environment = {
       systemPackages = dicts;
-      # Gecko and enchant (GTK's gspell/libspelling, Qt's Sonnet) look for .dic/.aff here.
-      sessionVariables.DICPATH = "/run/current-system/sw/share/hunspell";
+      sessionVariables = {
+        # Gecko and enchant (GTK's gspell/libspelling, Qt's Sonnet) look for .dic/.aff here.
+        DICPATH = hunspellDir;
+        # The Craft apps ignore DICPATH and search FHS paths plus their own variable.
+        WORDCRAFT_DICTIONARIES = hunspellDir;
+        DECKCRAFT_DICTIONARIES = hunspellDir;
+      };
     };
 
     # Chrome's managed policy (/etc/opt/chrome/policies, every channel): only writes the JSON,

@@ -22,6 +22,7 @@ languages from its own place. So there is ONE list, `my.spellcheck.languages` in
 | Layer                                | Apps                                          | Where                                                          |
 | ------------------------------------ | --------------------------------------------- | -------------------------------------------------------------- |
 | hunspell dictionaries plus `DICPATH` | GTK (gspell, libspelling), Qt (Sonnet), Gecko | `modules/nixos/desktop/spellcheck.nix`                         |
+| `*_DICTIONARIES` to the same dicts   | WordCraft, DeckCraft                          | `modules/nixos/desktop/spellcheck.nix`                         |
 | `spellchecker.dictionary` pref       | Zen, LibreWolf                                | `modules/home/apps/zen.nix`, `modules/home/apps/librewolf.nix` |
 | managed policy `SpellcheckLanguage`  | Google Chrome (every channel)                 | `modules/nixos/desktop/spellcheck.nix`                         |
 | `cSpell.language`                    | VS Code                                       | `modules/home/apps/vscode/settings.json`                       |
@@ -32,6 +33,11 @@ languages from its own place. So there is ONE list, `my.spellcheck.languages` in
 `/run/current-system/sw/share/hunspell`; `DICPATH` points there. Enchant (behind GTK's gspell and
 libspelling) and Gecko both honor `DICPATH`. No `enchant.ordering` is declared: the default one
 already falls through to hunspell/nuspell for every language we use.
+
+**The Craft apps ignore `DICPATH`.** WordCraft and DeckCraft search their own
+`WORDCRAFT_DICTIONARIES`/`DECKCRAFT_DICTIONARIES` and then FHS paths (`/usr/share/hunspell`,
+LibreOffice's extensions), which do not exist on NixOS, so both variables point at the same folder
+(read from the binaries' strings, 03/12/2026). GridCraft names no dictionary variable.
 
 Check: `enchant-lsmod-2 -list-dicts` lists `en_US` and `pt_BR`.
 
@@ -73,4 +79,3 @@ second extension with the dictionary. Extensions come from Settings Sync, not fr
 | Discord    | rewrites `Preferences` from its own settings (measured) | right click in the text box            |
 | Obsidian   | same, and it already has both                           | Settings, Editor, Spellcheck languages |
 | Telegram   | settings live in `tdata`, binary state (rule 6)         | Settings, Advanced, Spell checker      |
-| ONLYOFFICE | its own dictionaries, the language is per document      | the status bar's language              |

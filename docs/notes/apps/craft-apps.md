@@ -2,7 +2,7 @@
 
 Builder [`pkgs/craft/`](../../../pkgs/craft/mk-craft-app.nix), one folder per app under `pkgs/`
 (`pdfcraft`, `wordcraft`, `gridcraft`, `deckcraft`). Modules: `modules/home/apps/media.nix`
-(PdfCraft).
+(PdfCraft), `modules/home/apps/office.nix` (the office three).
 Upstream: <https://github.com/storytold>, the ArtCraft team.
 
 ## Why they are here
@@ -14,6 +14,30 @@ Electron, no account and no telemetry, and each one ships a CLI plus an MCP serv
 OCR, merge/split), where Papers only read. It is the ONE PDF reader and the `application/pdf`
 default. **CBZ was dropped with Papers, on purpose.** PdfCraft's `.desktop` declares only
 `application/pdf`, and nothing on the machine is the `.cbz` default anymore. One reader, not two.
+
+### The office three
+
+WordCraft (`.docx`), GridCraft (`.xlsx`) and DeckCraft (`.pptx`) replaced OnlyOffice on
+03/12/2026, a DIRECT swap with no fallback installed. Like OnlyOffice, OOXML is their own format,
+not a conversion, so the reason OnlyOffice had won over LibreOffice still holds.
+
+**They are alpha**, by upstream's own estimate WordCraft ~60%, DeckCraft ~55%, GridCraft ~50%,
+and GridCraft lists "XLSX fidelity on real-world files" as still to be proven. A file that breaks
+is a report upstream, and if the swap as a whole fails, the way back is reverting the
+`feat(office)` commit (OnlyOffice is still in nixpkgs).
+
+Each app gets ONLY the types its `.desktop` declares, so some formats lost their default:
+
+| Type                   | Default now | Why                                                              |
+| ---------------------- | ----------- | ---------------------------------------------------------------- |
+| `.xls`                 | none        | GridCraft imports it (values and formulas) but does not claim it |
+| `.odp`                 | none        | DeckCraft does not read ODF presentations                        |
+| `.xlsb`, `.ods`        | GridCraft   | claimed, but imported as values only                             |
+| `.csv`, markdown, html | `xdg.nix`   | claimed by the Craft apps, kept with VS Code and the browser     |
+| EPUB                   | none        | it used to fall to OnlyOffice's 61-mimetype `.desktop`           |
+
+Spellcheck: WordCraft and DeckCraft read the system's hunspell dictionaries through their own
+variables ([spellcheck](../desktop/spellcheck.md#hunspell-dictionaries)).
 
 ## One builder, because one release layout
 
@@ -51,7 +75,7 @@ driver bump ever breaks it.
 
 **The office three render through wgpu on Vulkan** (`backend: Vulkan` on the Arc B580, checked
 03/12/2026), so the loader is on their path. WordCraft's own display setting defaults to `auto`
-and picked X11 (XWayland) here; switching it to Wayland is a setting inside the app.
+and picked X11 (XWayland) here (its log: `display: X11; the setting asks for auto`).
 
 **Help > Check for updates is inert** in every app: it cannot rewrite the store. The bump is the
 updater.

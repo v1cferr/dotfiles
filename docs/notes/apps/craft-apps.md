@@ -1,7 +1,8 @@
 # Craft apps: storytold's native PDF and office apps
 
 Builder [`pkgs/craft/`](../../../pkgs/craft/mk-craft-app.nix), one folder per app under `pkgs/`
-(`pdfcraft`). Modules: `modules/home/apps/media.nix` (PdfCraft).
+(`pdfcraft`, `wordcraft`, `gridcraft`, `deckcraft`). Modules: `modules/home/apps/media.nix`
+(PdfCraft).
 Upstream: <https://github.com/storytold>, the ArtCraft team.
 
 ## Why they are here
@@ -33,9 +34,12 @@ The wrapper puts what the binaries dlopen on `LD_LIBRARY_PATH`. The set every ap
 `strings` on the binary) is dbus, EGL/GL, `libwayland-client`/`-egl`, xkbcommon and the X11 set;
 the rest is per app:
 
-| App      | Extra runtime libs | Why                                     |
-| -------- | ------------------ | --------------------------------------- |
-| PdfCraft | `libxrender`       | named by its binary, the others do not  |
+| App       | Extra runtime libs           | Why                                                      |
+| --------- | ---------------------------- | -------------------------------------------------------- |
+| PdfCraft  | `libxrender`                 | named by its binary, the others do not                   |
+| WordCraft | `vulkan-loader`              | wgpu picks Vulkan first, on the Arc B580 it is the path  |
+| GridCraft | `vulkan-loader`              | same as WordCraft                                        |
+| DeckCraft | `vulkan-loader`, `alsa-lib`  | `libasound.so.2` is NEEDED, so it is a build input       |
 
 **PdfCraft's OCR**: `share/pdfcraft/models`, the ONNX models of the built-in OCR. The binary looks
 for them at `../share/pdfcraft/models` from itself, which the wrapper keeps true (`$out/bin`).
@@ -44,6 +48,10 @@ for them at `../share/pdfcraft/models` from itself, which the wrapper keeps true
 **PdfCraft's renderer is wgpu on GL**, not Vulkan: the binary names no `libvulkan`, and on the Arc
 B580 it logs `adapter: ... (IntegratedGpu, Gl)`. `PDFCRAFT_RENDERER=gl` skips wgpu altogether if a
 driver bump ever breaks it.
+
+**The office three render through wgpu on Vulkan** (`backend: Vulkan` on the Arc B580, checked
+03/12/2026), so the loader is on their path. WordCraft's own display setting defaults to `auto`
+and picked X11 (XWayland) here; switching it to Wayland is a setting inside the app.
 
 **Help > Check for updates is inert** in every app: it cannot rewrite the store. The bump is the
 updater.

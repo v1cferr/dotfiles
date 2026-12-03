@@ -132,8 +132,17 @@ let
     spotifast = final.unstable.callPackage ../pkgs/spotifast/package.nix {
       inherit (final) callPackage;
     };
-    # storytold's Craft apps (PDF reader and editor), zapfast's binary layout, so the same unstable build.
+    # storytold's Craft apps (PDF, word, sheet, deck), zapfast's binary layout, so the same unstable build.
     pdfcraft = final.unstable.callPackage ../pkgs/pdfcraft/package.nix { inherit (final) mkCraftApp; };
+    wordcraft = final.unstable.callPackage ../pkgs/wordcraft/package.nix {
+      inherit (final) mkCraftApp;
+    };
+    gridcraft = final.unstable.callPackage ../pkgs/gridcraft/package.nix {
+      inherit (final) mkCraftApp;
+    };
+    deckcraft = final.unstable.callPackage ../pkgs/deckcraft/package.nix {
+      inherit (final) mkCraftApp;
+    };
     razer-dpi = final.callPackage ../pkgs/razer-dpi/package.nix { }; # the Razer mouse's live DPI, over hidraw
     notify = final.callPackage ../pkgs/notify/package.nix { }; # the ntfy push, shared by the shell and sshd's PAM
     wow-addons = final.callPackage ../pkgs/wow-addons/package.nix { }; # WoW Forever add-ons, each on its latest stable release

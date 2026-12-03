@@ -1,32 +1,46 @@
-# OFFICE: ONLYOFFICE, whose NATIVE format is OOXML, so a .docx opens without repaginating.
-# Why not LibreOffice, the fonts, and the 61-mimetype trap: docs/notes/apps/apps-and-mime.md
+# OFFICE: storytold's Craft apps, one per format family, native Rust with OOXML as their own format.
+# Why they replaced OnlyOffice, and the types left without a default: docs/notes/apps/craft-apps.md
 { pkgs, ... }:
 
 let
-  office = "onlyoffice-desktopeditors.desktop";
+  # The apps' .desktop files, used only in the associations below.
+  app = {
+    word = "ai.storyteller.wordcraft.desktop";
+    grid = "ai.storyteller.gridcraft.desktop";
+    deck = "ai.storyteller.deckcraft.desktop";
+  };
 in
 {
-  home.packages = [ pkgs.onlyoffice-desktopeditors ];
+  home.packages = with pkgs; [
+    wordcraft # documents (.docx), the vendored release binary, pkgs/wordcraft
+    gridcraft # spreadsheets (.xlsx), pkgs/gridcraft
+    deckcraft # presentations (.pptx), pkgs/deckcraft
+  ];
 
-  # It merges with media.nix and xdg.nix into a single mimeapps.list.
+  # It merges with media.nix and xdg.nix into a single mimeapps.list. ONLY the types each app's
+  # .desktop declares: csv/markdown/html stay with xdg.nix, .xls and .odp have no default.
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      # ── OOXML (Office 2007+) ──
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = office; # .docx
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = office; # .xlsx
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = office; # .pptx
-      "application/vnd.openxmlformats-officedocument.presentationml.slideshow" = office; # .ppsx
-      # ── The legacy binaries (Office 2003 and earlier) ──
-      "application/msword" = office; # .doc
-      "application/vnd.ms-excel" = office; # .xls
-      "application/vnd.ms-powerpoint" = office; # .ppt
-      # ── OpenDocument ──
-      "application/vnd.oasis.opendocument.text" = office; # .odt
-      "application/vnd.oasis.opendocument.spreadsheet" = office; # .ods
-      "application/vnd.oasis.opendocument.presentation" = office; # .odp
-      # ── Rich text ──
-      "application/rtf" = office; # .rtf
+      # ── WordCraft ──
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = app.word; # .docx
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.template" = app.word; # .dotx
+      "application/vnd.ms-word.document.macroEnabled.12" = app.word; # .docm
+      "application/vnd.ms-word.template.macroEnabled.12" = app.word; # .dotm
+      "application/msword" = app.word; # .doc (import)
+      "application/msword-template" = app.word; # .dot
+      "application/vnd.oasis.opendocument.text" = app.word; # .odt
+      "application/rtf" = app.word; # .rtf
+      # ── GridCraft ──
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = app.grid; # .xlsx
+      "application/vnd.ms-excel.sheet.macroEnabled.12" = app.grid; # .xlsm
+      "application/vnd.ms-excel.sheet.binary.macroEnabled.12" = app.grid; # .xlsb (values only)
+      "application/vnd.oasis.opendocument.spreadsheet" = app.grid; # .ods (values only)
+      # ── DeckCraft ──
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = app.deck; # .pptx
+      "application/vnd.openxmlformats-officedocument.presentationml.template" = app.deck; # .potx
+      "application/vnd.openxmlformats-officedocument.presentationml.slideshow" = app.deck; # .ppsx
+      "application/vnd.ms-powerpoint" = app.deck; # .ppt (import)
     };
   };
 }

@@ -34,7 +34,7 @@
       noto-fonts # proportional Sans/Serif plus Symbols/Symbols2: the broadest general coverage
       noto-fonts-color-emoji # COLOR emoji (CBDT); monochrome-emoji is the opposite of what we want
       noto-fonts-cjk-sans # Japanese/Chinese/Korean (a stream name, Twitch chat)
-      # Microsoft's metrics, so OnlyOffice opens .docx/.xlsx without the pagination shifting.
+      # Microsoft's metrics, so a .docx/.xlsx opens without the pagination shifting.
       corefonts # Arial, Times New Roman, Courier New, Verdana… (Office 2003 and earlier)
       vista-fonts # Calibri, Cambria, Consolas… (the modern .docx uses Calibri by default)
       # The SHELL's type, never the system's UI default: Geist, and icons with a weight axis

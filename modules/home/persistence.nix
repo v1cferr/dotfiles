@@ -200,7 +200,9 @@ in
         ".local/state/opencode"
         ".config/opencode" # mixed: the config is a store link, the rest is its state
         ".local/share/TelegramDesktop"
-        ".local/share/onlyoffice"
+        ".config/wordcraft"
+        ".config/gridcraft"
+        ".config/deckcraft"
         ".local/share/org.localsend.localsend_app"
         ".config/freerdp" # the t480 certificate
         ".local/share/direnv" # the allowed .envrc list

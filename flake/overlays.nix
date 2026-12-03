@@ -132,8 +132,8 @@ let
     spotifast = final.unstable.callPackage ../pkgs/spotifast/package.nix {
       inherit (final) callPackage;
     };
-    # PDF reader and editor, the same binary layout as zapfast, so the same unstable build.
-    pdfcraft = final.unstable.callPackage ../pkgs/pdfcraft/package.nix { inherit (final) callPackage; };
+    # storytold's Craft apps (PDF reader and editor), zapfast's binary layout, so the same unstable build.
+    pdfcraft = final.unstable.callPackage ../pkgs/pdfcraft/package.nix { inherit (final) mkCraftApp; };
     razer-dpi = final.callPackage ../pkgs/razer-dpi/package.nix { }; # the Razer mouse's live DPI, over hidraw
     notify = final.callPackage ../pkgs/notify/package.nix { }; # the ntfy push, shared by the shell and sshd's PAM
     wow-addons = final.callPackage ../pkgs/wow-addons/package.nix { }; # WoW Forever add-ons, each on its latest stable release
@@ -176,6 +176,10 @@ let
       # The skeleton every pkgs/<name>/bump.nix is built from, OUTSIDE localPkgs: it is a function.
       mkVendoredBump = import ../tools/vendored-bump/mk-vendored-bump.nix {
         inherit (final) writeShellApplication curl jq;
+      };
+      # The builder every pkgs/<craft app>/package.nix calls, against unstable (zapfast's glibc reason).
+      mkCraftApp = final.unstable.callPackage ../pkgs/craft/mk-craft-app.nix {
+        inherit (final) callPackage;
       };
       # Every package carrying a passthru.updateScript, DERIVED: a new one never touches `update`.
       vendored-bump = final.callPackage ../tools/vendored-bump/package.nix {

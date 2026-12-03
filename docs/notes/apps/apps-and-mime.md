@@ -14,7 +14,7 @@ qView 843, swayimg 213 but keyboard only). It reads AVIF/HEIF/JXL/SVG/PSD/EXR/RA
 `kimageformats` plus `qtimageformats` STAY: Dolphin needs them for the thumbnails.
 
 Documents went Okular, then Papers (GNOME's GTK4/libadwaita reader), then on 18/11/2026
-[PdfCraft](pdfcraft.md), a native Rust reader AND editor. It is the ONE reader, for PDF only: CBZ
+[PdfCraft](craft-apps.md), a native Rust reader AND editor. It is the ONE reader, for PDF only: CBZ
 left with Papers and has no default. No EPUB default is declared either, so OnlyOffice takes it
 (see the trap below). Readest (Tauri + Next.js) was tried as a second reader for EPUB and dropped:
 one reader on the machine, not two. JoPDF was considered and rejected: it is proprietary, from an

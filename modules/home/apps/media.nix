@@ -75,7 +75,7 @@ in
       "image/vnd.microsoft.icon" = app.oculante; # .ico
       "image/vnd.adobe.photoshop" = app.oculante; # .psd
       # Documents.
-      "application/pdf" = app.pdfcraft; # .cbz has NO default since Papers left (docs/notes/apps/pdfcraft.md)
+      "application/pdf" = app.pdfcraft; # .cbz has NO default since Papers left (docs/notes/apps/craft-apps.md)
       # Video.
       "video/mp4" = app.mpv; # .mp4/.m4v
       "video/x-matroska" = app.mpv; # .mkv

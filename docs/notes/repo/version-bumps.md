@@ -10,7 +10,7 @@ Modules: [`tools/vendored-bump/package.nix`](../../../tools/vendored-bump/packag
 [`pkgs/stack-wallet/bump.nix`](../../../pkgs/stack-wallet/bump.nix),
 [`pkgs/zapfast/bump.nix`](../../../pkgs/zapfast/bump.nix),
 [`pkgs/spotifast/bump.nix`](../../../pkgs/spotifast/bump.nix),
-[`pkgs/pdfcraft/bump.nix`](../../../pkgs/pdfcraft/bump.nix),
+[`pkgs/craft/mk-craft-bump.nix`](../../../pkgs/craft/mk-craft-bump.nix),
 [`pkgs/hydralauncher/bump.nix`](../../../pkgs/hydralauncher/bump.nix),
 [`pkgs/wow-addons/bump.nix`](../../../pkgs/wow-addons/bump.nix)
 
@@ -68,6 +68,11 @@ pkgs/<name>/
   source.json   { "version", "url", "hash" }, the ONLY file a bump writes
   bump.nix      mkVendoredBump { pname; latest; resolve; }
 ```
+
+**The one exception is the storytold Craft apps** (PdfCraft and its siblings): they share one
+release layout, so [`pkgs/craft/`](../../../pkgs/craft/mk-craft-app.nix) builds them and owns their
+bump, and each app's folder holds only `package.nix` plus `source.json`
+([craft-apps](../apps/craft-apps.md)).
 
 [`mkVendoredBump`](../../../tools/vendored-bump/mk-vendored-bump.nix) owns everything the four scripts used to
 repeat: reading the current version, rejecting an implausible answer, the no-op when current, the

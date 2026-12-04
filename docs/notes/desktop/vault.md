@@ -60,6 +60,7 @@ different ids for the same app:
 | App                                 | Classes                                   |
 | ----------------------------------- | ----------------------------------------- |
 | Discord                             | `discord`, `vesktop`                      |
+| WhatsApp (zapfast)                  | `zapfast`                                 |
 | Telegram                            | `TelegramDesktop`, `org.telegram.desktop` |
 | ChatGPT (the `chatgpt-web` web app) | `chatgpt`                                 |
 | Obsidian                            | `obsidian`, `md.Obsidian`                 |
@@ -120,8 +121,8 @@ PC, and the screen lock already decides that. The grace clock and the MPRIS brid
 
 Turn these on inside the app, in addition to the vault. They are app settings, not Nix:
 
-- **WhatsApp (zapfast)**: its own lock is enough, so it is NOT a vault app (removed 04/11/2026).
-  Two password prompts in a row for one app were noise.
+- **WhatsApp (zapfast)**: back in the vault since 03/12/2026 (it was out from 04/11). With its
+  own lock on too, it asks twice in a row; turn the in-app lock off if that is noise.
 - **Telegram Desktop**: Settings > Privacy and Security > Local passcode, with auto-lock after
   5 minutes away. It locks the chats themselves, not just the window.
 - **Bitwarden**: Settings > Vault timeout. The rbw side already locks after an hour

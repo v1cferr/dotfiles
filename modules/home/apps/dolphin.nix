@@ -96,13 +96,6 @@ let
       path = "/mnt/backup"; # the home repo on the Drive; read-only, one dir per snapshot
       icon = "folder-tar";
     }
-    # This one IS permanent since 11/08/2026, so an empty folder here is a real SYMPTOM.
-    {
-      title = "Arch antigo";
-      path = osConfig.my.archAntigo.local; # SSOT: modules/nixos/services/arch-legacy.nix (rule 11)
-      icon = "folder-locked";
-      enable = osConfig.my.services.arch-antigo-mount;
-    }
   ];
 
   # Every bookmark the activation writes carries this <ID> prefix, which is how it knows its own.

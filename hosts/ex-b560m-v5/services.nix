@@ -21,7 +21,6 @@
     dropbox = true; # ~/Dropbox syncing
     drive-mount = false; # ~/Drive = the Drive's root mounted (rclone mount), showing up in Dolphin (off 30/11/2026, unused)
     phone-sync = false; # ~/Pictures/M51 = the phone's DCIM via Syncthing (receive-only), shown in Dolphin (off 30/11/2026, unused)
-    arch-antigo-mount = false; # /mnt/arch-antigo = the old Arch archive mounted ALWAYS (restic) (off 30/11/2026, the repo stays in ~/Archive for a manual mount)
     discord-rpc = true; # Claude Code's Rich Presence on Discord
     basic-memory = true; # the MCP memory server over ~/context (Claude Code, codex and agy share it)
     cs2-backup = false; # an hourly mirror of the CS2 saves out of the Bottles prefix (NOT a backup) (off 30/11/2026, unused)

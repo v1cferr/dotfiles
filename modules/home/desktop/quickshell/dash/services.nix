@@ -106,10 +106,6 @@ let
       label = "drive";
       user = [ "drive-mount.service" ];
     };
-    arch-antigo-mount = {
-      label = "arch-antigo";
-      user = [ "arch-antigo-mount.service" ];
-    };
     duo = {
       label = "duo";
       compose = "duo";

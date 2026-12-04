@@ -6,7 +6,6 @@
     ./cs2-saves-backup.nix # the timer that mirrors the CS2 saves out of the Bottles prefix
     ./claude-discord-rpc.nix # the daemon plus config of the Discord Rich Presence for Claude Code
     ./drive-mount.nix # ~/Drive = the Google Drive's root mounted (rclone mount), to browse in Dolphin
-    ./arch-legacy-mount.nix # /mnt/arch-antigo = the old Arch archive mounted always (a restic mount)
     ./disk-hygiene.nix # the free space alarm (it notifies with the biggest consumers) plus an expiring trash
     ./net-speedtest.nix # Ookla speed test: `net-speedtest` for the bar's button plus a 6 h timer, one history
     ./downloads-tidy.nix # ~/Downloads as an inbox: loose files sorted into type folders every 30 min

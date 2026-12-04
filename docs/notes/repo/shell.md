@@ -118,8 +118,9 @@ the file manager gets in. It requires the restic passwords to be readable withou
 
 It is an alias and not a script because it is a one-line command (rule 7).
 
-Only the HOME one is left. The twin `arch-browse` DIED on 11/08/2026: that mount became permanent
-and has a declared owner, so `/mnt/arch-antigo` is already mounted and there is no command to run.
+Only the HOME one is left. The twin `arch-browse` died on 11/08/2026 for a permanent mount, and
+that mount went on 04/12/2026 with the NVMe copy of the archive; the copy tagged `archive` inside
+the HOME repo is reachable from this alias.
 This one stays on demand on purpose, because the HOME repo is precisely the one the daily prune
 needs to lock by itself.
 

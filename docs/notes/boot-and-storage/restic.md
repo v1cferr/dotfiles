@@ -108,7 +108,7 @@ deliberate call, so the snapshot window from 05/08 to 16/09 exists nowhere.
 The two repos that survived on the Seagate went different ways when it was reformatted to hold
 this backup: the frozen home repo (13 snapshots up to 05/08/2026, superseded) went with the format,
 and the Arch archive moved to the NVMe first, verified with `check --read-data`
-([arch-legacy](arch-legacy.md)). The Seagate itself, its health and why it is good enough for now,
+(that NVMe copy was deleted on 04/12/2026; the one tagged `archive` here is what remains). The Seagate itself, its health and why it is good enough for now,
 is in [disk health](../hardware/smart.md).
 
 ## Lessons that outlived the service
@@ -129,7 +129,7 @@ was four days old. `--one-file-system` does NOT save you, since it prevents DESC
 mount but restic still lstats the mount point.
 
 **A new mount point in `/home/v1cferr` enters the exclude list in the same commit that creates
-it.** That rule is why `/mnt/backup` and `/mnt/arch-antigo` live outside the home.
+it.** That rule is why `/mnt/backup` lives outside the home.
 
 What actually had teeth was the `unlock`, also an ExecStart and also not running: a stuck lock
 from an interrupted run BLOCKS everything, and that does not depend on elapsed time.
@@ -234,15 +234,8 @@ How it was turned on (04/10/2026), and the same steps for the disk that replaces
    `rebuild`.
 3. On a replacement, carry the history over before the first run:
    `restic -r /mnt/backup/restic copy --from-repo <old repo>`, which also brings the `archive`
-   snapshot. On a first install, tag the Arch archive after copying it in:
-
-   ```sh
-   sudo restic -r /mnt/backup/restic --password-file /run/secrets/restic_password copy \
-     --from-repo ~v1cferr/Archive/restic-arch-kingston \
-     --from-password-file /run/secrets/restic_password_arch_kingston
-   sudo restic -r /mnt/backup/restic --password-file /run/secrets/restic_password tag \
-     --add archive --host nixos-sandisk
-   ```
+   snapshot. That snapshot is the old Arch archive, and since 04/12/2026 it is the only copy on
+   any disk here, so a replacement that skips this step loses it.
 
 4. `sudo systemctl start restic-backups-local`, then `journalctl -fu restic-backups-local`.
 5. `sudo restore-state --verify`, drill D4.

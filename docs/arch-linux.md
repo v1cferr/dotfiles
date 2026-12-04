@@ -20,29 +20,18 @@ deleted:
 The folder on the Drive was renamed from `KINGSTON` to **`ARCH-KINGSTON`** on 05/08/2026
 (the old name did not say it was the Arch one).
 
-**There is no command to run**: since 11/08/2026 the archive stays mounted at
-`/mnt/arch-antigo` from login on, so it is just a matter of opening the **Arch antigo**
-bookmark in Dolphin. What mounts it is the user unit `arch-antigo-mount`
-([`modules/home/services/arch-legacy-mount.nix`](../modules/home/services/arch-legacy-mount.nix)); the
-mountpoint and the SSOT of the path belong to the system side
-([`modules/nixos/services/arch-legacy.nix`](../modules/nixos/services/arch-legacy.nix)). The
-`arch-browse` alias died along with it, and an empty folder here became a symptom rather
-than a normal state:
+**Where it lives now.** The NVMe copy (`~/Archive/restic-arch-kingston`, 23.67 GiB) and its
+permanent `/mnt/arch-antigo` mount were deleted on 04/12/2026, unused. What remains is the copy
+inside the backup repo on the Seagate, put there with `restic copy` and tagged `archive`, which
+`--keep-tag archive` (`modules/nixos/services/restic.nix`) never prunes. To browse it, mount the
+backup repo with `backup-browse` and open `/mnt/backup/tags/archive`.
 
-```bash
-systemctl --user status arch-antigo-mount   # empty folder? the diagnosis starts here
-systemctl --user restart arch-antigo-mount  # zombie mount after the network dropped
-```
+Turn **previews** (thumbnails) off in Dolphin before browsing in there: a preview reads the
+CONTENT, and on a restic mount every read decrypts and fetches packs.
 
-Turn **previews** (thumbnails) off in Dolphin before browsing in here: a preview reads
-the CONTENT, and every read makes restic download packs from the Drive. Measured: a 3.9 MiB
-folder cost 3.68 MiB of download in icons alone (see the TODO from 07/08/2026). With the
-permanent mount that got more important, not less, because the folder is always one click
-away.
-
-The mount runs as the USER on purpose: a FUSE mount is private to whoever mounted it, so
-`sudo restic mount` produces a folder the file manager cannot open. The Arch dotfiles are at
-`modules/home/v1cferr/dotfiles` inside the snapshot (`6d7e3ee7`, 44.6 GiB). Both secrets are still
-declared on purpose: they are the KEY to the archive, not leftovers from the module.
+The Arch dotfiles are at `modules/home/v1cferr/dotfiles` inside the snapshot (44.6 GiB). The
+archive's own password left the Nix tree on 04/12/2026 and stays in Bitwarden as "Restic Arch
+Kingston": the copy inside the backup repo opens with `restic_password`, and only the old
+`ARCH-KINGSTON` folder on the Drive, if it is still there, needs the original one.
 
 - Repo on GitHub: <https://github.com/v1cferr/dotfiles>

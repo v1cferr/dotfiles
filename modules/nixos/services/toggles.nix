@@ -21,7 +21,6 @@
     "dropbox"
     "drive-mount"
     "phone-sync"
-    "arch-antigo-mount"
     "discord-rpc"
     "basic-memory"
     "cs2-backup"

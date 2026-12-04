@@ -76,10 +76,6 @@ in
         owner = "v1cferr";
         mode = "0400";
       };
-      restic_password_arch_kingston = {
-        owner = "v1cferr";
-        mode = "0400";
-      };
     }
     # Conditional on the VAULT, not on the index: an owner and a mode only mean
     # something once the secret exists, and secrets.yaml is what decides that.

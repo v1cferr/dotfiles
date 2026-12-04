@@ -122,7 +122,6 @@ let
           "Music"
           "Videos"
           "Projects"
-          "Archive"
         ];
       };
     }

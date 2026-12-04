@@ -36,7 +36,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 
 - **Grouped by SUBJECT, not by repo path.** A mirror of the tree was measured and rejected: 30 of
   the 93 pages name files on both sides of the `modules/nixos/` and `modules/home/` boundary
-  (arch-legacy, claude-code, monitors, theme, restic, vpn, fonts and others), and 58 name two or
+  (claude-code, monitors, theme, restic, vpn, fonts and others), and 58 name two or
   more modules. They cross because the ARTIFACT crosses, so a mirror would have to split a third
   of the pages or file them under a half-truth. The folder answers "where would I go looking",
   which is the question a reader actually has.
@@ -64,7 +64,6 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [btrfs](boot-and-storage/btrfs.md)                     | the scrub, the alarm, the reclaim, and why fstrim is off                    |
 | [btrbk](boot-and-storage/btrbk.md)                     | the local snapshots, which are NOT a backup                                 |
 | [restic](boot-and-storage/restic.md)                   | why the backup is gone, the frozen repos, and `~/Drive`                     |
-| [arch-legacy](boot-and-storage/arch-legacy.md)         | the old Arch archive, permanently mounted, and `--no-lock`                  |
 | [disk-hygiene](boot-and-storage/disk-hygiene.md)       | the space alarm that names the biggest consumers                            |
 | [downloads-tidy](boot-and-storage/downloads-tidy.md)   | `~/Downloads` as an inbox, sorted by type every 30 min                      |
 | [disk-insight](boot-and-storage/disk-insight.md)       | the size trend, the usage sampler, and why not atime                        |

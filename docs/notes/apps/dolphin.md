@@ -115,7 +115,7 @@ const int iconSize = previewsShown() ? settings.previewSize() : settings.iconSiz
 ```
 
 Both go to 32 on purpose, so the size does not jump when previews are turned off to dig through
-`/mnt/arch-antigo`. 32 is a valid `ZoomLevelInfo` step (16/22/32/48/…) and the first one that
+a restic mount. 32 is a valid `ZoomLevelInfo` step (16/22/32/48/…) and the first one that
 enters the `places/scalable` range (`MinSize=32`).
 
 It does NOT go in immutable, so Ctrl+scroll keeps working in the session. A zoom that stops at 22
@@ -177,15 +177,12 @@ Details that keep it correct:
 - There is no `exit` in the script on purpose, because home-manager's activation is a single
   script and an `exit` would abort everything after it.
 
-Two of the places deserve their own note:
+One of the places deserves its own note:
 
 - **Backup (snapshots)**, `/mnt/backup`: only has content WITH THE MOUNT UP (`backup-browse`).
   Empty means not mounted, and that is information, not a bug. It is a rare lookup, and a permanent
   mount of the HOME repo would be a stuck lock on top of the repo the daily prune NEEDS to lock by
-  itself. Contrast with `/mnt/arch-antigo`, which IS permanent since 11/08/2026 because that repo
-  is static and needs no lock; see [`arch-legacy.md`](../boot-and-storage/arch-legacy.md). There, an empty folder is a
-  real SYMPTOM: `systemctl --user status arch-antigo-mount`.
-- **"Arch antigo"** keeps its pt-BR title: it is the same runtime identifier as `/mnt/arch-antigo`.
+  itself.
 
 ## The packages
 

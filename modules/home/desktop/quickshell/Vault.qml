@@ -62,7 +62,8 @@ Singleton {
         }
     }
     function startApproval() {
-        approver.command = ["vault-approve"].concat(root.apps.map(a => root.names[a] || a));
+        // Through sh so a missing vault-approve is a plain exit 1, never a card stuck on "waiting".
+        approver.command = ["sh", "-c", 'command -v vault-approve >/dev/null || exit 1; exec vault-approve "$@"', "vault-approve"].concat(root.apps.map(a => root.names[a] || a));
         root.watch = "waiting";
         approver.running = true;
     }

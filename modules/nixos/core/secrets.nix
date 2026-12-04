@@ -59,6 +59,10 @@ in
   # The login password is the vault's first consumer: the hash never reaches git or the store.
   users.users.v1cferr.hashedPasswordFile = config.sops.secrets.v1cferr_password_hash.path;
 
+  # Root gets a password ONLY so the emergency shell opens (a locked root makes it exit and reboot).
+  # Inert until `root_password_hash` exists in secrets.yaml; why: docs/notes/repo/secrets.md
+  users.users.root.hashedPasswordFile = lib.mkIf (builtins.elem "root_password_hash" sopsKeys) config.sops.secrets.root_password_hash.path;
+
   # One sops.secrets.<name> per index entry, merged with the hand-declared ones.
   sops.secrets =
     (lib.mapAttrs (_key: _item: { }) syncedMap)
@@ -79,6 +83,9 @@ in
     }
     # Conditional on the VAULT, not on the index: an owner and a mode only mean
     # something once the secret exists, and secrets.yaml is what decides that.
+    // lib.optionalAttrs (builtins.elem "root_password_hash" sopsKeys) {
+      root_password_hash.neededForUsers = true; # like the user's: read before the users exist
+    }
     // lib.optionalAttrs (builtins.elem "ntfy_topic" sopsKeys) {
       ntfy_topic = {
         owner = "v1cferr";

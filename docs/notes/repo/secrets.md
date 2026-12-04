@@ -147,6 +147,21 @@ sudo EDITOR=nano SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt \
 `sync-secrets` does NOT replace this: it runs `sops set` on the EXISTING file, which already
 requires a key that decrypts.
 
+## The root password exists only for the emergency shell
+
+Root was locked (no password anywhere), and systemd's emergency shell refuses a locked root: it
+exits and the machine reboots, so a failed mount on 04/12/2026 left no shell to look around in.
+`root_password_hash` gives root a password for that one purpose; logins still go through `sudo`.
+
+- Declared by hand like the user's hash (it is a hash, not a Bitwarden value), and conditional on
+  `secrets.yaml`, so the module is inert until the key exists. The plain password goes to the
+  Bitwarden vault as "Root Password (emergency shell)", or nobody can use the shell.
+- Set or rotate it: `mkpasswd -m yescrypt` to make the hash, then
+  `sops set secrets/secrets.yaml '["root_password_hash"]' '"<hash>"'`, then rebuild.
+- It covers stage 2 only. The initrd's `boot.initrd.systemd.emergencyAccess` takes a hash
+  INLINE, which would put it in git and the store; that decision waits for the impermanence wipe,
+  the first thing that will run in the initrd and can fail there.
+
 ## Two recipients, and the `updatekeys` trap
 
 `secrets/.sops.yaml` lists the PUBLIC keys of who CAN decrypt; each one's private half lives OUTSIDE git.

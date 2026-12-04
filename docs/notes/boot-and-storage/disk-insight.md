@@ -105,6 +105,25 @@ Every `usagePath` lives under some `watchPath` (`Diablo IV` under `bottles`, `PS
 One combined run logged the 11 buckets and silently lost all 7 games, and nothing about the output
 looked wrong: a shorter file is not an error. Two invocations, two inode sets.
 
+### `du` lied twice more, so the buckets left it (04/12/2026)
+
+The buckets (`watchPaths`) are measured by `disk-real-size` (`modules/home/services/scripts/disk-real-size.sh`), which
+reads `btrfs filesystem du` and adds Exclusive plus Set shared. The alarm, the trend log,
+`disk-report` and the dash's disk page all read that one measure. Two holes in `du -sx` forced it,
+both MEASURED on 04/12/2026:
+
+| Path                   | `du -sx` | btrfs, each extent once | Why `du` was wrong                                  |
+| ---------------------- | -------- | ----------------------- | --------------------------------------------------- |
+| `/srv/media`           | 146 GiB  | 86 GiB                  | `Episodios` is a reflink of `Series`, counted twice |
+| `~/Projects`           | 35 GiB   | 109 GiB                 | `-x` stops at the VM's nested subvolume             |
+| `~/.local/share/Steam` | 4.3 GiB  | 19 GiB                  | `-x` stops at the `steamapps` subvolume             |
+
+The second hole grew out of `home-subvolumes.nix` itself: every path moved out of the snapshots
+became invisible to the ranking that was supposed to watch it. `btrfs filesystem du` needs no root
+(FIEMAP), crosses into nested subvolumes and costs about the same as `du` (40 s on the store).
+The games (`usagePaths`) stay on `du`, since most of them sit on the NTFS disk. The first weekly
+entry after the switch shows a jump in those three paths that is the measure changing, not growth.
+
 ## Why the state is not in `~/.cache`
 
 `~/.cache` is disposable by definition, and restic excludes it. The "last used" table is the one

@@ -107,18 +107,19 @@ let
       mkdir -p "$state"
       stamp="$(date +%Y-%m-%d)"
 
-      # TWO du runs and not one with both lists. MEASURED: du deduplicates by inode WITHIN an
-      # invocation, so passing a parent and a path nested under it drops the nested one from the
-      # output entirely, not even as a zero. Every usagePath lives under a watchPath, so a single
-      # run would have logged the buckets and silently lost every game.
-      snap() {
-        # nice/ionice: a full du competes with the session, and this one runs unattended.
-        nice -n 19 ionice -c 3 du -sx --block-size=1M "$@" 2>/dev/null \
-          | awk -F'\t' -v d="$stamp" '{ print d "\t" $1 "\t" $2 }' >> ${lib.escapeShellArg cfg.trendFile} || true
+      # Every line gets the date stamp, whichever measure produced it.
+      stamped() {
+        awk -F'\t' -v d="$stamp" '{ print d "\t" $1 "\t" $2 }' >> ${lib.escapeShellArg cfg.trendFile} || true
       }
 
-      snap ${watchArgs}
-      snap ${usageArgs}
+      # TWO runs and not one with both lists. MEASURED: du deduplicates by inode WITHIN an
+      # invocation, so passing a parent and a path nested under it drops the nested one from the
+      # output entirely, not even as a zero. Every usagePath lives under a watchPath, so a single
+      # run would have logged the buckets and silently lost every game. The buckets go through the
+      # btrfs-aware measure like the alarm; the games stay on du, most of them sit on the NTFS disk.
+      # nice/ionice: a full walk competes with the session, and this one runs unattended.
+      nice -n 19 ionice -c 3 ${lib.getExe cfg.realSize} ${watchArgs} | stamped
+      nice -n 19 ionice -c 3 du -sx --block-size=1M ${usageArgs} 2>/dev/null | stamped
     '';
   };
 
@@ -144,7 +145,7 @@ let
       echo
 
       echo "=== BIGGEST DIRECTORIES ==="
-      nice -n 19 ionice -c 3 du -sx --block-size=1M ${watchArgs} 2>/dev/null \
+      nice -n 19 ionice -c 3 ${lib.getExe cfg.realSize} ${watchArgs} \
         | sort -rn \
         | awk -F'\t' '{ printf "%8.1f GiB  %s\n", $1/1024, $2 }' || true
       echo

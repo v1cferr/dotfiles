@@ -11,6 +11,7 @@ let
   # Rule 19: everything this module reaches for, named once. deadnix fails the build on an
   # entry that stops being used, so the list cannot rot into a lie (rule 16).
   inherit (pkgs)
+    btrfs-progs
     coreutils
     findutils
     gawk
@@ -27,6 +28,17 @@ let
 
   # The list of paths as shell arguments, already quoted.
   watchArgs = lib.escapeShellArgs cfg.watchPaths;
+
+  # The one size measure every ranking shares (this alarm, the trend log, disk-report, the dash).
+  realSize = writeShellApplication {
+    name = "disk-real-size";
+    runtimeInputs = [
+      btrfs-progs
+      coreutils
+      gawk
+    ];
+    text = builtins.readFile ./scripts/disk-real-size.sh;
+  };
 
   diskWatch = writeShellApplication {
     name = "disk-watch";
@@ -69,8 +81,8 @@ let
             # phase 2: the EXPENSIVE sweep, only now. MiB so it sorts numerically; `|| true` because an
             # unreadable path cannot take the alarm down. `-F'\t'` and not the default split: du
             # separates with a TAB, and a path with spaces (every Windows game has them) loses its tail
-            # to whitespace splitting. ONE du feeds both the ranking and the growth line below.
-            sizes="$(nice -n 19 ionice -c 3 du -sx --block-size=1M ${watchArgs} 2>/dev/null || true)"
+            # to whitespace splitting. ONE measure feeds both the ranking and the growth line below.
+            sizes="$(nice -n 19 ionice -c 3 ${lib.getExe cfg.realSize} ${watchArgs} || true)"
 
             dirs="$(
               printf '%s\n' "$sizes" \
@@ -234,6 +246,13 @@ in
       type = lib.types.int;
       default = 100;
       description = "Used space outside watchPaths beyond which the alarm points at btdu.";
+    };
+    realSize = lib.mkOption {
+      type = lib.types.package;
+      default = realSize;
+      readOnly = true;
+      internal = true;
+      description = "`disk-real-size`: btrfs-aware sizes (reflinks once, nested subvolumes included).";
     };
     watchPaths = lib.mkOption {
       type = lib.types.listOf lib.types.str;

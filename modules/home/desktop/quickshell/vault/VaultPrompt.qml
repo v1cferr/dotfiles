@@ -1,7 +1,8 @@
 // The app vault's password card: centered on the FOCUSED monitor over a dim scrim, the keyboard
 // exclusive while it is up. It reuses the lock's PAM conversation (lock/Auth.qml) on its OWN
 // service, quickshell-vault, whose password is not the login one. Esc cancels and the apps stay hidden;
-// three misses in a row wait 30 s; a tap on the watch also releases. The state is Vault.qml.
+// three misses in a row wait 30 s. Only a tap on the phone/watch releases; a right password just
+// re-asks, flagged (2FA). The state is Vault.qml.
 // docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Hyprland
@@ -23,7 +24,8 @@ Scope {
         service: "quickshell-vault"
         onUnlocked: {
             prompt.misses = 0;
-            Vault.release();
+            auth.clear();
+            Vault.password();
         }
         onFailed: {
             prompt.misses += 1;
@@ -164,19 +166,19 @@ Scope {
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: "Enter desbloqueia · Esc cancela"
+                        text: Vault.watch === "expired" ? "Enter reenvia · Esc cancela" : "Esc cancela"
                         color: Theme.colDim
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                     }
 
-                    // The watch's half: a tap there releases like the password does.
+                    // The gate itself: what the phone/watch is being asked, or that nothing answered.
                     Text {
                         width: parent.width
                         visible: Vault.watch !== ""
                         horizontalAlignment: Text.AlignHCenter
-                        text: Vault.watch === "waiting" ? "ou aprove no relógio" : "o relógio não respondeu, use a senha"
-                        color: Vault.watch === "waiting" ? Theme.colSubtext : Theme.colDim
+                        text: Vault.watch === "waiting" ? "aprove no celular ou no relógio" : Vault.watch === "password" ? "senha correta · falta aprovar" : "sem aprovação · os apps seguem escondidos"
+                        color: Vault.watch === "expired" ? Theme.colRed : Theme.colSubtext
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                     }
@@ -194,8 +196,12 @@ Scope {
                     }
                     if (prompt.coolLeft > 0)
                         return; // the wait swallows every key but Esc
-                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                        auth.submit();
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (auth.buffer === "" && Vault.watch === "expired")
+                            Vault.approve(); // a fresh request, same as when the card opened
+                        else
+                            auth.submit();
+                    }
                     else if (event.key === Qt.Key_Backspace)
                         (event.modifiers & Qt.ControlModifier) ? auth.clear() : auth.erase();
                     else if (event.text >= " ")

@@ -1,5 +1,6 @@
 # shellcheck shell=bash
-# vault-approve NAME...: asks the watch to release vault apps. It publishes one ntfy message with
+# vault-approve [-p] NAME...: asks the phone/watch to release vault apps (-p: the vault password
+# was already typed right, said in the title). It publishes one ntfy message with
 # Approve/Deny `http` buttons; a tap makes the PHONE post "vault approve|deny <nonce>" back to the
 # same topic, which this script is already streaming. Exit 0 approved, 2 denied, 1 expired or no
 # topic (the card stays on the password). The nonce lives only in this process: one prompt, one
@@ -10,7 +11,12 @@ secret=/run/secrets/ntfy_topic
 ttl="${VAULT_APPROVE_TTL:-60}"
 log() { logger -t vault-approve -- "$*"; }
 
-[ "$#" -gt 0 ] || { echo "usage: vault-approve NAME..." >&2; exit 2; }
+prefix="Unlock"
+if [ "${1:-}" = "-p" ]; then
+  prefix="Password OK. Unlock"
+  shift
+fi
+[ "$#" -gt 0 ] || { echo "usage: vault-approve [-p] NAME..." >&2; exit 2; }
 [ -r "$secret" ] || exit 1
 topic="$(tr -d '[:space:]' <"$secret")"
 [ -n "$topic" ] || exit 1
@@ -27,11 +33,11 @@ stream=$!
 trap 'kill "$stream" 2>/dev/null' EXIT
 
 # The answers go back silent (priority 1) and the buttons clear the card on the watch.
-body="$(jq -n --arg topic "$topic" --arg apps "$apps" --arg nonce "$nonce" --arg ttl "$ttl" '
+body="$(jq -n --arg topic "$topic" --arg apps "$apps" --arg nonce "$nonce" --arg ttl "$ttl" --arg prefix "$prefix" '
   def answer($label; $verb): {action: "http", label: $label, url: ("https://ntfy.sh/" + $topic),
     method: "POST", headers: {"X-Priority": "1", "X-Tags": "lock"},
     body: ("vault " + $verb + " " + $nonce), clear: true};
-  {topic: $topic, title: ("Unlock " + $apps + "?"), priority: 4, tags: ["lock"],
+  {topic: $topic, title: ($prefix + " " + $apps + "?"), priority: 4, tags: ["lock"],
    message: ("The desk vault is asking. Expires in " + $ttl + " s."),
    actions: [answer("Approve"; "approve"), answer("Deny"; "deny")]}')"
 

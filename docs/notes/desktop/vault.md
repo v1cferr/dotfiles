@@ -94,7 +94,7 @@ space and a missing secret.
 
 ## Approve on the watch (03/12/2026)
 
-The card has a second way out: a tap on the Galaxy Watch. Opening the card runs `vault-approve`
+The card opens on a request to the phone and the Galaxy Watch. Opening the card runs `vault-approve`
 (`quickshell/vault/scripts/vault-approve.sh`, packaged by `quickshell/vault/approve.nix`) with the
 names of every app on it:
 
@@ -107,14 +107,18 @@ card opens -> vault-approve "Discord, WhatsApp"
   4. the stream sees it: exit 0 approved, 2 denied, 1 expired (60 s) or no topic
 ```
 
-`Vault.qml` maps the exit: 0 releases exactly like a right password, 2 closes the card with the apps
-still hidden, anything else leaves the password (the card says the watch did not answer). A new app
-joining the card restarts the request with a fresh nonce for the whole list. PAM is untouched:
-`vault-check` stays the fallback, and the approval replaces typing, it does not add to it.
+**Approval is the gate (04/12/2026).** Only a tap releases. `Vault.qml` maps the exit: 0 releases,
+2 closes the card with the apps still hidden, anything else (60 s with no answer, no network, no
+topic) leaves the card on "sem aprovação" and the apps hidden; Enter on the empty field asks again.
+The vault password is the fallback, and it does NOT release on its own: typed right, it re-asks with
+`vault-approve -p` ("Password OK. Unlock Discord?") and the tap still decides, a second factor on top
+of the phone. A new app joining the card restarts the request with a fresh nonce for the whole list.
+No network means no release, on purpose: an offline bypass would make pulling the cable the way
+around the phone. PAM is unchanged (`vault-check` still checks the password).
 
 It works from anywhere. The desk only makes outbound requests to ntfy.sh, so the phone on 4G and
 the desk reached over WireGuard and Moonlight behave the same; no port opens, no VPN is needed for
-the tap. `journalctl --user -t vault-approve` is the audit: asked, approved, denied, expired.
+the tap. The tap can come from the watch or from the phone's own notification. `journalctl --user -t vault-approve` is the audit: asked, approved, denied, expired.
 
 **What it protects, honestly.** The nonce is 128 random bits that live only in that one process: an
 answer replayed later, or to another prompt, matches nothing (tested 03/12/2026). But ntfy.sh is a
@@ -123,8 +127,10 @@ answer during those 60 s. The threat it covers is the same as the vault's: someo
 screen who has neither the watch (locked off the wrist) nor the topic. It is a speed bump on a speed
 bump, like the rest of this page.
 
-**Turning it off:** take `vault/approve.nix` out of the imports (the QML sees `vault-approve`
-missing and keeps the password only), or leave `ntfy_topic` unprovisioned (exit 1 at once).
+**Turning it off** is a code change, not a missing package: with `vault-approve` gone or the topic
+unprovisioned the card simply never releases. Going back to password-only means `onUnlocked` in
+`vault/VaultPrompt.qml` calling `Vault.release()` again. Stuck with no network, the way out is the
+one this page already admits: `hyprctl eval 'vault.release("discord")'` from a terminal.
 
 ## Why only on lock (04/11/2026)
 

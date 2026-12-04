@@ -2,7 +2,9 @@ pragma Singleton
 // The app vault's prompt state: which hidden apps the password card is asking for. The hiding
 // lives in hypr/lua/vault.lua; this side only asks and, on success, calls back
 // `vault.release(app)` there. IPC: `qs ipc call vault ask <app> | hidden | cancel | lock`.
-// Beside the password, `vault-approve` asks the watch (ntfy); a tap releases the same way.
+// Approval is the gate: `vault-approve` asks the phone/watch (ntfy) and only a tap releases. A
+// right password does NOT release on its own, it re-asks flagged "Password OK" (2FA). No network,
+// no release: the apps stay hidden.
 // The window is vault/VaultPrompt.qml. docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Io
@@ -13,7 +15,8 @@ Singleton {
 
     property var apps: [] // the apps the open card unlocks, in the order they asked
     readonly property bool active: root.apps.length > 0
-    property string watch: "" // "waiting" | "expired" | "": the watch approval's state, for the card
+    property string watch: "" // "waiting" | "password" | "expired" | "": the approval's state, for the card
+    property bool passwordOk: false // the vault password was typed right for this card
     property bool restarting: false // the approver was stopped to ask again for a longer list
 
     readonly property var names: ({
@@ -43,16 +46,25 @@ Singleton {
     }
     function cancel() {
         root.stopApproval();
+        root.passwordOk = false;
         root.apps = [];
     }
     function release() {
         root.stopApproval();
+        root.passwordOk = false;
         for (const a of root.apps)
             Quickshell.execDetached(["hyprctl", "eval", `vault.release("${a}")`]);
         root.apps = [];
     }
 
-    // One request in flight, always covering the whole card: a new app means a new nonce.
+    // The password's half of the 2FA: it only re-asks, flagged, and the tap still decides.
+    function password() {
+        root.passwordOk = true;
+        root.approve();
+    }
+
+    // One request in flight, always covering the whole card: a new app, a right password or Enter
+    // after an expiry means a new nonce.
     function approve() {
         if (approver.running) {
             root.restarting = true;
@@ -63,8 +75,8 @@ Singleton {
     }
     function startApproval() {
         // Through sh so a missing vault-approve is a plain exit 1, never a card stuck on "waiting".
-        approver.command = ["sh", "-c", 'command -v vault-approve >/dev/null || exit 1; exec vault-approve "$@"', "vault-approve"].concat(root.apps.map(a => root.names[a] || a));
-        root.watch = "waiting";
+        approver.command = ["sh", "-c", 'command -v vault-approve >/dev/null || exit 1; exec vault-approve "$@"', "vault-approve"].concat(root.passwordOk ? ["-p"] : [], root.apps.map(a => root.names[a] || a));
+        root.watch = root.passwordOk ? "password" : "waiting";
         approver.running = true;
     }
     function stopApproval() {
@@ -73,7 +85,7 @@ Singleton {
         approver.running = false;
     }
 
-    // Exit 0 approved, 2 denied, anything else expired or unavailable (the password still works).
+    // Exit 0 approved, 2 denied, anything else expired or no network (the apps stay hidden).
     Process {
         id: approver
         onExited: code => {

@@ -194,6 +194,14 @@ Weekly and not daily, unlike the trash: a pruned cache costs a redownload on the
 that is not worth paying every day for a ~1 GiB drip. It runs at 05:15, ahead of the 05:30 trend
 snapshot, so the log measures the result instead of the backlog.
 
+## A cache that comes back is a policy, not a cleanup
+
+Measured on 04/12/2026, `~/.config/google-chrome/OptGuideOnDeviceModel` held 4 GiB: the Gemini
+Nano model Chrome 147+ downloads on its own. Deleting the folder buys nothing, because Chrome
+fetches it again while the policy is unset. So the fix is the policy,
+`GenAILocalFoundationalModelSettings = 1` in `modules/nixos/desktop/chrome-policy.nix`, and the
+folder goes once, by hand. `chrome://on-device-internals` shows whether the model is still there.
+
 ## Small script details
 
 - `df --output=avail -BG` comes out as `"  123G"`, so strip the G and the space. If `df` fails

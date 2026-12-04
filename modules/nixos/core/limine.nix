@@ -35,7 +35,7 @@ in
     boot.loader.limine = {
       enable = true;
       package = pkgs.unstable.limine; # layer 2: the newest release (12.9 vs stable's 12.5)
-      maxGenerations = 10; # rollback depth without filling the 1 GiB ESP
+      maxGenerations = 5; # rollback depth; 10 until 04/12/2026, fewer pins less of the store
 
       # Forces enrollConfig, validateChecksums, panicOnChecksumMismatch and the editor OFF. Key
       # generation and enrollment stay OFF: the keys in /var/lib/sbctl are the ones in the firmware.

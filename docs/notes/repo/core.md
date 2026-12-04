@@ -18,15 +18,16 @@ reason is only WHEN the work happens.
 
 ## The GC caps generations by COUNT, so it is nh's
 
-The scheduled GC is `programs.nh.clean` (weekly, `nh clean all --keep 10 --keep-one`), and
+The scheduled GC is `programs.nh.clean` (weekly, `nh clean all --keep 5 --keep-one`), and
 `nix.gc` is OFF. Until 03/10/2026 it was the other way around, `nix.gc` with
 `--delete-older-than 30d`. That policy only knows AGE, and on a machine that rebuilds several times
 a day 30 days became 77 system generations, 45 GiB that a manual GC freed at once. Nobody rolls back
 further than a handful of generations, so the honest ceiling is a count, and
 `nix-collect-garbage` has no `--keep N`.
 
-- **10** matches `boot.loader.limine.maxGenerations` (`limine.nix`): every generation kept has a menu
-  entry, and no entry points at a collected one.
+- **5** matches `boot.loader.limine.maxGenerations` (`limine.nix`): every generation kept has a menu
+  entry, and no entry points at a collected one. It was 10 until 04/12/2026; each old generation
+  pins its own closure, and five already reach back further than any rollback ever needed.
 - **`--keep-one`**: `nh clean all` also collects gcroots, the direnv ones included. Without it every
   project's devShell would be rebuilt after each run.
 

@@ -68,7 +68,7 @@ this machine on 02/11/2026: `LoaderInfo` `Limine 12.9.3`, `thisBoot: verified`, 
 reports Secure Boot active (`common/menu.c`). That is why `limine.nix` sets no branding: a custom
 string would hide the one runtime fact the menu can show honestly.
 
-**Generations** sit under one group, the newest first; ten are kept (`maxGenerations`), the same
+**Generations** sit under one group, the newest first; five are kept (`maxGenerations`, ten until 04/12/2026), the same
 count `nh clean` keeps ([core](../repo/core.md)). Limine copies each generation's kernel and initrd
 into `/boot/limine`, named by store hash, so generations that share them take the space once.
 

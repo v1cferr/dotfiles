@@ -11,6 +11,9 @@ let
     ;
 in
 {
+  # Horizon (Minecraft Java in Rust): Vulkan on the Arc B580. Why only here: docs/notes/apps/horizon.md
+  my.games.horizon.enable = true;
+
   # SSOT (rule 11): with games-disk.nix's WoW link, this list is the ONLY place that says which
   # game already moved. The key is where the LAUNCHER looks and must not change, because the two systems do not share
   # a Battle.net config, only the files. Relocating the game inside Battle.net would buy nothing

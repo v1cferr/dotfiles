@@ -11,6 +11,7 @@
   latest, # shell that PRINTS upstream's latest version, as cheaply as upstream allows; $tmp is scratch
   resolve, # shell that, with $version set, PRINTS {"url": ..., "hash": ...} for that release
   runtimeInputs ? [ ],
+  versionChars ? "0-9.-", # what a plausible version may hold; a tag like `0.2.109-mirror.3` widens it
 }:
 
 writeShellApplication {
@@ -66,7 +67,7 @@ writeShellApplication {
     version=$(latest)
     # An endpoint that starts answering HTML or an error page is what this catches.
     case "$version" in
-      *[!0-9.-]* | "")
+      *[!${versionChars}]* | "")
         echo "${pname}-bump: upstream answered an implausible version: '$version'" >&2
         exit 1
         ;;

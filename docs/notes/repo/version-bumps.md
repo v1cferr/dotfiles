@@ -80,6 +80,8 @@ write through a temp file and the suggested commit. A package answers only the t
 are really its own. `latest` prints upstream's newest version, as cheaply as upstream allows.
 `resolve` prints the `url` and `hash` of that version, through one of two helpers: `prefetch URL`
 downloads and hashes, and `sri ALGO HEX` converts a hash upstream already publishes.
+A plausible version holds only digits, dots and dashes; a package whose tags carry letters
+(Horizon's `0.2.109-mirror.3`) widens that set with `versionChars`.
 
 **JSON and not `sed` on a `.nix`.** The old scripts found the version with a regex on the source
 and rewrote it the same way, so a reformat by nixfmt or a renamed attribute broke the bump

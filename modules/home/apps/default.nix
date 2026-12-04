@@ -16,6 +16,7 @@
     ./mangohud.nix # the FPS/temps/usage overlay in games (a declarative config plus a toggle)
     ./openal.nix # ~/.config/alsoft.conf: it forces the pulse backend (sound in OpenAL/HashLink games)
     ./curseforge.nix # Minecraft modpacks: the package (./pkgs) plus the login scheme handler
+    ./horizon.nix # Horizon: Minecraft Java in Rust, the official launcher (./pkgs), opt-in per host
     ./hydralauncher.nix # Hydra: the game launcher (./pkgs) plus its hydralauncher:// scheme handler
     ./games-disk.nix # the games that live on the Windows disk, symlinked where each launcher looks
     ./wow-addons # WoW Forever add-ons: a versioned list, installed and updated daily by instawow

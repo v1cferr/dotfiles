@@ -96,6 +96,7 @@ in
     ./quickshell/dash/services.nix # the band's services carousel: catalog plus its meta script
     ./quickshell/dash/band.nix # the band's height, my.dash.share
     ./quickshell/flags.nix # which surfaces are on and what the host offers, my.shell.*
+    ./quickshell/vault/approve.nix # `vault-approve`, the vault card's tap on the watch
   ];
 
   home.packages = [

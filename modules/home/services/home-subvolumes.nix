@@ -46,7 +46,7 @@ in
       # The WHOLE library and not `common`: Steam downloads into `steamapps/downloading` and renames
       # into `common`, and a rename across a subvolume boundary fails with EXDEV.
       ".local/share/Steam/steamapps"
-      "Projects/Local/macos-arm64-lab/state" # the macOS lab VM images, rewritten every session
+      "Projects/Local/macos-kvm-lab/state" # the macOS KVM lab VM (mac_hdd.qcow2), rewritten every session
       ".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Overwatch" # made by hand on 18/10
     ];
 

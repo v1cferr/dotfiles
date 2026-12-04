@@ -39,6 +39,15 @@ Each app gets ONLY the types its `.desktop` declares, so some formats lost their
 Spellcheck: WordCraft and DeckCraft read the system's hunspell dictionaries through their own
 variables ([spellcheck](../desktop/spellcheck.md#hunspell-dictionaries)).
 
+**Document language: pt-BR first, en-US second; the interface stays in en-US.** WordCraft is the
+only one with a saved default for new documents, `editing.defaultLanguage` in
+`~/.config/wordcraft/ui.json`. The app rewrites that file, so `office.nix` MERGES the one key at
+activation (the first entry of `my.spellcheck.languages`) instead of owning the file, and leaves
+`detectLanguage` on so English text is still checked as en-US. WordCraft ignores the locale for
+this (checked with `LANG`/`LC_*`/`LANGUAGE`), and accepts a partial `ui.json`, filling in the rest
+on start. DeckCraft and GridCraft keep no such default: each run is checked in the language the
+file marks it with.
+
 ## One builder, because one release layout
 
 Not in nixpkgs, and a source build means compiling a large Rust workspace on every bump. Every

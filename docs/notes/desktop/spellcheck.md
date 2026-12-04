@@ -5,6 +5,11 @@ once. There is no global switch on Linux: each app family has its own engine and
 languages from its own place. So there is ONE list, `my.spellcheck.languages` in
 `modules/nixos/desktop/spellcheck.nix` (BCP 47 tags, rule 11), and one layer per family reads it.
 
+**The ORDER is a decision** (03/12/2026): pt-BR first, en-US second. Documents are written in
+pt-BR by default and English is the secondary language, while every app's INTERFACE stays in
+en-US, so error messages and menus are searchable on the web. Where a layer has a "default
+language" (WordCraft's new documents), it takes the first entry.
+
 ## Before (measured 03/11/2026)
 
 `spellcheck.dictionaries` in each Chromium/Electron `Preferences`:
@@ -43,7 +48,7 @@ Check: `enchant-lsmod-2 -list-dicts` lists `en_US` and `pt_BR`.
 
 ### Gecko (Zen, LibreWolf)
 
-`spellchecker.dictionary` takes a comma-separated list (`en-US,pt-BR`) since Firefox 98, and the
+`spellchecker.dictionary` takes a comma-separated list (`pt-BR,en-US`) since Firefox 98, and the
 dictionaries themselves come from `DICPATH`. Zen gets it as a `Preferences` policy (the same
 `extraPolicies` block as the start page), LibreWolf as a `defaultPref` in `extraPrefs`. Both are
 DEFAULTS and not locked: the context menu can still toggle a language for the session.

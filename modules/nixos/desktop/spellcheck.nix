@@ -20,11 +20,12 @@ in
 {
   options.my.spellcheck.languages = lib.mkOption {
     type = lib.types.listOf lib.types.str;
+    # ORDER matters: the first is the documents' default, the rest are secondary.
     default = [
-      "en-US"
       "pt-BR"
+      "en-US"
     ];
-    description = "The spellcheck languages as BCP 47 tags (SSOT). Read by every layer, and by modules/home/ through osConfig.";
+    description = "The spellcheck languages as BCP 47 tags (SSOT), primary first. Read by every layer, and by modules/home/ through osConfig.";
   };
 
   config = {

@@ -104,7 +104,7 @@ windows had it, by tag). The global switch is on and the plugin skips what is op
 ([theme.md](theme.md)). A browser or an editor sits at the global 0.98 opacity, so its glass is there
 but barely shows: Hyprland's window opacity fades the text along with the background, and only an
 app that draws its own translucent background (kitty) can show more without losing contrast. Tagged
-off: Hearthstone, Overwatch, Steam games, Picture-in-Picture and Flameshot's overlay. Layer glass
+off: Hearthstone, Steam games, Picture-in-Picture and Flameshot's overlay. Layer glass
 covers `qs-bar`, `qs-dash` (the LG's band) and `qs-panel` (panels, toasts, the OSD, the band's
 tooltips) at a 0.5 alpha mask, so the shell's transparent gaps get no glass. The island and the
 NixOS Center in it (`qs-island`) take the `panel` preset since 21/11/2026, when the island became one

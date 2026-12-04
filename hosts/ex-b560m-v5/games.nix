@@ -18,9 +18,8 @@ in
   my.games.linked = {
     # COPIED on 03/09, not deduplicated, and checked file by file (path and size) after the rsync.
     #
-    # COMPETITIVE GAMES ARE NOT LISTED HERE: they stay on the NVMe. Overwatch went back on
-    # 18/10, a real directory that is its own btrfs subvolume, because this DRAM-less SATA disk
-    # stuttered mid-match. Why: docs/notes/boot-and-storage/games-disk.md
+    # COMPETITIVE GAMES ARE NOT LISTED HERE: they belong on the NVMe, because this DRAM-less SATA
+    # disk stuttered Overwatch mid-match. Why: docs/notes/boot-and-storage/games-disk.md
     ".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Hearthstone" = "Hearthstone";
 
     # COPIED on 08/10, same rsync and same path-and-size check: it and WoW (whose link is in
@@ -86,14 +85,8 @@ in
       icon = (inGame "Hearthstone" "Hearthstone.exe").path; # not Battle.net's
     };
 
-    # Battle.net's own shim. If it fails under Wine, the fallback is Hearthstone's route with the
-    # product code, and it is written down in the notes. `inBottle` and not `inGame`: it lives on
-    # the NVMe since 18/10, not on the games disk (the list above says why).
-    "Overwatch" = inBottle battlenet "Program Files (x86)/Overwatch/Overwatch Launcher.exe" // {
-      arguments = "--productcode=pro";
-    };
-
-    # The same shim as Overwatch, with the code from its .lnk.
+    # Battle.net's own shim, with the product code from its .lnk. If it fails under Wine, the
+    # fallback is Hearthstone's route with the product code, written down in the notes.
     "Warcraft III" = inGame "Warcraft III" "Warcraft III Launcher.exe" // {
       arguments = "--productcode=w3";
     };

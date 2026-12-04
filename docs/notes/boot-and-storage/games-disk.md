@@ -354,6 +354,10 @@ right after the download, is the habit that avoids it.
 
 ## The exception: competitive games stay on the NVMe
 
+No competitive game is installed since 04/12/2026, when Overwatch was uninstalled and its
+subvolume deleted. The rule below stays for the next one: its folder goes on the NVMe as its own
+subvolume, listed in `my.disk.subvolumes`.
+
 Overwatch moved back to the Kingston on 18/10/2026 and left `my.games.linked`. Played from this
 disk, it stuttered mid-match. The SanDisk SSD PLUS is a DRAM-less SATA drive, and Overwatch
 streams assets during play, the random reads such a drive handles worst. A slower load screen is

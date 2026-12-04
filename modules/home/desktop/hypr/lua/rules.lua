@@ -33,9 +33,6 @@ hl.window_rule({ match = { title = "^(Picture-in-Picture)$" }, opacity = "1.0" }
 -- workspace comes back, because an invisible surface gets no frame callback. render_unfocused keeps
 -- it drawing at misc.render_unfocused_fps. Measured: docs/notes/desktop/hypr.md
 hl.window_rule({ match = { class = "^(hearthstone\\.exe)$" }, render_unfocused = true })
--- Overwatch: opens tiled at 2550x1396 while it renders 2560x1440, and a frozen loop on a hidden
--- workspace stops answering the server ("lost connection"). Fullscreen plus the same keepalive.
-hl.window_rule({ match = { class = "^(overwatch\\.exe)$" }, fullscreen = true, render_unfocused = true })
 -- Any FULLSCREEN game keeps the cursor on its own monitor: Wine/Bottles (`*.exe`), Proton
 -- (`steam_app_N`) and gamescope. Windowed and the launchers stay free, the LG is one flick away.
 hl.window_rule({

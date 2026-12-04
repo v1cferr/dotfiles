@@ -299,9 +299,6 @@ in
         "${games}/Baldurs Gate 3"
         "${games}/AION2"
 
-        # Competitive, so on the Kingston on purpose since 18/10 (games-disk.nix says why).
-        "${config.home.homeDirectory}/.local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Overwatch"
-
         # Steam's library also stays on the Kingston, on purpose: of its 7.9 GiB just 4.3 are the game, the
         # rest being the Steam Linux Runtime, which cannot leave Linux. Valve does not support an
         # NTFS library either, so moving 4 GiB would buy trouble.

@@ -153,8 +153,7 @@ gap between `df` and the listed paths was 163 GiB. A snapshot does not descend i
 subvolume, so a path that is its own subvolume costs its live size and nothing more.
 
 `my.disk.subvolumes` (`modules/home/services/home-subvolumes.nix`) lists those paths: the whole
-Steam library (`steamapps`), the macOS lab's VM state and the Overwatch folder that was made a
-subvolume by hand on 18/10. `~/.cache` predates this and stays a root tmpfiles `v` rule in `btrfs.nix`.
+Steam library (`steamapps`) and the macOS lab's VM state. `~/.cache` predates this and stays a root tmpfiles `v` rule in `btrfs.nix`.
 
 **A rename across a subvolume boundary fails with EXDEV,** and that decides where the line goes.
 The first version made `steamapps/common` the subvolume, but Steam downloads into

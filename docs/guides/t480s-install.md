@@ -64,7 +64,7 @@ The system side is declared (`hosts/t480s/games.nix`); the game and its Battle.n
 state, so they are COPIED from the desk instead of downloaded, over the LAN, as `v1cferr`:
 
 - `~/.local/share/bottles/`: the runners and DXVK/VKD3D components, plus the `Battlenet` bottle
-  WITHOUT the games inside its `Program Files (x86)` (Overwatch, and the links Home Manager makes).
+  WITHOUT the games inside its `Program Files (x86)` (the links Home Manager makes).
   Battle.net then already knows WoW at its install path, so there is no "locate the game" round.
 - `/mnt/windows/Games/World of Warcraft/` to `~/Games/World of Warcraft/`, WITHOUT `_retail_`,
   `_classic_beta_`, the caches and logs, and `_forever_/WTF/Config.wtf`. That last file holds the

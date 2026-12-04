@@ -47,7 +47,6 @@ in
       # into `common`, and a rename across a subvolume boundary fails with EXDEV.
       ".local/share/Steam/steamapps"
       "Projects/Local/macos-kvm-lab/state" # the macOS KVM lab VM (mac_hdd.qcow2), rewritten every session
-      ".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Overwatch" # made by hand on 18/10
     ];
 
     home.packages = [ convert ];

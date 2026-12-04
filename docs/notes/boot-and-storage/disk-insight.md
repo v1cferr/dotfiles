@@ -56,8 +56,8 @@ own author tripped that while testing.
 that matters is `cs2-saves-backup`: it rsyncs out of the CS2 bottle every hour, with the path in
 argv, which would have marked Cities Skylines II as played forever.
 
-**GAME granularity, not bucket.** `usagePaths` points at Diablo IV and Overwatch separately, never
-at `bottles` as a whole. A bucket is "used" the moment ANY game inside it opens, which is exactly
+**GAME granularity, not bucket.** `usagePaths` points at Hearthstone and World of Warcraft
+separately, never at `bottles` as a whole. A bucket is "used" the moment ANY game inside it opens, which is exactly
 the resolution that hides the one nobody has touched.
 
 ## What it cannot tell you

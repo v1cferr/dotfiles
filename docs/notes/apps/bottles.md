@@ -102,14 +102,13 @@ that plays has them. The rest of the table is the desk's own list, in `hosts/ex-
 built with the same helpers (`config.lib.bottles`).
 
 Nothing in the list was invented. The programs that already existed were read back out of
-`bottle.yml`, and Overwatch, which was missing, came from the `.lnk` file Battle.net itself wrote
+`bottle.yml`, and the ones that were missing came from the `.lnk` files Battle.net itself wrote
 inside the prefix, decoded from `drive_c/users/Public/Desktop`:
 
 | Program             | What it runs                                              | Evidence                                                                                 |
 | ------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Battle.net          | `Battle.net.exe` with its Chromium flags                  | the entry that was already there                                                         |
 | Hearthstone         | `Battle.net.exe --exec="launch WTCG"` plus the same flags | the entry that was already there                                                         |
-| Overwatch           | `Overwatch Launcher.exe --productcode=pro`                | its shortcut in the prefix                                                               |
 | Cities Skylines II  | `Cities2.exe`                                             | the entry that was already there                                                         |
 | Black Flag Resynced | `ACBlackFlag.exe`                                         | the entry that was already there                                                         |
 | Victoria 3          | `binaries/victoria3.exe`                                  | the repack's own layout                                                                  |
@@ -122,7 +121,7 @@ case-sensitive `grep` (see the limits above), so declaring `Valheim` would have 
 The `name:` of that one entry was renamed in `bottle.yml` on 28/10/2026, with Bottles closed, and
 the module took it from there.
 
-**Hearthstone goes through Battle.net and Overwatch does not**, which looks inconsistent and is
+**Hearthstone goes through Battle.net and Warcraft III does not**, which looks inconsistent and is
 not. Hearthstone's entry predates this module and it works, so it was transcribed rather than
 rewritten. If the shim turns out to fail under Wine, the fallback is Hearthstone's route with the
 product code, and Battle.net's own config names the installed products if the code ever has to be

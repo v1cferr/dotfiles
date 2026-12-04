@@ -1,7 +1,8 @@
 // The app vault's password card: centered on the FOCUSED monitor over a dim scrim, the keyboard
 // exclusive while it is up. It reuses the lock's PAM conversation (lock/Auth.qml) on its OWN
 // service, quickshell-vault, whose password is not the login one. Esc cancels and the apps stay hidden;
-// three misses in a row wait 30 s. The state is Vault.qml. docs/notes/desktop/vault.md
+// three misses in a row wait 30 s; a tap on the watch also releases. The state is Vault.qml.
+// docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -165,6 +166,17 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         text: "Enter desbloqueia · Esc cancela"
                         color: Theme.colDim
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                    }
+
+                    // The watch's half: a tap there releases like the password does.
+                    Text {
+                        width: parent.width
+                        visible: Vault.watch !== ""
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Vault.watch === "waiting" ? "ou aprove no relógio" : "o relógio não respondeu, use a senha"
+                        color: Vault.watch === "waiting" ? Theme.colSubtext : Theme.colDim
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                     }

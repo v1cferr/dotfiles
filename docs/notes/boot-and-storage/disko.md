@@ -10,7 +10,7 @@ where each subvolume mounts:
 ```mermaid
 flowchart LR
     accTitle: The Kingston's layout
-    accDescr: One NVMe, a GPT with a 1 GiB vfat ESP at /boot and one btrfs partition with eight subvolumes. Seven share compress=zstd:1, noatime and discard=async; @snapshots is created by hand and mounted nofail; @swap has no compression so its swapfile stays NOCOW.
+    accDescr: One NVMe, a GPT with a 1 GiB vfat ESP at /boot and one btrfs partition with seven subvolumes. Six share compress=zstd:1, noatime and discard=async; @snapshots is created by hand and mounted nofail; @swap has no compression so its swapfile stays NOCOW.
 
     DISK["Kingston KC3000<br>by-id, its serial in disko.nix"] --> GPT["GPT"]
     GPT --> ESP["ESP · 1 GiB · vfat<br>/boot, umask=0077"]
@@ -22,7 +22,6 @@ flowchart LR
         S3["@nix → /nix"]
         S4["@persist → /persist"]
         S5["@log → /var/log"]
-        S8["@srv → /srv<br>the media library, moved out of @"]
         S6["@snapshots → /.snapshots<br>nofail, created by hand"]
         S7["@swap → /swap<br>16 GiB swapfile, NOCOW"]
     end
@@ -34,7 +33,6 @@ flowchart LR
     ROOT --> S5
     ROOT --> S6
     ROOT --> S7
-    ROOT --> S8
 ```
 
 ## It is destructive, and it has already run
@@ -133,16 +131,6 @@ sudo mount -o subvolid=5 /dev/nvme0n1p2 /mnt \
 
 With `nofail`, forgetting that step costs you "btrbk does not run" (it demands the mount through
 `RequiresMountsFor`) instead of "the boot falls into the emergency shell".
-
-## `@srv` left `@` by a rename (04/12/2026)
-
-systemd had created `/srv` as a subvolume INSIDE `@` (the disko VM showed it, see below), so the
-future wipe of `@` would take the Jellyfin library (147 GiB). It is now top-level, like `@log`.
-On the installed system it was not recreated: a top-level mount of `subvolid=5` plus
-`mv --no-copy @/srv @srv` RENAMES the subvolume (nested `media` included) in an instant, and
-`--no-copy` fails instead of silently copying 147 GiB if the rename is refused. No `nofail` here,
-on purpose: a missing library should stop the boot, not let Jellyfin refill an empty `/srv` that
-the wipe erases.
 
 ## What changes the day the disk dies (the 2032 question)
 

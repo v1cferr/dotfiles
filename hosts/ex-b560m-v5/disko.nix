@@ -53,11 +53,6 @@ in
                 mountpoint = "/persist";
                 mountOptions = btrfsOptions;
               };
-              # The media library, top-level so wiping `@` never takes it. Moved out of `@` on 04/12/2026.
-              "@srv" = {
-                mountpoint = "/srv";
-                mountOptions = btrfsOptions;
-              };
               # Separate: impermanence would take the journal, which explains the bad boot.
               "@log" = {
                 mountpoint = "/var/log";

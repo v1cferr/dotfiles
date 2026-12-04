@@ -362,14 +362,6 @@ finished work. What was closed is in the [august history](history/2026/08-august
       survive the boot; and it absorbs what used to be a separate one-line item ("check whether encrypted
       declarative state is possible"), because the natural pair is impermanence + LUKS, and LUKS
       is already decided against below.
-      ── PLAN APPROVED (04/12/2026), ROOT ONLY ──────────────────────────────────────────────
-      Tool: nix-community/preservation (static tmpfiles + mount units, no activation bash).
-      Old roots kept 30 days as `@-old-<timestamp>`. Home stays persistent for now.
-      • DONE: `/srv` is the top-level `@srv` (renamed out of `@`, see notes/boot-and-storage/disko.md).
-      • ALREADY TRUE: the systemd initrd is ON (the NixOS 26.05 default); the "turn it on alone"
-        step below is satisfied.
-      • NEXT: `/persist` with `neededForBoot`, sops key / SSH host keys / sbctl / machine-id read
-        from `/persist`; then the system list without the wipe; then the wipe, VM first.
       POINTS TO DECIDE FIRST, measured today: the 567 GiB of non-Nix (Bottles 319, Jellyfin 132,
       Games 47) are LARGE and legitimate state. Impermanence does not erase them, but it forces
       declaring every path, and getting the list wrong means losing a save or a prefix on

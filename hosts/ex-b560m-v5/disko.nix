@@ -26,6 +26,7 @@ in
             mountOptions = [ "umask=0077" ];
           };
         };
+        # No LUKS here (ADR 0006); the TPM-unlocked plan: docs/notes/boot-and-storage/disk-encryption.md
         root = {
           size = "100%";
           content = {

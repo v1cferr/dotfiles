@@ -27,3 +27,12 @@ accepted for a desktop that does not leave the house.
   way; rootless Docker was not adopted, since three stacks use host networking.
 - The review date is when this is asked again, and the natural moment to change it is the next
   reinstall, with a backup in place first ([0008](0008-no-offsite-backup-yet.md)).
+
+## Revisited 04/12/2026
+
+Still accepted, nothing executed. Re-weighed while hardening the app vault: worth doing, not
+urgent. The theft case is rare, but an NVMe that goes to warranty or to the bin carries the sops
+key all the same, and the cost is now low: Secure Boot is enforced with our own keys and the TPM
+already seals the keyring. The direction, if and when it changes: LUKS2 with automatic TPM2
+unlock (PCR 7 + 15), converted in place, rehearsed in the VM first, with the autologin that
+already starts locked. The research and the steps: [disk-encryption](../notes/boot-and-storage/disk-encryption.md).

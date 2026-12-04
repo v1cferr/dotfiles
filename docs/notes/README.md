@@ -57,20 +57,21 @@ rule 16 applies in full, so a note that stops being true is a bug.
 
 ### boot-and-storage
 
-| Page                                                 | What you would come here asking                                             |
-| ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| [boot](boot-and-storage/boot.md)                     | Limine, the Secure Boot trust chain, and what it does NOT protect           |
-| [disko](boot-and-storage/disko.md)                   | the subvolume layout, and why the swapfile belongs to the host              |
-| [btrfs](boot-and-storage/btrfs.md)                   | the scrub, the alarm, the reclaim, and why fstrim is off                    |
-| [btrbk](boot-and-storage/btrbk.md)                   | the local snapshots, which are NOT a backup                                 |
-| [restic](boot-and-storage/restic.md)                 | why the backup is gone, the frozen repos, and `~/Drive`                     |
-| [arch-legacy](boot-and-storage/arch-legacy.md)       | the old Arch archive, permanently mounted, and `--no-lock`                  |
-| [disk-hygiene](boot-and-storage/disk-hygiene.md)     | the space alarm that names the biggest consumers                            |
-| [downloads-tidy](boot-and-storage/downloads-tidy.md) | `~/Downloads` as an inbox, sorted by type every 30 min                      |
-| [disk-insight](boot-and-storage/disk-insight.md)     | the size trend, the usage sampler, and why not atime                        |
-| [impermanence](boot-and-storage/impermanence.md)     | the home persistence list written before the switch, and `persist-diff`     |
-| [games-disk](boot-and-storage/games-disk.md)         | one game install shared with Windows, and the `force` option that stays off |
-| [shutdown](boot-and-storage/shutdown.md)             | why the machine takes that long to go down                                  |
+| Page                                                   | What you would come here asking                                             |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| [boot](boot-and-storage/boot.md)                       | Limine, the Secure Boot trust chain, and what it does NOT protect           |
+| [disko](boot-and-storage/disko.md)                     | the subvolume layout, and why the swapfile belongs to the host              |
+| [btrfs](boot-and-storage/btrfs.md)                     | the scrub, the alarm, the reclaim, and why fstrim is off                    |
+| [btrbk](boot-and-storage/btrbk.md)                     | the local snapshots, which are NOT a backup                                 |
+| [restic](boot-and-storage/restic.md)                   | why the backup is gone, the frozen repos, and `~/Drive`                     |
+| [arch-legacy](boot-and-storage/arch-legacy.md)         | the old Arch archive, permanently mounted, and `--no-lock`                  |
+| [disk-hygiene](boot-and-storage/disk-hygiene.md)       | the space alarm that names the biggest consumers                            |
+| [downloads-tidy](boot-and-storage/downloads-tidy.md)   | `~/Downloads` as an inbox, sorted by type every 30 min                      |
+| [disk-insight](boot-and-storage/disk-insight.md)       | the size trend, the usage sampler, and why not atime                        |
+| [impermanence](boot-and-storage/impermanence.md)       | the home persistence list written before the switch, and `persist-diff`     |
+| [games-disk](boot-and-storage/games-disk.md)           | one game install shared with Windows, and the `force` option that stays off |
+| [shutdown](boot-and-storage/shutdown.md)               | why the machine takes that long to go down                                  |
+| [disk-encryption](boot-and-storage/disk-encryption.md) | LUKS with TPM unlock: why, the design, how to convert (planned, not done)   |
 
 ### hardware
 

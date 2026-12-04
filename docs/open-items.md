@@ -378,6 +378,8 @@ finished work. What was closed is in the [august history](history/2026/08-august
         boot, not tmpfs; tmpfs would cap the root at the 15 GB of RAM).
       • LUKS NO: a passphrase at boot would kill the autologin that Sunshine depends on for
         remote access after a power outage. It is the deliberate difference from Foundry.
+        (04/12/2026: TPM unlock removes that objection; planned, not done, in
+        docs/notes/boot-and-storage/disk-encryption.md.)
       • `@home` as a PERMANENT subvolume (Foundry does not have one), an intermediate stage on
         purpose: turn impermanence on at the root first, and only then decide whether to extend
         it to home. It locks nothing in: extending it is wiping @home through the same

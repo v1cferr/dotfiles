@@ -78,6 +78,7 @@ export const navigation: NavItem[] = [
       { title: "Games disk", doc: "notes/boot-and-storage/games-disk.md" },
       { title: "Impermanence", doc: "notes/boot-and-storage/impermanence.md" },
       { title: "Shutdown", doc: "notes/boot-and-storage/shutdown.md" },
+      { title: "Disk encryption", doc: "notes/boot-and-storage/disk-encryption.md" },
     ],
   },
   {

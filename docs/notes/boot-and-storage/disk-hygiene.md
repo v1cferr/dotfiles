@@ -123,6 +123,27 @@ than `unlistedGiB` (100) above what the list adds up to, the alarm says so and n
 `sudo btdu --auto-mount /`. MEASURED on the first run, 24/10: 163 GiB outside the list. Not all of it is
 snapshots (the swapfile and unlisted paths count too), which is why the line says "likely".
 
+### Deleting frees nothing until the snapshots let go
+
+The 04/12/2026 cleanup removed about 48 GiB from `@home` and `df` did not move: every snapshot
+taken before the deletion still referenced those extents, and the 4-week retention would have
+released them a month later. `btrfs filesystem du -s /.snapshots/*` showed why no single snapshot
+looked guilty: each one held only a few MiB exclusively, while the deleted data sat in the
+"Set shared" column of all of them. The only lever is deleting every snapshot older than the
+cleanup, at the cost of `@home` rollback before that hour (restic on the Seagate still covers it):
+
+```bash
+sudo btrfs subvolume delete $(ls -d /.snapshots/home.* | awk '$0 < "/.snapshots/home.<cutoff>"')
+sudo btrfs subvolume sync /   # wait for btrfs-cleaner, or df still shows the old number
+```
+
+| Step (04/12/2026)                                 | Free on `/` |
+| ------------------------------------------------- | ----------- |
+| Before anything                                   | 196 GiB     |
+| After deleting files (caches, archive, leftovers) | 192 GiB     |
+| After deleting the 39 older `@home` snapshots     | 307 GiB     |
+| After `nh clean all --keep 5 --keep-one` (27 GiB) | 361 GiB     |
+
 ## What churns gets its own subvolume
 
 The alarm says the disk is full. This is what stops the snapshots from making it full. btrbk

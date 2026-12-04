@@ -109,7 +109,7 @@ let
 
       # Every line gets the date stamp, whichever measure produced it.
       stamped() {
-        awk -F'\t' -v d="$stamp" '{ print d "\t" $1 "\t" $2 }' >> ${lib.escapeShellArg cfg.trendFile} || true
+        awk -F'\t' -v d="$stamp" '{ print d "\t" $1 "\t" $2 }' >> ${lib.escapeShellArg cfg.trendFile}
       }
 
       # TWO runs and not one with both lists. MEASURED: du deduplicates by inode WITHIN an
@@ -118,8 +118,10 @@ let
       # run would have logged the buckets and silently lost every game. The buckets go through the
       # btrfs-aware measure like the alarm; the games stay on du, most of them sit on the NTFS disk.
       # nice/ionice: a full walk competes with the session, and this one runs unattended.
-      nice -n 19 ionice -c 3 ${lib.getExe cfg.realSize} ${watchArgs} | stamped
-      nice -n 19 ionice -c 3 du -sx --block-size=1M ${usageArgs} 2>/dev/null | stamped
+      # `|| true` on the whole pipeline: du exits 1 for a game that is not installed (yet), and
+      # pipefail would fail the unit over a line that was still written.
+      nice -n 19 ionice -c 3 ${lib.getExe cfg.realSize} ${watchArgs} | stamped || true
+      nice -n 19 ionice -c 3 du -sx --block-size=1M ${usageArgs} 2>/dev/null | stamped || true
     '';
   };
 

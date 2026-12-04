@@ -104,7 +104,6 @@ in
         "Videos"
         "Projects"
         "Games" # games installed outside Steam/Bottles
-        "CS2-Saves-Backup" # cs2-saves-backup writes here
         ".dropbox-hm" # the Dropbox data (Obsidian vault); ~/Dropbox is a link the service recreates
         ".dropbox" # the Dropbox account link, or it asks to relink
 

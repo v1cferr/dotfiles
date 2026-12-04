@@ -50,8 +50,8 @@ let
       # makes this work for Wine: a bottle's game runs as a /nix/store wine binary, so the exe
       # never names the bottle and only the command line does.
       # MEASURED trap: a tool that merely NAMES a watched path in its argv is not the game running.
-      # The hourly cs2-saves-backup rsync carries the CS2 bottle path, and disk-trend-snapshot's own
-      # du carries every path there is. Counting those marks everything "used" forever, which is the
+      # An rsync out of a bottle carries that bottle's path, and disk-trend-snapshot's own du carries
+      # every path there is. Counting those marks everything "used" forever, which is the
       # exact failure this sampler exists to prevent.
       ignore="$(printf '%s\n' ${ignoreArgs})"
 

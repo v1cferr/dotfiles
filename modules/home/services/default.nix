@@ -3,7 +3,6 @@
 
 {
   imports = [
-    ./cs2-saves-backup.nix # the timer that mirrors the CS2 saves out of the Bottles prefix
     ./claude-discord-rpc.nix # the daemon plus config of the Discord Rich Presence for Claude Code
     ./drive-mount.nix # ~/Drive = the Google Drive's root mounted (rclone mount), to browse in Dolphin
     ./disk-hygiene.nix # the free space alarm (it notifies with the biggest consumers) plus an expiring trash

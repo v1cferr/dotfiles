@@ -23,7 +23,6 @@
     phone-sync = false; # ~/Pictures/M51 = the phone's DCIM via Syncthing (receive-only), shown in Dolphin (off 30/11/2026, unused)
     discord-rpc = true; # Claude Code's Rich Presence on Discord
     basic-memory = true; # the MCP memory server over ~/context (Claude Code, codex and agy share it)
-    cs2-backup = false; # an hourly mirror of the CS2 saves out of the Bottles prefix (NOT a backup) (off 30/11/2026, unused)
     libvirt = true; # libvirt/KVM plus virt-manager (a disposable Windows 11 guest)
     cockpit = false; # start/stop services from the browser at ops.v1cferr.dev (socket-activated) (off 30/11/2026, unused)
     beszel = false; # resource history at stats.v1cferr.dev (the agent waits for my.beszel.hubKey) (off 30/11/2026, unopened for a month)

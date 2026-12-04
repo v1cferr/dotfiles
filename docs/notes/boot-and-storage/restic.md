@@ -212,15 +212,13 @@ orphaned 0-byte file locked the mount into a restart loop. **If the mount does n
 
 ## The CS2 saves, and what they lost
 
-[`modules/home/services/cs2-saves-backup.nix`](../../../modules/home/services/cs2-saves-backup.nix) mirrors the
-Cities: Skylines II saves out of `~/.local/share/bottles` (which the backup excluded, ~154 G of
-reinstallable Wine prefixes) into `~/CS2-Saves-Backup`. The saves are irreplaceable: a pirated
-repack, so no Steam Cloud.
-
-It was HALF of a pair. The mirror put the saves where the daily restic would pick them up, and
-that second half is gone. **Today it is an hourly rsync onto the same disk**, which still undoes
-an accidental overwrite and is still worth running, but it is not a backup and the module now
-says so.
+The Cities: Skylines II saves live inside `~/.local/share/bottles`, which the backup excludes
+(reinstallable Wine prefixes), and they are irreplaceable: a pirated repack, so no Steam Cloud.
+A `cs2-saves-backup` module mirrored them into `~/CS2-Saves-Backup` for the daily restic to pick up.
+When that restic went away the mirror became an hourly rsync onto the same disk, then it was
+switched off on 30/11/2026 and retired on 04/12/2026 with its mirror. **Today the saves have no
+copy outside the prefix**; `git log -- modules/home/services/cs2-saves-backup.nix` has the shape
+to bring back if they matter again.
 
 ## Moving to a new disk
 

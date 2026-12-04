@@ -17,7 +17,7 @@ the wrong unit.
 
 - **The user folders persist WHOLE**: the XDG ones (`Desktop`, `Documents`, `Downloads`, `Music`,
   `Pictures`, `Videos`, declared with `xdg.userDirs` in `modules/home/desktop/xdg.nix`) plus
-  `Projects`, `Games`, `Archive`, `CS2-Saves-Backup` and the Dropbox data. Keeping them tidy is a
+  `Projects`, `Games` and the Dropbox data. Keeping them tidy is a
   habit, and what matters goes to Dropbox and the Obsidian vault in it.
 - **Hidden state is listed BY APP**: about a hundred entries (keys, game prefixes, browser
   profiles, AI tool sessions, app logins), each with a one-line reason in the module.

@@ -214,7 +214,7 @@ read, and the rejection is left standing here on a third reason neither of them 
 The first was that the save would leave restic's reach. That was already false when it was written.
 `paths` is `/home/v1cferr`, but `.local/share/bottles` sits in the EXCLUDES ([restic.md](restic.md))
 and has since 15/08, so a save inside a prefix is not backed up either. That exclusion is the whole
-reason `modules/home/services/cs2-saves-backup.nix` exists as a job of its own. The choice was never backed
+reason a `cs2-saves-backup` job existed on its own until 04/12/2026. The choice was never backed
 up against not backed up, it was between two unbacked places.
 
 The second was that a `/mnt/windows` failing to mount (by design, after a Windows hybrid shutdown)
@@ -320,7 +320,7 @@ allocates 37464 blocks against 19178897 bytes, so it is fully materialized, and 
 
 It is IRREPLACEABLE in the ironman sense and it is not in restic, the same as every other save in a
 bottle. OneDrive is the off-machine copy and it only runs when Windows does. If that stops being
-enough, the shape to copy is `modules/home/services/cs2-saves-backup.nix`.
+enough, the shape to copy is the retired `cs2-saves-backup` module (`git log -- modules/home/services/cs2-saves-backup.nix`).
 
 ## What left the disk on 08/10
 

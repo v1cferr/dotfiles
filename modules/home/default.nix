@@ -9,7 +9,7 @@
     ./shell # terminal, shell and dev CLI (zsh/starship/cli/kitty/git)
     ./desktop # Hyprland plus Wayland plus appearance (hypr/quickshell/lockscreen/theme/xdg…)
     ./apps # user apps WITH a config of their own (dropbox/media/dolphin/flameshot/mangohud)
-    ./services # the user's services/timers (cs2-saves-backup, claude-discord-rpc)
+    ./services # the user's services/timers (claude-discord-rpc, disk-hygiene, ...)
     ./network # remote hosts and network CLIs (the FAI workstation's SSOT plus wake-workstation)
   ];
 

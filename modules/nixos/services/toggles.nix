@@ -23,7 +23,6 @@
     "phone-sync"
     "discord-rpc"
     "basic-memory"
-    "cs2-backup"
     "libvirt"
     "cockpit"
     "beszel"

@@ -53,8 +53,8 @@ breaks: any shell that so much as types the path would look like a game session,
 own author tripped that while testing.
 
 `usageIgnoreCommands` is the backstop for the sweepers that walk these paths BY DEFINITION. The one
-that matters is `cs2-saves-backup`: it rsyncs out of the CS2 bottle every hour, with the path in
-argv, which would have marked Cities Skylines II as played forever.
+that mattered was `cs2-saves-backup` (retired 04/12/2026): it rsynced out of the CS2 bottle every
+hour, with the path in argv, which would have marked Cities Skylines II as played forever.
 
 **GAME granularity, not bucket.** `usagePaths` points at Hearthstone and World of Warcraft
 separately, never at `bottles` as a whole. A bucket is "used" the moment ANY game inside it opens, which is exactly

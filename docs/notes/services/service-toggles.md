@@ -6,8 +6,8 @@ the value is each machine's decision, in `hosts/<host>/services.nix`.
 ## Why the declarations are centralized (04/08/2026)
 
 `osConfig` only sees the NixOS namespace, so an option read by a home module (dropbox,
-discord-rpc, cs2-backup) HAS to be declared by a system module. Spreading the declarations across
-each service module would leave those three orphans needing a central file anyway, which is worse
+discord-rpc) HAS to be declared by a system module. Spreading the declarations across
+each service module would leave those orphans needing a central file anyway, which is worse
 than one list that doubles as a readable contract of what this repo knows how to turn on and off.
 
 ## Reading a flag

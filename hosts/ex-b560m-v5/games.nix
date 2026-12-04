@@ -33,8 +33,7 @@ in
     #
     # The CS2 saves are IRREPLACEABLE (a repack, so no Steam cloud) and live in
     # `drive_c/users/...`, a different tree from `drive_c/Games`, so this move does not touch
-    # them. Verified before and after: 40 files, 1.3 GiB, matching the rsync mirror that
-    # modules/home/services/cs2-saves-backup.nix maintains.
+    # them. Verified before and after: 40 files, 1.3 GiB.
     ".local/share/bottles/bottles/Cities-Skylines-II/drive_c/Games/Cities - Skylines II" =
       "Cities - Skylines II";
 

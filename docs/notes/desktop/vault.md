@@ -64,7 +64,6 @@ different ids for the same app:
 | ChatGPT (the `chatgpt-web` web app) | `chatgpt`                                 |
 | Obsidian                            | `obsidian`, `md.Obsidian`                 |
 | Zen                                 | `zen*`                                    |
-| LibreWolf                           | `librewolf`                               |
 
 Adding an app is one line in `APPS` (vault.lua) plus its name and icon in `Vault.qml`. The `.lua`
 is hot-reloaded, so `hyprctl reload` applies it with no rebuild.

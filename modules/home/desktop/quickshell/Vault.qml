@@ -18,16 +18,14 @@ Singleton {
             telegram: "Telegram",
             chatgpt: "ChatGPT",
             obsidian: "Obsidian",
-            zen: "Zen",
-            librewolf: "LibreWolf"
+            zen: "Zen"
         })
     readonly property var icons: ({
             discord: "forum",
             telegram: "send",
             chatgpt: "smart_toy",
             obsidian: "description",
-            zen: "public",
-            librewolf: "public"
+            zen: "public"
         })
 
     // The names go into a Lua string, so only the vault.lua keys' shape gets through.

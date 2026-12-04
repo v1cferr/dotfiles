@@ -9,7 +9,6 @@ local APPS = {
   chatgpt  = { "chatgpt" },
   obsidian = { "obsidian" },
   zen      = { "^zen" },
-  librewolf = { "^librewolf$" },
 }
 local VAULT_WS = "special:vault"
 

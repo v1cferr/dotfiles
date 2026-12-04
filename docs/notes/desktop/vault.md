@@ -92,6 +92,40 @@ Tested 04/11/2026 through a throwaway Quickshell `PamContext` on a temporary `pa
 password SUCCESS, a wrong one FAIL. The checker alone also refuses an empty password, a trailing
 space and a missing secret.
 
+## Approve on the watch (03/12/2026)
+
+The card has a second way out: a tap on the Galaxy Watch. Opening the card runs `vault-approve`
+(`quickshell/vault/scripts/vault-approve.sh`, packaged by `quickshell/vault/approve.nix`) with the
+names of every app on it:
+
+```text
+card opens -> vault-approve "Discord, WhatsApp"
+  1. subscribes to the ntfy topic (outbound stream, since now)
+  2. publishes "Unlock Discord, WhatsApp?" with Approve / Deny http buttons
+     -> ntfy.sh -> ntfy on the phone -> Galaxy Wearable -> watch
+  3. a tap makes the PHONE post "vault approve|deny <nonce>" back to the topic
+  4. the stream sees it: exit 0 approved, 2 denied, 1 expired (60 s) or no topic
+```
+
+`Vault.qml` maps the exit: 0 releases exactly like a right password, 2 closes the card with the apps
+still hidden, anything else leaves the password (the card says the watch did not answer). A new app
+joining the card restarts the request with a fresh nonce for the whole list. PAM is untouched:
+`vault-check` stays the fallback, and the approval replaces typing, it does not add to it.
+
+It works from anywhere. The desk only makes outbound requests to ntfy.sh, so the phone on 4G and
+the desk reached over WireGuard and Moonlight behave the same; no port opens, no VPN is needed for
+the tap. `journalctl --user -t vault-approve` is the audit: asked, approved, denied, expired.
+
+**What it protects, honestly.** The nonce is 128 random bits that live only in that one process: an
+answer replayed later, or to another prompt, matches nothing (tested 03/12/2026). But ntfy.sh is a
+public server and the topic is the only secret, so whoever knows the topic sees the nonce and could
+answer during those 60 s. The threat it covers is the same as the vault's: someone past the lock
+screen who has neither the watch (locked off the wrist) nor the topic. It is a speed bump on a speed
+bump, like the rest of this page.
+
+**Turning it off:** take `vault/approve.nix` out of the imports (the QML sees `vault-approve`
+missing and keeps the password only), or leave `ntfy_topic` unprovisioned (exit 1 at once).
+
 ## Why only on lock (04/11/2026)
 
 The first version also hid an app after 5 minutes unfocused, like a password manager's vault

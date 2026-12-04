@@ -114,11 +114,17 @@ after one) blocked the first round was not isolated.
 password; a message is not end-to-end encrypted. So no secrets, codes, addresses or health data
 in a notification, ever.
 
-**Interactive actions, designed and not built.** An `http` action makes the PHONE send a request,
-which turns a notification into a remote control. Before one exists it needs: authentication of
-the request (a token the endpoint checks, not the topic), authorization per action, a short
-expiry, a one-time nonce against replay, an idempotent endpoint, and an audit log on the desk. No
-test action may be financial, administrative or destructive.
+**Interactive actions, built for one use.** An `http` action makes the PHONE send a request,
+which turns a notification into a remote control. The checklist: authentication of the request,
+authorization per action, a short expiry, a one-time nonce against replay, an idempotent endpoint,
+and an audit log on the desk. No action may be financial, administrative or destructive.
+
+The first and only one is the app vault's "Approve on the watch"
+([vault](../desktop/vault.md#approve-on-the-watch-03122026)), and it meets the list this way: one
+action (release the vault apps on the card), 60 s expiry, a 128-bit nonce that dies with the
+prompt, no endpoint at all (the desk streams the topic, so nothing idempotent to guard), and
+`journalctl --user -t vault-approve` as the audit. The gap it accepts: authentication is the topic
+plus the nonce, both visible on the public server, which is fine for a speed bump and nothing more.
 
 **The round trip, proven on 01/12/2026.** One `http` action that does nothing but answer: its
 button makes the phone POST `ack <nonce>` back to the same topic (`X-Priority: 1`, so the answer

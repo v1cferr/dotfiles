@@ -2,6 +2,7 @@
 
 Modules: [`pkgs/horizon-launcher/package.nix`](../../../pkgs/horizon-launcher/package.nix),
 [`pkgs/horizon-launcher/bump.nix`](../../../pkgs/horizon-launcher/bump.nix),
+[`pkgs/horizon-shaders/package.nix`](../../../pkgs/horizon-shaders/package.nix),
 [`modules/home/apps/horizon.nix`](../../../modules/home/apps/horizon.nix),
 [`hosts/ex-b560m-v5/games.nix`](../../../hosts/ex-b560m-v5/games.nix)
 
@@ -65,6 +66,33 @@ and the launcher refreshes it about every 30 minutes.
 All of it stays in `@home`, so worlds go into the snapshots and the backup. On first start the
 launcher picked `~/.local/share/PrismLauncher` (left over from before CurseForge) as its Minecraft
 folder; with no 26.3 there, it downloads from Mojang instead.
+
+## Shader packs
+
+Horizon loads two kinds of pack. Native `.hshader` packs are WGSL written for its own renderer;
+Iris and OptiFine packs (Complementary, BSL, Photon...) go through a separate loader written from
+the format's spec, and the launcher marks every one of them "Partly": some effects differ. Only
+native packs are installed, picked on 04/12/2026:
+
+| Pack          | Look                                                                  | License |
+| ------------- | --------------------------------------------------------------------- | ------- |
+| Lumina        | Real-time shadows, physical water, volumetric clouds; the best rated  | GPL-3.0 |
+| Daybreak      | Shadows, reflections, colored light and bloom at the lowest GPU cost  | MIT     |
+| Montarc       | Bright and colorful, colored light, its own Nether and End looks      | MIT     |
+| Vivid Horizon | Vivid colors, volumetric clouds, rain that soaks the ground           | MIT     |
+
+[`pkgs/horizon-shaders/`](../../../pkgs/horizon-shaders/package.nix) pins them from Horizon's
+registry: `dl.playhorizon.dev/mods/index.json` lists every pack with its file and sha256, and the
+file sits at `dl.playhorizon.dev/mods/files/<file>`. The
+[bump](../../../pkgs/horizon-shaders/bump.sh) reads the index and converts its sha256, so it
+downloads nothing; an id that leaves the index fails the bump instead of rotting. Adding a pack is
+one entry in `sources.json` (its registry id) and an `update`.
+
+Each pack lands as `<id>.hshader`, never the versioned upstream name, because the game remembers
+the active pack by file name and a bump must not switch it off. Home Manager links the files one
+by one into `~/.local/share/horizon/shaderpacks/` (Horizon follows the symlinks), so the folder
+stays writable for packs added by hand. Which pack is on, and each pack's options, are in-game
+state: Options, Horizon Settings, Shader Packs.
 
 ## Only on the desk
 

@@ -1,0 +1,22 @@
+{
+  "daybreak": {
+    "version": "0.4.1",
+    "url": "https://dl.playhorizon.dev/mods/files/daybreak-0.4.1.hshader",
+    "hash": "sha256-TdEL64XdZK/dQFqahV/RFleeJ16/473/GmqE/VbFG7c="
+  },
+  "lumina": {
+    "version": "1.1.0",
+    "url": "https://dl.playhorizon.dev/mods/files/lumina-1.1.0.hshader",
+    "hash": "sha256-v83zGhKRO8l7BEA5Gn83d0okZ+fHtLPy762fWgTgKDc="
+  },
+  "montarc": {
+    "version": "1.7.1",
+    "url": "https://dl.playhorizon.dev/mods/files/montarc-1.7.1.hshader",
+    "hash": "sha256-FsMmCYei71eUkktt5Lo8UbnfT5aNEwtS8qe2TLMPhRg="
+  },
+  "vivid_horizon": {
+    "version": "1.2.2",
+    "url": "https://dl.playhorizon.dev/mods/files/vivid_horizon-1.2.2.hshader",
+    "hash": "sha256-cxRhUzQF0NxlgA5D6b0bUU45IhfFqnLHxBlyon6aMZ0="
+  }
+}

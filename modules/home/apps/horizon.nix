@@ -13,5 +13,12 @@
 
   config = lib.mkIf config.my.games.horizon.enable {
     home.packages = [ pkgs.horizon-launcher ]; # the official launcher in an FHS env (./pkgs)
+
+    # The native shader packs, one symlink per file: the folder stays the game's, and which pack is
+    # ON plus each pack's options stay in-game state (Options > Horizon Settings > Shader Packs).
+    home.file.".local/share/horizon/shaderpacks" = {
+      source = pkgs.horizon-shaders;
+      recursive = true;
+    };
   };
 }

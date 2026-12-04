@@ -126,6 +126,7 @@ let
     stack-wallet = final.callPackage ../pkgs/stack-wallet/package.nix { }; # multichain wallet, the official AppImage
     hydralauncher = final.callPackage ../pkgs/hydralauncher/package.nix { }; # game launcher, the official AppImage (nixpkgs lags)
     horizon-launcher = final.callPackage ../pkgs/horizon-launcher/package.nix { }; # Minecraft in Rust, the official launcher in an FHS env
+    horizon-shaders = final.callPackage ../pkgs/horizon-shaders/package.nix { }; # Horizon's native shader packs, pinned from its registry
     # Native WhatsApp client, the official release binary, built WHOLE from unstable: the session's
     # LD_LIBRARY_PATH carries unstable libs, and mixing glibcs aborts it. Only the bump's scope is ours.
     zapfast = final.unstable.callPackage ../pkgs/zapfast/package.nix { inherit (final) callPackage; };

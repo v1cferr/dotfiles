@@ -529,7 +529,7 @@ bubble nobody read (docs/notes/boot-and-storage/disk-hygiene.md).
 - **Heaviest:** the five biggest `watchPaths`, a bar each relative to the first. The header
   carries the snapshot's date: the sizes are weekly (no `du` runs for a page), and an undated
   25 GiB next to a VM that is now 101 GiB would read as a lie.
-- **The snapshot line:** how many btrbk snapshots exist, and `sudo btdu /` as the one tool that
+- **The snapshot line:** how many btrbk snapshots exist, and `sudo btdu --auto-mount /` as the one tool that
   shows what they hold, since no `du` can.
 
 ## Density and hover

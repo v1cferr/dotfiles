@@ -74,7 +74,7 @@ the interactive half, and each one answers a different question:
 
 | Question                                            | Tool                           | Why that one                                                         |
 | --------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
-| Why does `df` show more than any `du` adds up to?   | `sudo btdu /`                  | samples EXTENTS, so it sees what only the btrbk snapshots still hold |
+| Why does `df` show more than any `du` adds up to?   | `sudo btdu --auto-mount /`     | samples EXTENTS, so it sees what only the btrbk snapshots still hold |
 | Which folder is it, and can I delete it right here? | `dua i ~`                      | parallel scan, mark-and-delete in the TUI                            |
 | A quick tree of the biggest things                  | `dust`                         | one static screen, no interaction                                    |
 | The same, as a sunburst                             | `filelight`                    | the GUI, from Dolphin                                                |

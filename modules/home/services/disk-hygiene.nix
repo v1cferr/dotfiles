@@ -108,7 +108,7 @@ let
             listed="$(printf '%s\n' "$sizes" | awk -F'\t' '{ s += $1 } END { printf "%d", s / 1024 }')"
             hint=""
             if [ -n "$used" ] && [ "$((used - listed))" -gt ${toString cfg.unlistedGiB} ]; then
-              hint="$((used - listed)) GiB used is outside this list, likely held by snapshots: sudo btdu /"
+              hint="$((used - listed)) GiB used is outside this list, likely held by snapshots: sudo btdu --auto-mount /"
             fi
 
             # The directory ranking answers WHERE and stops there. MEASURED on 30/08: Downloads showed up

@@ -120,7 +120,7 @@ alarm now also lists the 3 biggest deltas between the live `du` and the last wee
 
 Space that only the btrbk snapshots still hold is invisible to every `du`. When `df` used is more
 than `unlistedGiB` (100) above what the list adds up to, the alarm says so and names
-`sudo btdu /`. MEASURED on the first run, 24/10: 163 GiB outside the list. Not all of it is
+`sudo btdu --auto-mount /`. MEASURED on the first run, 24/10: 163 GiB outside the list. Not all of it is
 snapshots (the swapfile and unlisted paths count too), which is why the line says "likely".
 
 ## What churns gets its own subvolume

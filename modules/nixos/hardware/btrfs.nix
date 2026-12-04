@@ -123,7 +123,7 @@ lib.mkIf rootIsBtrfs (
       };
 
       # The real compression ratio per path (`sudo compsize -x /home`): `du` and `df` cannot see it.
-      # btdu samples extents, so it also shows what only the SNAPSHOTS still hold (`sudo btdu /`).
+      # btdu samples extents, so it also shows what only the SNAPSHOTS still hold (`sudo btdu --auto-mount /`).
       environment.systemPackages = [
         btdu
         compsize

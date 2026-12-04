@@ -173,7 +173,7 @@ ColumnLayout {
         Layout.topMargin: 4
         Layout.fillWidth: true
         elide: Text.ElideRight
-        text: "󰋊  " + (disk.doc.snapshots || 0) + " btrbk snapshots  ·  what they hold: sudo btdu /"
+        text: "󰋊  " + (disk.doc.snapshots || 0) + " btrbk snapshots  ·  what they hold: sudo btdu --auto-mount /"
         color: Theme.colDim
         font.family: Theme.uiFont
         font.pixelSize: 12

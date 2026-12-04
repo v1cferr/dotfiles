@@ -156,8 +156,9 @@ exits and the machine reboots, so a failed mount on 04/12/2026 left no shell to 
 - Declared by hand like the user's hash (it is a hash, not a Bitwarden value), and conditional on
   `secrets.yaml`, so the module is inert until the key exists. The plain password goes to the
   Bitwarden vault as "Root Password (emergency shell)", or nobody can use the shell.
-- Set or rotate it: `mkpasswd -m yescrypt` to make the hash, then
-  `sops set secrets/secrets.yaml '["root_password_hash"]' '"<hash>"'`, then rebuild.
+- Set or rotate it: `mkpasswd -m yescrypt` to make the hash, `sops set --value-stdin` with the
+  root environment from "Editing by hand" above (the hash as a JSON string on stdin), the `chown`
+  back, then rebuild.
 - It covers stage 2 only. The initrd's `boot.initrd.systemd.emergencyAccess` takes a hash
   INLINE, which would put it in git and the store; that decision waits for the impermanence wipe,
   the first thing that will run in the initrd and can fail there.

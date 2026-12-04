@@ -63,6 +63,14 @@ Battle.net icon never reached the bar.
 Battle.net open: it went from 3 to 4 items in the StatusNotifierWatcher and the `explorer.exe`
 little window DISAPPEARED, because the icon was embedded into the proxy.
 
+**The proxy's own leftover (04/12/2026)**: it keeps one 32x32 X11 container per embedded icon and
+asks for opacity 0, which Hyprland ignores, so a BLACK SQUARE showed up at the top-left corner
+whenever Battle.net was open (measured: `class=""`, `title=""`, floating, pid of the proxy).
+`rules.lua` tags any classless XWayland window whose `/proc/<pid>/comm` contains `xembedsniproxy`
+(it reads `.xembedsniproxy`, the Nix wrapper's name cut at 15 chars) and the `xembed_proxy` tag
+sets opacity 0, no focus and no decoration. It is NOT moved away: the proxy repositions it under
+the cursor to replay clicks, so it has to stay where the proxy puts it.
+
 ### The cost, measured and accepted
 
 The binary only exists inside `kdePackages.plasma-workspace`, which brings **758 new MiB** to this

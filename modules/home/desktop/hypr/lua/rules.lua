@@ -16,6 +16,42 @@ hl.window_rule({
   match = { class = "^$", title = "^$", xwayland = 1, float = 1, fullscreen = 0 },
   suppress_event = "activate activatefocus",
 })
+-- xembedsniproxy (quickshell.nix) keeps one 32x32 X11 container per embedded tray icon and asks
+-- for opacity 0, which Hyprland ignores, so Battle.net's icon left a black square on screen. The
+-- window has no class or title, so it is tagged by its owning process and the tag hides it.
+local XEMBED_TAG = "xembed_proxy"
+local function tag_xembed(w)
+  if not w or not w.xwayland or (w.class or "") ~= "" then
+    return
+  end
+  local f = io.open("/proc/" .. tostring(w.pid) .. "/comm")
+  if not f then
+    return
+  end
+  local comm = f:read("l") or ""
+  f:close()
+  -- Nix's Qt wrapper runs it as `.xembedsniproxy-wrapped`, and comm keeps only 15 chars of that.
+  if comm:find("xembedsniproxy", 1, true) then
+    hl.dispatch(hl.dsp.window.tag({ tag = "+" .. XEMBED_TAG, window = "address:" .. w.address }))
+  end
+end
+hl.on("window.open", tag_xembed)
+for _, w in ipairs(hl.get_windows()) do
+  tag_xembed(w)
+end
+hl.window_rule({
+  name = "xembed-proxy-container",
+  match = { tag = XEMBED_TAG },
+
+  opacity = "0.0 override 0.0 override",
+  no_focus = true,
+  no_initial_focus = true,
+  no_anim = true,
+  no_blur = true,
+  no_shadow = true,
+  border_size = 0,
+  rounding = 0,
+})
 -- Every modal dialog opens centered, in any app: XWayland ones are otherwise born where the client
 -- asks, like VS Code's open-link dialog (class `Code`) landing half off screen at the top edge.
 hl.window_rule({ match = { modal = true }, center = true })

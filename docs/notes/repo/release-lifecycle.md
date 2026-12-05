@@ -93,6 +93,21 @@ What 26.05 to 26.11 took, as the procedure for the next one (the history of that
    and PipeWire under a live session. Rollback is in
    [disaster recovery](../../guides/disaster-recovery.md#rolling-back-a-release).
 
+Steps 8 onward are one command on the machine,
+[`release-jump`](../../../tools/release-jump/package.nix), run twice because no process survives the
+reboot. It compares the running release (`nixos-version`) with the pinned one (the lock) to know
+which run it is:
+
+| Run                                | What it does                                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `release-jump`, on the old release | `git pull`, the last nightly cache run, the two snapshots, `nixos-rebuild boot`, offers reboot |
+| `release-jump`, on the new release | the checks: version, `sbctl verify`, iHD, failed units, Jellyfin health, scrub timers, journal |
+| `release-jump rollback`            | `switch --rollback`, and Jellyfin's state from the snapshot if asked                           |
+| `release-jump done`                | deletes the two snapshots, a week later                                                        |
+
+It names nothing release-specific: the version comes from the lock, so the next jump uses it as is.
+What it cannot check (the desktop, sound, VPNs, games, Moonlight) it lists for the eye.
+
 `stateVersion` does NOT move in any of this: it records what the state ON DISK is compatible with,
 not which NixOS runs. Bumping it lets modules pick new majors (PostgreSQL by `stateVersion`) that
 cannot read the existing data, and no rollback restores `/var/lib`.

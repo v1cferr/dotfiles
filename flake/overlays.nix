@@ -158,6 +158,7 @@ let
     router-ssot = final.callPackage ../tools/router-ssot/package.nix { inherit router; }; # it fails when the router's mirror diverges
     eval-metrics = final.callPackage ../tools/eval-metrics/package.nix { }; # what evaluating each host costs
     usage-audit = final.callPackage ../tools/usage-audit/package.nix { }; # each app next to the traces of its use
+    release-jump = final.callPackage ../tools/release-jump/package.nix { }; # a NixOS release jump on this machine
     hypr-bench = final.callPackage ../tools/hypr-bench/package.nix { }; # A/B runs of the desktop's effects
     android-iac = final.callPackage ../tools/android-iac/package.nix {
       devices = [

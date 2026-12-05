@@ -532,15 +532,15 @@ finished work. What was closed is in the [august history](history/2026/08-august
       the site's effects) are off by name in `.oxlintrc.json`. Adopt them, or record why not.
 
 - [ ] Activate 26.11 on the desk, ~15/12/2026 (the jump is committed and both hosts build; 26.05
-      ends 2026-12-31). The order, from [release-lifecycle](notes/repo/release-lifecycle.md):
-      read-only snapshots of `/` and `/home`, `sudo nixos-rebuild boot --flake .#ex-b560m-v5`,
-      reboot, then the runtime pass: Limine and Secure Boot (`sbctl verify`), xe/Mesa
-      (`vainfo` on iHD), Hyprland, Quickshell and the lockscreen, PipeWire, Bluetooth, the VPNs,
-      fail2ban (`fail2ban-regex` on caddy-pos), Jellyfin 12's first start, Ollama, Sunshine,
-      the keyring prompt (gcr 3) and the rclone mounts. Delete the snapshots a week later.
-      The t480s half waits for its install. The process for every later release, `stateVersion`
-      included (it never moves), is the same note; the watch opens an issue when the next one is
-      ready.
+      ends 2026-12-31): `nix run .#release-jump`, reboot, `nix run .#release-jump` again
+      ([release-lifecycle](notes/repo/release-lifecycle.md)). It takes the snapshots of `/` and
+      `/home`, runs `nixos-rebuild boot`, then checks the version, Secure Boot, iHD, failed units,
+      Jellyfin 12's first start and the scrub timers. By eye: Hyprland, Quickshell and the
+      lockscreen, sound and Bluetooth, the VPNs and rclone mounts, the keyring prompt (gcr 3),
+      Steam, Bottles and Moonlight, and `fail2ban-regex` on caddy-pos. `release-jump done` a week
+      later deletes the snapshots. The t480s half waits for its install. The process for every
+      later release, `stateVersion` included (it never moves), is the same note; the watch opens
+      an issue when the next one is ready.
 
 - [ ] The webcam's ONE remaining test, and it is a cable (opened 04/09/2026). The viewer and the
       diagnosis are declared and the camera is recognized, but it does not stream: it fails at the

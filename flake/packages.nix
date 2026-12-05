@@ -44,6 +44,7 @@ in
     router-ssot # ./tools: the build IS the wrapper's shellcheck, and the CHECK below runs it too
     eval-metrics # ./tools: same flake8 at build time; the gate WORKFLOW runs it after the check
     usage-audit # ./tools: same flake8 at build time; I run it by hand, it reads my ~
+    release-jump # ./tools: the build IS the wrapper's shellcheck; I run it on the desk around a release reboot
     hypr-bench # ./tools: flake8 and its unit tests at build time; I run it by hand, on the desk
     android-iac # ./tools: flake8, mypy and the fixture tests at build; it reads the phone and the watch over ADB
     rules-index # ./tools: the build IS the wrapper's shellcheck, and the CHECK below runs it too

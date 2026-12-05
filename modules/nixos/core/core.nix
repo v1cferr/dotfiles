@@ -52,8 +52,6 @@
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
   nixpkgs.config.allowUnfree = true; # google-chrome, codex, and so on
-  # bitwarden-desktop is stuck on Electron 39 (EOL). Review this when bumping Bitwarden.
-  nixpkgs.config.permittedInsecurePackages = [ "electron-39.8.10" ];
 
   # nix-ld: the loader generic dynamic binaries look for (Zed's downloaded language servers, python wheels).
   programs.nix-ld.enable = true;

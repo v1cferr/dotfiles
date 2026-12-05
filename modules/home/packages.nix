@@ -36,7 +36,7 @@
 
     # ── Torrent / passwords ──
     qbittorrent # the GUI, separate from the headless service (modules/nixos/services/qbittorrent.nix)
-    bitwarden-desktop # Electron 39 is EOL and allowed explicitly in modules/nixos/core/core.nix
+    bitwarden-desktop # the vault's desktop app
     bitwarden-cli # `bw`, used by sync-secrets
 
     # ── Games (prefixes are state, not config: rule 6) ──

@@ -112,6 +112,12 @@ leaves the daemon running and locked.
 - **A greeter with a password login**: it breaks Sunshine at boot, see the autologin section.
 - **LUKS with a TPM unlock** would protect the whole disk, and an empty keyring password would then
   be harmless. It needs a reinstall or a conversion, a project of its own.
+- **26.11's `services.oo7` module** in place of the hand-written unit (compared on 04/12/2026). It
+  turns on `pam.services.login.oo7`, which the autologin plus TPM unlock exists to avoid; it adds
+  `wantedBy = default.target` as a second starter next to D-Bus activation (rule 15); it brings
+  `oo7-portal`; and it takes the release's 0.7.1 over unstable's 0.7.3. Matching today's behavior
+  would take three overrides plus the `ImportCredential`, so the unit stays. NixOS 26.11 still only
+  collects `lib/systemd/user`, and oo7 ships its unit in `share/`, which is why it is copied.
 
 `security.pam.services.lightdm.enableGnomeKeyring` only serves an INTERACTIVE login, a rescue path
 if the autologin is turned off. It is inert under autologin. `seahorse` is the "Passwords and Keys"

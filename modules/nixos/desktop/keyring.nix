@@ -1,5 +1,5 @@
-# THE SECRET SERVICE: oo7 (gnome-keyring's successor) plus gcr's SSH agent and prompter. It mirrors
-# unstable's services.oo7 minus PAM, swap at 26.11. Why and how it unlocks: docs/notes/desktop/desktop.md
+# THE SECRET SERVICE: oo7 (gnome-keyring's successor) plus gcr's SSH agent and prompter. Not 26.11's
+# services.oo7: it adds PAM and a second starter. Why and how it unlocks: docs/notes/desktop/desktop.md
 { pkgs, config, ... }:
 
 let
@@ -17,7 +17,7 @@ let
   '';
 in
 {
-  # 26.05 only collects lib/systemd/user, and oo7 ships share/systemd/user: its unit, verbatim.
+  # NixOS only collects lib/systemd/user (still so in 26.11), and oo7 ships share/: its unit, verbatim.
   systemd.user.services.oo7-daemon = {
     description = "Secret service (oo7 implementation)";
     serviceConfig = {

@@ -31,3 +31,4 @@ Each record follows the same short shape, after [Michael Nygard's ADR](https://a
 | [0017](0017-android-device-management.md)              | The phone is audited over ADB, read-only, against a declared posture | accepted                                                                     |
 | [0018](0018-a-shared-laptop.md)                        | The laptop is one system with two homes, and a host picks its roles  | accepted, the secrets part to review by 2027-01-31                           |
 | [0019](0019-orca-and-zed-replace-vs-code.md)           | Orca and Zed replace VS Code; the agent runtimes stay                | accepted                                                                     |
+| [0020](0020-release-lifecycle.md)                      | Backports land nightly on main; a release jump is proposed           | accepted                                                                     |

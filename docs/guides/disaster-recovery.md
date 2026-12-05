@@ -192,6 +192,52 @@ screen offers "Restore from backup", reading the dumps that came back inside `/s
 The keys came back in step 5, so this is `sudo sbctl enroll-keys -m` against the new
 firmware, with no new keys to create ([`boot.md`](../notes/boot-and-storage/boot.md)).
 
+## Rolling back a release
+
+The everyday undo is not the disk-died protocol above: it is going back one generation, and it
+covers a NixOS release jump too ([release-lifecycle](../notes/repo/release-lifecycle.md)). Two
+halves, and only the first is automatic.
+
+**The system** comes back from the generation list. The old release stays a generation as long as
+no garbage collection runs, and Limine keeps the last five in its menu
+(`boot.loader.limine.maxGenerations`):
+
+```sh
+# from the running new system
+sudo nixos-rebuild switch --rollback
+
+# or, when the new one does not reach a shell: pick the previous generation in the Limine menu,
+# boot it, then make it the default again
+sudo nixos-rebuild switch --rollback
+```
+
+The repo goes back with `git revert <the jump's sha>`, so the next `upgrade` does not bring the
+new release straight back.
+
+**The state does NOT come back with it.** A generation is `/nix/store` plus symlinks; `/var/lib`
+and `/home` are whatever the new release left there. A service that migrates its database on
+first start (26.11: Jellyfin 10.11 to 12) has already rewritten it, and the old binary may refuse
+to read it. So, before booting a new release, a read-only snapshot of the two subvolumes that hold
+state, on the same filesystem and instant:
+
+```sh
+sudo btrfs subvolume snapshot -r /     /.snapshots/@-pre-26.11      # /var/lib lives in @
+sudo btrfs subvolume snapshot -r /home /.snapshots/@home-pre-26.11
+```
+
+Bringing one service's state back, after booting the old generation:
+
+```sh
+sudo systemctl stop jellyfin
+sudo rsync -aHAX --delete /.snapshots/@-pre-26.11/var/lib/jellyfin/ /var/lib/jellyfin/
+sudo systemctl start jellyfin
+```
+
+Delete the two snapshots once the new release has run for a while
+(`sudo btrfs subvolume delete /.snapshots/@-pre-26.11`): a snapshot pins every block the system
+has rewritten since, so it grows. The daily restic backup ([D4](#d4-monthly-about-a-minute-does-the-state-come-back))
+is the slower second line if the snapshot is gone.
+
 ## What no drill here covers
 
 The GPU and the compositor (a VM has neither), the router (its own mirror and its own guide), the

@@ -1,0 +1,153 @@
+# THE RELEASE WATCH: once a month it asks whether the NEXT NixOS release is ready for this repo, and
+# if so prepares the jump on a branch and opens an issue. It never touches main: docs/notes/repo/release-lifecycle.md
+name: release-watch
+
+on:
+  schedule:
+    - cron: "43 7 3 * *" # the 3rd of every month, 07:43 UTC, an odd minute to dodge the queue
+  workflow_dispatch: # it allows running by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  watch:
+    name: is the next release ready, and does it evaluate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release/nixos-<next> branch, never main
+      issues: write # the issue that carries the result; a PR from this token could not run the gate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The three branches move TOGETHER (decision 0020), so all three must exist upstream.
+      - name: find the next release
+        id: next
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=$(jq -r .nodes.nixpkgs.original.ref flake.lock)
+          cur=${ref#nixos-}
+          yy=${cur%.*}
+          if [ "${cur#*.}" = 05 ]; then next="$yy.11"; else next="$((10#$yy + 1)).05"; fi
+          echo "pinned: $cur, next: $next"
+
+          missing=""
+          git ls-remote --exit-code --heads https://github.com/NixOS/nixpkgs.git "nixos-$next" >/dev/null ||
+            missing="$missing nixpkgs:nixos-$next"
+          git ls-remote --exit-code --heads https://github.com/nix-community/home-manager.git "release-$next" >/dev/null ||
+            missing="$missing home-manager:release-$next"
+          git ls-remote --exit-code --heads https://github.com/nix-community/stylix.git "release-$next" >/dev/null ||
+            missing="$missing stylix:release-$next"
+
+          branch="release/nixos-$next"
+          ready=true
+          if [ -n "$missing" ]; then
+            echo "::notice::NixOS $next is not ready for this repo yet; missing:$missing"
+            ready=false
+          elif git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY.git" "$branch" >/dev/null; then
+            echo "::notice::$branch already exists, so the jump was proposed before"
+            ready=false
+          fi
+          {
+            echo "cur=$cur"
+            echo "next=$next"
+            echo "branch=$branch"
+            echo "ready=$ready"
+          } >>"$GITHUB_OUTPUT"
+
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31
+        if: steps.next.outputs.ready == 'true'
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Only the three pins move; every other input keeps its lock entry, the private one included.
+      - name: move the three pins
+        if: steps.next.outputs.ready == 'true'
+        env:
+          CUR: ${{ steps.next.outputs.cur }}
+          NEXT: ${{ steps.next.outputs.next }}
+        run: |
+          sed -i \
+            -e "s|NixOS/nixpkgs/nixos-$CUR\"|NixOS/nixpkgs/nixos-$NEXT\"|" \
+            -e "s|home-manager/release-$CUR\"|home-manager/release-$NEXT\"|" \
+            -e "s|stylix/release-$CUR\"|stylix/release-$NEXT\"|" flake.nix
+          moved=$(grep -cE "nixos-$NEXT\"|release-$NEXT\"" flake.nix)
+          [ "$moved" = 3 ] || { echo "::error::expected 3 pins to move in flake.nix, moved $moved"; exit 1; }
+          nix flake update nixpkgs home-manager stylix
+          git diff --stat
+
+      # Evaluation only: a hosted runner cannot build both hosts in a job's time. A removed option
+      # fails a host at its first assertion, so the first error IS the migration's to-do.
+      - name: evaluate every host
+        if: steps.next.outputs.ready == 'true'
+        env:
+          NEXT: ${{ steps.next.outputs.next }}
+        run: |
+          stub=(--override-input duo-streak-daemon path:./tools/ci/stub-duo)
+          {
+            echo "## Evaluation against NixOS $NEXT"
+            echo
+          } >"$RUNNER_TEMP/eval.md"
+          for host in $(nix eval --json .#nixosConfigurations --apply builtins.attrNames "${stub[@]}" | jq -r '.[]'); do
+            if nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath" \
+              "${stub[@]}" --option abort-on-warn true >/dev/null 2>"$RUNNER_TEMP/$host.log"; then
+              echo "- **$host**: evaluates, with no warning." >>"$RUNNER_TEMP/eval.md"
+            else
+              {
+                echo "- **$host**: fails. The cause:"
+                echo
+                echo '```text'
+                # From the LAST `error:` on: what precedes it is the evaluation's stack, not the cause.
+                tac "$RUNNER_TEMP/$host.log" | sed -n '1,/^ *error:\|evaluation warning:/p' | tac | head -40
+                echo '```'
+              } >>"$RUNNER_TEMP/eval.md"
+            fi
+          done
+          cat "$RUNNER_TEMP/eval.md"
+
+      - name: push the branch and open the issue
+        if: steps.next.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUR: ${{ steps.next.outputs.cur }}
+          NEXT: ${{ steps.next.outputs.next }}
+          BRANCH: ${{ steps.next.outputs.branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -q -m "feat(flake): move the base to NixOS $NEXT" -- flake.nix flake.lock
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          git push "$remote" "HEAD:refs/heads/$BRANCH"
+
+          yymm=${NEXT/./}
+          {
+            echo "NixOS $NEXT, home-manager release-$NEXT and stylix release-$NEXT are all out, and"
+            echo "\`$BRANCH\` moves the three pins (lock included; nothing else changed)."
+            echo
+            echo "**Open the pull request**: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+            echo "(opened by a person, so \`nix.yml\` runs the full gate on it)."
+            echo
+            cat "$RUNNER_TEMP/eval.md"
+            echo
+            echo "## Read before fixing"
+            echo
+            echo "- NixOS: https://nixos.org/manual/nixos/unstable/release-notes#sec-release-$NEXT"
+            echo "- Nixpkgs: https://github.com/NixOS/nixpkgs/blob/release-$NEXT/doc/release-notes/rl-$yymm.section.md"
+            echo "- home-manager: https://github.com/nix-community/home-manager/blob/release-$NEXT/docs/release-notes/rl-$yymm.md"
+            echo
+            echo "The procedure, and what stays put (\`stateVersion\`, always), is"
+            echo "[release-lifecycle](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/notes/repo/release-lifecycle.md#doing-a-release-jump)."
+            echo "NixOS $CUR stops getting security fixes on its EOL; \`/stats/stats.json\` has the date."
+            echo
+            echo "Run: $RUN_URL"
+          } >"$RUNNER_TEMP/body.md"
+          gh issue create --title "NixOS $NEXT is ready: migrate from $CUR" --body-file "$RUNNER_TEMP/body.md"

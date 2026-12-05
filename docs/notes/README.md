@@ -187,27 +187,28 @@ rule 16 applies in full, so a note that stops being true is a bug.
 
 ### repo
 
-| Page                                       | What you would come here asking                                                    |
-| ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| [flake](repo/flake.md)                     | the inputs, the overlays, and the quality gate                                     |
-| [core](repo/core.md)                       | Nix settings, the GC, locale, and why each ceiling is that number                  |
-| [packages](repo/packages.md)               | what is installed and why, per package                                             |
-| [shell](repo/shell.md)                     | zsh, the aliases, and the `NH_FLAKE` trap                                          |
-| [secrets](repo/secrets.md)                 | sops-nix, Bitwarden, and the two recipients                                        |
-| [version-bumps](repo/version-bumps.md)     | the three-layer version strategy, and the four bump scripts                        |
-| [nix-cache](repo/nix-cache.md)             | the private R2 cache CI fills nightly, so `upgrade` downloads instead of compiling |
-| [link-checker](repo/link-checker.md)       | what keeps these pointers from rotting                                             |
-| [dead-config](repo/dead-config.md)         | what is declared and never used, and the seven checks                              |
-| [rules-index](repo/rules-index.md)         | every `rule N` points at a live rule, and which rules a check enforces             |
-| [ownership](repo/ownership.md)             | the long form of rules 11, 14 and 15: one source, one writer, one starter          |
-| [hardening](repo/hardening.md)             | the systemd sandbox baseline for this repo's own root services, with scores        |
-| [router-ssot](repo/router-ssot.md)         | the values the router repeats, and who guards them                                 |
-| [prose-style](repo/prose-style.md)         | rule 17's bans, and what counts as a literal instead of prose                      |
-| [vm-boot](repo/vm-boot.md)                 | whether this config still boots on a machine that is not this one                  |
-| [site](repo/site.md)                       | how docs/ becomes a site, and why the tree did not move to match it                |
-| [site-sources](repo/site-sources.md)       | which repo files each page is about, and what the site may publish of them         |
-| [github-settings](repo/github-settings.md) | what protects the repo on GitHub, outside git                                      |
-| [eval-metrics](repo/eval-metrics.md)       | what evaluating the config costs, how big the code is, and the budgets             |
-| [usage-audit](repo/usage-audit.md)         | which apps show any sign of being used, and why it is not a gate                   |
-| [readme](repo/readme.md)                   | the README's header, the stats counted at build, and the two diagrams              |
-| [license](repo/license.md)                 | MIT for the code, CC BY 4.0 for the docs, and what neither covers                  |
+| Page                                           | What you would come here asking                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [flake](repo/flake.md)                         | the inputs, the overlays, and the quality gate                                     |
+| [core](repo/core.md)                           | Nix settings, the GC, locale, and why each ceiling is that number                  |
+| [packages](repo/packages.md)                   | what is installed and why, per package                                             |
+| [shell](repo/shell.md)                         | zsh, the aliases, and the `NH_FLAKE` trap                                          |
+| [secrets](repo/secrets.md)                     | sops-nix, Bitwarden, and the two recipients                                        |
+| [version-bumps](repo/version-bumps.md)         | the three-layer version strategy, and the four bump scripts                        |
+| [nix-cache](repo/nix-cache.md)                 | the private R2 cache CI fills nightly, so `upgrade` downloads instead of compiling |
+| [release-lifecycle](repo/release-lifecycle.md) | the nightly lane, the release watch, the EOL, and how a release jump is done       |
+| [link-checker](repo/link-checker.md)           | what keeps these pointers from rotting                                             |
+| [dead-config](repo/dead-config.md)             | what is declared and never used, and the seven checks                              |
+| [rules-index](repo/rules-index.md)             | every `rule N` points at a live rule, and which rules a check enforces             |
+| [ownership](repo/ownership.md)                 | the long form of rules 11, 14 and 15: one source, one writer, one starter          |
+| [hardening](repo/hardening.md)                 | the systemd sandbox baseline for this repo's own root services, with scores        |
+| [router-ssot](repo/router-ssot.md)             | the values the router repeats, and who guards them                                 |
+| [prose-style](repo/prose-style.md)             | rule 17's bans, and what counts as a literal instead of prose                      |
+| [vm-boot](repo/vm-boot.md)                     | whether this config still boots on a machine that is not this one                  |
+| [site](repo/site.md)                           | how docs/ becomes a site, and why the tree did not move to match it                |
+| [site-sources](repo/site-sources.md)           | which repo files each page is about, and what the site may publish of them         |
+| [github-settings](repo/github-settings.md)     | what protects the repo on GitHub, outside git                                      |
+| [eval-metrics](repo/eval-metrics.md)           | what evaluating the config costs, how big the code is, and the budgets             |
+| [usage-audit](repo/usage-audit.md)             | which apps show any sign of being used, and why it is not a gate                   |
+| [readme](repo/readme.md)                       | the README's header, the stats counted at build, and the two diagrams              |
+| [license](repo/license.md)                     | MIT for the code, CC BY 4.0 for the docs, and what neither covers                  |

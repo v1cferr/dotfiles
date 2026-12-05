@@ -192,15 +192,19 @@ Editing a secret needs a `rebuild` for `/run/secrets` to change.
 ## 13. The lock pins everything
 
 The `flake.lock` pins the dependency universe: no `nix-channel`, no fetch without a hash, no
-implicit "latest". Bumps happen only through `update`, run as my user (who holds the SSH key for
-the private inputs), and the lock **MUST** go in the same commit as the change that needed it.
+implicit "latest". The lock has two writers and no third: `update`, run as my user (who holds the
+SSH key for the private inputs), and the nightly `cache.yml`, which moves every input INSIDE its
+pinned branch and commits only after the gate. Moving to another release (the branch names in
+`flake.nix`) only happens through a pull request I open, never pushed by automation. The lock
+**MUST** go in the same commit as the change that needed it.
 
 **Why**: otherwise yesterday's build is not reproducible today.
 
 **Enforced by**: Nix itself, which refuses an unhashed fetch in a pure evaluation; Scorecard's
 Pinned-Dependencies for the workflows; the canary says when an `update` is safe.
 
-**Detail**: [the flake](notes/repo/flake.md), and [version bumps](notes/repo/version-bumps.md).
+**Detail**: [the flake](notes/repo/flake.md), [version bumps](notes/repo/version-bumps.md), and the
+[release lifecycle](notes/repo/release-lifecycle.md) ([decision 0020](decisions/0020-release-lifecycle.md)).
 
 ## 14. One owner per artifact
 

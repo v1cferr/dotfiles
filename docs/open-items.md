@@ -526,40 +526,16 @@ finished work. What was closed is in the [august history](history/2026/08-august
       Registration does NOT depend on this: it already works through `az ad` on FAIUFSCar, which
       was the goal.
 
-- [ ] Release jump 26.05 to 27.05 (~may/2027). It is NOT a reinstall: it is TWO STRINGS in
-      flake.nix, `nixpkgs.url` (nixos-27.05) and `home-manager.url` (release-27.05), which change
-      TOGETHER (the HM release branch matches the base, otherwise there is an option mismatch).
-      The other ~9 inputs have `inputs.nixpkgs.follows = "nixpkgs"` and come for free: the dedup
-      that already exists because of the lock size is what makes the jump trivial, 1 input
-      changes and 9 follow. Without it, each flake would drag its own nixpkgs 26.05 and I would
-      end up with two bases coexisting after the jump.
-      `upgrade` NEVER makes that jump, and that is a feature: `nix flake update` only moves
-      INSIDE the pinned branch, and into `nixos-26.05` only BACKPORTS come, cherry-picked
-      CVE/bugfixes that a maintainer marks with the `backport release-26.05` label. A new package
-      version does NOT come in, except for the browser and the kernel (upstream only gives
-      security support to the new version, so backporting a Firefox patch would mean rewriting
-      Firefox). And `nixos-26.05` (the channel) is not `release-26.05` (the branch): the channel
-      is a pointer that only advances after Hydra builds and the test suite passes, the same
-      gating as nixos-unstable.
-      The `stateVersion` DOES NOT CHANGE, not on the jump, not ever. It stays "26.05" forever
-      in hosts/ex-b560m-v5/default.nix and modules/home/default.nix. The name misleads: it is not "the
-      version of my system", it is "the NixOS version my STATE ON DISK is compatible with". 54
-      nixpkgs modules read that value, and the canonical case is postgresql.nix, which picks the
-      Postgres MAJOR from it (`versionAtLeast stateVersion "26.11"` gives postgresql_18; "25.11"
-      gives postgresql_17, and so on). Bumping it makes the module point at a major that does NOT
-      READ the existing datadir: the service does not come up, and if something reinitializes the
-      cluster the database is gone. A generation rollback does not save you: it brings back the
-      SYSTEM, not the /var/lib that was already touched (the same class as the cutover damage,
-      when copying /var/lib broke Docker/Postgres/Sunshine silently). That is why it exists in
-      the config even being immutable: it is the state's BIRTH CERTIFICATE, not a button, and the
-      modules need to know when the state was born precisely because they cannot migrate it on
-      their own. It only changes if the release notes say so, and together with the manual
-      migration (pg_upgrade and the like).
-      Use `nixos-rebuild boot` and NOT `switch`: it applies on the next boot and the 26.05
-      generation stays in Limine's menu as the emergency exit. And wait ~2 to 4 weeks after the
-      release (the branch stabilizes as the backports arrive); the cost of waiting here is low,
-      because what I want fresh already comes through `unstable.*` and through the direct
-      upstream inputs.
+- [ ] Activate 26.11 on the desk, ~15/12/2026 (the jump is committed and both hosts build; 26.05
+      ends 2026-12-31). The order, from [release-lifecycle](notes/repo/release-lifecycle.md):
+      read-only snapshots of `/` and `/home`, `sudo nixos-rebuild boot --flake .#ex-b560m-v5`,
+      reboot, then the runtime pass: Limine and Secure Boot (`sbctl verify`), xe/Mesa
+      (`vainfo` on iHD), Hyprland, Quickshell and the lockscreen, PipeWire, Bluetooth, the VPNs,
+      fail2ban (`fail2ban-regex` on caddy-pos), Jellyfin 12's first start, Ollama, Sunshine,
+      the keyring prompt (gcr 3) and the rclone mounts. Delete the snapshots a week later.
+      The t480s half waits for its install. The process for every later release, `stateVersion`
+      included (it never moves), is the same note; the watch opens an issue when the next one is
+      ready.
 
 - [ ] The webcam's ONE remaining test, and it is a cable (opened 04/09/2026). The viewer and the
       diagnosis are declared and the camera is recognized, but it does not stream: it fails at the

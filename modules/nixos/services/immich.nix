@@ -1,11 +1,6 @@
 # IMMICH: a self-hosted Google Photos (native, systemd). Uploads live in /srv/photos/immich, and
 # /srv/photos/archive is an external library I manage. Layout and traps: docs/notes/services/immich.md
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 
 let
   cfg = config.services.immich;
@@ -27,9 +22,6 @@ in
 
   services.immich = {
     enable = config.my.services.immich;
-    # Unstable: stable's 2.x is EOL and flagged insecure (two CVEs); 3.x only ships from 26.11.
-    # The stable MODULE runs it as is (compared on 28/09/2026). Drop this line on the 26.11 upgrade.
-    package = pkgs.unstable.immich;
     mediaLocation = "/srv/photos/immich";
     # Not the default "localhost": it resolved to [::1] only, and my.ingress proxies 127.0.0.1 (502).
     host = "127.0.0.1";

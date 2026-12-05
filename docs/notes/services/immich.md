@@ -28,13 +28,12 @@ Compared on 28/09/2026 against Ente and PhotoPrism. Immich is the only one that 
 once: a native Android app with background backup, server-side ML, and an official NixOS module. Ente
 wins only if end-to-end encryption is mandatory. PhotoPrism has no phone backup at all, only a PWA.
 
-## The package comes from unstable
+## The package is the release's again
 
-Stable (26.05) carries Immich 2.7.5, which nixpkgs marks INSECURE and refuses to evaluate: the 2.x
-line is end of life, with CVE-2026-59258 and CVE-2026-82272 open. 3.x ships only from 26.11, so the
-package is `pkgs.unstable.immich` (3.2.2 on 28/09/2026). The stable MODULE runs it unchanged: the
-diff against unstable's module is a postgres client option and a comment. On the 26.11 upgrade the
-`package` line goes.
+Until 26.05 the release carried Immich 2.7.5, which nixpkgs marks INSECURE and refuses to evaluate
+(the 2.x line is end of life, with CVE-2026-59258 and CVE-2026-82272 open), so the package came from
+unstable. 26.11 ships 3.4.2, the same version as unstable on 04/12/2026, so the module's default
+package is used again. The 26.05 stable module had already run unstable's 3.x unchanged.
 
 ## Layout
 

@@ -4,6 +4,8 @@
 
 {
   networking.networkmanager.enable = true;
+  # Strict reverse-path filtering, spelled out: 26.11 moved the default to "loose".
+  networking.firewall.checkReversePath = "strict";
 
   # Kept for the RETRANSMISSION, not for throughput: at the same RTT the two tie at ~55 Mbps in
   # the FAI tunnel and only the loss changes, 0.38% to 0.10-0.26%. Four batteries: network.md.

@@ -55,6 +55,9 @@
 
   # nix-ld: the loader generic dynamic binaries look for (Zed's downloaded language servers, python wheels).
   programs.nix-ld.enable = true;
+  # The setuid fusermount3 the rclone mounts (Drive, the FAI workstation) need. Opt-in since 26.11,
+  # where only the portal still turned it on as a side effect.
+  programs.fuse.enable = true;
 
   # en-US by preference; pt_BR is generated only for the lockscreen clock's LC_TIME (rule 17).
   time.timeZone = "America/Sao_Paulo";

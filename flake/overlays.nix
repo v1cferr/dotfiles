@@ -206,11 +206,13 @@ let
     };
 
   # Claude Desktop: it forces the secret backend, since Electron does not recognize "Hyprland" and
-  # falls back to plaintext, so the login is asked EVERY time. Only the fixpoint one is wrapped.
+  # falls back to plaintext, so the login is asked EVERY time. And native Wayland: a deb repack ignores
+  # NIXOS_OZONE_WL, and under Xwayland its menus are X windows that get the window glass and clip.
+  # Only the fixpoint one is wrapped.
   overlayClaudeKeyring = _: prev: {
     claude-desktop = prev.claude-desktop.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''
-        wrapProgram $out/bin/claude-desktop --add-flags "--password-store=gnome-libsecret"
+        wrapProgram $out/bin/claude-desktop --add-flags "--password-store=gnome-libsecret --ozone-platform=wayland"
       '';
     });
   };

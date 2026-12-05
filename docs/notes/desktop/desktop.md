@@ -9,7 +9,9 @@ xkb/xrandr. They are Hyprland config (`input.kb_layout` for ABNT2 and the `monit
 arrangement and the primary). The system's xkb here only covers the greeter and Xwayland apps.
 
 `NIXOS_OZONE_WL = "1"` makes Electron/Chromium apps (vscode, chrome, claude-code) run
-natively on Wayland instead of Xwayland.
+natively on Wayland instead of Xwayland. Only apps built on nixpkgs' Electron wrapper read it:
+Claude Desktop (a repacked .deb) gets `--ozone-platform=wayland` from its overlay in
+`flake/overlays.nix`, or its menus become Xwayland windows that the window glass covers.
 
 ## Autologin, and why it is not laziness
 

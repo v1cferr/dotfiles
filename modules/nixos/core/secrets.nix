@@ -59,6 +59,9 @@ in
   # The login password is the vault's first consumer: the hash never reaches git or the store.
   users.users.v1cferr.hashedPasswordFile = config.sops.secrets.v1cferr_password_hash.path;
 
+  # Passwords come ONLY from here: with mutable users NixOS applies a hash at creation and never again.
+  users.mutableUsers = false;
+
   # Root gets a password ONLY so the emergency shell opens (a locked root makes it exit and reboot).
   # Inert until `root_password_hash` exists in secrets.yaml; why: docs/notes/repo/secrets.md
   users.users.root.hashedPasswordFile = lib.mkIf (builtins.elem "root_password_hash" sopsKeys) config.sops.secrets.root_password_hash.path;

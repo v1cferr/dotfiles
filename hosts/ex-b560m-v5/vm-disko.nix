@@ -92,5 +92,8 @@
     hashedPasswordFile = lib.mkForce null;
     initialPassword = "drill";
   };
-  users.users.root.initialPassword = "drill";
+  users.users.root = {
+    hashedPasswordFile = lib.mkForce null;
+    initialPassword = "drill";
+  };
 }

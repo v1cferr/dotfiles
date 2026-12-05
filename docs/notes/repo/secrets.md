@@ -153,6 +153,12 @@ Root was locked (no password anywhere), and systemd's emergency shell refuses a 
 exits and the machine reboots, so a failed mount on 04/12/2026 left no shell to look around in.
 `root_password_hash` gives root a password for that one purpose; logins still go through `sudo`.
 
+- It needs `users.mutableUsers = false`, set beside it. With mutable users, NixOS's
+  `update-users-groups.pl` writes a declared hash only when it CREATES the account, so an existing
+  root stayed `L` after the first rebuild (measured 04/12/2026, the script marks it `# FIXME`).
+  Immutable users is also what impermanence wants: no `/etc/shadow` to persist. The cost: `passwd`
+  no longer sticks, a password change is a new hash in sops. Checked before switching: every user
+  and group was already declared, and the live v1cferr hash matched the sops one.
 - Declared by hand like the user's hash (it is a hash, not a Bitwarden value), and conditional on
   `secrets.yaml`, so the module is inert until the key exists. The plain password goes to the
   Bitwarden vault as "Root Password (emergency shell)", or nobody can use the shell.

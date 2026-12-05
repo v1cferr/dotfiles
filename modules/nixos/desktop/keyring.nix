@@ -3,7 +3,7 @@
 { pkgs, config, ... }:
 
 let
-  inherit (pkgs) gcr glib writeTextDir;
+  inherit (pkgs) gcr_3 glib writeTextDir;
   inherit (pkgs.unstable) oo7 oo7-server;
 
   daemon = "${config.security.wrapperDir}/oo7-daemon";
@@ -51,10 +51,11 @@ in
     source = "${oo7-server}/libexec/oo7-daemon";
   };
 
-  # gcr's prompter (org.gnome.keyring.SystemPrompter) is the dialog oo7 opens when it needs a password.
+  # gcr 3's prompter (org.gnome.keyring.SystemPrompter) is the dialog oo7 opens for a password. gcr 3
+  # and not 4: gcr 4 ships no prompter, and 26.11 dropped the unversioned `gcr`.
   services.dbus.packages = [
     activation
-    gcr
+    gcr_3
   ];
 
   # gcr 4's SSH agent, which keeps key passphrases in whichever Secret Service runs.

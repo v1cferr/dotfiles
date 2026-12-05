@@ -68,8 +68,8 @@ pkgs.testers.runNixOSTest {
   nodes.secure = {
     imports = [ common ];
     boot.loader.timeout = pkgs.lib.mkForce 3; # over the module's 1 s, so the screenshots catch the menu
+    # No useSecureBoot: since 26.11 the default OVMF always carries Secure Boot.
     virtualisation = {
-      useSecureBoot = true;
       efi.OVMF = pkgs.OVMFFull.fd;
       efi.keepVariables = true;
     };

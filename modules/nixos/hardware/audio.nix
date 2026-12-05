@@ -59,7 +59,6 @@ in
     alsa.enable = true;
     alsa.support32Bit = true; # 32-bit apps (games/Wine) play sound
     pulse.enable = true; # compatibility: apps that speak PulseAudio (most of them)
-    jack.enable = true; # compatibility: pro-audio apps that speak JACK
     wireplumber.enable = true;
 
     # Speaker EQ in PipeWire's own filter-chain: no extra app in the path, near-zero CPU.

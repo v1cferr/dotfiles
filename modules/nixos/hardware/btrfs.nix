@@ -64,10 +64,6 @@ let
       };
     in
     {
-      # `scrub start -B` exits non-zero on an error, and that exit is the alarm. Before this the
-      # scrub failed SILENTLY, which is the same as a scrub turned off.
-      "btrfs-scrub-${e}".onFailure = [ "btrfs-alert-scrub-${e}.service" ];
-
       "btrfs-alert-scrub-${e}" = {
         description = "Alarm: the btrfs scrub of ${fs} found an error";
         serviceConfig = alarm "btrfs: error in the scrub of ${fs}" "The monthly scrub failed. Run 'sudo btrfs scrub status ${fs}' and 'sudo btrfs device stats ${fs}'. If there is an uncorrectable error, ${t.meaning}.";
@@ -110,7 +106,11 @@ in
 lib.mkIf rootIsBtrfs (
   lib.mkMerge [
     {
-      systemd.services = targetServices;
+      systemd.services = targetServices // {
+        # `scrub start -B` exits non-zero on an error, and that exit is the alarm. Since 26.11 the scrub
+        # is the btrfs-scrub@ template, so the hook goes on it and %i (the escaped path) picks the alarm.
+        "btrfs-scrub@".onFailure = [ "btrfs-alert-scrub-%i.service" ];
+      };
       systemd.timers = targetTimers;
     }
     {

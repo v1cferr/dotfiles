@@ -16,8 +16,11 @@ in
 {
   programs.opencode = {
     enable = true;
-    # Layer 2: the 26.05 channel sits a major behind (1.15 against 2.0 on 25/10/2026).
+    # Layer 2: it ships weekly, and the release lags (26.11 has 2.3 against unstable's 2.4 on 04/12/2026).
     package = unstable.opencode;
+    # Stylix still writes OpenCode 1's tui.json, which 2.x never reads. The theme pick lives in the
+    # app-owned cli.json (state, rule 6; 2.x rewrites it from the TUI), so the dead file goes.
+    tui = lib.mkForce { };
     settings.mcp = lib.mkIf osConfig.my.services.basic-memory {
       basic-memory = {
         type = "remote";

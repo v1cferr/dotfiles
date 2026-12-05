@@ -4,7 +4,7 @@
   inputs = {
     # SYSTEM BASE: the STABLE channel (a release, like Debian/Ubuntu, ~6 months).
     # It is where most packages come from: predictable, no surprises.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # BLEEDING EDGE on demand: the unstable channel (rolling, like Arch). It is NOT
     # the base, it only feeds the `unstable.*` overlay for hand-picked packages.
@@ -12,7 +12,7 @@
 
     home-manager = {
       # The release branch MATCHES the stable nixpkgs (it avoids option mismatches).
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -36,8 +36,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Zen: not in nixpkgs. It follows the UNSTABLE base, because upstream started needing ffmpeg_9
-    # and 26.05 stops at 7. The follows: docs/notes/repo/flake.md
+    # Zen: not in nixpkgs. It follows the UNSTABLE base, because upstream tracks the newest libs (it
+    # once needed ffmpeg_9 while the release stopped at 7), at no cost. The follows: docs/notes/repo/flake.md
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -67,7 +67,7 @@
     # Stylix: it APPLIES the palette to every app it knows; palette.nix keeps the hexes, because the
     # stock base16 Tokyo Night is not folke's. Why: docs/decisions/0012-stylix-applies-the-palette.md
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs"; # dedup
     };
 

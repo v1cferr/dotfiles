@@ -28,10 +28,13 @@ AND that mount is btrfs, and the automount means the scrub's own access wakes th
 says something different from the NVMe's: the live data is fine, the BACKUP copy is what is
 damaged, and `restic check --read-data` tells which snapshots it touched.
 
-The unit names are DERIVED (`utils.escapeSystemdPath`), not written by hand: the autoScrub module
-names each unit with the escaped path (`/` becomes `-`, hence `btrfs-scrub--`, and `/mnt/backup`
-becomes `btrfs-scrub-mnt-backup`), and its alarm is `btrfs-alert-scrub-<same>`. Deriving them
-means the `onFailure` follows if a target ever changes instead of pointing at a nonexistent unit.
+The unit names are DERIVED (`utils.escapeSystemdPath`), not written by hand. Since 26.11 the
+autoScrub module is a TEMPLATE, `btrfs-scrub@.service`, instantiated with the escaped path (`/`
+becomes `-`, hence `btrfs-scrub@-`, and `/mnt/backup` becomes `btrfs-scrub@mnt-backup`). The
+`onFailure` hangs on the template itself as `btrfs-alert-scrub-%i.service`, and `%i` is that same
+escaped path, so each instance fires its own alarm. Until 26.05 the units were `btrfs-scrub-<path>`
+and the hook sat on each one; left as it was, it would have pointed at units that no longer exist,
+and the alarm would have died without an error.
 
 `btrfs scrub start -B` exits non-zero when it finds an error, correctable or not, and it is that
 exit that becomes the alarm. BEFORE this, the scrub ran and failed silently, and a scrub nobody

@@ -66,9 +66,7 @@ lib.mkIf config.my.services.libvirt {
   # of being swapped out. Not a size: the kernel checks qemu's whole VIRTUAL size (the note).
   # Both halves: PID 1 caps user@, user@ seeds the session.
   systemd.settings.Manager.DefaultLimitMEMLOCK = "infinity";
-  systemd.user.extraConfig = ''
-    DefaultLimitMEMLOCK=infinity
-  '';
+  systemd.user.settings.Manager.DefaultLimitMEMLOCK = "infinity";
 
   # macOS guests read MSRs KVM does not emulate and hang on the #GP; answer 0 instead, quietly.
   boot.extraModprobeConfig = ''

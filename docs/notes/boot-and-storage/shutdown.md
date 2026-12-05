@@ -54,9 +54,9 @@ systemctl show <unit> -p TimeoutStopUSec
 
 ## The two sides have different APIs, and the asymmetry is a real trap
 
-`systemd.extraConfig` WAS REMOVED (26.05 wants `systemd.settings.Manager`, freeform), but
-`systemd.user.extraConfig` is still the only form on the user side, because `systemd.user.settings`
-does NOT exist (checked in the options).
+`systemd.extraConfig` WAS REMOVED in 26.05 (it wants `systemd.settings.Manager`, freeform), while
+the user side kept only `systemd.user.extraConfig` until 26.11. Since 26.11 both sides are settings:
+`systemd.user.settings.Manager`, and the old option is an evaluation error.
 
 The way that fails is the worst possible: writing to the removed option, the `nix eval` of the
 generated `system.conf` passes and comes out WITHOUT the line. Nothing warns you. So the validation

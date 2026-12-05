@@ -79,11 +79,12 @@ in
     enable = true; # a fuzzy finder: Ctrl+T (file), Alt+C (cd); atuin takes Ctrl+R below
     # fd instead of find: fast, and it skips hidden and .gitignored paths. These two widgets
     # replace Arch's fhome/froot aliases, which ran `cd .` on Esc and walked all of `/`.
-    fileWidgetCommand = "${lib.getExe fd} --type f";
-    changeDirWidgetCommand = "${lib.getExe fd} --type d";
+    fileWidget.command = "${lib.getExe fd} --type f";
+    changeDirWidget.command = "${lib.getExe fd} --type d";
+    historyWidget.command = ""; # Ctrl+R belongs to atuin; HM 26.11 makes the owner explicit
   };
   # atuin: the history in SQLite, so Ctrl+R searches with exit code, duration and cwd per entry.
-  # It WINS Ctrl+R from fzf by load order, and the archived config: docs/notes/repo/shell.md
+  # It owns Ctrl+R (fzf's binding is off above). The archived config: docs/notes/repo/shell.md
   programs.atuin = {
     enable = true;
     # It grabs THREE keys by default, not just Ctrl+R. Two are given back: the up arrow keeps

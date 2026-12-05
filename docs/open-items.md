@@ -423,10 +423,8 @@ finished work. What was closed is in the [august history](history/2026/08-august
       `dont-wipe`: a marker file at the top of the filesystem that makes the script SKIP the
       wipe. COPY IT, it is the difference between "boot loop" and "I touch a file from the live
       USB".
-      SYSTEMD INITRD FIRST, in a separate commit: Foundry runs `boot.initrd.systemd.enable` and
-      the script has two paths, the `postDeviceCommands` one being the legacy path. Turn the
-      systemd initrd on by itself, reboot and confirm, and only then add the wipe. Two boot
-      risks in a single commit is how you end up not knowing which of the two broke.
+      SYSTEMD INITRD: already the only one since 26.11 (and both hosts ran it before that), so
+      only the wipe script's systemd path applies; its `postDeviceCommands` path is dead code.
       Adapt the names in the wipeScript: Foundry uses `root`/`root-blank`/`persist`; here it is
       `@`/`@-blank`/`@persist`. Getting that wrong does not produce an evaluation error, it
       produces a broken boot.
@@ -449,9 +447,9 @@ finished work. What was closed is in the [august history](history/2026/08-august
         what was missing". Retaining N is the most important line of the wipeScript, more than the
         wipe itself.
       • ONE BOOT RISK PER COMMIT, which extends what is already written above: (1) the script
-        plus `dont-wipe`, inert; (2) systemd initrd alone, reboot, confirm; (3) `/persist` with
-        `neededForBoot` and the declared list, reboot WITHOUT the wipe, which proves the binds work
-        while the system is still persistent; (4) only then the wipe.
+        plus `dont-wipe`, inert; (2) `/persist` with `neededForBoot` and the declared list, reboot
+        WITHOUT the wipe, which proves the binds work while the system is still persistent; (3) only
+        then the wipe. The old "systemd initrd alone" step is gone: it is the only initrd since 26.11.
       • PROVE A RESTORE BEFORE ANY OF IT: `sudo restore-state --verify` (drill D4) once the local
         backup is on; until then there is nothing to restore FROM. Impermanence is rule 6 becoming
         law, and turning that law on while the state has no backup at all is the one version

@@ -42,7 +42,8 @@ loss and Sunshine keep working.
 
 - **LUKS2 on `nvme0n1p2`**, the btrfs partition; the 1G ESP stays plain, as on t480s. The swapfile
   lives in `@swap`, so it ends up encrypted too.
-- **systemd initrd** (`boot.initrd.systemd.enable`), which `systemd-cryptenroll` needs.
+- **systemd initrd**, which `systemd-cryptenroll` needs. Since 26.11 it is the only initrd NixOS
+  has, so there is nothing to turn on (`boot.initrd.systemd.enable` is gone).
 - **TPM2 bound to PCR 7 and PCR 15**:
   - PCR 7 is the Secure Boot state and the keys that authorized the boot. It only means
     something because Secure Boot is enforced with our own keys: a disk booted any other way
@@ -62,7 +63,6 @@ loss and Sunshine keep working.
 In Nix terms, roughly:
 
 ```nix
-boot.initrd.systemd.enable = true;
 boot.initrd.luks.devices.cryptroot = {
   device = "/dev/disk/by-partlabel/...";
   allowDiscards = true;

@@ -34,9 +34,6 @@
   # The touchpad, as I use it on a laptop.
   my.touchpad.naturalScroll = true;
 
-  # The passphrase prompt and a later TPM2 enrollment (`systemd-cryptenroll`) both want this.
-  boot.initrd.systemd.enable = true;
-
   # From `nixos-generate-config` on the machine (10/11/2026).
   boot.initrd.availableKernelModules = [
     "xhci_pci"

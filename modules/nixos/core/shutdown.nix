@@ -7,9 +7,7 @@
   systemd.settings.Manager.DefaultTimeoutStopSec = "30s";
 
   # The user's session: 5 s. This is where the 90 s lived (VS Code's scope).
-  systemd.user.extraConfig = ''
-    DefaultTimeoutStopSec=5s
-  '';
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "5s";
 
   # Case buttons do nothing while running: shutdown is ssh/CLI only. Holding power ~4 s
   # still forces off (firmware), and the reset button is wired to the board, out of reach.

@@ -167,6 +167,11 @@ let
         -e 's/^translucent_windows=true$/translucent_windows=false/' \
         -e 's/^blurring=true$/blurring=false/' \
         "$dir/${kvantumTheme}.kvconfig"
+      # Menus and tooltips OPAQUE too: Win11OS fills them at 0.6 for KWin to blur behind, Hyprland
+      # blurs no popup, so a submenu showed the parent menu's text through it (measured 05/12/2026).
+      sed -i \
+        -e '/id="\(menu\|tooltip\)-normal\(-left0\)\?"/,/\/>/s/opacity:0\.6;/opacity:1;/' \
+        "$dir/${kvantumTheme}.svg"
 
       # A tool button with NO vertical padding. Dolphin sizes its free-space button to the font
       # height, and Win11OS' 5+6 px frame plus 4 px text margin cut the text in half (measured).

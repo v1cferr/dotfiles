@@ -91,7 +91,9 @@ it whole.
 
 **The Kvantum theme is OPAQUE.** Win11OS ships `translucent_windows` and `blurring` on, which put the
 wallpaper behind Dolphin's file names on screen; the build turns both off, so Qt windows are as solid
-as the GTK ones.
+as the GTK ones. Menus and tooltips too: Win11OS fills their SVG background at 0.6 for KWin to blur
+behind, and Hyprland blurs no popup, so a submenu showed the parent menu's text through it
+(05/12/2026). The build sets those four elements to 1.
 
 How it was measured, for the next time: a headless output (`hyprctl output create headless`) plus
 `grim -o`, out of sight. **It costs Quickshell**: after about twenty create/remove cycles the bar died

@@ -39,8 +39,8 @@ in
   # xserver installs xterm by default. kitty is the terminal, and Dolphin's KIO fallback that used
   # to land on xterm is pinned to kitty (docs/notes/apps/dolphin.md).
   services.xserver.excludePackages = [ xterm ];
-  # Unstable ON PURPOSE: the compositor tracks the latest RELEASE (not upstream main). 26.05 froze
-  # on 0.55.4, whose scrolling fullscreen kept misc.vrr = 2 from ever firing. The portal follows it.
+  # Unstable ON PURPOSE: the compositor tracks the latest RELEASE (not upstream main); a release
+  # freezes it (26.05 sat on 0.55.4, which broke misc.vrr = 2). The portal follows it.
   programs.hyprland = {
     enable = true;
     package = pkgs.unstable.hyprland;

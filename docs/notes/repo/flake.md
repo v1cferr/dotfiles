@@ -61,7 +61,8 @@ lib.customisation.callPackageWith: Function called without required argument "ff
 did you mean "ffmpeg_4", "ffmpeg_6" or "ffmpeg_7"?
 ```
 
-Upstream started asking for `ffmpeg_9` in its `package.nix`, and 26.05 stops at `ffmpeg_7`.
+Upstream started asking for `ffmpeg_9` in its `package.nix`, and 26.05 stopped at `ffmpeg_7`. 26.11 has
+`ffmpeg_9`, so that error is gone; the follows stays because unstable already exists and costs nothing.
 
 **That is the `follows` hazard**: forcing somebody else's flake onto MY pin works right up to the
 day they use an attribute that only exists in a newer nixpkgs, and then it fails at EVAL, with a
@@ -82,7 +83,7 @@ the hm-module, so that side never gets evaluated.
 | `duo-streak-daemon` | the app lives in ITS OWN repo; here it is only DEPLOY, the commit pinned in the lock and compose building from the store path. `flake = false`, since it is a plain code repo with no Nix outputs. It is PRIVATE, so `git+ssh`: it reuses the SSH key with no token in sops, `nix flake update` runs as the USER who has the key, and the rebuild as root reuses the already-pinned store path with no re-fetch |
 | `quickshell`        | a shell/bar in QML (outfoxxed), NOT in nixpkgs. See [`quickshell.md`](../desktop/quickshell.md)                                                                                                                                                                                                                                                                                                                 |
 | `browser-previews`  | nixpkgs only packages Chrome stable; this maintained nix-community flake keeps `google-chrome-dev` fresh                                                                                                                                                                                                                                                                                                        |
-| `stylix`            | APPLIES `my.theme.palette` to every app it has a target for (GTK, kitty, bat, mpv...). The palette stays the owner of the hexes, because the stock base16 Tokyo Night is not folke's. Pinned to `release-26.05`, the same release as the base, since Stylix warns on a mismatch. See [decision 0012](../../decisions/0012-stylix-applies-the-palette.md)                                                        |
+| `stylix`            | APPLIES `my.theme.palette` to every app it has a target for (GTK, kitty, bat, mpv...). The palette stays the owner of the hexes, because the stock base16 Tokyo Night is not folke's. Pinned to `release-26.11`, the same release as the base, since Stylix warns on a mismatch. See [decision 0012](../../decisions/0012-stylix-applies-the-palette.md)                                                        |
 | `git-hooks.nix`     | pre-commit managed by Nix, so the lint catches things BEFORE the commit instead of after the push. `cachix/git-hooks.nix` is the current name; the old `pre-commit-hooks.nix` repo redirects                                                                                                                                                                                                                    |
 | `llm-agents`        | numtide's daily-updated AI tooling: Orca and the ACP adapters for Zed. Follows `nixpkgs-unstable`, overlaid on the unstable instance only, its binary cache not trusted. See [orca](../apps/orca.md)                                                                                                                                                                                                            |
 
@@ -596,7 +597,8 @@ objection recorded below against `flake-checker`: that one fights a release pin 
 one does not care how old the pin is.
 
 MEASURED the day it was written, locally with a warm store: 1m41s, and `all checks passed` against
-the heads of `nixos-26.05`, `nixos-unstable` and `release-26.05`. In the CI the store is cold, so it
+the heads of `nixos-26.05`, `nixos-unstable` and `release-26.05` (the branches pinned at the time;
+it always follows whatever `flake.nix` pins). In the CI the store is cold, so it
 fetches the ~1.43 GiB of inputs first and takes minutes. That cost is why it is weekly and why it is
 a SEPARATE workflow from the gate: nothing gates on it, so a red canary is information and not a
 blocked push. What raises the alarm is the third job, below.
@@ -645,7 +647,7 @@ no-topic path exits 0, and the payload is the expected JSON.
 drift, and it loses here on two counts. It defaults to `send-statistics: true`, which contradicts
 the no-vendor decision recorded just below for the installer; and its headline check is "the root
 Nixpkgs input has been updated within the last 30 days", which fights a RELEASE PIN on purpose,
-since only backports land in `nixos-26.05` and the age of the pin is not a defect. `check-outdated`
+since only backports land in a release branch (`nixos-26.11` today) and the age of the pin is not a defect. `check-outdated`
 can be turned off, but a checker running with its main check disabled is not worth an action.
 
 **An input-age check of our own** was prototyped and dropped for a subtler reason, worth writing

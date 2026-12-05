@@ -15,7 +15,7 @@ only the DEPLOY, pinned by the `signal-sift` flake input.
   measured in the app's repo (its `deploy/nixos/README.md` and ADRs 0008 and 0011).
 - No `inputs.nixpkgs.follows` on the input: the package and the Vulkan builds of whisper.cpp
   and llama.cpp come from SignalSift's own lock, the exact store paths it benchmarked, even though
-  this repo is on nixos-26.05.
+  this repo is on a release (nixos-26.11).
 
 ## GPU only
 
@@ -58,6 +58,6 @@ signalsift sources import ~/Projects/GitHub/v1cferr/signal-sift/config/sources.e
 
 - **A unit written here**: it would duplicate the hardening and limits the app already owns and
   measures (rule 14).
-- **Following this repo's nixpkgs**: nixos-26.05 would rebuild the engines at versions nobody
+- **Following this repo's nixpkgs**: the release (nixos-26.11) would rebuild the engines at versions nobody
   benchmarked.
 - **Models downloaded by hand**: a manual step a reinstall would forget (rule 3).

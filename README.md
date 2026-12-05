@@ -23,7 +23,7 @@
   dotfiles = {
     what    = "my whole machine, declared: NixOS + home-manager in one flake";
     host    = "ex-b560m-v5";
-    base    = "nixos-26.05";       # plus `pkgs.unstable.*`, per package
+    base    = "nixos-26.11";       # plus `pkgs.unstable.*`, per package
     rebuild = "one command applies the system AND my user";
     until   = 2032;                # the design goal, not a guess
   };
@@ -182,7 +182,7 @@ it.*
 
 Stop at the first one that fits:
 
-1. **The stable channel**, `pkgs.foo`. Search the 26.05 channel first.
+1. **The stable channel**, `pkgs.foo`. Search the release channel (26.11) first.
 2. **The unstable channel**, `pkgs.unstable.foo`, when stable lacks it or lags in a way that
    matters.
 3. **Upstream's own flake**, as an input in [`flake.nix`](flake.nix), when it publishes one.

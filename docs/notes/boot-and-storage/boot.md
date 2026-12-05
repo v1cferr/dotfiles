@@ -159,10 +159,10 @@ It is the FIRST item to declare when impermanence lands (see
 
 ## The mainline kernel
 
-`linuxPackages_latest` instead of the release default (6.18.x). The reason is the VIDEO
+`linuxPackages_latest` instead of the release default (6.18.x in both 26.05 and 26.11). The reason is the VIDEO
 DRIVER: the Arc B580's `xe` lives in the kernel, so a new kernel means a new driver, and it is the
 only driver lever that does NOT require crossing channels, since `linuxPackages_latest` comes from
-26.05 itself. See [`gpu.md`](../hardware/gpu.md) for why the rest of the graphics stack stays on stable.
+the release itself. See [`gpu.md`](../hardware/gpu.md) for why the rest of the graphics stack stays on stable.
 
 It is safe here because there are zero out-of-tree modules (no zfs or virtualbox to version match)
 and Limine checks the kernel by the hash in its enrolled config, not by a signature, so changing

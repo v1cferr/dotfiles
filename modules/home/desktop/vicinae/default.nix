@@ -150,7 +150,7 @@ in
 
   config.programs.vicinae = {
     enable = true;
-    # 0.29 against 26.05's 0.23, patched so built-in icons are bare line glyphs (no accent tile),
+    # Unstable (0.30.1 against 26.11's 0.30.0, 04/12/2026), patched so built-in icons are bare line glyphs (no accent tile),
     # like the Nerd Font script icons. --replace-fail breaks the build if upstream moves the line.
     # Also patched with a Linux backend for its FileThumbnail images (macOS-only upstream), so the
     # file search previews PDFs and videos through the shared ~/.cache/thumbnails. The built-in

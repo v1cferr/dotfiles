@@ -192,7 +192,7 @@ On its first real run, `home-manager-v1cferr.service` FAILED with
 `cd: /home/v1cferr: No such file or directory`, and `/home` was empty. The chain, each step
 measured inside the VM:
 
-1. NixOS 26.05 boots with the SYSTEMD INITRD by default, and the whole activation runs there:
+1. NixOS boots with the SYSTEMD INITRD (the default in 26.05, the only initrd since 26.11), and the whole activation runs there:
    `initrd-nixos-activation.service` logs "running activation script..." and
    `nixos-activation.service` in stage 2 has literally `-- No entries --`.
 2. At that point only the `neededForBoot` filesystems are mounted, and `@home` is NOT one of them.

@@ -56,7 +56,7 @@ letters, digits and spaces, which sit on the same keys in every layout this hous
   write it (`home.file.".config/session/start"` with `executable = true`).
 - Cesar's home is his: standalone Home Manager from his repository, with no `sudo`. The first
   run, before the `home-manager` command exists, is
-  `nix run home-manager/release-26.05 -- switch --flake <his repository>`.
+  `nix run home-manager/release-26.11 -- switch --flake <his repository>`.
 
 ## WoW on the laptop
 

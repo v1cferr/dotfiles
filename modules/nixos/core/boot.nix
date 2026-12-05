@@ -10,8 +10,8 @@
 
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # NTFS: the driver is in the kernel, but `mount` needs the userspace `mount.ntfs-3g`, which only
-  # exists with this option. There is no permanent mount of the Windows disk.
+  # NTFS: mounts go through the in-kernel ntfs3. On kernel 7.1+ (26.11) this option brings the
+  # ntfsprogs-plus tools, not ntfs-3g; windows-disk-clear-dirty pins ntfs3g itself.
   boot.supportedFilesystems.ntfs = true;
 
   # /tmp lives on the btrfs root, so wipe it at boot: a stale lock there silently killed flameshot.

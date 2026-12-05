@@ -126,6 +126,7 @@ def main():
     badges = {
         "loc": ("lines of code", human(stats["code"])),
         "nixos": ("nixos", stats["release"].removeprefix("nixos-")),
+        "support": ("supported until", stats["eol"]),
         "rules": ("rules", str(stats["rules"])),
         "hooks": ("gate", f"{stats['hooks']} hooks"),
         "inputs": ("flake inputs", str(stats["inputs"])),

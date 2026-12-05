@@ -8,8 +8,10 @@ SVG, a row of badges, and a `nix` block describing the repo the way the profile 
 
 `tools/repo-stats/` runs [scc](https://github.com/boyter/scc) over the flake's own source and draws
 the badges, the stats card and a `stats.json` from the result. The facts only Nix knows (the
-nixpkgs release in the lock, the number of inputs, the enabled hooks, the commit's own date) enter
-through `flake.nix`. `.#pages` joins that output with `docs-site` under `/stats`, and
+nixpkgs release in the lock, its end of life and the day its channel last moved, the number of
+inputs, the enabled hooks, the commit's own date) enter through `flake/packages.nix`. The end of
+life is computed there and nowhere else; the canary reads it back
+([release-lifecycle](release-lifecycle.md#the-end-of-life-derived)). `.#pages` joins that output with `docs-site` under `/stats`, and
 `.github/workflows/docs.yml` publishes it, so the README points at `dotfiles.v1cferr.dev/stats/`.
 
 Three ways were compared on 29/09/2026, and this one won on what lasts:

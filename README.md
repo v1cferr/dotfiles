@@ -8,6 +8,7 @@
   <a href="https://www.bestpractices.dev/projects/15115"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/15115/badge"></a>
   <br>
   <img alt="nixos" src="https://dotfiles.v1cferr.dev/stats/nixos.svg">
+  <a href="docs/notes/repo/release-lifecycle.md"><img alt="supported until" src="https://dotfiles.v1cferr.dev/stats/support.svg"></a>
   <img alt="lines of code" src="https://dotfiles.v1cferr.dev/stats/loc.svg">
   <a href="docs/rules.md"><img alt="rules" src="https://dotfiles.v1cferr.dev/stats/rules.svg"></a>
   <img alt="gate hooks" src="https://dotfiles.v1cferr.dev/stats/hooks.svg">

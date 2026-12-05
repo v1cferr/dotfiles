@@ -97,9 +97,34 @@ in
       let
         lock = builtins.fromJSON (builtins.readFile ../flake.lock);
         inherit (self.checks.${system}.pre-commit.config) hooks;
+        # NixOS's schedule, the ONE owner of the EOL (the canary reads it from stats.json): YY.05 is
+        # supported until YY-12-31, YY.11 until (YY+1)-06-30. docs/notes/repo/release-lifecycle.md
+        ref = lock.nodes.nixpkgs.original.ref;
+        yy = builtins.fromJSON (builtins.substring 6 2 ref);
+        mm = builtins.substring 9 2 ref;
+        eol =
+          assert builtins.match "nixos-[0-9]{2}\\.(05|11)" ref != null;
+          if mm == "05" then "20${toString yy}-12-31" else "20${toString (yy + 1)}-06-30";
+        stamp = lock.nodes.nixpkgs.locked.lastModified; # seconds; the date the pinned channel moved
       in
       {
-        release = lock.nodes.nixpkgs.original.ref;
+        release = ref;
+        inherit eol;
+        # Unix seconds to a civil date, with no IFD: Howard Hinnant's days-from-civil, inverted.
+        lockDate =
+          let
+            z = stamp / 86400 + 719468;
+            era = z / 146097;
+            doe = z - era * 146097;
+            yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+            doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            mp = (5 * doy + 2) / 153;
+            d = doy - (153 * mp + 2) / 5 + 1;
+            m = if mp < 10 then mp + 3 else mp - 9;
+            y = yoe + era * 400 + (if m <= 2 then 1 else 0);
+            pad = n: if n < 10 then "0${toString n}" else toString n;
+          in
+          "${toString y}-${pad m}-${pad d}";
         inputs = builtins.length (builtins.attrNames lock.nodes.root.inputs);
         hooks = builtins.length (builtins.filter (h: h.enable) (builtins.attrValues hooks));
         date = self.lastModifiedDate or "19700101000000";

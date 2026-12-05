@@ -172,6 +172,34 @@ jobs:
           nix run .#dead-config --override-input duo-streak-daemon path:./tools/ci/stub-duo \
             -- --expired
 
+  # The release's clock: red from 45 days before the pinned NixOS stops getting security fixes.
+  # It READS the EOL from repo-stats, its one owner: docs/notes/repo/release-lifecycle.md
+  eol:
+    name: the pinned release is not near its end of life
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: days left on the pinned release
+        run: |
+          stats=$(nix build .#repo-stats --no-link --print-out-paths \
+            --override-input duo-streak-daemon path:./tools/ci/stub-duo)/stats.json
+          release=$(jq -r .release "$stats")
+          eol=$(jq -r .eol "$stats")
+          left=$(( ($(date -ud "$eol" +%s) - $(date -u +%s)) / 86400 ))
+          echo "$release is supported until $eol: $left days left"
+          if [ "$left" -lt 45 ]; then
+            echo "::error::$release reaches its end of life on $eol ($left days); the release watch opens the jump"
+            exit 1
+          fi
+
   # A ruleset disabled for an emergency and never re-enabled fails SILENTLY, so each week this diffs
   # GitHub against .github/rulesets/: docs/notes/repo/github-settings.md
   rulesets:
@@ -216,6 +244,7 @@ jobs:
     name: push a failure to the phone
     needs:
       - advisories
+      - eol
       - exceptions
       - exposure
       - inputs
@@ -234,6 +263,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ADVISORIES: ${{ needs.advisories.result }}
+          EOL: ${{ needs.eol.result }}
           EXCEPTIONS: ${{ needs.exceptions.result }}
           EXPOSURE: ${{ needs.exposure.result }}
           INPUTS: ${{ needs.inputs.result }}
@@ -255,6 +285,7 @@ jobs:
           # WHICH job died is the whole message, because the two mean opposite things: `inputs` is
           # "the next update would break the config" and `links` is "a pointer in docs/ rotted".
           message="advisories: $ADVISORIES
+          eol: $EOL
           exceptions: $EXCEPTIONS
           exposure: $EXPOSURE
           inputs: $INPUTS

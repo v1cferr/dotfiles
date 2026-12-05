@@ -89,7 +89,9 @@ in
       # Python is not a formatter; no cache, which a handful of files never earn back.
       ruff = {
         enable = true;
-        entry = "${nixpkgs.legacyPackages.${system}.ruff}/bin/ruff check --no-cache";
+        entry = "${
+          nixpkgs.legacyPackages.${system}.ruff
+        }/bin/ruff check --no-cache --config .config/ruff.toml";
       };
       # EXTERNAL links, `.md` only. It needs NETWORK, so it can NEVER be part of the gate
       # (the build sandbox has none) and sits at the `manual` stage, run weekly by the CI.

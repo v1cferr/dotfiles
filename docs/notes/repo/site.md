@@ -377,6 +377,12 @@ exist only after a build:
 other linter here, so the lock pins it (rule 13) and nothing enters `package.json` for it; the
 rules live in `tools/docs-site/.oxlintrc.json`, which is the file the editor reads too.
 
+oxlint 1.94 (NixOS 26.11) added three React-compiler rules to categories this config already turns
+on: `set-state-in-effect`, `exhaustive-effect-dependencies` and `memo-dependencies`. Their seven
+findings are deliberate (the preview's `attempt` counter re-runs its fetch on purpose, the graph
+re-runs its forces on a resize), so they are off by name, and reworking the effects is an open item
+(04/12/2026).
+
 ## No frontmatter, and the title is the H1
 
 Fumadocs wants a `title` for every page, and the obvious answer is a `---` block at the top of all

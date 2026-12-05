@@ -137,3 +137,10 @@ MEASURED on 22/10/2026: 930 lines left in `.py` files (1,183 before `router-sync
 The `ruff` hook stays, since loose `.py` files remain. `python3` and `uv` in
 `modules/nixos/packages.nix` are my own tools for other projects, not this repo's code, and are
 not governed by this rule.
+
+Its rule set is STATED in `.config/ruff.toml` (`E4`, `E7`, `E9`, `F`), not inherited from the
+version. Ruff 0.17, which came with NixOS 26.11, widened its default to pyupgrade, simplify,
+pylint and more, and the gate went from zero findings to about 200 on the same files with no
+commit of mine (measured 04/12/2026, most of them `UP045`, `Optional[X]` to `X | None`). A
+linter's criteria changing under a release bump is the drift rule 13 exists to stop, so the
+0.15 default is written down, and taking the wider set is a change of its own (open items).

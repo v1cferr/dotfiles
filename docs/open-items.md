@@ -526,6 +526,11 @@ finished work. What was closed is in the [august history](history/2026/08-august
       Registration does NOT depend on this: it already works through `az ad` on FAIUFSCar, which
       was the goal.
 
+- [ ] The linters' wider rule sets that came with 26.11, each a change of its own (04/12/2026).
+      Ruff 0.17's default (about 200 findings over the loose `.py`, most `UP045`, `--fix` takes 78)
+      is held off by `.config/ruff.toml`; oxlint 1.94's three React-compiler rules (7 findings in
+      the site's effects) are off by name in `.oxlintrc.json`. Adopt them, or record why not.
+
 - [ ] Activate 26.11 on the desk, ~15/12/2026 (the jump is committed and both hosts build; 26.05
       ends 2026-12-31). The order, from [release-lifecycle](notes/repo/release-lifecycle.md):
       read-only snapshots of `/` and `/home`, `sudo nixos-rebuild boot --flake .#ex-b560m-v5`,

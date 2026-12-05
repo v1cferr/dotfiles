@@ -1,0 +1,7 @@
+# ruff's config. The rule set is stated, not inherited: ruff 0.17 (NixOS 26.11) widened its default
+# from the four groups below, so a nixpkgs bump changed the gate. Why these: docs/notes/repo/languages.md
+
+[lint]
+# ruff 0.15's default, which every .py here was written and reviewed against. Taking the wider
+# 0.17 set is a deliberate change of its own, tracked in docs/open-items.md.
+select = ["E4", "E7", "E9", "F"]

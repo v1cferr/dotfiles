@@ -137,5 +137,11 @@ stays hidden until it is listed here, instead of appearing in ChatGPT by default
 - **Hidden**: `delete_note`, `move_note`, `delete_project`, `create_memory_project`, `fetch`,
   `list_workspaces`, `basic_memory_diagnostics`, `schema_*`.
 
+**Basic Memory 1.1.0 renamed every tool to `bm_*` (06/12/2026)**, and the inverted allowlist above
+means the portal offers NONE of them until it lists the new names: `bm_recent`, `bm_search`,
+`bm_read`, `bm_context`, `bm_list`, `bm_find`, `bm_project_list`, `bm_write`, `bm_edit` exposed;
+`bm_delete`, `bm_move`, `bm_project_create`, `bm_schema_*` hidden. The portal is updated through
+the API after the rebuild that switches the server.
+
 The three old tunnels on the account (`Homelab-Victor`, `ssh-tunnel`, `uptime-kuma`) are from the
 Arch era, all down, and have nothing to do with this one.

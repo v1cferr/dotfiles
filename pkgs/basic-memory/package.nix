@@ -1,5 +1,5 @@
 # BASIC MEMORY (`bm`): the MCP memory server, built from the uv.lock in ./basic-memory.
-# Why uv2nix, and what the two build-system fixes are: docs/notes/apps/basic-memory.md
+# Why uv2nix, and why it is our own workspace: docs/notes/apps/basic-memory.md
 {
   lib,
   callPackage,
@@ -15,17 +15,6 @@ let
   # Wheels over sdists: the lock hashes both, and this way nothing here compiles from source.
   overlay = workspace.mkPyprojectOverlay { sourcePreference = "wheel"; };
 
-  # Two sdists that never declared setuptools as a build dependency, which uv refuses to guess.
-  fixBuildSystems =
-    final: prev:
-    lib.genAttrs [ "pybars3" "pymeta3" ] (
-      name:
-      prev.${name}.overrideAttrs (old: {
-        nativeBuildInputs =
-          (old.nativeBuildInputs or [ ]) ++ final.resolveBuildSystem { setuptools = [ ]; };
-      })
-    );
-
   # 3.13 and not `python3`: the lock resolves `requires-python = "==3.13.*"`, so the interpreter
   # is part of the pin.
   pythonSet =
@@ -34,7 +23,6 @@ let
         lib.composeManyExtensions [
           inputs.pyproject-build-systems.overlays.default
           overlay
-          fixBuildSystems
         ]
       );
 in

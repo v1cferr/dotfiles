@@ -32,24 +32,24 @@ runtime. Until 25/09/2026 it was one server over `~/context`.
 ## Why uv2nix, and not the four other ways
 
 It is not in nixpkgs, in any channel, and the dependency tree says why nobody bothered:
-`fastmcp==4.0.0b1` pinned to a BETA, plus fastembed (ONNX), litellm, sqlite-vec, asyncpg, psycopg
-and logfire. Packaging that by hand would mean vendoring dozens of derivations and fighting an
-exact pin nixpkgs will never carry.
+exact pins such as `fastmcp==4.2.6` and `psycopg==3.3.1`, plus fastembed (ONNX), sqlite-vec,
+asyncpg and logfire. Packaging that by hand would mean vendoring dozens of derivations and fighting
+exact pins nixpkgs will never carry.
 
 | Path                   | Why not                                                            |
 | ---------------------- | ------------------------------------------------------------------ |
-| nixpkgs / by hand      | the beta pin alone kills it, and 173 packages is not a weekend     |
+| nixpkgs / by hand      | the exact pins alone kill it, and 153 packages is not a weekend    |
 | `uvx basic-memory`     | a fetch with no hash at runtime, which is rule 13                  |
 | the official container | a Docker daemon in the loop and a digest to chase, for a local CLI |
 | the paid cloud         | the entire point is that the files stay here                       |
 
 uv2nix builds a Nix package set FROM a `uv.lock`, so the exact resolution is the pin and every
-wheel carries its hash. Measured on 24/08/2026: 173 packages, a 712 MiB closure, and `bm --version`
-answering `Basic Memory version: 0.23.0`.
+wheel carries its hash. Measured on 06/12/2026: 153 packages, a 630 MiB closure, and `bm --version`
+answering `Basic Memory version: 1.1.0`.
 
 **The workspace here is MINE, not upstream's**, and that is the detail worth keeping.
 [`pkgs/basic-memory/pyproject.toml`](../../../pkgs/basic-memory/pyproject.toml) declares ONE
-dependency, `basic-memory==0.23.0`, and the `uv.lock` next to it is the pin. Two things fall out
+dependency, `basic-memory==1.1.0`, and the `uv.lock` next to it is the pin. Two things fall out
 of that:
 
 - Upstream builds with `hatchling` plus `uv-dynamic-versioning`, which reads the version from GIT
@@ -61,18 +61,17 @@ of that:
 nix run nixpkgs#uv -- lock --upgrade-package basic-memory --directory pkgs/basic-memory
 ```
 
-`prerelease = "allow"` sits in that pyproject on purpose: without it uv refuses the resolution
-outright, with `Because there is no version of fastmcp==4.0.0b1`. The pre-release is upstream's
-choice, and declaring the tolerance in the file is what keeps `uv lock` reproducible from a clean
-clone.
+**The 1.1.0 bump (06/12/2026)** made the pyproject plain again. litellm became an optional extra
+(`basic-memory[litellm]`), and without it the two litellm advisories that were waiting in an
+`osv-scanner.toml` left the lock with the package. fastmcp is a stable release now, so
+`prerelease = "allow"` and the `logfire<6` constraint it needed are gone, measured by the same
+resolution with and without them; and `pybars3` and `pymeta3`, the two sdists that needed a
+`setuptools` fix, are no longer in the tree. Everything installs from a wheel.
 
-The same tolerance lets uv pick a BETA anywhere in the tree, so `constraint-dependencies` holds
-`logfire<6` (28/10/2026: `--upgrade-package logfire` took 6.0.0b8, while 5.x already allows the
-fixed OpenTelemetry). Two litellm advisories sit in `pkgs/basic-memory/osv-scanner.toml` until
-31/12/2026: both are in litellm's proxy server, and basic-memory caps litellm below the fix.
-
-Two sdists need a build-system fix, both in `pkgs/basic-memory/package.nix`: `pybars3` and `pymeta3` never
-declared `setuptools`, so uv refuses to guess it. Everything else installs from a wheel.
+**1.x renamed every MCP tool** to `bm_*` (`bm_search`, `bm_read`, `bm_write`, `bm_edit`,
+`bm_context`, `bm_recent`, ...), so the permissions below follow the new names. Tried on a COPY of
+the general server's config and index before the switch: the server answered MCP over HTTP, the
+three projects listed, a search returned notes, and no note was written.
 
 ## Two servers, split at the FAI boundary
 
@@ -184,12 +183,11 @@ Re-measured after the split, 25/09/2026, asking each server over MCP (`list_memo
 at 8765. The old `basic-memory.service` is gone, and nothing was written into the repository.
 
 **Permissions are split on purpose**, in the FAI account's settings, the only Claude account with a
-memory server. The reads and the two ordinary writes (`write_note`, `edit_note`) are allowed,
+memory server. The reads and the two ordinary writes (`bm_write`, `bm_edit`) are allowed,
 because a memory that prompts on every read is a memory nobody uses, and a bad note is a
-`git revert` away. `delete_note`, `delete_project`, `move_note`,
-`create_memory_project`, `list_workspaces` and `fetch` still prompt: the first four destroy or
-relocate, and `fetch` is a web request made BY the server, which is not the same thing as reading
-my own notes.
+`git revert` away. `bm_delete`, `bm_move` and `bm_project_create` still prompt: they destroy,
+relocate or widen what the server exposes. (Before 1.x the list also held `fetch`, a web request
+made BY the server; 1.1.0 no longer offers it.)
 
 ## The context repository, and who writes the frontmatter
 

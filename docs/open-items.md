@@ -103,7 +103,7 @@ finished work. What was closed is in the [august history](history/2026/08-august
       • THE REMOTE ENDPOINT FOR THE WEB APPS is undecided. ChatGPT web only talks to a public HTTPS
         MCP server with OAuth, and Basic Memory has no authentication of its own, so it needs a
         tunnel plus an OAuth layer in front of the GENERAL server only (Cloudflare Tunnel with
-        Access is the candidate). Allowed through it: reads, `write_note`, `edit_note`; the
+        Access is the candidate). Allowed through it: reads, writes and edits; the
         destructive tools are refused at the gateway. The FAI server is never exposed.
       • GEMINI WEB IS OUT FOR NOW: its custom MCP apps are limited to the US (checked
         25/09/2026), so Gemini reaches the memory through agy, locally.

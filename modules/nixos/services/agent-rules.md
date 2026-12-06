@@ -30,7 +30,8 @@ Leave NOTHING outside the repository: build/test logs, PR bodies and throwaway f
 the session scratchpad (or `mktemp`), never to `..`, because the parent is my projects
 folder and it is not a git repo, so stray files there are never noticed. Git worktrees
 are created through `claude -w`, `EnterWorktree` or `ctw`, which put them in
-`<repo>/.claude/worktrees/`; never `git worktree add ../<name>` as a sibling folder.
+`<repo>/.claude/worktrees/`, or by Orca, in `~/Projects/.worktrees/<repo>/`; never
+`git worktree add ../<name>` as a sibling folder.
 
 Inside Orca (`ORCA_WORKTREE_ID` is set), leave a checkpoint on the workspace card after each
 meaningful step: `orca worktree set --comment "<where this stands, one line>"`, and add

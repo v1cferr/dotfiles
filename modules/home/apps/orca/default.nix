@@ -1,6 +1,7 @@
 # ORCA: the agentic development environment (parallel agents in git worktrees), from llm-agents.nix.
 # Every setting below is held against the UI (scripts/settings.py): docs/notes/apps/orca.md
 {
+  config,
   lib,
   pkgs,
   ...
@@ -48,11 +49,18 @@ let
         agentDefaultSurface = "terminal"; # each agent's own CLI, not Orca's chat UI
         terminalThemeDark = tokyoNight "tokyo-night"; # Stylix's palette (nixos/desktop/stylix.nix)
         terminalThemeLight = tokyoNight "tokyo-night-light";
+        # A new worktree branches from a main fetched just now, not from a stale local one.
+        refreshLocalBaseRefOnWorktreeCreate = true;
       };
     };
 
     # The Electron app's own settings, out of the runtime's reach: written before it starts.
     app = {
+      # Under the persisted ~/Projects (backed up: a worktree holds unpushed agent work), not the
+      # ~/orca it picks by default. Only NEW worktrees land here; existing ones stay where they are.
+      workspaceDir = "${config.home.homeDirectory}/Projects/.worktrees";
+      # Ahead/behind against origin, as Git Sync shows (read by the runtime, written by the app).
+      sourceControlCompareAgainstUpstream = true;
       pluginAppThemeDark = tokyoNight "tokyo-night";
       pluginAppThemeLight = tokyoNight "tokyo-night-light";
       openInApplications = [

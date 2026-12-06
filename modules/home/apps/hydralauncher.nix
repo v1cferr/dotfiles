@@ -50,6 +50,8 @@ let
       # The global runner: the unversioned GE link below, which Hydra realpaths at each launch.
       defaultProtonPath = geProton;
     };
+    # Each declared game's executable, pinned in its library entry (a host's own list).
+    executables = config.my.games.hydra.executables;
   };
 
   syncPy = writers.writePython3Bin "hydralauncher-sync" {
@@ -123,21 +125,35 @@ let
   };
 in
 {
-  home.packages = [
-    hydra # ./pkgs: the official AppImage, pinned to the sha512 upstream publishes, plus the sync
-    sync # `hydralauncher-sync`: the same sync by hand, with the app closed
-    offline # `hydra-offline`: a repack's installer into the game's prefix, with no network
-  ];
+  options.my.games.hydra.executables = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    example = {
+      "steam:529340" = "/mnt/windows/Games/Victoria 3/binaries/victoria3.exe";
+    };
+    description = ''
+      A library entry (`<shop>:<id>`, the id in the game's Hydra URL) mapped to the .exe Hydra runs.
+      The game must already be in the library; the sync pins the path at each launch.
+    '';
+  };
 
-  # The games churn and weigh tens of GiB, so neither the hourly @home snapshots nor the backup keep
-  # them: the per-game Wine prefixes (the installed games), the downloads folder set in the app, and
-  # umu's Steam Runtime, which it updates in place on its own.
-  my.disk.subvolumes = [
-    ".config/hydralauncher/wine-prefixes"
-    ".local/share/umu"
-    downloads
-  ];
+  config = {
+    home.packages = [
+      hydra # ./pkgs: the official AppImage, pinned to the sha512 upstream publishes, plus the sync
+      sync # `hydralauncher-sync`: the same sync by hand, with the app closed
+      offline # `hydra-offline`: a repack's installer into the game's prefix, with no network
+    ];
 
-  # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
-  xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydralauncher.desktop";
+    # The games churn and weigh tens of GiB, so neither the hourly @home snapshots nor the backup keep
+    # them: the per-game Wine prefixes (the installed games), the downloads folder set in the app, and
+    # umu's Steam Runtime, which it updates in place on its own.
+    my.disk.subvolumes = [
+      ".config/hydralauncher/wine-prefixes"
+      ".local/share/umu"
+      downloads
+    ];
+
+    # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
+    xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydralauncher.desktop";
+  };
 }

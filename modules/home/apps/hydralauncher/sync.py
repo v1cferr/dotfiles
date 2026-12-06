@@ -4,7 +4,9 @@ Hydra keeps the sources in its LevelDB, under the `downloadSources` sublevel, ke
 hands out for each URL. This does what the app's own add/remove events do (the API call, then the
 put or del), so the app sees a source it could have added itself. The pinned preferences (the
 download folder, GameMode, MangoHud, the default Proton) are keys of its `userPreferences`, what
-the settings page writes; any other key there stays the app's.
+the settings page writes; any other key there stays the app's. Declared games get their
+executable pinned, what the game page's "Select executable" writes; the library entry itself is the
+app's (it comes from the catalog and the account), so a game missing from it is only reported.
 """
 
 import json
@@ -19,6 +21,7 @@ import plyvel
 API = "https://hydra-api-us-east-1.losbroxas.org"
 PREFIX = b"!downloadSources!"  # abstract-level's sublevel encoding: !<name>!<key>
 PREFERENCES = b"userPreferences"  # a root key, outside any sublevel
+GAMES = b"!games!"  # one key per library entry: !games!<shop>:<objectId>
 UA = "hydralauncher-sync"  # urllib's default User-Agent is refused by some CDNs
 
 
@@ -71,6 +74,25 @@ def sync_sources(db, declared):
     return failed
 
 
+def sync_games(db, executables):
+    """Pin each declared game's executable. Returns how many are not in the library yet."""
+    missing = 0
+    for game_id, path in executables.items():
+        raw = db.get(GAMES + game_id.encode())
+        if raw is None:
+            print(f"hydralauncher-sync: {game_id} is not in the library; add it in Hydra first", file=sys.stderr)
+            missing += 1
+            continue
+        game = json.loads(raw)
+        if game.get("executablePath") == path:
+            continue
+        stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        game.update(executablePath=path, executablePathUpdatedAt=stamp)
+        db.put(GAMES + game_id.encode(), json.dumps(game).encode())
+        print(f"hydralauncher-sync: {game.get('title', game_id)} runs {path}")
+    return missing
+
+
 def main():
     db_path, config_file = sys.argv[1], sys.argv[2]
     with open(config_file) as f:
@@ -101,6 +123,7 @@ def main():
                 print(f"hydralauncher-sync: {key} set to {value}")
 
         failed = 1 if declared is None else sync_sources(db, declared)
+        failed += sync_games(db, config.get("executables", {}))
 
     return 1 if failed else 0
 

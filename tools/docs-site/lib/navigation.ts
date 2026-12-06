@@ -58,6 +58,7 @@ export const navigation: NavItem[] = [
       { title: "0016 Bitwarden is the secrets source", doc: "decisions/0016-bitwarden-is-the-secrets-source.md" },
       { title: "0017 Android device management", doc: "decisions/0017-android-device-management.md" },
       { title: "0018 A shared laptop", doc: "decisions/0018-a-shared-laptop.md" },
+      { title: "0019 Orca and Zed replace VS Code", doc: "decisions/0019-orca-and-zed-replace-vs-code.md" },
     ],
   },
   { title: "How the notes work", doc: "notes/README.md" },

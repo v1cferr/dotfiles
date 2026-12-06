@@ -8,10 +8,10 @@ on:
   pull_request:
   workflow_dispatch: # it allows running by hand from the Actions tab
 
-# A push in sequence cancels the previous run of the same ref: without this, three commits in a
-# row queue three CIs and only the last one matters.
+# On main every commit gets its own group, so each one is checked and none ends "cancelled" (which
+# the badge shows as failing); a PR's push in sequence still cancels the previous run of that ref.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 # The token drops to READ-ONLY: this job clones and checks, it never writes back. Without the block

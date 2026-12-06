@@ -69,7 +69,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Default agent                  | runtime | `claude`, the FAI wrapper                         |
 | Default surface                | runtime | `terminal`, each agent's own CLI                  |
 | Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)        |
-| Plugins                        | runtime | Tokyo Night and Nix syntax, content only          |
+| Plugins                        | runtime | Tokyo Night, Nix syntax, the local Git Sync       |
 | App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light      |
 | Open in                        | app     | Zed (`zeditor`)                                   |
 
@@ -103,6 +103,24 @@ sandbox". With Approve for me, Orca launches Claude with `--permission-mode auto
 ones still stop. OpenCode has no such mode and keeps the ask-first rules of [its note](opencode.md).
 A per-agent custom argument opts that agent out of the global switch, so a bypass flag typed
 into one agent's arguments survives the declared default.
+
+## Git Sync: the status bar's pull and push
+
+Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status
+bar. [`plugins/git-sync`](../../../modules/home/apps/orca/plugins/git-sync/main.ts) is the repo's
+own plugin for that: `main  ↓2 ↑1  ●3`, the focused workspace's branch, the commits to pull
+(behind its upstream), to push (ahead of it) and the uncommitted files. Yellow when there is
+something to pull, accent when only something to push, green in sync. Pressing it opens Source
+Control, where Orca's own pull, push and sync are. It runs `git fetch --quiet --no-tags --prune`
+every 3 minutes, VS Code's autofetch, so "to pull" follows GitHub; a fetch that needs a password
+fails quietly (`GIT_TERMINAL_PROMPT=0`). SSH and runtime workspaces are skipped: git cannot reach
+them from the desktop.
+
+It is a `trusted-worker`: a Node process with my user's access, asking only `workspace:read`.
+Approved on 06/12/2026, and the approval is PINNED: `localPlugins` in the module carries the
+fingerprint Orca printed for exactly these files and that access, and `orca-settings` installs
+the store copy with it. Changing the code changes the fingerprint, so the install is refused
+until a commit approves the new one (`orca plugin install <dir>` without `--approve` prints it).
 
 ## One Claude agent, not one per account
 

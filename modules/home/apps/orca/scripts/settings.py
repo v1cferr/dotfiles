@@ -103,14 +103,26 @@ def runtime_drift(rt, want):
     return keys, (perm != want["permissions"]) and perm
 
 
-def apply_plugins(cli, plugins):
+def apply_plugins(cli, plugins, local):
     listed = subprocess.run([cli, "plugin", "list", "--json"], capture_output=True, check=True)
-    have = {p["pluginKey"] for p in json.loads(listed.stdout)["result"]["plugins"]}
+    have = {p["pluginKey"]: p for p in json.loads(listed.stdout)["result"]["plugins"]}
     for plugin in plugins:
         if plugin not in have:
             # Content-only plugins install without approval; one asking for more FAILS here.
             subprocess.run([cli, "plugin", "install", plugin], check=True)
             log(f"installed plugin {plugin}")
+    for plugin in local:
+        # The repo's own plugins, from the store. The approval is the one Orca printed for exactly
+        # these files and this access, pinned in Nix: changed code means a new fingerprint, a
+        # refused install here, and a commit to approve it again.
+        current = have.get(plugin["key"])
+        if current and plugin["path"] in json.dumps(current.get("source")):
+            continue
+        subprocess.run(
+            [cli, "plugin", "install", plugin["path"], "--approve", plugin["approve"]],
+            check=True,
+        )
+        log(f"installed plugin {plugin['key']} from {plugin['path']}")
 
 
 # --- profile database ----------------------------------------------------------------------
@@ -188,7 +200,7 @@ def apply(want, cli, wait):
     if rt is None:
         log("Orca is not running; its next start applies the settings")
         return 0
-    apply_plugins(cli, want["plugins"])
+    apply_plugins(cli, want["plugins"], want.get("localPlugins", []))
     keys, perm = runtime_drift(rt, want["runtime"])
     if keys:
         rt.call("settings.update", keys)

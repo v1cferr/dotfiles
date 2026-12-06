@@ -27,6 +27,17 @@ let
       "stablyai.orca-nix" # Nix highlighting in the editor and diffs
     ];
 
+    # The repo's own plugins, installed from the store with the approval Orca printed for exactly
+    # this code and access (`orca plugin install <dir>` without --approve shows it).
+    localPlugins = [
+      {
+        # The VS Code status bar sync: branch, commits to pull and to push, uncommitted files.
+        key = "local.git-sync";
+        path = "${./plugins/git-sync}";
+        approve = "ap1-bf34ab2af7834993ecd2d7e1ff666a48";
+      }
+    ];
+
     # Through the runtime's own settings calls, so Orca validates each one.
     runtime = {
       # Approve for me: each CLI's own auto mode (Claude `--permission-mode auto`, Codex

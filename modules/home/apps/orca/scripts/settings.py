@@ -125,6 +125,22 @@ def quick_command_drift(rt, declared):
     return ops
 
 
+def apply_automations(cli, automations):
+    """Create each declared automation that is missing, by name, always DISABLED: it never runs
+    (and never spends quota) until it is turned on in Orca after a manual run."""
+    listed = subprocess.run([cli, "automations", "list", "--json"], capture_output=True, check=True)
+    have = {a.get("name") for a in json.loads(listed.stdout)["result"]["automations"]}
+    for auto in automations:
+        if auto["name"] in have:
+            continue
+        subprocess.run(
+            [cli, "automations", "create", "--name", auto["name"], *auto["args"], "--disabled"],
+            check=True,
+            capture_output=True,
+        )
+        log(f"created automation {auto['name']} (disabled)")
+
+
 def apply_plugins(cli, plugins, local):
     listed = subprocess.run([cli, "plugin", "list", "--json"], capture_output=True, check=True)
     have = {p["pluginKey"]: p for p in json.loads(listed.stdout)["result"]["plugins"]}
@@ -228,6 +244,7 @@ def apply(want, cli, wait):
         log("Orca is not running; its next start applies the settings")
         return 0
     apply_plugins(cli, want["plugins"], want.get("localPlugins", []))
+    apply_automations(cli, want.get("automations", []))
     keys, perm = runtime_drift(rt, want["runtime"])
     if keys:
         rt.call("settings.update", keys)

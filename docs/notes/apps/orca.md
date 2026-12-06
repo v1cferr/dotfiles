@@ -123,6 +123,26 @@ until it finishes, so no agent commits before the hooks exist:
 Orca asks to APPROVE the setup content the first time, and again whenever it changes: a script
 that runs on its own is trusted per version, the same consent direnv asks for.
 
+## Automations: they run only when something is broken
+
+`automations` in the module declares them, and `orca-settings` creates each one that is missing,
+by name, ALWAYS disabled: none runs, and none spends quota, until it is turned on in Orca after a
+manual run (Run now bypasses the precheck, so that test does spend). Edits made in the UI after
+that stay the app's.
+
+"dotfiles health" (06/12/2026) is the first. It is weekly, Monday 09:00 São Paulo, on plain
+`claude` (the FAI wrapper) with Sonnet, in a new worktree per run with the `orca.yaml` setup. Its
+PRECHECK is the point: Orca starts the agent only when the precheck exits 0, and it is the CI's
+last finished run of `nix.yml` on `main` being a failure (a `cancelled` run, one superseded by a
+newer push, is skipped). A healthy week ends at a one-second `gh` call. The first idea was a
+local `nix flake check`, rejected: it takes minutes, and Orca caps a precheck at 600 s. The agent
+commits its fix and never pushes; the checkpoint marks the worktree for review.
+
+Cleanup rules stay OFF on purpose. Orca's `merged` rule counts a worktree with ZERO commits ahead
+of its base as merged (`rev-list --count base..HEAD == 0`, read in `orcad-server.js` on
+06/12/2026), so a worktree created a minute ago, before its agent commits anything, matches it and
+could be removed within seconds. Revisit when Orca tells new from merged.
+
 ## Git Sync: the status bar's pull and push
 
 Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status

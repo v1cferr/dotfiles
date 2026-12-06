@@ -1,10 +1,22 @@
 # GPU: an Intel Arc B580 (Battlemage) on the open source `xe` driver plus Mesa, no CUDA.
 # Why extraPackages must NOT go unstable, and why Mesa is the exception: docs/notes/hardware/gpu.md
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
+let
+  # Mesa follows unstable for the newest Battlemage work, but ONLY while both channels share a glibc:
+  # unstable Mesa on an older glibc broke EGL and the compositor on 06/10/2026 (see the notes).
+  mesaFromUnstable = pkgs.unstable.glibc.version == pkgs.glibc.version;
+in
 {
   hardware.graphics.enable = true; # OpenGL/Vulkan (formerly hardware.opengl)
   hardware.graphics.enable32Bit = true; # 32-bit libs for Wine/Proton (Bottles/WoW)
+  hardware.graphics.package = if mesaFromUnstable then pkgs.unstable.mesa else pkgs.mesa;
+  hardware.graphics.package32 =
+    if mesaFromUnstable then pkgs.unstable.pkgsi686Linux.mesa else pkgs.pkgsi686Linux.mesa;
+  warnings = lib.optional (!mesaFromUnstable) (
+    "intel-arc-b580: unstable's glibc (${pkgs.unstable.glibc.version}) differs from the system's "
+    + "(${pkgs.glibc.version}), so Mesa falls back to stable until they match again."
+  );
 
   # X (LightDM) uses modesetting/KMS; Wayland/Hyprland goes straight to KMS.
   services.xserver.videoDrivers = [ "modesetting" ];

@@ -70,7 +70,7 @@ straight through it, so the repo adds two layers of its own, both running gitlea
   `--no-verify` commit or a rule that a newer gitleaks learned. Its version is the devShell's, so
   the hook and the job never disagree about the rules.
 
-**The two known findings live in [`.config/.gitleaksignore`](../../../.config/.gitleaksignore)**, by fingerprint
+**The known findings live in [`.config/.gitleaksignore`](../../../.config/.gitleaksignore)**, by fingerprint
 (`commit:file:rule:line`), so each one silences that exact spot and nothing else. The first full
 scan on 27/09/2026 read 1419 commits and found exactly these two, both already dealt with:
 
@@ -78,6 +78,7 @@ scan on 27/09/2026 read 1419 commits and found exactly these two, both already d
 | --------- | ---------------------------------------------------------------------------------------------- |
 | `a2a7b6f` | the router's `rpcd_token`, a real credential: rotated, and the sync redacts it since `0277caf` |
 | `dd73404` | a `curl -H "Authorization: Bearer ..."` placeholder in an `.env.example`                       |
+| `50e37fd` | the router's WireGuard PUBLIC key in `hosts/t480s/vpn.nix`, public by design (06/12/2026)      |
 
 A new finding means one of two things. A real credential gets ROTATED first, since it is already
 public and rewriting history is not an option (the `history` ruleset exists to forbid it). A false
@@ -100,6 +101,7 @@ applied to this list too. The first pass, measured over the tree and every commi
 | public DNS resolvers                       | 2027-09-29     | upstreams and probes, named on purpose                                     |
 | two version numbers                        | 2027-09-29     | codex `1.2.92.147`, a postgres tag                                         |
 | the Arch-era package lists                 | 2027-09-29     | history-only files, full of versions                                       |
+| the WoW add-on pins                        | 2027-12-06     | `pkgs/wow-addons/sources.json`: HappyCamper `1.1.5.x` (found 06/12/2026)   |
 | this house, and addresses that attacked it | 2027-09-29     | the home IP is already public through the DNS of `ssh.v1cferr.dev`         |
 | FAI and UFSCar                             | **2026-12-31** | someone else's network, kept until I decide if it belongs in a public repo |
 

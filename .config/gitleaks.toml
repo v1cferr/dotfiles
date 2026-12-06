@@ -55,6 +55,13 @@ description = "four dotted numbers that are not an address"
 regexTarget = "match"
 regexes = ['''^(?:1\.2\.92\.147|17\.6\.1\.142)$''']
 
+# review-by: 2027-12-06
+# The WoW add-on pins: URLs, versions and hashes only, and a four-part version (HappyCamper 1.1.5.2)
+# reads as an address. A new version of it would be a new finding every time, so the file goes.
+[[rules.allowlists]]
+description = "the WoW add-on pins, versions and not addresses"
+paths = ['''^pkgs/wow-addons/sources\.json$''']
+
 # review-by: 2027-09-29
 # Files that only exist in the HISTORY and are full of versions: the Arch-era package lists.
 [[rules.allowlists]]

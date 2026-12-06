@@ -373,9 +373,10 @@ verified part of it.
 **Tables are ALIGNED, on every repo of the machine (08/11/2026).** MD060 `table-column-style:
 aligned` and MD055 `leading_and_trailing` live in `.config/markdownlint-global.jsonc`, the one owner
 of the rules every repo shares. This repo's `.config/markdownlint.jsonc` reaches them through
-`extends` (resolved next to the file, so the hook entry did not change), and home-manager links the
+`extends` (resolved next to the file, so the hook entry did not change), and home-manager
+(`modules/home/shell/markdownlint.nix`, an editor-agnostic module since 06/12/2026) links the
 same file to `~/.markdownlintrc` (markdownlint-cli reads it as a base in any directory) and
-`~/.markdownlint.jsonc` (the VS Code extension's user `configFile`, and markdownlint-cli2 walking up
+`~/.markdownlint.jsonc` (markdownlint-cli2 and the editor integrations walking up
 from anything under home). A repo's own config file still wins over the home one, so each existing
 repo got the 2 rules committed in its own config: that is what holds in its CI and on a clone.
 MEASURED before enabling: 3891 MD060 findings in 105 `.md`, MD055 already clean. Neither

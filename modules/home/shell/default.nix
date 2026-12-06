@@ -13,6 +13,7 @@
     ./antigravity.nix # Google's agent CLI (`agy`), plus the MCP servers merged into its config
     ./codex.nix # OpenAI's CLI (its declared config is the system layer, modules/nixos/services/codex.nix)
     ./opencode.nix # sst's agent CLI, plus the MCP servers in its generated opencode.json
+    ./markdownlint.nix # ~/.markdownlintrc plus ~/.markdownlint.jsonc, the rules every repo shares
     ./git.nix # programs.git, hence ~/.gitconfig
     ./ssh.nix # ~/.ssh/config, hence the FAI hosts (workstation/fai-vm) through the VPN
     ./ntfy.nix # the `notify` command, a push to the phone (the ntfy topic comes from sops)

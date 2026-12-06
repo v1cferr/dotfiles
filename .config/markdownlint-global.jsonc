@@ -1,10 +1,10 @@
 {
   // The rules every repo on this machine shares: linked to ~/.markdownlintrc and
-  // ~/.markdownlint.jsonc by modules/home/apps/vscode.nix, and extended by this repo's own config.
+  // ~/.markdownlint.jsonc by modules/home/shell/markdownlint.nix, and extended by this repo's own config.
   // Table pipes line up with the header's, padded with spaces. No upstream autofix exists.
   "MD060": { "style": "aligned" },
   // Every table row opens and closes with a pipe.
   "MD055": { "style": "leading_and_trailing" },
-  // The VS Code extension's own default, kept: any config file would otherwise turn line length on.
+  // Line length off, the markdownlint editor extensions' own default: a config file turns it on.
   "MD013": false
 }

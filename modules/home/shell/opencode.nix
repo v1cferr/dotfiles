@@ -1,5 +1,5 @@
-# OPENCODE (sst's agent CLI): the package plus its MCP servers, through home-manager's module.
-# No note: the app keeps runtime picks in ~/.local/state, so a generated opencode.json is safe.
+# OPENCODE: the multi-provider agent CLI (OpenRouter, the local Ollama), through home-manager's module.
+# Why a generated opencode.json is safe, and the local models: docs/notes/apps/opencode.md
 {
   lib,
   pkgs,
@@ -25,9 +25,22 @@ in
       };
     };
     # opencode expands `{file:}` at startup, so only the PATH reaches the store (rule 12).
-    # Inert until `sync-secrets` has put the key in the vault.
-    settings.provider = lib.mkIf (osConfig.sops.secrets ? openrouter_api_key) {
-      openrouter.options.apiKey = "{file:${osConfig.sops.secrets.openrouter_api_key.path}}";
+    # Inert until `sync-secrets` has put the key in the vault. V2 schema (`providers`, `settings`).
+    settings.providers = lib.mkIf (osConfig.sops.secrets ? openrouter_api_key) {
+      openrouter.settings.apiKey = "{file:${osConfig.sops.secrets.openrouter_api_key.path}}";
     };
+    # V2 allows everything by default; these ask first. Appended to the base policy, last match wins.
+    settings.permissions =
+      map
+        (action: {
+          inherit action;
+          resource = "*";
+          effect = "ask";
+        })
+        [
+          "edit"
+          "shell"
+          "external_directory"
+        ];
   };
 }

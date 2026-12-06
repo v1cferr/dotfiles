@@ -38,13 +38,17 @@ releases about once a day and llm-agents.nix trails by about a day (1.4.291 agai
 
 ## What is declared, and what is not
 
-Orca keeps its settings in `orca-data.json` and `profile-state.db` under its Electron userData
-folder, and rewrites them at runtime, so Nix does not own them (rule 14). Two things ARE declared:
+Orca keeps its settings as a JSON document (domain `settings`) inside
+`~/.config/orca/profiles/<profile>/profile-state.db`, a SQLite file it rewrites at runtime with a
+revision and a content hash, so Nix does not own them (rule 14). Two things ARE declared:
 
 - **`/etc/orca/managed-policy.json` with `disableTelemetry: true`**, Orca's documented MDM file.
   Orca fails CLOSED on a policy that is malformed, unreadable or a SYMLINK, so `environment.etc`
   writes it as a copy (`mode = "0644"`, root-owned) and never as the default store link. A
-  policy that sets nothing else keeps Orca local-first: no sign-in is required.
+  policy that sets nothing else keeps Orca local-first: no sign-in is required. The policy
+  cannot carry the settings below: on 1.4.291 its parser accepts only `requireSignIn`,
+  `allowedOrgIds`, `ssoDomainHint`, `offlineGraceHours` and `disableTelemetry` (read in
+  `orcad-server.js`, 06/12/2026).
 - **No autostart.** Orca is opened by hand; nothing launches agents at login.
 
 Everything below is a manual setting, made once in the app and kept as state (restic):
@@ -56,6 +60,12 @@ Everything below is a manual setting, made once in the app and kept as state (re
 | Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
 | Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
 | Open in (external editor)              | Zed                              | the graphical editor                                                                            |
+| Settings, Plugins                      | Tokyo Night for Orca             | the palette Stylix gives the rest of the desktop; data only, from the official catalog          |
+
+The keys behind them, for checking without opening the app: `agentPermissionDefault` (`ask`,
+`accept-edits`, `auto` or `full-access`, where the UI's Manual is `ask`), `agentCmdOverrides` and
+`openInApplications`. Plugins live in `~/.config/orca/plugins` and install from a terminal too:
+`orca plugin install stablyai.orca-tokyo-night-theme`.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security
@@ -80,7 +90,7 @@ Two upstream behaviors to know, read in the source on 06/12/2026:
   and turn the theme sync off in Orca if it keeps fighting the repo.
 - **Orca has a managed Claude runtime** that downloads Claude Code from Anthropic's release
   bucket, but its chats PREFER the user's own install. With the wrappers on the PATH and set as
-  the Command, the managed one has no reason to start; if `~/.config/Orca` ever grows a Claude
+  the Command, the managed one has no reason to start; if `~/.config/orca` ever grows a Claude
   binary, that is the place to look.
 
 ## Isolation

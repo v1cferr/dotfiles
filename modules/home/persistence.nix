@@ -171,7 +171,7 @@ in
         # Apps whose state is not declared here.
         ".config/zed" # settings.json: Nix merges its keys in, Zed writes the rest
         ".local/share/zed" # extensions, language servers, recent projects
-        ".config/Orca" # Orca's settings and agent overrides (orca-data.json)
+        ".config/orca" # Orca's settings (profiles/*/profile-state.db) and plugins
         ".orca" # its keybindings and agent hooks
         ".config/discord"
         ".config/obsidian"

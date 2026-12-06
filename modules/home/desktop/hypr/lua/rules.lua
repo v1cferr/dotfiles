@@ -74,6 +74,10 @@ hl.window_rule({ match = { class = "^(hearthstone\\.exe)$" }, render_unfocused =
 hl.window_rule({
   match = { class = "^(.*\\.exe|steam_app_\\d+|gamescope)$", fullscreen = true },
   confine_pointer = true,
+  -- Frames go out the moment they are done instead of on the next vblank: the input lag a
+  -- compositor adds, gone. It only tears with the game alone on its monitor, VRR (misc.vrr) still
+  -- covers the range below 180/144 Hz. docs/notes/desktop/hypr.md
+  immediate = true,
 })
 
 -- The Gaming profile while ANY game window is open, gamemoderun or not: the same set as the rule

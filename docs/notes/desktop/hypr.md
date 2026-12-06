@@ -184,6 +184,17 @@ Three `misc` settings worth keeping:
   `render_unfocused` rule (a game on a workspace that is off screen). It is 30 and not the default
   15 because 15 measured JITTERY; the table is in "Window rules" below.
 
+**Tearing for fullscreen games**, since 06/12/2026: `general.allow_tearing = true` only lets a
+window ask for it, and the one rule that asks is the fullscreen-game rule in `rules.lua`
+(`immediate`, the same `.exe`/`steam_app_N`/gamescope set as `confine_pointer`). A frame then goes
+out when it is done instead of on the next vblank, which removes the compositor's added input lag.
+It only tears with the game fullscreen and alone on its monitor; below the panel's refresh VRR
+already presents without tearing, so it shows only past 180/144 fps. Upstream calls it
+experimental and driver-dependent: if a game flickers or stutters on the `xe`, revert per game by
+matching its class with `immediate = false`, or globally by setting `allow_tearing` back to
+`false`. The `content = "game"` tag from upstream's examples stays out: on Hyprland it
+oversaturates HDR games.
+
 The animations (two beziers and one spring through `hl.curve`, the tree of `hl.animation` leaves,
 and the `my.theme.motion` switch that turns them off) have their own note,
 [motion.md](motion.md), shared with Quickshell's half of the same motion language.

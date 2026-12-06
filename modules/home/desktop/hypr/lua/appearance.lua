@@ -16,7 +16,8 @@ hl.config({
     ["col.active_border"]   = { colors = { "rgba(" .. C.blue .. "55)", "rgba(" .. C.magenta .. "44)" }, angle = 45 },
     ["col.inactive_border"] = "rgba(" .. C.border .. "44)",
     resize_on_border = false, -- it does not resize by clicking the border/gap
-    allow_tearing = false,    -- no tearing (read the wiki before turning it on)
+    -- Lets a window ask for tearing; only the fullscreen-game `immediate` rule in rules.lua does.
+    allow_tearing = true,
     layout = "scrolling",     -- an infinite tape on ALL the workspaces (native in 0.55); the binds are in keybinds.lua
   },
   -- decoration. The windows' opacity is the global window_rule in rules.lua (0.98/0.96).

@@ -13,6 +13,7 @@ let
     hydralauncher
     libnotify
     makeWrapper
+    proton-ge-bin
     python3Packages
     symlinkJoin
     writeShellApplication
@@ -80,6 +81,10 @@ in
     ".config/hydralauncher/wine-prefixes"
     downloads
   ];
+
+  # The Proton-GE Steam already gets (extraCompatPackages, an env var only Steam reads), where Hydra
+  # scans for runners: unversioned, so a bump never strands a game's choice on a dead folder name.
+  xdg.dataFile."Steam/compatibilitytools.d/GE-Proton".source = proton-ge-bin.steamcompattool;
 
   # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
   xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydralauncher.desktop";

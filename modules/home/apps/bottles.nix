@@ -154,7 +154,11 @@ let
   # The slug keeps quoting out of the .desktop Exec line.
   launch = writeShellApplication {
     name = "bottles-launch";
-    runtimeInputs = [ gnused ];
+    runtimeInputs = [
+      coreutils
+      gnugrep
+      gnused
+    ];
     text = ''
       case "''${1:-}" in
       ${lib.concatStrings (
@@ -164,8 +168,25 @@ let
       )}
         *) echo "bottles-launch: unknown program '$1'" >&2; exit 64 ;;
       esac
-      yml="${bottlesDir}/$dir/bottle.yml"
+      prefix="${bottlesDir}/$dir"
+      yml="$prefix/bottle.yml"
       [ -f "$yml" ] || { echo "bottles-launch: no bottle at $yml" >&2; exit 1; }
+
+      # Orphans: clients of this prefix whose wineserver died. They hold a ghost tray icon and never
+      # recover, so they go before a new session starts. A LIVE wineserver means a healthy session.
+      server=0
+      orphans=()
+      for env in /proc/[0-9]*/environ; do
+        grep -qzx "WINEPREFIX=$prefix" "$env" 2>/dev/null || continue
+        pid=''${env#/proc/}
+        pid=''${pid%/environ}
+        if [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = wineserver ]; then server=1; else orphans+=("$pid"); fi
+      done
+      if [ "$server" = 0 ] && [ "''${#orphans[@]}" -gt 0 ]; then
+        echo "bottles-launch: killing ''${#orphans[@]} orphaned process(es) of $dir" >&2
+        kill -9 "''${orphans[@]}" 2>/dev/null || true
+      fi
+
       exec ${bottlesApp}/bin/bottles-cli run -b "$(sed -n 's/^Name: //p' "$yml")" -p "$program"
     '';
   };

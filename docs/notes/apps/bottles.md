@@ -154,6 +154,16 @@ program the Library tab starts, with the arguments and the dxvk/vkd3d switches s
 the `.desktop` Exec line carries, so an apostrophe never needs desktop-spec quoting. Vicinae
 launches it through `app2unit`, so the game and its wineserver get their own scope.
 
+**Orphan sweep before launch.** Twice (05/11 and 06/12/2026) a Battle.net session lost its
+wineserver while `explorer.exe`, `services.exe` and a defunct `Agent.exe` kept running. The
+orphaned `explorer.exe` kept its tray icon registered, so the next launch showed TWO Battle.net
+icons. The cause of the death is still unknown: the journal shows nothing killing it. So
+`bottles-launch` scans `/proc/*/environ` for this bottle's `WINEPREFIX`: if processes match and
+none of them is a `wineserver`, they are orphans and get `SIGKILL` before `bottles-cli` runs. A
+live wineserver means a healthy session, and then nothing is touched (launching again just
+brings Battle.net forward). Tested dry on 06/12 both ways: 0 kills with the session alive, all
+14 processes picked when the server check was forced to fail.
+
 The icon is pulled out of the exe by `exe-thumbnailer` (icoextract, what Bottles uses) at
 activation, once, into `bottles/<dir>/icons/<program>.png`: the path Bottles' own "Add Desktop
 Entry" writes, so the two share it. Hearthstone runs Battle.net's exe, so its entry says

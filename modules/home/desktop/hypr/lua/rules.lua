@@ -32,6 +32,22 @@ hl.window_rule({
   border_size = 0,
   rounding = 0,
 })
+-- A Proton app's dialogs open where Wine asks, which on this layout is often off on the other
+-- monitor (Battle.net's opened on workspace 5 at x=-480, dimming its own window). A floating window
+-- with a tiled sibling of the same process joins that sibling's workspace, centered.
+hl.on("window.open", function(w)
+  if not w or not w.floating or not (w.class or ""):find("^steam_app_") then
+    return
+  end
+  for _, o in ipairs(hl.get_windows()) do
+    if o.pid == w.pid and o.address ~= w.address and not o.floating and o.workspace then
+      local target = "address:" .. w.address
+      hl.dispatch(hl.dsp.window.move({ workspace = tostring(o.workspace.id), window = target, follow = false }))
+      hl.dispatch(hl.dsp.window.center({ window = target }))
+      return
+    end
+  end
+end)
 -- Every modal dialog opens centered, in any app: XWayland ones are otherwise born where the client
 -- asks, like VS Code's open-link dialog (class `Code`) landing half off screen at the top edge.
 hl.window_rule({ match = { modal = true }, center = true })
@@ -48,11 +64,14 @@ hl.window_rule({ match = { title = "^(Picture-in-Picture)$" }, opacity = "1.0" }
 -- Hearthstone: off screen the game CRAWLS to 1 fps and its render AND audio only catch up when the
 -- workspace comes back, because an invisible surface gets no frame callback. render_unfocused keeps
 -- it drawing at misc.render_unfocused_fps. Measured: docs/notes/desktop/hypr.md
-hl.window_rule({ match = { class = "^(hearthstone\\.exe)$" }, render_unfocused = true })
--- Any FULLSCREEN game keeps the cursor on its own monitor: Wine/Bottles (`*.exe`), Proton
--- (`steam_app_N`) and gamescope. Windowed and the launchers stay free, the LG is one flick away.
+-- Proton names EVERY window of a prefix `steam_app_<prefix>` (apps/umu-games.nix), so inside the
+-- Battle.net prefix the game is told apart by its title.
+hl.window_rule({ match = { class = "^(steam_app_battlenet)$", title = "^(Hearthstone)$" }, render_unfocused = true })
+-- Any FULLSCREEN game keeps the cursor on its own monitor: plain Wine (`*.exe`), Proton
+-- (`steam_app_<id>`, Steam, Hydra and umu alike) and gamescope. Windowed and the launchers stay
+-- free, the LG is one flick away.
 hl.window_rule({
-  match = { class = "^(.*\\.exe|steam_app_\\d+|gamescope)$", fullscreen = true },
+  match = { class = "^(.*\\.exe|steam_app_.+|gamescope)$", fullscreen = true },
   confine_pointer = true,
   -- Frames go out the moment they are done instead of on the next vblank: the input lag a
   -- compositor adds, gone. It only tears with the game alone on its monitor, VRR (misc.vrr) still
@@ -62,19 +81,21 @@ hl.window_rule({
 
 -- The Gaming profile while ANY game window is open, gamemoderun or not: the same set as the rule
 -- above, as a Lua test, since window queries match a class exactly. docs/notes/hardware/power.md
-local function is_game(class)
-  class = (class or ""):lower()
-  if class == "battle.net.exe" then
-    return false -- a launcher left open would hold Gaming for hours
+local function is_game(w)
+  local class, title = (w.class or ""):lower(), w.title or ""
+  -- The Battle.net client, its dialogs and Wine's helper windows share the game's class: a launcher
+  -- left open would hold Gaming for hours, so only a titled window that is not Battle.net counts.
+  if class == "steam_app_battlenet" then
+    return title ~= "" and not title:find("^Battle%.net")
   end
-  return class:match("%.exe$") ~= nil or class:match("^steam_app_%d+$") ~= nil or class == "gamescope"
+  return class:match("%.exe$") ~= nil or class:match("^steam_app_.+$") ~= nil or class == "gamescope"
 end
 local gaming = nil -- unknown after a reload, so the first check always says it
 local game_pids = nil
 local function sync_game_hold()
   local pids = {}
   for _, w in ipairs(hl.get_windows()) do
-    if w.mapped and is_game(w.class) then
+    if w.mapped and is_game(w) then
       table.insert(pids, tostring(w.pid))
     end
   end
@@ -90,7 +111,7 @@ local function sync_game_hold()
     hl.exec_cmd("systemctl --user " .. (any and "start" or "stop") .. " game-performance.service")
   end
 end
-for _, event in ipairs({ "window.open", "window.class", "window.destroy" }) do
+for _, event in ipairs({ "window.open", "window.class", "window.title", "window.destroy" }) do
   hl.on(event, sync_game_hold)
 end
 sync_game_hold()

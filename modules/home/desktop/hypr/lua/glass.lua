@@ -73,7 +73,7 @@ hg.layer("qs-island", { preset = layer("panel") }) -- the open island, the NixOS
 
 -- Where glass never goes: the games, Picture-in-Picture and Flameshot's frozen overlay (rules.lua
 -- keeps their other rules). The tag wins over the global switch.
-hl.window_rule({ match = { class = "^(hearthstone\\.exe|steam_app_.*)$" }, tag = "+hyprglass_disabled" })
+hl.window_rule({ match = { class = "^(steam_app_.*)$" }, tag = "+hyprglass_disabled" })
 hl.window_rule({ match = { title = "^(Picture-in-Picture|flameshot)$" }, tag = "+hyprglass_disabled" })
 
 -- Nor on a TRUE fullscreen window (state 2), tagged on the way in and untagged on the way out. Not a

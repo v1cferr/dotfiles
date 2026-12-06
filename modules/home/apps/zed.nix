@@ -1,0 +1,108 @@
+# ZED: the code editor, from unstable, plus the ACP agents it starts through the repo's own CLIs.
+# Settings merged into Zed's mutable file at activation, and why: docs/notes/apps/zed.md
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  # Rule 19: everything this module reaches for, named once.
+  inherit (pkgs)
+    codex
+    unstable # the CHANNEL and not a package, so `unstable.x` stays greppable at each use site
+    ;
+
+  # The ACP adapters, each pointed at THIS repo's binary instead of llm-agents' own copy.
+  claudeAcp = unstable.llm-agents.claude-agent-acp.override { inherit (unstable) claude-code; };
+  codexAcp = unstable.llm-agents.codex-acp.override { inherit codex; };
+
+  # The Claude wrappers by their profile path: CLAUDE_CONFIG_DIR, and with it the account, comes from them.
+  claudeAgent = profile: {
+    type = "custom";
+    command = lib.getExe claudeAcp;
+    env.CLAUDE_CODE_EXECUTABLE = "${config.home.profileDirectory}/bin/claude-${profile}";
+  };
+in
+{
+  programs.zed-editor = {
+    enable = true;
+    # Layer 2: Zed ships every week or two, and the 26.05 channel would sit months behind.
+    package = unstable.zed-editor;
+
+    # Grammars and language servers Zed does not bundle. Zed downloads them on first start (state).
+    extensions = [
+      "nix"
+      "html"
+      "toml"
+      "sql"
+      "dockerfile"
+      "haskell"
+      "markdownlint" # the global ~/.markdownlint.jsonc applies, a repo's own config still wins
+    ];
+
+    userSettings = {
+      base_keymap = "VSCode";
+      # Nix owns the binary; the in-app updater would fight the store.
+      auto_update = false;
+      telemetry = {
+        diagnostics = false;
+        metrics = false;
+      };
+      # Edit predictions send the buffer to a hosted model; FAI code must not leave that way.
+      edit_predictions.provider = "none";
+
+      autosave.after_delay.milliseconds = 1000; # a power cut costs a second, not the session
+      format_on_save = "on";
+      # A project's devShell reaches the language servers, the same toolchain as the terminal's.
+      load_direnv = "shell_hook";
+      tab_bar.show_pinned_tabs_in_separate_row = true;
+
+      file_types."Shell Script" = [
+        "zsh"
+        "**/.zshrc"
+        "**/.zshenv"
+        "**/.zprofile"
+      ];
+      languages = {
+        Nix = {
+          language_servers = [
+            "nixd"
+            "!nil"
+          ];
+          formatter.external.command = "nixfmt";
+        };
+        # Prettier would rewrite emphasis and lists; markdownlint owns Markdown style here.
+        Markdown.format_on_save = "off";
+      };
+
+      # Zed forwards its own MCP servers to every agent, which would mix the two accounts' tools.
+      context_servers = { };
+      agent_servers = {
+        "Claude Code (FAI)" = claudeAgent "fai";
+        "Claude Code (Pessoal)" = claudeAgent "pessoal";
+        Codex = {
+          type = "custom";
+          command = lib.getExe codexAcp;
+        };
+        OpenCode = {
+          type = "custom";
+          command = lib.getExe config.programs.opencode.package;
+          args = [ "acp" ];
+        };
+      };
+    };
+
+    userKeymaps = [
+      {
+        # ESC plus CR: a new line inside Claude Code's prompt instead of sending it.
+        context = "Terminal";
+        bindings."shift-enter" = [
+          "terminal::SendText"
+          (builtins.fromJSON ''"\u001b\r"'') # Nix strings have no \u escape, JSON does
+        ];
+      }
+    ];
+  };
+}

@@ -6,7 +6,7 @@ Modules: [`modules/home/apps/orca.nix`](../../../modules/home/apps/orca.nix),
 Orca ([stablyai/orca](https://github.com/stablyai/orca), MIT) is the primary agentic development
 environment since 06/12/2026: one window that runs several CLI agents side by side, each in its
 own git worktree, with a diff review, a terminal and an "Open in" menu for the editor. It replaced
-VS Code as the place where agent work happens.
+VS Code as the place where agent work happens; [Zed](zed.md) replaced it as the editor.
 
 ## Where the package comes from
 

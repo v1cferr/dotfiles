@@ -1,0 +1,108 @@
+# Zed
+
+Module: [`modules/home/apps/zed.nix`](../../../modules/home/apps/zed.nix)
+
+Zed ([zed-industries/zed](https://github.com/zed-industries/zed), GPL-3.0) is the graphical code
+editor since 06/12/2026, the editor half of what replaced VS Code; [Orca](orca.md) is the agent
+half. It is native Rust on GPUI, with no Electron, and it speaks the Agent Client Protocol (ACP),
+so the agents it shows in its panel are the same CLIs the terminal runs.
+
+## The package
+
+`unstable.zed-editor`, layer 2 of the version strategy: Zed releases every week or two and the
+26.05 channel would sit months behind (1.30.2 on unstable against upstream's 1.31.0, 06/12/2026).
+No custom package and no extra input: nixpkgs builds it from source and cache.nixos.org serves it.
+`auto_update` is off, since the binary lives in the store.
+
+## Who owns the settings
+
+home-manager's `programs.zed-editor` keeps `mutableUserSettings` at its default, `true`: at
+activation it MERGES the declared keys into `~/.config/zed/settings.json` (declared wins on a
+conflict) and leaves the file a plain, writable file. That is rule 14's idempotent activation:
+Nix owns the keys it declares, Zed owns the file and every key it writes from the UI. A UI change
+to a declared key lasts until the next activation; to keep one, declare it.
+
+Rejected: a mirror symlink into the repo, the old VS Code contract. Zed saves by rename
+(zed-industries/zed#65270 is about a settings file that stops hot-reloading after one), so a
+symlink would be replaced by a regular file on the first UI toggle, silently disconnecting the
+repo.
+
+The keymap follows the same merge. Stylix's `zed` target sets the theme (a base16 theme generated
+from the palette) and the fonts, so neither is declared here.
+
+## What was carried over from VS Code, and what was not
+
+Carried, with Zed's own key: the VS Code base keymap, autosave a second after an edit, format on
+save, the session restored on start, pinned tabs on their own row, telemetry off, and Shift+Enter
+in the terminal sending ESC plus CR (a new line inside Claude Code's prompt).
+
+Left behind on purpose: the Copilot, GitLens and Tabnine settings (no such extensions here), the
+Windows terminal profiles and UNC hosts (they belonged to the FAI Windows machine through
+Settings Sync), the file nesting patterns (Zed has no nesting), the custom layout command (Orca
+owns the agent layout now), and the MCP servers of VS Code's chat (see isolation below).
+
+## Languages
+
+Built in: Rust, Python, TypeScript and JavaScript (TSX included), C and C++, Bash, Markdown, JSON
+and JSONC, YAML, CSS. Added as Zed extensions, which Zed downloads on its first start (state, not
+the store): `nix`, `html`, `toml`, `sql`, `dockerfile`, `haskell` and `markdownlint`. Zsh files
+are read as shell through `file_types`.
+
+The language servers come from the project, not from a global install:
+`load_direnv = "shell_hook"` gives Zed the same devShell the terminal gets, so a project's
+toolchain is also its editor's ([the devShell](../repo/flake.md)). Nix is the exception that is
+global on purpose: `nixd` and `nixfmt` are in `modules/home/packages.nix`, and `nil` is turned off
+so the two servers do not fight. Where a project brings no server, Zed downloads its default one,
+and nix-ld lets that binary run.
+
+Markdown does not format on save: Zed's formatter is Prettier, which would rewrite emphasis and
+lists against markdownlint. The `markdownlint` extension reports instead, reading the global
+`~/.markdownlint.jsonc` (`modules/home/shell/markdownlint.nix`) unless the repo has its own.
+
+## The agents
+
+Zed can download its own ACP adapters and agent binaries from its registry. None is used here:
+each agent is a `custom` entry pointing at a store path.
+
+| Agent                 | Adapter                         | What it runs                                       |
+| --------------------- | ------------------------------- | -------------------------------------------------- |
+| Claude Code (FAI)     | `claude-agent-acp` (llm-agents) | `claude-fai`, through `CLAUDE_CODE_EXECUTABLE`     |
+| Claude Code (Pessoal) | `claude-agent-acp` (llm-agents) | `claude-pessoal`, through `CLAUDE_CODE_EXECUTABLE` |
+| Codex                 | `codex-acp` (llm-agents)        | the repo's `pkgs.codex`, its `CODEX_PATH` default  |
+| OpenCode              | none, `opencode acp` is native  | the repo's `opencode`                              |
+
+Both adapters are overridden to default to THIS repo's binaries (`unstable.claude-code`,
+`pkgs.codex`), so llm-agents' own copies never enter the closure, and the Claude entries go one
+step further and run the WRAPPERS, which set `CLAUDE_CONFIG_DIR` and the per-account MCP servers
+([claude-code](claude-code.md)). The login is each CLI's own: no key is given to Zed.
+
+MEASURED on 06/12/2026: an ACP `initialize` sent to each adapter answered with protocol 1 and
+its capabilities; `codex-acp` offers the ChatGPT sign-in, the one `forced_login_method` allows.
+No prompt was sent, so nothing was billed.
+
+## Isolation
+
+- **`context_servers` is empty on purpose.** Zed forwards its own MCP servers to external agents
+  over ACP, so a server declared here would reach the FAI and the personal agent alike. Each
+  agent keeps the MCP set its own config declares.
+- **Edit predictions are off** (`edit_predictions.provider = "none"`): they send the buffer to a
+  hosted model, which is exactly what FAI code must not do by accident.
+- **The account is chosen per thread**, by picking the FAI or the Pessoal entry. Nothing stops
+  the personal agent from opening a FAI checkout: the boundary is the choice, not the editor.
+
+## Measured
+
+On the desk (Arc B580, Hyprland), 06/12/2026, opening this repo:
+
+- Native Wayland (`xwayland=false`, class `dev.zed.Zed`), rendering through Vulkan on the B580:
+  the log lists the Arc, llvmpipe and a GL path, and selects the Arc after its configuration
+  test. Upstream's transparent window on Arc (#63565, a BMG G31 card) did not show on this G21.
+- The window appeared 0.7 s after a cold launch and 0.29 s after a warm one.
+- 295 to 305 MB resident, 5% of one core 20 s after opening, before any language server.
+
+The cold number is the first launch with an empty data folder; it is not a cold disk cache.
+
+## Remote development
+
+`ssh://` projects work out of the box: Zed uploads its remote server to the host on first
+connect. `installRemoteServer` (the reverse, this machine as the HOST) stays off.

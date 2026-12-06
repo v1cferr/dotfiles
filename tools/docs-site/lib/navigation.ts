@@ -156,6 +156,7 @@ export const navigation: NavItem[] = [
       { title: "Dropbox", doc: "notes/apps/dropbox.md" },
       { title: "VS Code", doc: "notes/apps/vscode.md" },
       { title: "Orca", doc: "notes/apps/orca.md" },
+      { title: "Zed", doc: "notes/apps/zed.md" },
       { title: "Claude Code", doc: "notes/apps/claude-code.md" },
       { title: "Codex", doc: "notes/apps/codex.md" },
       { title: "ChatGPT", doc: "notes/apps/chatgpt.md" },

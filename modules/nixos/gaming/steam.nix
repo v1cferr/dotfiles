@@ -3,7 +3,10 @@
 { config, pkgs, ... }:
 
 let
-  inherit (pkgs) coreutils power-profiles-daemon proton-ge-bin;
+  inherit (pkgs) coreutils power-profiles-daemon;
+  # Layer 2: stable sat 14 GE releases behind (11-1 against 11-15 on 06/12/2026), and those are
+  # the per-game fixes and the ntsync work. Hydra links this same one (home/apps/hydralauncher.nix).
+  inherit (pkgs.unstable) proton-ge-bin;
   systemctl = "${config.systemd.package}/bin/systemctl";
 in
 {

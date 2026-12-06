@@ -14,13 +14,14 @@ let
     hydralauncher
     libnotify
     makeWrapper
-    proton-ge-bin
     python3Packages
     symlinkJoin
     umu-launcher
     writeShellApplication
     writers
     ;
+  # The same layer-2 GE that Steam gets in nixos/gaming/steam.nix.
+  inherit (pkgs.unstable) proton-ge-bin;
 
   # Where the repacks land, relative to $HOME: a subvolume below, and the app's download folder.
   downloads = "Games/Hydra";

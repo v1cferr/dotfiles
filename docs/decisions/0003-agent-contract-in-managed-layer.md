@@ -25,3 +25,11 @@ user's `$CLAUDE_CONFIG_DIR/CLAUDE.md`.
 - It costs context in every session on this machine, so it holds the rules and nothing else; the
   reasoning lives in the repo.
 - A project's own `CLAUDE.md` refines it and never contradicts it.
+
+## Amended on 06/12/2026
+
+The contract outgrew Claude: Codex, OpenCode and agy run beside it in Orca, and they read none of
+Claude's files. The text moved to `modules/nixos/services/agent-rules.md` (one source,
+`my.agents.rules`) and lands as this managed file AND as each other agent's global `AGENTS.md`.
+The managed layer stays Claude's home for it, for the reasons above; the other three have no
+managed layer, and their global `AGENTS.md` is a file they only read.

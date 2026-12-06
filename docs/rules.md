@@ -291,8 +291,9 @@ project's own agent file refines it and **MUST NOT** contradict it.
 **Why**: this is rule 3 seen from the assistant's side. A contract typed by hand works until the
 day it is forgotten. Where it lives is [decision 0003](decisions/0003-agent-contract-in-managed-layer.md).
 
-**Enforced by**: the build, which generates `/etc/claude-code/CLAUDE.md` from
-`modules/nixos/services/claude-code.nix`; `prose-style` refuses the trailer in every commit message.
+**Enforced by**: the build, which generates every agent's global instructions (Claude Code's
+`/etc/claude-code/CLAUDE.md`, the `AGENTS.md` of Codex, OpenCode and agy) from
+`modules/nixos/services/agent-rules.md`; `prose-style` refuses the trailer in every commit message.
 
 **Detail**: [the long form](notes/apps/claude-code.md#the-long-form-of-rule-18).
 

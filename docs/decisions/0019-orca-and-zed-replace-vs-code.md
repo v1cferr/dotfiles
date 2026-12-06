@@ -37,9 +37,9 @@ What was compared and REJECTED:
 ## Decision
 
 **Orca is where agent work happens.** It runs the CLIs already installed, each in its own git
-worktree: plain `claude` (the FAI wrapper), `codex` and `opencode`. Its permission default stays
-at Full access, my choice on 06/12/2026, so Orca launches each CLI with its bypass flag and the
-repo's per-CLI permission policies do not apply there. It comes from numtide's `llm-agents.nix`,
+worktree: plain `claude` (the FAI wrapper), `codex` and `opencode`. Its permission default is
+Approve for me (06/12/2026): each CLI starts in its own classifier-approved mode (Claude
+`--permission-mode auto`, Codex `--approve-for-me`, agy `--mode auto`), not with a bypass flag. It comes from numtide's `llm-agents.nix`,
 an input that follows `nixpkgs-unstable` and is overlaid on the unstable instance only
 ([orca](../notes/apps/orca.md)).
 

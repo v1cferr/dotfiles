@@ -55,7 +55,7 @@ Everything below is a manual setting, made once in the app and kept as state (re
 
 | Setting                                | Value                            | Why                                                                                             |
 | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Settings, Agents, Permissions          | Full access (kept)               | a choice (06/12/2026): Each agent's own settings would let the repo's per-CLI policies decide   |
+| Settings, Agents, Permissions          | **Approve for me**               | each CLI's own auto mode instead of its bypass flag; agents without one keep their own rules    |
 | Settings, Agents, Claude, Command      | `claude` (the default)           | plain `claude` is already the FAI wrapper; Cesar's account is not a second agent, see below     |
 | Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
 | Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
@@ -71,9 +71,10 @@ agent's own settings), `agentCmdOverrides` and `openInApplications`. Plugins liv
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security
 sandbox". A per-agent custom argument also opts that agent out of the global switch, so after
-setting a Command, check that its arguments carry no bypass flag. Here it stays at Full access by
-choice: agents started from Orca run without asking, so the boundary is which repo and which
-account an agent is started in, not an approval prompt.
+setting a Command, check that its arguments carry no bypass flag. Here it is Approve for me
+(06/12/2026): Orca launches Claude with `--permission-mode auto`, Codex with `--approve-for-me`
+and agy with `--mode auto`, so a classifier approves routine actions and risky ones still stop.
+OpenCode has no such mode and keeps the ask-first rules of [its note](opencode.md).
 
 ## One Claude agent, not one per account
 

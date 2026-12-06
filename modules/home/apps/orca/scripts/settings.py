@@ -129,10 +129,15 @@ def apply_plugins(cli, plugins, local):
     listed = subprocess.run([cli, "plugin", "list", "--json"], capture_output=True, check=True)
     have = {p["pluginKey"]: p for p in json.loads(listed.stdout)["result"]["plugins"]}
     for plugin in plugins:
-        if plugin not in have:
-            # Content-only plugins install without approval; one asking for more FAILS here.
-            subprocess.run([cli, "plugin", "install", plugin], check=True)
-            log(f"installed plugin {plugin}")
+        # A bare id is content only and installs without approval (one asking for more FAILS
+        # here); `{id, approve}` carries the fingerprint Orca printed for that exact release.
+        key, approve = (plugin, None) if isinstance(plugin, str) else (plugin["id"], plugin["approve"])
+        if key not in have:
+            subprocess.run(
+                [cli, "plugin", "install", key] + (["--approve", approve] if approve else []),
+                check=True,
+            )
+            log(f"installed plugin {key}")
     for plugin in local:
         # The repo's own plugins, from the store. The approval is the one Orca printed for exactly
         # these files and this access, pinned in Nix: changed code means a new fingerprint, a

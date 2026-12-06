@@ -63,19 +63,19 @@ revision and a content hash. Nix never writes that file. It declares three thing
     1.4.291) is left alone with an error, never rewritten.
 - **No autostart.** Orca is opened by hand; nothing launches agents at login.
 
-| Declared in `orca/default.nix` | Route   | Value                                              |
-| ------------------------------ | ------- | -------------------------------------------------- |
-| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag   |
-| Default agent                  | runtime | `claude`, the FAI wrapper                          |
-| Default surface                | runtime | `terminal`, each agent's own CLI                   |
-| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)         |
-| Plugins                        | runtime | Tokyo Night, Git Sync; Nix, systemd, QML, HTTP     |
-| Fresh base                     | runtime | a new worktree branches from a main fetched now    |
-| Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`) |
-| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light       |
-| Open in                        | app     | Zed (`zeditor`)                                    |
-| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)     |
-| Compare against upstream       | app     | ahead/behind against origin                        |
+| Declared in `orca/default.nix` | Route   | Value                                                  |
+| ------------------------------ | ------- | ------------------------------------------------------ |
+| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag       |
+| Default agent                  | runtime | `claude`, the FAI wrapper                              |
+| Default surface                | runtime | `terminal`, each agent's own CLI                       |
+| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)             |
+| Plugins                        | runtime | Tokyo Night, Git Sync, SQLite; Nix, systemd, QML, HTTP |
+| Fresh base                     | runtime | a new worktree branches from a main fetched now        |
+| Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)     |
+| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light           |
+| Open in                        | app     | Zed (`zeditor`)                                        |
+| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)         |
+| Compare against upstream       | app     | ahead/behind against origin                            |
 
 **When it applies, so the UI cannot drift:**
 
@@ -134,6 +134,9 @@ Control, where Orca's own pull, push and sync are. It runs `git fetch --quiet --
 every 3 minutes, VS Code's autofetch, so "to pull" follows GitHub; a fetch that needs a password
 fails quietly (`GIT_TERMINAL_PROMPT=0`). SSH and runtime workspaces are skipped: git cannot reach
 them from the desktop.
+
+The catalog's SQLite Browser (`sandboxed-ui`, a read-only editor for `.db` and `.sqlite`, no
+capabilities) was approved the same way on 06/12/2026: a plugin entry can be `{ id, approve }`.
 
 It is a `trusted-worker`: a Node process with my user's access, asking only `workspace:read`.
 Approved on 06/12/2026, and the approval is PINNED: `localPlugins` in the module carries the

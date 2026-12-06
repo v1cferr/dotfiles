@@ -29,6 +29,12 @@ let
       "stablyai.orca-systemd" # the units, timers and Quadlet files the modules generate
       "stablyai.orca-qml" # the quickshell bar and lock
       "stablyai.orca-http" # .http and .rest request files
+      {
+        # A read-only editor for .db/.sqlite in a sandboxed frame, no capabilities. Approved
+        # 06/12/2026; the fingerprint is the one Orca printed for its 2.0.1 release.
+        id = "stablyai.orca-sqlite-browser";
+        approve = "ap1-a88ce74d91023e5b32d8382cd004d4ec";
+      }
     ];
 
     # The repo's own plugins, installed from the store with the approval Orca printed for exactly

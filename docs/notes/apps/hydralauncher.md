@@ -62,8 +62,8 @@ Hydra installs each game through `umu-run` (UMU-Proton plus the Steam Runtime, d
 first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam id>`,
 and the installed game sits inside that prefix. The repacks it downloads go to the folder set in
 its settings, `~/Games/Hydra` here. That folder is pinned by the same launch sync, as the
-`downloadsPath` key of `userPreferences` (one of the preferences it pins, with GameMode and
-MangoHud): one changed in the app goes back on the next cold
+`downloadsPath` key of `userPreferences` (one of the preferences it pins, with GameMode, MangoHud
+and the default Proton): one changed in the app goes back on the next cold
 start, since a download outside the subvolume would land in the snapshots and the backup.
 
 Both are tens of GiB per game and re-obtainable, so both are out of the hourly @home snapshots
@@ -91,7 +91,10 @@ reads), so the home module links the same package to
 never strands a game's choice on a folder that is gone. `proton-ge-bin` comes from unstable (layer
 2): on 06/12/2026 stable had GE-Proton11-1 and unstable 11-15.
 
-Pick **GE-Proton** as the global default in the app's settings. Measured on 06/12/2026, UMU-Proton
+GE-Proton is also the global default, pinned by the launch sync as the `defaultProtonPath` key of
+`userPreferences` (the settings page's "default Proton version"). Hydra runs `realpath` on it at each
+launch and falls back to its own UMU-Proton if the path is gone, so the unversioned link is the
+right value. A game's own runner choice still wins over it. Measured on 06/12/2026, UMU-Proton
 10 starts on **fsync**, not on the `/dev/ntsync` the kernel loads (`modules/nixos/gaming/steam.nix`);
 GE uses ntsync by default since 10.10, with no variable (`PROTON_USE_NTSYNC` is obsolete). GE 11
 needs Steam Runtime 4 (tool appid 4183110), which umu downloads on its first launch.

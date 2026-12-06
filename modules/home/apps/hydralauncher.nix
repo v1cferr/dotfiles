@@ -23,6 +23,10 @@ let
   # The same layer-2 GE that Steam gets in nixos/gaming/steam.nix.
   inherit (pkgs.unstable) proton-ge-bin;
 
+  # Proton-GE, where Hydra scans for runners (the link is set below): the global default, and the
+  # runner hydra-offline installs with.
+  geProton = "${config.xdg.dataHome}/Steam/compatibilitytools.d/GE-Proton";
+
   # Where the repacks land, relative to $HOME: a subvolume below, and the app's download folder.
   downloads = "Games/Hydra";
 
@@ -44,6 +48,8 @@ let
       # overlay (apps/mangohud.nix) on every game; a game's own toggle can only add, not opt out.
       autoRunGamemode = true;
       autoRunMangohud = true;
+      # The global runner: the unversioned GE link below, which Hydra realpaths at each launch.
+      defaultProtonPath = geProton;
     };
   };
 
@@ -62,7 +68,6 @@ let
 
   # Where Hydra keeps one Wine prefix per game, named after the game's Steam id.
   prefixes = "${config.xdg.configHome}/hydralauncher/wine-prefixes";
-  geProton = "${config.xdg.dataHome}/Steam/compatibilitytools.d/GE-Proton";
 
   # A repack's installer with NO network: the June 2026 stealer campaign rode on repack installers,
   # and Hydra's own install step runs them online with no hook to wrap. The prefix is prepared

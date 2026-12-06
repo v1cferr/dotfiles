@@ -1,10 +1,10 @@
-"""Make Hydra's download sources and folder match what Nix declares: docs/notes/apps/hydralauncher.md
+"""Make Hydra's download sources and preferences match what Nix declares: docs/notes/apps/hydralauncher.md
 
 Hydra keeps the sources in its LevelDB, under the `downloadSources` sublevel, keyed by the id its API
 hands out for each URL. This does what the app's own add/remove events do (the API call, then the
-put or del), so the app sees a source it could have added itself. The pinned preferences
-(the download folder, GameMode, MangoHud) are keys of its `userPreferences`, what the settings page
-writes; any other key there stays the app's.
+put or del), so the app sees a source it could have added itself. The pinned preferences (the
+download folder, GameMode, MangoHud, the default Proton) are keys of its `userPreferences`, what
+the settings page writes; any other key there stays the app's.
 """
 
 import json

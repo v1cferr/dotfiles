@@ -48,9 +48,10 @@ let
       }
     ];
 
-    # Created by name when missing and always DISABLED: turned on in Orca after a manual run.
+    # Created by name when missing (disabled first), then held on or off by `enabled`.
     automations = [
       {
+        enabled = true; # turned on 06/12/2026, by request
         # Weekly, and the agent starts ONLY when the gate is red on main (the precheck must exit 0
         # to run), so a healthy week costs no quota. It fixes in a new worktree and never pushes.
         name = "dotfiles health";

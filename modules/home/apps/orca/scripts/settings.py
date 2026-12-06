@@ -126,19 +126,27 @@ def quick_command_drift(rt, declared):
 
 
 def apply_automations(cli, automations):
-    """Create each declared automation that is missing, by name, always DISABLED: it never runs
-    (and never spends quota) until it is turned on in Orca after a manual run."""
-    listed = subprocess.run([cli, "automations", "list", "--json"], capture_output=True, check=True)
-    have = {a.get("name") for a in json.loads(listed.stdout)["result"]["automations"]}
+    """Create each declared automation that is missing, by name, and hold its on/off state to the
+    declaration. It is always created disabled, then switched on only when Nix says so."""
+    def listed():
+        out = subprocess.run([cli, "automations", "list", "--json"], capture_output=True, check=True)
+        return {a.get("name"): a for a in json.loads(out.stdout)["result"]["automations"]}
+
+    have = listed()
     for auto in automations:
-        if auto["name"] in have:
-            continue
-        subprocess.run(
-            [cli, "automations", "create", "--name", auto["name"], *auto["args"], "--disabled"],
-            check=True,
-            capture_output=True,
-        )
-        log(f"created automation {auto['name']} (disabled)")
+        if auto["name"] not in have:
+            subprocess.run(
+                [cli, "automations", "create", "--name", auto["name"], *auto["args"], "--disabled"],
+                check=True,
+                capture_output=True,
+            )
+            log(f"created automation {auto['name']} (disabled)")
+            have = listed()
+        current = have[auto["name"]]
+        if bool(current.get("enabled")) != auto["enabled"]:
+            flag = "--enabled" if auto["enabled"] else "--disabled"
+            subprocess.run([cli, "automations", "edit", current["id"], flag], check=True, capture_output=True)
+            log(f"automation {auto['name']}: {flag.lstrip('-')}")
 
 
 def apply_plugins(cli, plugins, local):

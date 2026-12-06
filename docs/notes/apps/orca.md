@@ -126,11 +126,11 @@ that runs on its own is trusted per version, the same consent direnv asks for.
 ## Automations: they run only when something is broken
 
 `automations` in the module declares them, and `orca-settings` creates each one that is missing,
-by name, ALWAYS disabled: none runs, and none spends quota, until it is turned on in Orca after a
-manual run (Run now bypasses the precheck, so that test does spend). Edits made in the UI after
-that stay the app's.
+by name, disabled first, then holds it on or off by its `enabled` (a switch in the UI is put back
+within 30 s, like any declared setting). Run now bypasses the precheck, so a manual test does
+spend quota. Other edits made in the UI stay the app's.
 
-"dotfiles health" (06/12/2026) is the first. It is weekly, Monday 09:00 São Paulo, on plain
+"dotfiles health" (06/12/2026, enabled the same day) is the first. It is weekly, Monday 09:00 São Paulo, on plain
 `claude` (the FAI wrapper) with Sonnet, in a new worktree per run with the `orca.yaml` setup. Its
 PRECHECK is the point: Orca starts the agent only when the precheck exits 0, and it is the CI's
 last finished run of `nix.yml` on `main` being a failure (a `cancelled` run, one superseded by a

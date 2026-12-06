@@ -55,7 +55,7 @@ Everything below is a manual setting, made once in the app and kept as state (re
 
 | Setting                                | Value                            | Why                                                                                             |
 | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Settings, Agents, Permissions          | **Each agent's own settings**    | `own`: the repo's Claude and Codex policies decide; Full access adds each CLI's bypass flag     |
+| Settings, Agents, Permissions          | Full access (kept)               | a choice (06/12/2026): Each agent's own settings would let the repo's per-CLI policies decide   |
 | Settings, Agents, Claude, Command      | `claude` (the default)           | plain `claude` is already the FAI wrapper; Cesar's account is not a second agent, see below     |
 | Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
 | Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
@@ -64,13 +64,16 @@ Everything below is a manual setting, made once in the app and kept as state (re
 
 The keys behind them, for checking without opening the app: `agentPermissionDefault` (`ask`,
 `auto`, `full-access` or `own`, shown as Ask for approval, Approve for me, Full access and Each
-agent's own settings), `agentCmdOverrides` and `openInApplications`. Plugins live in `~/.config/orca/plugins` and install from a terminal too:
+agent's own settings), `agentCmdOverrides` and `openInApplications`. Plugins live in
+`~/.config/orca/plugins` and install from a terminal too:
 `orca plugin install stablyai.orca-tokyo-night-theme`.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security
 sandbox". A per-agent custom argument also opts that agent out of the global switch, so after
-setting a Command, check that its arguments carry no bypass flag.
+setting a Command, check that its arguments carry no bypass flag. Here it stays at Full access by
+choice: agents started from Orca run without asking, so the boundary is which repo and which
+account an agent is started in, not an approval prompt.
 
 ## One Claude agent, not one per account
 

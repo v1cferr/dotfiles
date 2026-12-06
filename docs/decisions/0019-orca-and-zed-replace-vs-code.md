@@ -37,10 +37,11 @@ What was compared and REJECTED:
 ## Decision
 
 **Orca is where agent work happens.** It runs the CLIs already installed, each in its own git
-worktree, and it is configured to call the wrappers (`claude-fai`, `claude-cesar`), `codex` and
-`opencode`, with its permission default switched to each agent's own settings, so the policies
-this repo declares for each CLI decide. It comes from numtide's `llm-agents.nix`, an input that
-follows `nixpkgs-unstable` and is overlaid on the unstable instance only ([orca](../notes/apps/orca.md)).
+worktree: plain `claude` (the FAI wrapper), `codex` and `opencode`. Its permission default stays
+at Full access, my choice on 06/12/2026, so Orca launches each CLI with its bypass flag and the
+repo's per-CLI permission policies do not apply there. It comes from numtide's `llm-agents.nix`,
+an input that follows `nixpkgs-unstable` and is overlaid on the unstable instance only
+([orca](../notes/apps/orca.md)).
 
 **Zed is the editor.** From `unstable.zed-editor`, its settings merged into its mutable file at
 activation, with the agents in its panel started over ACP through store paths that point at the

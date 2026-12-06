@@ -78,6 +78,13 @@
       inputs.nixpkgs.follows = "nixpkgs"; # dedup: only affects the lock (the overlay uses the pkgs FROM HERE)
     };
 
+    # The agent tooling that moves daily (Orca, the ACP adapters), as an overlay on the UNSTABLE
+    # instance only. Its own cache is not trusted here: docs/notes/apps/orca.md
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable"; # dedup: upstream supports following unstable only
+    };
+
     # Claude Code SKILLS from someone else's repo, delivered as MANAGED skills by
     # modules/nixos/services/claude-code.nix. flake = false: it is markdown, exposing no Nix outputs.
     mattpocock-skills = {

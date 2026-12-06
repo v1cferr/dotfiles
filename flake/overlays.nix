@@ -16,6 +16,8 @@ let
   pkgsUnstable = import nixpkgs-unstable {
     inherit system;
     config.allowUnfree = true;
+    # `unstable.llm-agents.<name>`: built against THIS instance, so it adds no nixpkgs of its own.
+    overlays = [ inputs.llm-agents.overlays.shared-nixpkgs ];
   };
 
   # It exposes `pkgs.unstable.<pkg>` while everything else stays on the stable base, which is what

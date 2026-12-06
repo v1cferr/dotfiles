@@ -34,7 +34,7 @@ in
     # WoW is the one game every host that plays has, so its link lives here; a host's other
     # games, and its saves, are its own list (hosts/<host>/games.nix). The key is where the
     # LAUNCHER looks and must not change: Battle.net already knows the game at that path.
-    my.games.linked.".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/World of Warcraft" =
+    my.games.linked."Games/prefixes/battlenet/drive_c/Program Files (x86)/World of Warcraft" =
       "World of Warcraft";
 
     # mkOutOfStoreSymlink and NOT a plain `source`: the target is MUTABLE game data that the

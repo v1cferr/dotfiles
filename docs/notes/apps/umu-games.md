@@ -49,6 +49,45 @@ it stays generic until the next rebuild).
 The `GAMEID` is only a label: GE-Proton's protonfixes have no fix for the Battle.net client, so no
 umu-database id is needed.
 
+## Window classes
+
+Proton names EVERY window of a prefix `steam_app_<prefix>` (from `GAMEID=umu-<prefix>`), not the exe
+the way plain Wine did (`hearthstone.exe`). A game started by the Battle.net client is its child,
+so WoW and Hearthstone are `steam_app_battlenet` too. Consequences, all handled:
+
+- **The bar's icon** comes from the `.desktop` entry: the one program per prefix that sets
+  `windowClass` gets `StartupWMClass`, and `heuristicLookup` matches it (Battle.net does).
+- **Hyprland rules** tell games apart by TITLE inside that class (`rules.lua`): Hearthstone's
+  `render_unfocused`, and the Gaming profile counts any titled window that is not `Battle.net*`.
+- **Dialogs** open where Wine asks, which put Battle.net's on the other monitor at x=-480 and dimmed
+  its own window. A floating `steam_app_*` window with a tiled sibling of the same process joins the
+  sibling's workspace, centered (`rules.lua`).
+
+## The programs and their arguments
+
+The command lines are the ones the Bottles library used, which were taken from each game's `.lnk`
+or Battle.net's config ([the old note](bottles.md)):
+
+| Program           | Starts                                   | Arguments                                         |
+| ----------------- | ---------------------------------------- | ------------------------------------------------- |
+| Battle.net        | `Battle.net.exe`                         | the four Chromium flags below, `--in-process-gpu` |
+| World of Warcraft | `World of Warcraft Launcher.exe` (shim)  | `--productcode=wowf` (the `_forever_` flavour)    |
+| Hearthstone       | `Battle.net.exe`, not its own launcher   | `--exec=launch WTCG` plus the Chromium flags      |
+| Warcraft III      | `Warcraft III Launcher.exe` (shim)       | `--productcode=w3`                                |
+
+The Chromium flags (`--no-proxy-server`, `--disable-features=CriticalClientHint`,
+`--enable-features=UserAgentClientHint`) came from the Wine era of the client and are kept as
+proven, not re-measured under Proton.
+
+## Moving Battle.net (06/12/2026)
+
+A fresh prefix through `game-install battlenet Battle.net-Setup.exe`, a new login, then the old
+bottle's `ProgramData/Battle.net/Agent/product.db` (and `.product.db`) plus the user's
+`AppData/Roaming/Battle.net/Battle.net.config` copied in with the client and its Agent closed. The
+product database is what lists the installed games and their folders, so with the links in place
+the client finds WoW and Hearthstone without a "locate the game" round. Warcraft III was never in
+it; it starts through its own shim.
+
 ## Versions and layout
 
 - umu-launcher and GE-Proton come from `pkgs.unstable`, and Hydra's wrappers use the same umu. The GE

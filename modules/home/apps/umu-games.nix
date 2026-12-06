@@ -233,6 +233,15 @@ in
                 default = true;
                 description = "Turn the MangoHud overlay on (apps/mangohud.nix holds its config).";
               };
+              windowClass = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = ''
+                  The X11 class its windows carry, so the bar and the launcher match them to this
+                  entry. Proton names every window of a prefix `steam_app_<prefix>`, so only ONE
+                  program per prefix can claim it.
+                '';
+              };
             };
           }
         );
@@ -258,19 +267,50 @@ in
     # backup already leaves ~/Games out (modules/nixos/services/restic.nix).
     my.disk.subvolumes = [ prefixesRel ];
 
+    # WHAT EVERY HOST THAT PLAYS HAS: the Battle.net prefix, with the variables its bottle carried.
+    my.games.wine.prefixes.battlenet.env = {
+      WINE_SIMULATE_WRITECOPY = "1"; # the login page hangs without it (the community's known fix)
+      WINEDLLOVERRIDES = "locationapi=d"; # the client stalls asking Windows for a location
+      # The Qt parts of the client scale twice on a scaled Wayland output.
+      QT_AUTO_SCREEN_SCALE_FACTOR = "0";
+      QT_ENABLE_HIGHDPI_SCALING = "0";
+      QT_SCALE_FACTOR = "1";
+    };
+
+    # Where each argument comes from: docs/notes/apps/umu-games.md
+    my.games.wine.apps = {
+      "Battle.net" = inPrefix "battlenet" "Program Files (x86)/Battle.net/Battle.net.exe" // {
+        arguments = [
+          "--no-proxy-server"
+          "--disable-features=CriticalClientHint"
+          "--enable-features=UserAgentClientHint"
+          "--in-process-gpu"
+        ];
+        windowClass = "steam_app_battlenet";
+      };
+
+      # Battle.net's own launcher shim. WoW wrote no .lnk, so its code is the key Battle.net.config
+      # gives the only installed flavour (`_forever_`).
+      "World of Warcraft" = inGame "World of Warcraft" "World of Warcraft Launcher.exe" // {
+        arguments = [ "--productcode=wowf" ];
+        icon = (inGame "World of Warcraft" "_forever_/Wow.exe").path;
+      };
+    };
+
     # Proton-GE where Steam-style launchers scan for runners: unversioned, so a bump never strands a
     # game's choice on a dead folder name. Steam gets the same build through extraCompatPackages.
     xdg.dataFile."Steam/compatibilitytools.d/GE-Proton".source = proton-ge-bin.steamcompattool;
 
     # Each program in the app launcher (Vicinae).
     xdg.desktopEntries = lib.mapAttrs' (
-      name: _:
+      name: a:
       lib.nameValuePair "game-${slug name}" {
         inherit name;
         exec = "${lib.getExe launch} ${slug name}";
         icon = iconOf name;
         comment = "Launch ${name} through umu (Proton)";
         categories = [ "Game" ];
+        settings = lib.optionalAttrs (a.windowClass != null) { StartupWMClass = a.windowClass; };
       }
     ) cfg.apps;
 

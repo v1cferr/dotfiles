@@ -28,10 +28,6 @@ let
 
   bottlesDir = "${config.home.homeDirectory}/.local/share/bottles/bottles";
 
-  # The DIRECTORY, which is not the name the bottle shows ("Battle.net"). See the notes.
-  battlenet = "Battlenet";
-  battleNetExe = "Program Files (x86)/Battle.net/Battle.net.exe";
-
   # A program inside a game that games-disk.nix ALREADY links: the link's key says which bottle
   # holds it and where, so neither is repeated here (rule 11), and a typo fails at eval.
   inGame =
@@ -225,29 +221,7 @@ in
     home.packages = [ bottlesApp ];
 
     # The helpers a host's own game list builds its entries with (hosts/<host>/games.nix).
-    lib.bottles = {
-      inherit
-        battlenet
-        battleNetExe
-        inGame
-        inBottle
-        ;
-    };
-
-    # WHAT EVERY HOST THAT PLAYS HAS: Battle.net and WoW. A host's other games are its own list.
-    # Where each argument comes from: docs/notes/apps/bottles.md
-    my.games.library = {
-      "Battle.net" = inBottle battlenet battleNetExe // {
-        arguments = "--no-proxy-server --disable-features=CriticalClientHint --enable-features=UserAgentClientHint --in-process-gpu";
-      };
-
-      # Battle.net's own launcher shim. WoW wrote no .lnk, so its code is the key Battle.net.config
-      # gives the only installed flavour (`_forever_`).
-      "World of Warcraft" = inGame "World of Warcraft" "World of Warcraft Launcher.exe" // {
-        arguments = "--productcode=wowf";
-        icon = (inGame "World of Warcraft" "_forever_/Wow.exe").path;
-      };
-    };
+    lib.bottles = { inherit inGame inBottle; };
 
     # Each program in the app launcher (Vicinae), started the way the Library tab starts it.
     xdg.desktopEntries = lib.mapAttrs' (

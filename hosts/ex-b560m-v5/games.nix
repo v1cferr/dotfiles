@@ -1,14 +1,11 @@
-# THIS DESK's games beyond WoW: the ones on its Windows disk, their saves, and the Bottles launcher
-# entries that start them. Mechanism: modules/home/apps/{games-disk,bottles}.nix
+# THIS DESK's games beyond WoW: the ones on its Windows disk, their saves, and the launcher entries
+# that start them. Mechanism: modules/home/apps/{games-disk,umu-games,bottles}.nix
 { config, ... }:
 
 let
-  inherit (config.lib.bottles)
-    battlenet
-    battleNetExe
-    inBottle
-    inGame
-    ;
+  inherit (config.lib.bottles) inBottle;
+  inherit (config.lib) games;
+  inBottleGame = config.lib.bottles.inGame;
 in
 {
   # Horizon (Minecraft Java in Rust): Vulkan on the Arc B580. Why only here: docs/notes/apps/horizon.md
@@ -23,12 +20,12 @@ in
     #
     # COMPETITIVE GAMES ARE NOT LISTED HERE: they belong on the NVMe, because this DRAM-less SATA
     # disk stuttered Overwatch mid-match. Why: docs/notes/boot-and-storage/games-disk.md
-    ".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Hearthstone" = "Hearthstone";
+    "Games/prefixes/battlenet/drive_c/Program Files (x86)/Hearthstone" = "Hearthstone";
 
     # COPIED on 08/10, same rsync and same path-and-size check: it and WoW (whose link is in
     # games-disk.nix) had stayed in the prefix, 86 GiB of `@home`, with no copy on the Windows
     # disk. VERIFIED: 2214 and 500 files, zero mismatches.
-    ".local/share/bottles/bottles/Battlenet/drive_c/Program Files (x86)/Warcraft III" = "Warcraft III";
+    "Games/prefixes/battlenet/drive_c/Program Files (x86)/Warcraft III" = "Warcraft III";
 
     # The GAME folder only, never the bottle. A Wine prefix on NTFS does not survive (no unix
     # permissions, no symlinks, no case sensitivity), and it does not need to: after this the
@@ -80,26 +77,33 @@ in
   };
 
   # Where each argument comes from: docs/notes/apps/bottles.md
-  my.games.library = {
+  my.games.wine.apps = {
     # Through Battle.net and NOT its own launcher, which is the route already proven here.
-    "Hearthstone" = inBottle battlenet battleNetExe // {
-      arguments = ''--exec="launch WTCG" --no-proxy-server --disable-features=CriticalClientHint --enable-features=UserAgentClientHint'';
-      icon = (inGame "Hearthstone" "Hearthstone.exe").path; # not Battle.net's
+    "Hearthstone" = games.inPrefix "battlenet" "Program Files (x86)/Battle.net/Battle.net.exe" // {
+      arguments = [
+        "--exec=launch WTCG"
+        "--no-proxy-server"
+        "--disable-features=CriticalClientHint"
+        "--enable-features=UserAgentClientHint"
+      ];
+      icon = (games.inGame "Hearthstone" "Hearthstone.exe").path; # not Battle.net's
     };
 
     # Battle.net's own shim, with the product code from its .lnk. If it fails under Wine, the
     # fallback is Hearthstone's route with the product code, written down in the notes.
-    "Warcraft III" = inGame "Warcraft III" "Warcraft III Launcher.exe" // {
-      arguments = "--productcode=w3";
+    "Warcraft III" = games.inGame "Warcraft III" "Warcraft III Launcher.exe" // {
+      arguments = [ "--productcode=w3" ];
     };
+  };
 
-    "Cities Skylines II" = inGame "Cities - Skylines II" "Cities2.exe";
+  my.games.library = {
+    "Cities Skylines II" = inBottleGame "Cities - Skylines II" "Cities2.exe";
     "Assassin's Creed Black Flag Resynced" =
-      inGame "Assassin Creed Black Flag Resynced" "ACBlackFlag.exe";
+      inBottleGame "Assassin Creed Black Flag Resynced" "ACBlackFlag.exe";
 
     # `binaries/` and NOT `launcher/dowser.exe`: the Paradox launcher is what the repack replaced
     # a Steam login with, and going straight to the exe skips a login that cannot succeed.
-    "Victoria 3" = inGame "Victoria 3" "binaries/victoria3.exe";
+    "Victoria 3" = inBottleGame "Victoria 3" "binaries/victoria3.exe";
 
     # Inside its own prefix (4.3 GiB of `@home`), never moved to the games disk. The GUI had
     # added it as `valheim`, renamed in bottle.yml so this entry adopts it instead of a twin.

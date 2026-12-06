@@ -1,6 +1,7 @@
 # QUICKSHELL: the shell/bar in QML, from the official flake. The QML lives in the REPO and is
 # linked mutable, so it hot-reloads on save: docs/notes/desktop/quickshell.md
 {
+  lib,
   pkgs,
   config,
   osConfig,
@@ -105,6 +106,19 @@ in
     trayNativeMenu # `tray-native-menu`, right click on an SNI with no DBusMenu (Bar.qml)
     cava # the island's wave: the spectrum of what is heard, run by Audio.qml while it shows
   ];
+
+  # The bar reads the .desktop entries once, at start, and a rebuild swaps the profile under it,
+  # so an app installed by the switch shows the neutral glyph until a restart (Orca, 06/12/2026).
+  # Only when the set of entries changed, and only when a bar is running.
+  home.activation.quickshellNewApps = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    apps=home-path/share/applications
+    if [ -n "''${oldGenPath:-}" ] \
+      && ! diff -q <(ls "$oldGenPath/$apps" 2>/dev/null) <(ls "$newGenPath/$apps" 2>/dev/null) >/dev/null \
+      && XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}" ${lib.getExe' qsPkg "qs"} list --all 2>/dev/null | grep -q 'Process ID'; then
+      run env XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}" ${lib.getExe qsRestart} \
+        || warnEcho "qs-restart failed: new apps show their icon after SUPER+ESCAPE"
+    fi
+  '';
 
   # ~/.config/quickshell points at the real file in the repo (mutable), which is the hot-reload.
   xdg.configFile."quickshell".source =

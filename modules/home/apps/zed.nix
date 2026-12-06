@@ -88,13 +88,13 @@ in
       # A project's devShell reaches the language servers, the same toolchain as the terminal's.
       load_direnv = "shell_hook";
       tab_bar.show_pinned_tabs_in_separate_row = true;
-      # The agents as their own CLIs, in a terminal on the LEFT (the tasks below); the file tree
-      # and the git panel (Changes and History tabs) share the RIGHT dock, one tab at a time,
-      # since a dock cannot stack two panels.
-      terminal.dock = "left";
-      project_panel.dock = "right";
+      # VS Code's layout: the file tree and the git panel (Changes and History tabs) share the
+      # LEFT dock as tabs, like its activity bar; the agents' CLIs run in a terminal on the RIGHT
+      # (the tasks below). A dock shows one panel at a time, so the two cannot stack.
+      terminal.dock = "right";
+      project_panel.dock = "left";
       git_panel = {
-        dock = "right";
+        dock = "left";
         starts_open = true;
         tree_view = true; # the staged and unstaged files as folders, like VS Code's tree
       };
@@ -134,7 +134,7 @@ in
       };
     };
 
-    # Each agent's CLI in a new terminal of the left dock, in the project root, through the same
+    # Each agent's CLI in a new terminal of the right dock, in the project root, through the same
     # wrappers as everywhere else: the terminal UI instead of the ACP agent panel.
     userTasks = map (
       { label, command, ... }:

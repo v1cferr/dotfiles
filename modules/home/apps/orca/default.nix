@@ -26,6 +26,9 @@ let
     plugins = [
       "stablyai.orca-tokyo-night-theme"
       "stablyai.orca-nix" # Nix highlighting in the editor and diffs
+      "stablyai.orca-systemd" # the units, timers and Quadlet files the modules generate
+      "stablyai.orca-qml" # the quickshell bar and lock
+      "stablyai.orca-http" # .http and .rest request files
     ];
 
     # The repo's own plugins, installed from the store with the approval Orca printed for exactly

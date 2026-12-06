@@ -62,13 +62,16 @@ Hydra installs each game through `umu-run` (UMU-Proton plus the Steam Runtime, d
 first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam id>`,
 and the installed game sits inside that prefix. The repacks it downloads go to the folder set in
 its settings, `~/Games/Hydra` here. That folder is pinned by the same launch sync, as the
-`downloadsPath` of the `userPreferences` key: one changed in the app goes back on the next cold
+`downloadsPath` key of `userPreferences` (one of the preferences it pins, with GameMode and
+MangoHud): one changed in the app goes back on the next cold
 start, since a download outside the subvolume would land in the snapshots and the backup.
 
 Both are tens of GiB per game and re-obtainable, so both are out of the hourly @home snapshots
 (nested subvolumes, through `my.disk.subvolumes` in the home module) and out of the backup (the
 prefixes through `my.backup.exclude` in the NixOS module, the downloads with the rest of
-`~/Games`). A prefix created before that is a plain directory, and the activation only warns about
+`~/Games`). umu's own Steam Runtime, `~/.local/share/umu` (Runtime 3 for UMU-Proton 10, plus
+Runtime 4 once a GE-Proton 11 runs), gets the same treatment since 06/12/2026: about 800 MiB per
+runtime that umu updates in place and downloads again on its own. A prefix created before that is a plain directory, and the activation only warns about
 it: `convert-to-subvolume` is the deliberate way, as for any other path in that list.
 
 Why not hand the install to Bottles, considered on 01/11/2026: Hydra has no setting for another
@@ -77,9 +80,66 @@ runner, it always spawns `umu-run`. Redirecting that means a fake interpreter be
 Bottles' runners and takes the process away from Hydra, the thing its playtime and cloud saves
 watch. Bottles keeps what it already holds (Battle.net, CS2).
 
+## The runner: GE-Proton
+
+Hydra lists as runners the Proton folders it finds under each Steam root's
+`compatibilitytools.d` (and `steamapps/common`), and passes the one picked, globally or per game,
+to umu as `PROTONPATH`. Out of the box that is only the `UMU-Proton` umu downloads. The Proton-GE
+Steam gets through `programs.steam.extraCompatPackages` is invisible to it (an env var only Steam
+reads), so the home module links the same package to
+`~/.local/share/Steam/compatibilitytools.d/GE-Proton`. The name carries no version, so a bump
+never strands a game's choice on a folder that is gone. `proton-ge-bin` comes from unstable (layer
+2): on 06/12/2026 stable had GE-Proton11-1 and unstable 11-15.
+
+Pick **GE-Proton** as the global default in the app's settings. Measured on 06/12/2026, UMU-Proton
+10 starts on **fsync**, not on the `/dev/ntsync` the kernel loads (`modules/nixos/gaming/steam.nix`);
+GE uses ntsync by default since 10.10, with no variable (`PROTON_USE_NTSYNC` is obsolete). GE 11
+needs Steam Runtime 4 (tool appid 4183110), which umu downloads on its first launch.
+
+## Performance defaults
+
+What applies to every game, all declared:
+
+| Setting                           | Where                        | Why                                                            |
+| --------------------------------- | ---------------------------- | -------------------------------------------------------------- |
+| GE-Proton, ntsync                 | the runner, above            | the sync primitive the kernel offers, and the newest fixes     |
+| `MESA_SHADER_CACHE_MAX_SIZE=10G`  | wrapper, `--set-default`     | Mesa caps at ~1 GiB; umu gets no raised cap the way Steam does |
+| GameMode (`autoRunGamemode`)      | `userPreferences`, pinned    | the performance hold plus the game fence                       |
+| MangoHud (`autoRunMangohud`)      | `userPreferences`, pinned    | the overlay set up in `apps/mangohud.nix`                      |
+| VRR, tearing for fullscreen games | Hyprland (`desktop/hypr.md`) | `vrr = 1` plus `immediate` on the game rule                    |
+
+ReBAR, which Intel treats as required on Arc, is on: the B580 exposes a 16 GiB BAR (06/12/2026).
+Both GameMode and MangoHud are Hydra's own toggles: it puts `gamemoderun` in front of the
+command and sets MangoHud itself, and finds both on the PATH it spawns from
+(`/run/current-system/sw/bin` and the per-user profile). A game's own toggle can only add one, so
+with both on globally the per-game switches have nothing left to do.
+
+### Per game only
+
+Each of these helps some games and breaks others, so none is global. They go in the game's
+**launch options**, Steam syntax: leading `VAR=value` pairs become the environment, and
+`%command%` stands for the game. A value there also beats the wrapper's defaults.
+
+| Launch option                                           | Use it for                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `PROTON_ENABLE_WAYLAND=1 %command%`                     | GE only: Wine's Wayland driver, no XWayland hop; some games break input/sizing |
+| `PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1 %command%` | HDR; Intel's HDR is still experimental                                         |
+| `DXVK_FRAME_RATE=175 %command%`                         | a cap a few fps under 180 Hz for a DX9 to DX11 game (DXVK)                     |
+| `VKD3D_FRAME_RATE=175 %command%`                        | the same for a DX12 game (vkd3d-proton)                                        |
+| `PROTON_NO_NTSYNC=1 %command%`                          | only as a workaround for a game that misbehaves on ntsync                      |
+| `WINEDEBUG=+seh %command%`                              | debugging a crash: turns a log channel back on                                 |
+
+Not worth setting on this hardware: `PROTON_ENABLE_NVAPI` and the `PROTON_DLSS*`/FSR4 upgrades
+(NVIDIA and AMD only), `DXVK_ASYNC` and `DXVK_STATE_CACHE` (gone since DXVK 2.x, whose GPL
+the ANV driver supports). For DX12 games, try the DX12 renderer first: on the B580 it has measured
+ahead of DX11 and Vulkan. XeSS runs on its DP4a path under Proton; Intel's XMX forwarding was not
+merged upstream as of 12/2026. gamescope is not installed: Hyprland already does VRR, tearing and
+HDR, and nested gamescope on Intel under Hyprland still has open crash reports.
+
 ## Proton's log is silenced in the wrapper
 
-Hydra spawns every game with `PROTON_LOG=1`, hard-coded (`umu.ts`), with no setting to turn it off.
+Hydra spawns every game with `PROTON_LOG=1`, hard-coded (`umu.ts`), with no global setting to turn
+it off (a per-game `PROTON_LOG=0 %command%` launch option works, but has to be repeated per game).
 For Proton that means `WINEDEBUG=+timestamp,+pid,+tid,+seh,+unwind,...` plus DXVK and vkd3d at
 `info`/`warn`, all into `~/steam-<id>.log`. Under Cyberpunk 2077 on 01/11/2026 the `+unwind`
 trace alone wrote **26 MiB/s**: 3.9 GiB in the first minutes, eating disk, I/O and CPU from the
@@ -95,18 +155,56 @@ A black screen on a first launch is not this: DX12 games compile their pipelines
 (`vkd3d-proton: Pipeline ... does not exist` in the log, the game thread at several cores), and
 Cyberpunk sat on black for a few minutes before its menu.
 
+## Installing a repack offline: `hydra-offline`
+
+Repack installers are where pirated games carry malware: the June 2026 RenEngine/ARC stealer
+campaign (400k+ machines) rode on them, and one report names DODI as a channel. Hydra runs the
+installer itself, online and with access to the whole home, and has no hook to wrap that step.
+`hydra-offline` is the manual alternative:
+
+```sh
+hydra-offline ~/Games/Hydra/<repack>/setup.exe <steam-id>
+```
+
+It prepares `~/.config/hydralauncher/wine-prefixes/<steam-id>` online first (umu's runtime and a
+`wineboot`, only Proton's own code), then runs the installer under GE-Proton inside a bwrap network
+namespace (`--unshare-net`): no route out, measured on 06/12/2026 (`ping` inside the prefix fails
+with "transmit failed"). The steam id is the one in the game's Hydra URL. Then, in Hydra, set the
+game's executable to the installed `.exe` inside that prefix, and it launches from the same prefix.
+
+It isolates the network only, not the filesystem: an installer still sees the home. What it
+stops is the stealer's exfiltration and second-stage download at install time. A game that phones
+home when it runs is a separate matter.
+
+## Hydra games in Steam
+
+Hydra can add a game to Steam as a non-Steam shortcut on its own (the game's menu, "Add to
+Steam"). That is how a Hydra game shows up in Big Picture and in the Moonlight app list, without
+Steam ROM Manager.
+
 ## The internal self-updater does not work
 
 electron-updater swaps the AppImage file in place, and the store is read-only. Updating is
-`update`/`upgrade`, like everything else.
+`update`/`upgrade`, like everything else. On Linux it only downloads with `enableAutoInstall` on;
+the check itself always runs, which is the `APPIMAGE env is not defined` warning every ~50 minutes
+in `logs.txt`, harmless.
 
 ## The download sources are declared
 
 What Hydra lists for each game comes from download sources, JSON lists the community publishes.
 The module declares them as a query on the [library.hydra.wiki](https://library.hydra.wiki/sources/)
 catalog (`api.hydralibrary.com/sources?status=Trusted`, NSFW always dropped) plus an `extra` list
-of loose URLs. The catalog decides what Trusted means, so a source it demotes leaves on the next
-launch, the same way one removed from the module would.
+of loose URLs, minus an `exclude` list. The catalog decides what Trusted means, so a source it
+demotes leaves on the next launch, the same way one removed from the module would.
+
+The catalog's labels are Trusted, Safe For Use, Use At Your Own Risk and NSFW; Trusted plus Safe For
+Use is what the community guide recommends. Two deviations from the plain Trusted query:
+
+- **`exclude`: DODI.** It stays Trusted in the catalog but has been `DEAD` in the app since
+  01/11/2026, and the June 2026 stealer report names it, so the sync dropped it on 06/12/2026
+  instead of re-adding it on every launch.
+- **`extra`: RuTracker Linux** (Safe For Use), the one source that lists only native Linux builds,
+  games that skip Proton entirely.
 
 Hydra keeps them in its LevelDB (`hydra-db`), under the `downloadSources` sublevel
 (`!downloadSources!<id>`), and the id comes from its own API: adding a source is
@@ -125,8 +223,8 @@ It runs from the wrapper the module puts around `hydralauncher`, before the app 
   wrapper sends a notification. The app opens either way.
 - **By hand**: `hydralauncher-sync`, with the app closed, prints what it added or removed.
 
-A status of `DEAD` on a source (DODI on 01/11/2026) is the server's verdict on that JSON, not a
-sync failure. The format is internal to Hydra, so a release that changes it breaks the sync
+A status of `DEAD` on a source (DODI since 01/11/2026, hence its `exclude`) is the server's
+verdict on that JSON, not a sync failure. The format is internal to Hydra, so a release that changes it breaks the sync
 loudly (an exception, a notification), not silently.
 
 The account's own source sync (`/profile/download-sources`) is for subscribers only, and stays

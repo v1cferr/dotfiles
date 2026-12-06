@@ -72,7 +72,7 @@ each agent is a `custom` entry pointing at a store path.
 | Agent                 | Adapter                         | What it runs                                       |
 | --------------------- | ------------------------------- | -------------------------------------------------- |
 | Claude Code (FAI)     | `claude-agent-acp` (llm-agents) | `claude-fai`, through `CLAUDE_CODE_EXECUTABLE`     |
-| Claude Code (Pessoal) | `claude-agent-acp` (llm-agents) | `claude-pessoal`, through `CLAUDE_CODE_EXECUTABLE` |
+| Claude Code (Cesar)   | `claude-agent-acp` (llm-agents) | `claude-cesar`, through `CLAUDE_CODE_EXECUTABLE`   |
 | Codex                 | `codex-acp` (llm-agents)        | the repo's `pkgs.codex`, its `CODEX_PATH` default  |
 | OpenCode              | none, `opencode acp` is native  | the repo's `opencode`                              |
 
@@ -88,12 +88,12 @@ No prompt was sent, so nothing was billed.
 ## Isolation
 
 - **`context_servers` is empty on purpose.** Zed forwards its own MCP servers to external agents
-  over ACP, so a server declared here would reach the FAI and the personal agent alike. Each
+  over ACP, so a server declared here would reach the FAI and the Cesar agent alike. Each
   agent keeps the MCP set its own config declares.
 - **Edit predictions are off** (`edit_predictions.provider = "none"`): they send the buffer to a
   hosted model, which is exactly what FAI code must not do by accident.
-- **The account is chosen per thread**, by picking the FAI or the Pessoal entry. Nothing stops
-  the personal agent from opening a FAI checkout: the boundary is the choice, not the editor.
+- **The account is chosen per thread**, by picking the FAI or the Cesar entry. Nothing stops
+  the Cesar agent from opening a FAI checkout: the boundary is the choice, not the editor.
 
 ## Measured
 

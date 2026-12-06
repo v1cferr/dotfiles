@@ -499,7 +499,7 @@ finished work. What was closed is in the [august history](history/2026/08-august
 
 - [~] Claude Code, what is LEFT of the two accounts (11/08/2026). The structure was declared in
       `modules/home/shell/claude-code.nix` and the entry is in the [august
-      history](history/2026/08-august.md): the `claude-fai`/`claude-pessoal` wrappers,
+      history](history/2026/08-august.md): the `claude-fai`/`claude-cesar` wrappers,
       `claude-pick`, a versioned `settings.json`, a shared `projects/` and plain `claude`
       falling through to FAI. Three ends are still open, and none of them is declarable:
       • The `/login` for each account. I did NOT restore `.credentials.json` (neither the one

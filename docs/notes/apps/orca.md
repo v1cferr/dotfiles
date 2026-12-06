@@ -56,7 +56,7 @@ Everything below is a manual setting, made once in the app and kept as state (re
 | Setting                                | Value                            | Why                                                                                             |
 | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Settings, Agents, Permissions          | **Each agent's own settings**    | `own`: the repo's Claude and Codex policies decide; Full access adds each CLI's bypass flag     |
-| Settings, Agents, Claude Code, Command | `claude-fai` or `claude-pessoal` | the wrapper sets `CLAUDE_CONFIG_DIR` and the per-account MCP servers                            |
+| Settings, Agents, Claude, Command      | `claude` (the default)           | plain `claude` is already the FAI wrapper; Cesar's account is not a second agent, see below     |
 | Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
 | Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
 | Open in (external editor)              | Zed                              | the graphical editor                                                                            |
@@ -72,11 +72,24 @@ flag for new launches, and its own docs say a worktree "is an isolated checkout,
 sandbox". A per-agent custom argument also opts that agent out of the global switch, so after
 setting a Command, check that its arguments carry no bypass flag.
 
+## One Claude agent, not one per account
+
+Orca lists agents by CLI, not by account: there is ONE Claude row, and its Command runs plain
+`claude`, which here is the FAI wrapper. `claude-cesar` does not show up as a second agent, and
+pointing the one row at it would make every chat Cesar's.
+
+Orca's own account switcher (Settings, AI Provider Accounts, or `orca account add`) is not the way
+in either: it runs a fresh `claude login` into a folder of Orca's, and the wrappers export
+`CLAUDE_CONFIG_DIR` unconditionally, so the switch would not reach a wrapped launch, and an
+unwrapped one would carry no per-account MCP set. So Cesar's account runs in Orca as a TERMINAL:
+open a terminal tab in the worktree and type `claude-cesar`. In [Zed](zed.md) both accounts are
+agents of their own, because Zed's entries are declared per command.
+
 ## The agents are the ones already installed
 
 Orca bundles no agent: it runs the CLIs it finds on the PATH, or the executable typed in an
 agent's Command field. So the subscriptions are reused through the existing logins and nothing
-new is bought: Claude Code through its OAuth in `~/.claude-fai` and `~/.claude-pessoal`
+new is bought: Claude Code through its OAuth in `~/.claude-fai` and `~/.claude-cesar`
 ([claude-code](claude-code.md)), Codex through the ChatGPT sign-in in `~/.codex/auth.json`
 ([codex](codex.md)), OpenCode through the sops key. Orca never sees a
 token: it starts the CLI, which reads its own credentials.
@@ -96,7 +109,7 @@ Two upstream behaviors to know, read in the source on 06/12/2026:
 ## Isolation
 
 Worktrees separate checkouts, not trust: an agent in one still reads anything its user can. What
-actually keeps the FAI and the personal accounts apart is the WRAPPER chosen per agent, which
+actually keeps the FAI and the Cesar accounts apart is the WRAPPER chosen per agent, which
 sets `CLAUDE_CONFIG_DIR` and with it the credentials, the memory and the MCP servers. Orca's
 "account hot-swap" works on the same folders and is NOT a boundary: one Orca window can run both
 accounts, so the account is chosen per agent, per project. Orca's own MCP list (Settings, MCP

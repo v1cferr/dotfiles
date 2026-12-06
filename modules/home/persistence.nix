@@ -160,7 +160,7 @@ in
         # AI tools: sessions, memory, logins.
         ".claude"
         ".claude-fai"
-        ".claude-pessoal"
+        ".claude-cesar"
         ".claude-presence" # claude-discord-rpc's state next to its declared config
         ".config/Claude" # the desktop app
         ".codex"

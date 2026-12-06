@@ -7,16 +7,16 @@ Two subscriptions on one machine, one shared archive, and the rules every projec
 
 ## The problem: two accounts, one config directory
 
-There are TWO subscriptions here (FAI/nonprofit and personal) and Claude Code keeps the login, the
-MCP servers and the settings in a single config directory. Running both in the same directory
-would mean logging in again on every switch. The way out is `CLAUDE_CONFIG_DIR`: one directory per
+There are TWO subscriptions here (FAI/nonprofit, and my brother Cesar's) and Claude Code keeps the
+login, the MCP servers and the settings in a single config directory. Running both in the same
+directory would mean logging in again on every switch. The way out is `CLAUDE_CONFIG_DIR`: one directory per
 account, and switching accounts means switching the variable.
 
-| Path                | What it is                                       |
-| ------------------- | ------------------------------------------------ |
-| `~/.claude-fai`     | FAI / nonprofit, and the DEFAULT                 |
-| `~/.claude-pessoal` | personal                                         |
-| `~/.claude`         | NOT an account: the shared ARCHIVE (`projects/`) |
+| Path              | What it is                                               |
+| ----------------- | -------------------------------------------------------- |
+| `~/.claude-fai`   | FAI / nonprofit, and the DEFAULT                         |
+| `~/.claude-cesar` | Cesar's subscription (`claude-pessoal` until 06/12/2026) |
+| `~/.claude`       | NOT an account: the shared ARCHIVE (`projects/`)         |
 
 **There are two accounts and not three**, which is a correction from 11/08/2026. The first version
 of this module created an EMPTY `~/.claude-fai` next to `~/.claude`, which already WAS the FAI
@@ -25,7 +25,7 @@ logins for the same subscription, with the third "account" existing purely by ac
 
 Now plain `claude` LANDS ON FAI, because `CLAUDE_CONFIG_DIR` is exported into the session. That
 holds for everything calling the binary without going through a wrapper: an editor plugin, a
-script, cron. The other account is `claude-pessoal`, which overrides the variable.
+script, cron. The other account is `claude-cesar`, which overrides the variable.
 
 ## Why the archive stays in `~/.claude`
 
@@ -66,7 +66,7 @@ FAI account: without that, the Azure MCP would only appear for whoever remembere
 `lib.getExe` inside the wrappers.
 
 `ctw` (one task per git worktree, in tmux) calls these same wrappers by name and adds nothing to
-them: its `--fai` / `--pessoal` flags come from the account list here. See [tmux](tmux.md).
+them: its `--fai` / `--cesar` flags come from the account list here. See [tmux](tmux.md).
 
 ## settings.json is versioned, and the atomic-write guard is what makes it safe
 
@@ -130,7 +130,7 @@ permission for an MCP server that never comes up would be declaring the nonexist
 ## The Azure MCP is FAI-only, and the delivery path was the hard part
 
 The Azure MCP Server ([`pkgs/azure-mcp/package.nix`](azure-mcp.md)) enters FAI ONLY, because the cloud is
-the work one. The personal account has nothing to do with it, and 68 extra tools cost context in
+the work one. Cesar's account has nothing to do with it, and 68 extra tools cost context in
 every session. That is why `mcp` became a field of `profiles`: an account that declares nothing
 gets no flag.
 
@@ -162,7 +162,7 @@ work cloud, deploys happen on either side.
 
 **The OAuth is not declared, and it CANNOT be**: the token is app state (rule 6) and it lives in
 each account's `.credentials.json`, inside `CLAUDE_CONFIG_DIR`. So it is one `/mcp` in `claude-fai`
-and another in `claude-pessoal`, each authorizing in the browser, and what Nix writes is the URL
+and another in `claude-cesar`, each authorizing in the browser, and what Nix writes is the URL
 and nothing else (rule 12).
 
 `claude mcp add --transport http vercel https://mcp.vercel.com`, the command in the docs, is the
@@ -192,14 +192,14 @@ shared application with the `mcp` scope, which is the answer for an instance tha
 which clients may connect; on gitlab.com, for one personal account, it would be ceremony with
 nothing on the other side.
 
-It enters through `shared` rather than only through `pessoal`, even though the account is a
+It enters through `shared` rather than only through `cesar`, even though the account is a
 personal one. The reason is the work it exists for: upstream contribution does not belong to an
 employer or to a side of the machine, and having it only on one side would mean switching accounts
-to open a merge request. If that ever stops being true, moving it into `profiles.pessoal.mcp` is a
+to open a merge request. If that ever stops being true, moving it into `profiles.cesar.mcp` is a
 one-line change.
 
 The token, as with Vercel, is app state per account (rule 6): one `/mcp` login in `claude-fai` and
-another in `claude-pessoal`, each in its own `.credentials.json`.
+another in `claude-cesar`, each in its own `.credentials.json`.
 
 **The prerequisite that is not in the URL, and that the client cannot tell you about.** On
 GitLab.com the server answers only to a user who belongs to at least one TOP-LEVEL GROUP with
@@ -325,7 +325,7 @@ question at once, with no rounds and no recommended answers.
 fails exactly like a skill being ignored: the loader resolves the managed one to
 `join(managedDir, ".claude", "skills")`, with `managedDir` returning `/etc/claude-code` on Linux,
 and the personal one to `userConfigDir("skills")`, which follows `CLAUDE_CONFIG_DIR`. So the
-personal path here is `~/.claude-fai/skills` AND `~/.claude-pessoal/skills`, two copies of one
+personal path here is `~/.claude-fai/skills` AND `~/.claude-cesar/skills`, two copies of one
 artifact (rule 14), and a third the day an account is added. `/etc` is ONE declaration for both
 accounts and every repo, and it is read-only by nature, the same argument that put `CLAUDE.md`
 there.

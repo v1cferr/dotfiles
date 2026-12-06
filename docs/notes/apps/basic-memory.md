@@ -88,7 +88,7 @@ content side, is the context repo's ADR 0006.
 | `basic-memory-general` | 8765 | `personal`, `study`, `projects` | codex, agy               |
 | `basic-memory-fai`     | 8766 | `fai`                           | Claude Code, FAI account |
 
-**The personal Claude account gets NO memory server**, which is a decision and not an omission
+**Cesar's Claude account gets NO memory server**, which is a decision and not an omission
 (25/09/2026). The FAI account sees only the FAI server, so my personal context never goes through
 the organization's workspace. The scope directories do not overlap, so no file is indexed twice.
 
@@ -180,7 +180,7 @@ Azure MCP has always been invisible to `mcp list` for exactly the same reason.
 
 Re-measured after the split, 25/09/2026, asking each server over MCP (`list_memory_projects`):
 8765 answers `personal`, `projects`, `study` and 8766 answers `fai` alone. On the client side,
-`claude-fai` carries only the 8766 endpoint, `claude-pessoal` carries none, and agy and codex point
+`claude-fai` carries only the 8766 endpoint, `claude-cesar` carries none, and agy and codex point
 at 8765. The old `basic-memory.service` is gone, and nothing was written into the repository.
 
 **Permissions are split on purpose**, in the FAI account's settings, the only Claude account with a

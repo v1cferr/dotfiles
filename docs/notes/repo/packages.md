@@ -81,7 +81,7 @@ zone command, since the whole help is Workers/Pages/KV/R2/AI. The DNS work here 
 ## What is NOT in the list, and why
 
 - **curseforge** and **claude-code** each own their package, because they have a config of their
-  own (the login scheme handler, and the separate claude-fai/claude-pessoal accounts). An app with
+  own (the login scheme handler, and the separate claude-fai/claude-cesar accounts). An app with
   declarative config keeps package and config together.
 - **Java**, for CurseForge. It is dead config: see [curseforge.md](../apps/curseforge.md).
 - **wrangler**, above.

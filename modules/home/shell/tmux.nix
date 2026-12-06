@@ -16,7 +16,7 @@ let
     ;
 
   # `ctw` defaults to the personal account (personal repos); plain `claude` and `ct` keep theirs.
-  ctwDefault = "pessoal";
+  ctwDefault = "cesar";
   accounts = lib.attrNames config.my.claude.configDirs;
   accountFlags = lib.concatMapStringsSep "|" (a: "--${a}") accounts;
   accountCases = lib.concatMapStringsSep " " (a: "--${a}) account=${a} ;;") accounts;
@@ -62,7 +62,7 @@ let
     '';
   };
 
-  # `ctw <task> [--fai|--pessoal] [claude args]`: one task, one native worktree (`claude -w`), one session.
+  # `ctw <task> [--fai|--cesar] [claude args]`: one task, one native worktree (`claude -w`), one session.
   claudeTmuxWorktree = writeShellApplication {
     name = "ctw";
     runtimeInputs = [

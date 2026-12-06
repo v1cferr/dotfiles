@@ -17,9 +17,9 @@ every release, a symlinked settings mirror kept honest by Settings Sync, an exte
 committed by `update`, a local TextMate grammar, a Remote-SSH paste bridge in the compositor.
 
 Three subscriptions already pay for the agents: Claude for Nonprofits through FAI (two Claude
-Code accounts, `claude-fai` and `claude-pessoal`), a personal ChatGPT Plus (Codex), and a
-pay-as-you-go OpenRouter key (OpenCode). Nothing new was to be bought, and the FAI and personal
-contexts had to stay apart.
+Code accounts, `claude-fai` and `claude-cesar`, the second one my brother's), a personal ChatGPT
+Plus (Codex), and a pay-as-you-go OpenRouter key (OpenCode). Nothing new was to be bought, and the
+FAI and personal contexts had to stay apart.
 
 What was compared and REJECTED:
 
@@ -37,7 +37,7 @@ What was compared and REJECTED:
 ## Decision
 
 **Orca is where agent work happens.** It runs the CLIs already installed, each in its own git
-worktree, and it is configured to call the wrappers (`claude-fai`, `claude-pessoal`), `codex` and
+worktree, and it is configured to call the wrappers (`claude-fai`, `claude-cesar`), `codex` and
 `opencode`, with its permission default switched to each agent's own settings, so the policies
 this repo declares for each CLI decide. It comes from numtide's `llm-agents.nix`, an input that
 follows `nixpkgs-unstable` and is overlaid on the unstable instance only ([orca](../notes/apps/orca.md)).
@@ -68,13 +68,13 @@ flowchart TB
 
     subgraph CLI["Agent runtimes (unchanged)"]
         CF["claude-fai<br>CLAUDE_CONFIG_DIR=~/.claude-fai"]
-        CP["claude-pessoal<br>CLAUDE_CONFIG_DIR=~/.claude-pessoal"]
+        CP["claude-cesar<br>CLAUDE_CONFIG_DIR=~/.claude-cesar"]
         CX["codex<br>~/.codex/auth.json"]
         OC["opencode"]
     end
 
     subgraph EXT["Providers"]
-        ANT["Anthropic<br>FAI nonprofit plan / personal"]
+        ANT["Anthropic<br>FAI nonprofit plan / Cesar's"]
         OAI["OpenAI<br>ChatGPT Plus"]
         OR["OpenRouter<br>pay as you go"]
         OL["Ollama on the Arc B580<br>127.0.0.1:11434, local"]

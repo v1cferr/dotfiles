@@ -81,7 +81,7 @@ in
       context_servers = { };
       agent_servers = {
         "Claude Code (FAI)" = claudeAgent "fai";
-        "Claude Code (Pessoal)" = claudeAgent "pessoal";
+        "Claude Code (Cesar)" = claudeAgent "cesar";
         Codex = {
           type = "custom";
           command = lib.getExe codexAcp;

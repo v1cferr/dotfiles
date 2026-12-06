@@ -33,7 +33,7 @@ for this task": each task gets its own checkout, so parallel tasks never touch e
 
 ```bash
 cd ~/projects/betterpip
-ctw v1c-120                      # personal account, the default for ctw
+ctw v1c-120                      # Cesar's account, the default for ctw
 ctw v1c-121
 ctw v1c-122 --fai                # the FAI account, for this session only
 ctw v1c-123 --model sonnet       # anything else goes to claude untouched
@@ -48,9 +48,9 @@ tmux session, the account and the guard below. The worktree path is ignored glob
 (`/.claude/worktrees/` in `programs.git.ignores`), anchored to the repo root so no other `.claude/`
 folder disappears from `git status`.
 
-**Accounts.** `ctw` runs the same `claude-pessoal` / `claude-fai` wrappers as everything else, so
+**Accounts.** `ctw` runs the same `claude-cesar` / `claude-fai` wrappers as everything else, so
 MCPs, secrets and `CLAUDE_CONFIG_DIR` come from [claude-code](claude-code.md) and nowhere else. The
-flags are generated from that module's account list; the default (`pessoal`) is set in `tmux.nix`,
+flags are generated from that module's account list; the default (`cesar`) is set in `tmux.nix`,
 because these are mostly personal repos. Plain `claude` and `ct` keep the FAI default.
 
 **The guard.** Each session records its worktree path in the tmux option `@ctw`. Running

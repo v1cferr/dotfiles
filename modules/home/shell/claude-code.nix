@@ -1,4 +1,4 @@
-# CLAUDE CODE (CLI): the package plus the two accounts (claude-fai, claude-pessoal).
+# CLAUDE CODE (CLI): the package plus the two accounts (claude-fai, claude-cesar).
 # Why ~/.claude is the shared archive and not a config dir: docs/notes/apps/claude-code.md
 {
   config,
@@ -179,9 +179,9 @@ let
       ++ shared
       ++ faiMemory; # the work cloud, the design tool and the FAI memory belong to this account only
     };
-    pessoal = {
-      dir = ".claude-pessoal";
-      label = "Pessoal  (dragons10021@outlook.com)";
+    cesar = {
+      dir = ".claude-cesar";
+      label = "Cesar    (dragons10021@outlook.com)";
       mcp = shared; # no memory server on purpose: see docs/notes/apps/basic-memory.md
     };
   };
@@ -236,7 +236,7 @@ let
       );
     };
 
-  # `claude-fai` / `claude-pessoal`, plus plain `claude` pointing at the default account.
+  # `claude-fai` / `claude-cesar`, plus plain `claude` pointing at the default account.
   launchers = lib.mapAttrs (name: mkLauncher "claude-${name}") profiles;
   claudeDefault = mkLauncher "claude" profiles.${defaultProfile};
 

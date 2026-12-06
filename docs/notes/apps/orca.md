@@ -69,7 +69,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Default agent                  | runtime | `claude`, the FAI wrapper                         |
 | Default surface                | runtime | `terminal`, each agent's own CLI                  |
 | Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)        |
-| Plugins                        | runtime | `stablyai.orca-tokyo-night-theme`, content only   |
+| Plugins                        | runtime | Tokyo Night and Nix syntax, content only          |
 | App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light      |
 | Open in                        | app     | Zed (`zeditor`)                                   |
 

@@ -22,7 +22,10 @@ let
   declared = {
     # Content-only plugins from the official catalog: they install without an approval prompt, and
     # one that asks for code or access FAILS instead of being approved by a script.
-    plugins = [ "stablyai.orca-tokyo-night-theme" ];
+    plugins = [
+      "stablyai.orca-tokyo-night-theme"
+      "stablyai.orca-nix" # Nix highlighting in the editor and diffs
+    ];
 
     # Through the runtime's own settings calls, so Orca validates each one.
     runtime = {

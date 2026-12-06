@@ -76,9 +76,11 @@ in
   ];
 
   # The games churn and weigh tens of GiB, so neither the hourly @home snapshots nor the backup keep
-  # them: the per-game Wine prefixes (the installed games) and the downloads folder set in the app.
+  # them: the per-game Wine prefixes (the installed games), the downloads folder set in the app, and
+  # umu's Steam Runtime, which it updates in place on its own.
   my.disk.subvolumes = [
     ".config/hydralauncher/wine-prefixes"
+    ".local/share/umu"
     downloads
   ];
 

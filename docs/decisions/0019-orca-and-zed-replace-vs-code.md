@@ -113,9 +113,11 @@ flowchart TB
 - **Not touched**: VS Code's data on disk (`~/.config/Code`, `~/.vscode`, `~/.vscode-server`)
   stays, and restic still excludes its re-downloadable parts until it is deleted by hand. The
   Antigravity IDE, a VS Code fork, stays, and so does this repo's `.vscode/settings.json` it reads.
-- **Less declared than before, on purpose**: Orca's own settings (agent commands, the permission
-  mode) are app state, set once by hand and listed in its note. Zed's settings are merged, not
-  mirrored, so a UI change to a declared key lasts until the next activation.
+- **Declared as merges, not mirrors**: Orca's settings (the permission mode, the default agent,
+  the terminal themes, the plugins) are pushed through its own runtime API at every start and
+  rebuild, and Zed's are merged into its file at activation, so a UI change to a declared key
+  lasts until the next one. Orca's app theme and "Open in" are out of that API's reach and stay
+  one-time clicks, listed in its note.
 - **Orca writes into Claude's `settings.json`** (a status-line hook, optionally the theme), which
   here is a symlink into the repo: it surfaces as a `git diff` to review, not silently.
 - **Isolation is a choice per agent, not a sandbox.** The account is picked by the wrapper; a

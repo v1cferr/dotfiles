@@ -40,41 +40,51 @@ releases about once a day and llm-agents.nix trails by about a day (1.4.291 agai
 
 Orca keeps its settings as a JSON document (domain `settings`) inside
 `~/.config/orca/profiles/<profile>/profile-state.db`, a SQLite file it rewrites at runtime with a
-revision and a content hash, so Nix does not own them (rule 14). Two things ARE declared:
+revision and a content hash. Nix never writes that file. It declares three things instead:
 
 - **`/etc/orca/managed-policy.json` with `disableTelemetry: true`**, Orca's documented MDM file.
   Orca fails CLOSED on a policy that is malformed, unreadable or a SYMLINK, so `environment.etc`
   writes it as a copy (`mode = "0644"`, root-owned) and never as the default store link. A
   policy that sets nothing else keeps Orca local-first: no sign-in is required. The policy
-  cannot carry the settings below: on 1.4.291 its parser accepts only `requireSignIn`,
+  cannot carry app settings: on 1.4.291 its parser accepts only `requireSignIn`,
   `allowedOrgIds`, `ssoDomainHint`, `offlineGraceHours` and `disableTelemetry` (read in
   `orcad-server.js`, 06/12/2026).
+- **The settings, pushed through Orca's own runtime API** by `orca-settings`, the script the
+  module builds. It calls the same methods the `orca` CLI uses (`settings.update` and
+  `settings.mutateAgentLaunch`) over the runtime's local socket, so Orca validates and stores
+  every value itself: an unknown key comes back as `invalid_argument`, never as a half-written
+  database. It also installs the declared plugins with `orca plugin install`.
 - **No autostart.** Orca is opened by hand; nothing launches agents at login.
 
-Everything below is a manual setting, made once in the app and kept as state (restic):
+| Declared in `orca.nix` | Value                             | Why                                                                      |
+| ---------------------- | --------------------------------- | ------------------------------------------------------------------------ |
+| Permissions            | **Approve for me** (`auto`)       | each CLI's own auto mode instead of its bypass flag                      |
+| Default agent          | `claude`                          | plain `claude` is the FAI wrapper; Cesar's account is not a second agent |
+| Default surface        | `terminal`                        | each agent's own CLI, not Orca's chat UI                                 |
+| Terminal themes        | Tokyo Night / Tokyo Night Light   | Stylix's palette                                                         |
+| Plugins                | `stablyai.orca-tokyo-night-theme` | content only, from the official catalog                                  |
 
-| Setting                                | Value                            | Why                                                                                             |
-| -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Settings, Agents, Permissions          | **Approve for me**               | each CLI's own auto mode instead of its bypass flag; agents without one keep their own rules    |
-| Settings, Agents, Claude, Command      | `claude` (the default)           | plain `claude` is already the FAI wrapper; Cesar's account is not a second agent, see below     |
-| Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
-| Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
-| Open in (external editor)              | Zed                              | the graphical editor                                                                            |
-| Settings, Plugins                      | Tokyo Night for Orca             | the palette Stylix gives the rest of the desktop; data only, from the official catalog          |
+**When it applies.** At every Orca start: Orca rewrites `~/.config/orca/orca-runtime.json` when it
+launches, a user path unit (`orca-settings.path`) watches it, and the service waits for the
+socket. And at every home-manager activation, for an Orca already open. With Orca closed the
+script does nothing. It is a MERGE, like Zed's: a key changed in the UI holds until the next
+start or rebuild puts the declared value back, and keys the module does not name stay the
+app's. The auth token comes from that 0600 metadata file inside `jq`, so it never reaches argv,
+the store or a log.
 
-The keys behind them, for checking without opening the app: `agentPermissionDefault` (`ask`,
-`auto`, `full-access` or `own`, shown as Ask for approval, Approve for me, Full access and Each
-agent's own settings), `agentCmdOverrides` and `openInApplications`. Plugins live in
-`~/.config/orca/plugins` and install from a terminal too:
-`orca plugin install stablyai.orca-tokyo-night-theme`.
+**What the API cannot reach**, and so stays a one-time click: the APP theme (the plugin's Tokyo
+Night, `pluginAppThemeDark` / `pluginAppThemeLight`) and "Open in" (`openInApplications`, Zed).
+Both are settings of the Electron app, not of the runtime, and the runtime refuses them
+(`Unrecognized key`). Codex and OpenCode need no Command override: Orca finds `codex` and
+`opencode` on the PATH by those names.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security
-sandbox". A per-agent custom argument also opts that agent out of the global switch, so after
-setting a Command, check that its arguments carry no bypass flag. Here it is Approve for me
-(06/12/2026): Orca launches Claude with `--permission-mode auto`, Codex with `--approve-for-me`
-and agy with `--mode auto`, so a classifier approves routine actions and risky ones still stop.
-OpenCode has no such mode and keeps the ask-first rules of [its note](opencode.md).
+sandbox". With Approve for me, Orca launches Claude with `--permission-mode auto`, Codex with
+`--approve-for-me` and agy with `--mode auto`, so a classifier approves routine actions and risky
+ones still stop. OpenCode has no such mode and keeps the ask-first rules of [its note](opencode.md).
+A per-agent custom argument opts that agent out of the global switch, so a bypass flag typed
+into one agent's arguments survives the declared default.
 
 ## One Claude agent, not one per account
 

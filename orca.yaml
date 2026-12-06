@@ -1,0 +1,12 @@
+# Orca, per repo: what a new worktree of the dotfiles runs before its agent starts.
+# Why each line: docs/notes/apps/orca.md#a-new-worktree-is-set-up-before-its-agent
+
+scripts:
+  # direnv's consent is per path, and a worktree is a new path: allow this one, then enter the
+  # devShell once, which arms the pre-commit hooks and fills the worktree's .direnv cache.
+  setup: |
+    direnv allow
+    direnv exec . true
+
+# The agent waits for the setup: it never runs a commit before the hooks exist.
+setupAgentStartupPolicy: wait-for-setup

@@ -107,6 +107,21 @@ ones still stop. OpenCode has no such mode and keeps the ask-first rules of [its
 A per-agent custom argument opts that agent out of the global switch, so a bypass flag typed
 into one agent's arguments survives the declared default.
 
+## A new worktree is set up before its agent
+
+[`orca.yaml`](../../../orca.yaml), at the repo root, is Orca's per-repo file. Its setup runs in
+every new worktree of the dotfiles, and `setupAgentStartupPolicy: wait-for-setup` holds the agent
+until it finishes, so no agent commits before the hooks exist:
+
+- `direnv allow`: direnv's consent is per PATH, and a worktree is a new path, so without it the
+  devShell never loads there and the agent works with the user's tools instead of the pinned ones.
+- `direnv exec . true`: enters the devShell once, which installs `.git/hooks/pre-commit` (the
+  git-hooks shellHook) and fills the worktree's own `.direnv` cache, so the first `cd` is fast.
+  MEASURED on 06/12/2026: the devShell warm-up takes about 4 s with the store already populated.
+
+Orca asks to APPROVE the setup content the first time, and again whenever it changes: a script
+that runs on its own is trusted per version, the same consent direnv asks for.
+
 ## Git Sync: the status bar's pull and push
 
 Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status

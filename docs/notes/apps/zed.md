@@ -60,9 +60,9 @@ click a file, see its diff. Zed 1.30 has all three natively, read from its binar
   (`git_graph::ToggleChangedFilesView`), each one opening its diff.
 - **A file's own history** is `git: file history` on an open buffer.
 
-Layout: the file tree docks LEFT and the git panel RIGHT, both open at start, so the two are on
-screen together. A dock shows one panel at a time, so they cannot stack top and bottom in one
-side, the arrangement VS Code allowed. Orca's right sidebar has the same limit (one tab of
+Layout: the file tree and the git panel share the RIGHT dock as tabs, the git one open at start;
+the left dock is the agents' terminal. A dock shows one panel at a time, so they cannot stack top
+and bottom in one side, the arrangement VS Code allowed. Orca's right sidebar has the same limit (one tab of
 `rightSidebarTab`); its Source Control tab lists a branch's commits and their files too.
 
 ## Languages
@@ -108,6 +108,13 @@ step further and run the WRAPPERS, which set `CLAUDE_CONFIG_DIR` and the per-acc
 MEASURED on 06/12/2026: an ACP `initialize` sent to each adapter answered with protocol 1 and
 its capabilities; `codex-acp` offers the ChatGPT sign-in, the one `forced_login_method` allows.
 No prompt was sent, so nothing was billed.
+
+**The CLIs in a terminal, the default way in (06/12/2026).** The ACP panel above works, but the
+agents' own terminal UI is the one used: four Zed tasks start `claude-fai`, `claude-cesar`,
+`codex` and `opencode` in a new terminal of the LEFT dock, in the project root, through the same
+wrappers. Keys: CTRL+ALT+C (FAI), CTRL+ALT+SHIFT+C (Cesar), CTRL+ALT+X (Codex), CTRL+ALT+O
+(OpenCode); also `task: spawn` in the palette. The file tree and the git panel moved to the
+RIGHT dock, as tabs. Shift+Enter in that terminal is a new line in Claude's prompt (the keymap).
 
 ## Isolation
 

@@ -26,6 +26,30 @@ let
     env.CLAUDE_CODE_EXECUTABLE = "${config.home.profileDirectory}/bin/claude-${profile}";
   };
 
+  # The CLIs the terminal tasks start, and their keys (Hyprland binds no CTRL+ALT).
+  agentTasks = [
+    {
+      label = "Claude Code (FAI)";
+      command = "claude-fai";
+      key = "ctrl-alt-c";
+    }
+    {
+      label = "Claude Code (Cesar)";
+      command = "claude-cesar";
+      key = "ctrl-alt-shift-c";
+    }
+    {
+      label = "Codex";
+      command = "codex";
+      key = "ctrl-alt-x";
+    }
+    {
+      label = "OpenCode";
+      command = "opencode";
+      key = "ctrl-alt-o";
+    }
+  ];
+
   # Every declared top-level key, as Nix has it (Stylix's theme and fonts included).
   declared = pkgs.writeText "zed-declared-settings.json" (
     builtins.toJSON config.programs.zed-editor.userSettings
@@ -64,10 +88,11 @@ in
       # A project's devShell reaches the language servers, the same toolchain as the terminal's.
       load_direnv = "shell_hook";
       tab_bar.show_pinned_tabs_in_separate_row = true;
-      # VS Code's Source Control and GitLens, side by side: the file tree on the left, the git
-      # panel on the right (Changes and History tabs), both open. A dock shows one panel at a
-      # time, so the two cannot stack in one side.
-      project_panel.dock = "left";
+      # The agents as their own CLIs, in a terminal on the LEFT (the tasks below); the file tree
+      # and the git panel (Changes and History tabs) share the RIGHT dock, one tab at a time,
+      # since a dock cannot stack two panels.
+      terminal.dock = "left";
+      project_panel.dock = "right";
       git_panel = {
         dock = "right";
         starts_open = true;
@@ -109,7 +134,36 @@ in
       };
     };
 
+    # Each agent's CLI in a new terminal of the left dock, in the project root, through the same
+    # wrappers as everywhere else: the terminal UI instead of the ACP agent panel.
+    userTasks = map (
+      { label, command, ... }:
+      {
+        inherit label command;
+        cwd = "$ZED_WORKTREE_ROOT";
+        use_new_terminal = true;
+        allow_concurrent_runs = true;
+        reveal = "always";
+        reveal_target = "dock";
+        hide = "never";
+        show_summary = false;
+        show_command = false;
+      }
+    ) agentTasks;
+
     userKeymaps = [
+      {
+        context = "Workspace";
+        bindings = lib.listToAttrs (
+          map (
+            t:
+            lib.nameValuePair t.key [
+              "task::Spawn"
+              { task_name = t.label; }
+            ]
+          ) agentTasks
+        );
+      }
       {
         # ESC plus CR: a new line inside Claude Code's prompt instead of sending it.
         context = "Terminal";

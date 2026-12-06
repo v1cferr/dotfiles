@@ -83,7 +83,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     inherit pnpm;
     src = manifest;
     fetcherVersion = 3;
-    hash = "sha256-CRso73pEfQV9swV7qcDARbCEZe8eCB8ot2Ac28w8ol0=";
+    hash = "sha256-km9Cx7JZuNo10UKiuzSvhg3kTqxIptbfl7UfIpopq4Y=";
   };
   # Relative to the source root: the app lives in tools/, and docs/ stays at the repo's root.
   pnpmRoot = "tools/docs-site";

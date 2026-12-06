@@ -72,8 +72,8 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | [Lei Municipal nº 10.257/1990](https://www.saocarlos.sp.gov.br/images/stories/pdf/2014/expediente/lei10257-digital.pdf)                                                                                                                                                                              | a scan, read by OCR                                                       | the four religious holidays: Sexta-Feira da Paixão, Corpus Christi, São Carlos Borromeu, 15 de Agosto |
 | [Portaria MGI nº 11.460/2025](https://www.in.gov.br/web/dou/-/portaria-mgi-n-11.460-de-29-de-dezembro-de-2025-678388627)                                                                                                                                                                             | the DOU's text through Sigepe Legis                                       | national holidays and federal optional days of 2026                                                   |
 | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), [6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), [14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | Planalto, revoked wording skipped                                         | the national civil holidays; religious ones are municipal law                                         |
-| [Lei SP 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html)                                                                                                                                                                                               | ALESP answered 503 to two clients                                         | NOT re-read; 9 July confirmed by the municipal portaria                                               |
-| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026 (249 rows, one listed twice)                                                 |
+| [Lei SP 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html)                                                                                                                                                                                               | ALESP answered 503 on 18/10; read on 13/11/2026                           | art. 1º: 9 July, civil holiday; 2020 alone moved to 25 May (Lei 17.264/2020)                          |
+| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026 (249 rows, one listed twice); re-read 06/12/2026                             |
 
 A search on 18/10/2026 found no later act changing Portaria 2083/2025.
 
@@ -111,7 +111,7 @@ Carlos in 2026, the city's own count.
 | 01/05        | Dia Mundial do Trabalho               | civil holiday                                  | everyone                       | Lei 662/1949                                 | verified                   |
 | 04/06        | Corpus Christi                        | religious holiday; also a federal optional day | everyone; federal staff        | Lei 10.257/1990; Portaria MGI                | verified                   |
 | 05/06        | (bridge)                              | optional                                       | municipal and federal staff    | both portarias                               | verified                   |
-| 09/07        | Revolução Constitucionalista          | civil holiday (state)                          | everyone                       | Lei SP 9.497/1997 via Portaria 2083          | verified (law not re-read) |
+| 09/07        | Revolução Constitucionalista          | civil holiday (state)                          | everyone                       | Lei SP 9.497/1997                            | verified                   |
 | 10/07        | (bridge)                              | optional                                       | municipal staff                | Portaria 2083/2025                           | verified                   |
 | 15/08        | Nossa Senhora da Babilônia            | religious holiday                              | everyone                       | Lei 10.257/1990                              | verified                   |
 | 07/09        | Independência do Brasil               | civil holiday                                  | everyone                       | Lei 662/1949                                 | verified                   |
@@ -128,8 +128,8 @@ Carlos in 2026, the city's own count.
 | 31/12        | (New Year's Eve)                      | optional; federal after 13:00                  | municipal / federal staff      | both portarias                               | verified                   |
 
 **Still pending:** the State of São Paulo's own optional days (a yearly decree for state staff) are
-not in the registry; Lei SP 9.497/1997 must be re-read when ALESP answers; every optional day of
-2027 waits for its acts, as they are published in December.
+not in the registry; every optional day of 2027 waits for its acts, as they are published in
+December.
 
 ## The panel
 
@@ -241,12 +241,13 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 20 tests, run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 25 tests (06/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
 of Portaria 2083/2025, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
 observances only for the year read. Two consecutive source checks on 18/10/2026: nine unchanged,
-ALESP 503.
+ALESP 503. On 06/12/2026 the UN page alone had changed: two November days it listed by their
+resolution (A/RES/80/174, A/RES/80/309) now carry their names, re-imported with today's date.
 
 Seen on screen on 18/10/2026: the year view (ASUS and LG), April focused with 03/04's detail and
 sources, May with International and observances on. Not tried by hand: the hover and click paths

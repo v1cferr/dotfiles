@@ -1916,6 +1916,24 @@
       "checked_at": "2026-10-18",
       "check": "listed",
       "watch": false
+    },
+    "un-doc-a-res-80-174": {
+      "title": "A/RES/80/174",
+      "url": "https://docs.un.org/en/A/RES/80/174",
+      "authority": "United Nations",
+      "document_id": "A/RES/80/174",
+      "checked_at": "2026-12-06",
+      "check": "listed",
+      "watch": false
+    },
+    "un-doc-a-res-80-309": {
+      "title": "A/RES/80/309",
+      "url": "https://docs.un.org/A/RES/80/309",
+      "authority": "United Nations",
+      "document_id": "A/RES/80/309",
+      "checked_at": "2026-12-06",
+      "check": "listed",
+      "watch": false
     }
   },
   "events": [
@@ -6073,8 +6091,8 @@
       ]
     },
     {
-      "id": "un-a-res-80-174-2026-11-16",
-      "name": "A/RES/80/174",
+      "id": "un-international-day-of-the-mediterranean-diet-2026-11-16",
+      "name": "International Day of the Mediterranean Diet",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -6085,10 +6103,11 @@
         "date": "2026-11-16"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-06",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-80-174"
       ]
     },
     {
@@ -6311,8 +6330,8 @@
       ]
     },
     {
-      "id": "un-a-res-80-309-2026-11-27",
-      "name": "A/RES/80/309",
+      "id": "un-international-day-for-the-elimination-of-child-early-and-for-2026-11-27",
+      "name": "International Day for the Elimination of Child, Early and Forced Marriage",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -6323,10 +6342,11 @@
         "date": "2026-11-27"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-06",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-80-309"
       ]
     },
     {

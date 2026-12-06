@@ -55,7 +55,7 @@ Everything below is a manual setting, made once in the app and kept as state (re
 
 | Setting                                | Value                            | Why                                                                                             |
 | -------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Settings, Agents, Agent Permissions    | **Manual**                       | the default passes `--dangerously-skip-permissions` to Claude and the full bypass flag to Codex |
+| Settings, Agents, Permissions          | **Each agent's own settings**    | `own`: the repo's Claude and Codex policies decide; Full access adds each CLI's bypass flag     |
 | Settings, Agents, Claude Code, Command | `claude-fai` or `claude-pessoal` | the wrapper sets `CLAUDE_CONFIG_DIR` and the per-account MCP servers                            |
 | Settings, Agents, Codex, Command       | `codex`                          | the repo's binary, already on the PATH                                                          |
 | Settings, Agents, OpenCode, Command    | `opencode`                       | the repo's binary, already on the PATH                                                          |
@@ -63,8 +63,8 @@ Everything below is a manual setting, made once in the app and kept as state (re
 | Settings, Plugins                      | Tokyo Night for Orca             | the palette Stylix gives the rest of the desktop; data only, from the official catalog          |
 
 The keys behind them, for checking without opening the app: `agentPermissionDefault` (`ask`,
-`accept-edits`, `auto` or `full-access`, where the UI's Manual is `ask`), `agentCmdOverrides` and
-`openInApplications`. Plugins live in `~/.config/orca/plugins` and install from a terminal too:
+`auto`, `full-access` or `own`, shown as Ask for approval, Approve for me, Full access and Each
+agent's own settings), `agentCmdOverrides` and `openInApplications`. Plugins live in `~/.config/orca/plugins` and install from a terminal too:
 `orca plugin install stablyai.orca-tokyo-night-theme`.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass

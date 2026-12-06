@@ -5,7 +5,7 @@
 let
   home = config.home.homeDirectory;
   zen = "zen-beta.desktop";
-  code = "code.desktop"; # VS Code (installed in modules/home/packages.nix)
+  zed = "dev.zed.Zed.desktop"; # the code editor (installed in modules/home/apps/zed.nix)
   dolphin = "org.kde.dolphin.desktop"; # the file manager (installed in modules/home/apps/dolphin.nix)
 in
 {
@@ -19,20 +19,20 @@ in
       "text/html" = zen;
       "application/xhtml+xml" = zen;
 
-      # Folders to Dolphin: without this, `xdg-open <dir>` fell back to VS Code, which claims it too.
+      # Folders to Dolphin, explicitly: an editor that claims folders would otherwise win `xdg-open <dir>`.
       "inode/directory" = dolphin;
 
-      # Text/code to VS Code: without this a double click fell into a document reader or into NOTHING.
-      "text/plain" = code; # it also covers .nix/.ini/.conf/.env
-      "text/markdown" = code;
-      "text/x-log" = code;
-      "text/csv" = code;
-      "application/json" = code;
-      "application/yaml" = code;
-      "application/toml" = code;
-      "text/x-python" = code;
-      "text/javascript" = code;
-      "text/vnd.trolltech.linguist" = code; # .ts: shared-mime-info matches Qt Linguist, not TypeScript
+      # Text/code to Zed: without this a double click fell into a document reader or into NOTHING.
+      "text/plain" = zed; # it also covers .nix/.ini/.conf/.env
+      "text/markdown" = zed;
+      "text/x-log" = zed;
+      "text/csv" = zed;
+      "application/json" = zed;
+      "application/yaml" = zed;
+      "application/toml" = zed;
+      "text/x-python" = zed;
+      "text/javascript" = zed;
+      "text/vnd.trolltech.linguist" = zed; # .ts: shared-mime-info matches Qt Linguist, not TypeScript
     };
   };
 

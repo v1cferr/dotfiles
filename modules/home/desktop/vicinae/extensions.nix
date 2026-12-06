@@ -61,7 +61,7 @@ in
     (mk "github" { }) # issues, PRs, workflow runs; its token rides VICINAE_OVERRIDES (default.nix)
     (mk "bitwarden" { }) # the vault through rbw (bitwarden.nix); copies are concealed from history
     (mk "ssh" { }) # the hosts of ~/.ssh/config (ssh.nix), opened in kitty
-    # zoxide's directories, opened in VS Code (Dolphin as the alternative); zoxide pinned by path.
+    # zoxide's directories, opened in Zed (Dolphin as the alternative); zoxide pinned by path.
     (mk "zoxide-recent-directories" {
       postPatch = ''
         substituteInPlace src/recent-directories.tsx \
@@ -78,16 +78,12 @@ in
           --replace-fail 'JSON.stringify({ model, messages, stream })' 'JSON.stringify({ model, messages, stream, think: false })'
       '';
     })
-    # VS Code's File > Open Recent list, read from its state.vscdb. Patched twice: no existsSync
-    # per entry, which hung the whole list on an unreachable ~/FAI-workstation mount (entries show
-    # unchecked, as VS Code shows them); and no "Remove from Recents", which rewrote the database
-    # VS Code holds open in WAL mode.
-    (mk "vscode-recents" {
+    # Zed's recent projects (local and ssh://), read from its database. It looks for `zed`, but
+    # nixpkgs names the binary `zeditor`; the login shell's PATH finds that one.
+    (mk "zed-recents" {
       postPatch = ''
-        substituteInPlace src/helpers.ts \
-          --replace-fail 'return existsSync(projectPath);' 'return true;'
-        substituteInPlace src/components/ProjectActions.tsx \
-          --replace-fail '{onRemove && (' '{false && onRemove && ('
+        substituteInPlace src/constants.ts \
+          --replace-fail 'ZED_EXECUTABLE = "zed"' 'ZED_EXECUTABLE = "zeditor"'
       '';
     })
     # Audio devices and per-app volume. It runs pactl by bare name, so it is pinned here; pactl

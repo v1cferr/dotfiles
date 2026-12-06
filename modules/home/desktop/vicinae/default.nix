@@ -68,14 +68,14 @@ let
       favorites = [
         "clipboard:history"
         "@v1cferr/repositories:repositories"
-        "@ShyAssassin/vscode-recents:open-recents"
+        "@pavle99/zed-recents:open-recents"
       ];
       inherit (config.my.vicinae) fallbacks;
       providers = {
         # Aliases: typing one ranks its command first, above any score, so "rep" + Enter opens it.
-        scripts.entrypoints.dotfiles-code.alias = "dot";
+        scripts.entrypoints.dotfiles-zed.alias = "dot";
         "@v1cferr/repositories".entrypoints.repositories.alias = "rep";
-        "@ShyAssassin/vscode-recents".entrypoints.open-recents.alias = "rec";
+        "@pavle99/zed-recents".entrypoints.open-recents.alias = "rec";
         "@rastsislaux/pulseaudio".entrypoints.outputDevices.alias = "vol";
         # Each app in its own app-*.scope under app.slice, not in vicinae.service's cgroup.
         applications.preferences.launchPrefix = "${lib.getExe app2unit} --";
@@ -92,7 +92,7 @@ let
         };
         "@leiserfg/ssh".preferences.terminal = "kitty ssh"; # it runs `<terminal> <host>`
         "@c4n4m1/zoxide-recent-directories".preferences = {
-          application = "code";
+          application = "dev.zed.Zed";
           alternativeApplication = "org.kde.dolphin";
         };
         clipboard.preferences = {

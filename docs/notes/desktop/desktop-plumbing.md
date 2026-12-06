@@ -43,7 +43,7 @@ To check: `systemctl --user status hyprpolkitagent`.
 `home.sessionVariables.BROWSER` closes the case of the terminal apps (git, gh, the `xdg-open` CLI)
 that ignore mimeapps and read the env var instead.
 
-**Text and code go to VS Code.** Without those lines a double click fell into Okular (the reader back then), which
+**Text and code go to Zed** (VS Code until 06/12/2026). Without those lines a double click fell into Okular (the reader back then), which
 claims `text/plain` and markdown in its `.desktop`, or into NOTHING, since json/csv/yaml/toml/py/js had no
 handler at all. One oddity worth keeping: `.ts` is `text/vnd.trolltech.linguist`, because
 shared-mime-info matches Qt Linguist and not TypeScript.

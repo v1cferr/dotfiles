@@ -68,7 +68,7 @@ end, { non_consuming = true })
 
 -- Straight into one Vicinae command; `toggle` closes it when it is already open.
 hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd("vicinae 'vicinae://launch/@v1cferr/repositories/repositories?toggle=true'"))  -- my repositories (GitHub + FAI GitLab)
-hl.bind(mainMod .. " + K",         hl.dsp.exec_cmd("vicinae 'vicinae://launch/@ShyAssassin/vscode-recents/open-recents?toggle=true'"))  -- VS Code's recent projects
+hl.bind(mainMod .. " + K",         hl.dsp.exec_cmd("vicinae 'vicinae://launch/@pavle99/zed-recents/open-recents?toggle=true'"))  -- Zed's recent projects
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("vicinae 'vicinae://launch/core/search-emojis?toggle=true'"))  -- emoji picker
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("vicinae 'vicinae://launch/@bl4zee1g/bitwarden/browse-vault?toggle=true'"))  -- Bitwarden vault (rbw)
 

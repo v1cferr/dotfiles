@@ -194,7 +194,7 @@ draw the eye.
 | SUPER+H       | the keybind cheatsheet                                                          |
 | SUPER+ALT+V   | `clipboard-push` (unchanged)                                                    |
 | SUPER+R       | Repositories                                                                    |
-| SUPER+K       | VS Code's recent projects                                                       |
+| SUPER+K       | Zed's recent projects                                                           |
 | SUPER+SHIFT+E | the emoji picker                                                                |
 | SUPER+SHIFT+P | the Bitwarden vault                                                             |
 
@@ -205,9 +205,9 @@ nothing to overlap. A key for one command is a deeplink, `vicinae
 `@author/name`); `toggle` closes the window when it is already open, so the same key dismisses it.
 
 **Aliases and favorites** are overrides in `default.nix`. An alias puts its command first as soon
-as the search starts with it, above any score: `rep` (Repositories), `rec` (VS Code recents),
-`dot` (the dotfiles in VS Code), `vol` (output devices), `bw` (the Bitwarden vault). The favorites, shown on the empty root, are
-the clipboard history, Repositories and VS Code recents.
+as the search starts with it, above any score: `rep` (Repositories), `rec` (Zed recents),
+`dot` (the dotfiles in Zed), `vol` (output devices), `bw` (the Bitwarden vault). The favorites, shown on the empty root, are
+the clipboard history, Repositories and Zed recents.
 
 ## URL shortcuts
 
@@ -253,7 +253,7 @@ directory Vicinae scans and watches. They call the existing CLIs by name, the sa
 | Hosts         | Wake the FAI workstation, RDP: T480; both in a kitty that stays open, since they talk back (freerdp asks for the password there)                                                                                                                |
 | Downloads     | Download a MEGA link: an argument field for the link, then `mega-dl` in kitty                                                                                                                                                                   |
 | System        | NixOS rebuild: `needsConfirmation`, then a visible kitty running `rebuild`, so nh's sudo prompt and the log stay in front of me                                                                                                                 |
-| Links         | FAI Dashboard, GitHub, dotfiles on GitHub, dotfiles in VS Code                                                                                                                                                                                  |
+| Links         | FAI Dashboard, GitHub, dotfiles on GitHub, dotfiles in Zed                                                                                                                                                                                      |
 | Services      | one per `my.ingress` entry with a `launcher`, opening `https://<name>.<domain>`: GradRadar, Jellyfin, Immich, qBittorrent, Duolingo streak, CreditRadar ([caddy.md](../network/caddy.md)). The `lan` ones only answer at home or over WireGuard |
 
 **Their icons are JetBrainsMono Nerd Font glyphs**, the UI font, cut out at build time as SVGs in
@@ -287,11 +287,11 @@ hash edit.
 | github                    | issues, PRs, workflow runs, repo search                                                                                                    | a personal access token                                                               |
 | bitwarden                 | search the vault and copy a password, username, TOTP or URL, through `rbw`                                                                 | my Bitwarden account, unlocked by `rbw` (below)                                       |
 | ssh                       | the hosts of `~/.ssh/config` (`ssh.nix`), opened as `kitty ssh <host>`                                                                     | none; the keys are the agent's                                                        |
-| zoxide-recent-directories | zoxide's directories by frecency; Enter opens VS Code, the alternative action Dolphin                                                      | none                                                                                  |
+| zoxide-recent-directories | zoxide's directories by frecency; Enter opens Zed, the alternative action Dolphin                                                          | none                                                                                  |
 | timer                     | timers in plain words ("25m Pomodoro"), each a transient `systemd-run --user` timer that ends in `notify-send`                             | none                                                                                  |
 | reminders                 | one-off and recurring reminders in plain English ("call the dentist tomorrow at 10"), with Complete and Snooze buttons on the notification | none                                                                                  |
 | ollama-wordsmith          | Translate, Summarize, Explain, Enhance and Dictionary with the local Ollama: type or paste the text in the search bar                      | none; Ollama on localhost                                                             |
-| vscode-recents            | VS Code's File > Open Recent list (folders, files, SSH remotes); Enter opens it in VS Code                                                 | none                                                                                  |
+| zed-recents               | Zed's recent projects (local and `ssh://`); Enter opens it in Zed                                                                          | none                                                                                  |
 | pulseaudio                | output and input devices (default, mute, volume in 5% steps or exact), per-app playback and recording streams, card profiles               | none                                                                                  |
 | repositories (mine)       | my GitHub accounts and FAI's GitLab in one list                                                                                            | the GitHub token above, FAI's `read_api` token                                        |
 
@@ -331,20 +331,13 @@ kde-connect (LocalSend is the phone path here), hypr (the cheatsheet covers keyb
 process-manager and port-killer (`btop` and `ss`/`kill` in a terminal do it), protondb-search and
 it-tools (a browser search away).
 
-**vscode-recents reads `~/.vscode-shared/sharedStorage/state.vscdb`**, where VS Code 1.142 keeps
-`history.recentlyOpenedPathsList` (59 entries on 15/10/2026); the old
-`~/.config/Code/User/globalStorage/state.vscdb` no longer has the key. It reads the file with
-sql.js (WebAssembly, no native build), which skips the `-wal` beside it, so a folder opened a
-moment ago can be missing until VS Code checkpoints. It runs `code` from PATH, which the profile
-provides. Opening the dotfiles themselves is the `dotfiles-code` script, not this.
-
-Two patches, both `--replace-fail`. **No existence check per entry**: upstream calls `existsSync`
-on every local path, and on 16/10/2026 the list never loaded because several entries live under
-`~/FAI-workstation`, the rclone mount, while the workstation was unreachable through an
-apparently up VPN. A `stat` there sits in D state until rclone gives up (minutes), and a sync call
-freezes the extension's event loop with it. Entries now show unchecked, which is what VS Code's own
-Open Recent does. **No "Remove from Recents"**: it rewrote `state.vscdb` from an in-memory copy
-while VS Code holds the file open in WAL mode, which can drop or corrupt VS Code's own writes.
+**zed-recents reads Zed's own database** under `~/.local/share/zed/db` and opens the pick through
+the CLI. Upstream looks for a binary named `zed`, and nixpkgs names it `zeditor`, so `postPatch`
+renames the constant and the login shell's PATH (the home profile) finds it. It replaced
+vscode-recents on 06/12/2026, with VS Code; that one needed two patches (no `existsSync` per entry,
+which froze on the unreachable `~/FAI-workstation` mount, and no "Remove from Recents", which
+rewrote a database VS Code held open), both in the history of `extensions.nix`. Opening the
+dotfiles themselves is the `dotfiles-zed` script, not this.
 
 **pactl is pinned twice, by store path.** The built-in volume commands look it up on PATH once at
 startup (`QStandardPaths::findExecutable("pactl")`), and with nothing providing it they toasted

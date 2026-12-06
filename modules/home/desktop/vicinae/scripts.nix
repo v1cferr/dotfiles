@@ -282,11 +282,11 @@ let
         text = "setsid -f kitty --hold --title 'NixOS rebuild' zsh -ic rebuild";
       }
       {
-        name = "dotfiles-code";
-        glyph = "md-microsoft_visual_studio_code";
-        title = "Open dotfiles in VS Code";
+        name = "dotfiles-zed";
+        glyph = "md-code_braces";
+        title = "Open dotfiles in Zed";
         group = "Links";
-        text = "setsid -f code ${lib.escapeShellArg repo}";
+        text = "setsid -f zeditor ${lib.escapeShellArg repo}";
       }
       (openUrl "fai-dashboard" "Open FAI Dashboard" "md-view_dashboard_outline"
         "https://dashboard.sup.fai.ufscar.br"

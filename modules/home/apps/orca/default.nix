@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -85,6 +86,15 @@ let
       }
     ];
 
+    # My Jira, connected through Orca's own jira.connect once `sync-secrets` holds the token
+    # (Bitwarden item "Jira (Orca)": e-mail in username, API token in password). Only the PATHS
+    # reach the store; the script reads them at runtime (rule 12).
+    jira = lib.optionalAttrs (osConfig.sops.secrets ? jira_api_token) {
+      siteUrl = "https://v1cferr.atlassian.net";
+      emailFile = osConfig.sops.secrets.jira_email.path;
+      tokenFile = osConfig.sops.secrets.jira_api_token.path;
+    };
+
     # Through the runtime's own settings calls, so Orca validates each one.
     runtime = {
       # Approve for me: each CLI's own auto mode (Claude `--permission-mode auto`, Codex
@@ -97,6 +107,7 @@ let
         terminalThemeLight = tokyoNight "tokyo-night-light";
         # A new worktree branches from a main fetched just now, not from a stale local one.
         refreshLocalBaseRefOnWorktreeCreate = true;
+        defaultTaskSource = "jira"; # where new work comes from: my Jira, used for a long time
       };
       # One click from any terminal (and the phone app). Ids `nix-*` are Nix's: one dropped here
       # is deleted there, and a command added in the UI keeps its own id and stays.

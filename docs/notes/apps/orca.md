@@ -143,6 +143,20 @@ of its base as merged (`rev-list --count base..HEAD == 0`, read in `orcad-server
 06/12/2026), so a worktree created a minute ago, before its agent commits anything, matches it and
 could be removed within seconds. Revisit when Orca tells new from merged.
 
+## Jira: my own site, connected from sops
+
+My personal Jira (`v1cferr.atlassian.net`) is Orca's default task source. The credential follows
+the repo's secret path ([secrets](../repo/secrets.md)): the Bitwarden item `Jira (Orca)` holds
+the Atlassian e-mail in `username` and an API token in `password`; `sync-secrets` turns them into
+the sops keys `jira_email` and `jira_api_token`, readable by my user only. `orca-settings` reads
+both from `/run/secrets` at runtime and hands them to Orca's own `jira.connect` over the local
+socket when the site is not connected yet; Orca keeps the credential in its keyring from there.
+Neither the e-mail nor the token reaches the tree, the store, argv or a log. Until the keys
+exist, the module declares nothing for Jira.
+
+Rotating the token: replace it in Bitwarden, `sync-secrets`, then disconnect the site in Orca's
+Settings; the next `orca-settings` run connects it again with the new one.
+
 ## Git Sync: the status bar's pull and push
 
 Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status

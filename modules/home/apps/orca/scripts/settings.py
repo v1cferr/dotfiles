@@ -125,6 +125,26 @@ def quick_command_drift(rt, declared):
     return ops
 
 
+def jira_drift(rt, jira):
+    """True when the declared Jira site is not among Orca's connections."""
+    if not jira:
+        return False
+    host = jira["siteUrl"].split("://", 1)[-1].rstrip("/")
+    return host not in json.dumps(rt.call("jira.status").get("sites", []))
+
+
+def apply_jira(rt, jira):
+    """Connect the declared site through Orca's own jira.connect, which keeps the credential in
+    its keyring. The e-mail and the token are read from /run/secrets here, at runtime, and only
+    travel over the local socket: never argv, the store, a log or this script's output."""
+    if not jira_drift(rt, jira):
+        return
+    email = Path(jira["emailFile"]).read_text().strip()
+    token = Path(jira["tokenFile"]).read_text().strip()
+    rt.call("jira.connect", {"siteUrl": jira["siteUrl"], "email": email, "apiToken": token, "authType": "cloud"})
+    log(f"connected Jira {jira['siteUrl']}")
+
+
 def apply_automations(cli, automations):
     """Create each declared automation that is missing, by name, and hold its on/off state to the
     declaration. It is always created disabled, then switched on only when Nix says so."""
@@ -253,6 +273,7 @@ def apply(want, cli, wait):
         return 0
     apply_plugins(cli, want["plugins"], want.get("localPlugins", []))
     apply_automations(cli, want.get("automations", []))
+    apply_jira(rt, want.get("jira"))
     keys, perm = runtime_drift(rt, want["runtime"])
     if keys:
         rt.call("settings.update", keys)
@@ -278,6 +299,8 @@ def check(want):
         drift += sorted(keys) + (["permissions"] if perm else [])
         if quick_command_drift(rt, want["runtime"].get("quickCommands", [])):
             drift.append("quickCommands")
+        if jira_drift(rt, want.get("jira")):
+            drift.append("jira")
     if drift:
         log(f"drift: {', '.join(drift)}")
         return 1

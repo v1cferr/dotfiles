@@ -24,7 +24,7 @@ account (`oauthAccount.emailAddress` matched, a nonprofit premium seat). That wo
 logins for the same subscription, with the third "account" existing purely by accident of naming.
 
 Now plain `claude` LANDS ON FAI, because `CLAUDE_CONFIG_DIR` is exported into the session. That
-holds for everything calling the binary without going through a wrapper: the VS Code extension, a
+holds for everything calling the binary without going through a wrapper: an editor plugin, a
 script, cron. The other account is `claude-pessoal`, which overrides the variable.
 
 ## Why the archive stays in `~/.claude`

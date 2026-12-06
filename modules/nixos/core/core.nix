@@ -49,11 +49,11 @@
   # Idle priority: a build yields CPU and disk to the session, so it never freezes the stream.
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
-  nixpkgs.config.allowUnfree = true; # google-chrome, vscode, and so on
+  nixpkgs.config.allowUnfree = true; # google-chrome, codex, and so on
   # bitwarden-desktop is stuck on Electron 39 (EOL). Review this when bumping Bitwarden.
   nixpkgs.config.permittedInsecurePackages = [ "electron-39.8.10" ];
 
-  # nix-ld: the loader generic dynamic binaries look for (VS Code Remote-SSH, python wheels).
+  # nix-ld: the loader generic dynamic binaries look for (Zed's downloaded language servers, python wheels).
   programs.nix-ld.enable = true;
 
   # en-US by preference; pt_BR is generated only for the lockscreen clock's LC_TIME (rule 17).

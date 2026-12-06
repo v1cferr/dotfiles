@@ -30,7 +30,6 @@ language" (WordCraft's new documents), it takes the first entry.
 | `*_DICTIONARIES` to the same dicts   | WordCraft, DeckCraft                          | `modules/nixos/desktop/spellcheck.nix`                         |
 | `spellchecker.dictionary` pref       | Zen, LibreWolf                                | `modules/home/apps/zen.nix`, `modules/home/apps/librewolf.nix` |
 | managed policy `SpellcheckLanguage`  | Google Chrome (every channel)                 | `modules/nixos/desktop/spellcheck.nix`                         |
-| `cSpell.language`                    | VS Code                                       | `modules/home/apps/vscode/settings.json`                       |
 
 ### hunspell dictionaries
 
@@ -69,18 +68,15 @@ Until 08/11/2026 a seed layer wrote the list into the `Preferences` of Electron 
 language setting. Its one consumer was the ChatGPT desktop app, which left the repo that day
 ([chatgpt](../apps/chatgpt.md)); the web app runs in Zen and gets the Gecko layer above.
 
-### VS Code
+### Editors
 
-VS Code has no spellchecker of its own: it is the Code Spell Checker extension, and pt-BR is a
-second extension with the dictionary. Extensions come from Settings Sync, not from Nix, so only
-`cSpell.language` is versioned. Install once (Sync carries them to the other machines):
-`streetsidesoftware.code-spell-checker` and
-`streetsidesoftware.code-spell-checker-portuguese-brazilian`.
+VS Code's Code Spell Checker pair (pt-BR and English) left with VS Code on 06/12/2026. Zed has no
+spellchecker extension configured here yet; the agents and markdownlint are what read the prose.
 
 ## Left by hand
 
-| App        | Why                                                     | Where to pick the languages            |
-| ---------- | ------------------------------------------------------- | -------------------------------------- |
-| Discord    | rewrites `Preferences` from its own settings (measured) | right click in the text box            |
-| Obsidian   | same, and it already has both                           | Settings, Editor, Spellcheck languages |
-| Telegram   | settings live in `tdata`, binary state (rule 6)         | Settings, Advanced, Spell checker      |
+| App      | Why                                                     | Where to pick the languages            |
+| -------- | ------------------------------------------------------- | -------------------------------------- |
+| Discord  | rewrites `Preferences` from its own settings (measured) | right click in the text box            |
+| Obsidian | same, and it already has both                           | Settings, Editor, Spellcheck languages |
+| Telegram | settings live in `tdata`, binary state (rule 6)         | Settings, Advanced, Spell checker      |

@@ -169,8 +169,10 @@ in
         ".ollama" # the client key; the models live in the system service
 
         # Apps whose state is not declared here.
-        ".vscode" # extensions come from Settings Sync, not from Nix
-        ".config/Code"
+        ".config/zed" # settings.json: Nix merges its keys in, Zed writes the rest
+        ".local/share/zed" # extensions, language servers, recent projects
+        ".config/Orca" # Orca's settings and agent overrides (orca-data.json)
+        ".orca" # its keybindings and agent hooks
         ".config/discord"
         ".config/obsidian"
         ".config/obs-studio" # scenes, profiles and stream keys

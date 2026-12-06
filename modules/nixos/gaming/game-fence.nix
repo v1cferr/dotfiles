@@ -19,7 +19,7 @@ let
   systemctl = "${config.systemd.package}/bin/systemctl";
   rootUnit = "game-fence-system.service";
 
-  # User half: every app SCOPE (VS Code, browsers, terminals, Discord) except the game's own.
+  # User half: every app SCOPE (editors, browsers, terminals, Discord) except the game's own.
   # Daemons stay out on purpose: Sunshine, the portals and audio must not starve under a game.
   fenceApps = writeShellApplication {
     name = "game-fence";

@@ -66,7 +66,7 @@
       # "divergent branches" prompt). A personal single-author repo means rebase is clean.
       pull.rebase = true;
       # The rebase above stashes and restores a dirty working tree by itself, so editor churn
-      # (the VS Code file nesting timestamp) stops refusing the pull with "unstaged changes".
+      # (an app rewriting a mirrored config) stops refusing the pull with "unstaged changes".
       rebase.autoStash = true;
       # The defaults core Git developers override, kept by git only for backward compatibility:
       # https://blog.gitbutler.com/how-git-core-devs-configure-git

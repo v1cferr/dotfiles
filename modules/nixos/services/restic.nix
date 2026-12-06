@@ -296,7 +296,10 @@ in
           "${home}/.local/share/bottles" # Wine prefixes; the CS2 saves have their own mirror
           "${home}/.local/share/Steam"
           "${home}/.config/Claude/vm_bundles" # Claude Desktop's VM image (14 GiB), downloaded again
-          "${home}/.vscode/extensions" # Settings Sync puts them back
+          "${home}/.local/share/zed/extensions" # Zed downloads them again
+          "${home}/.local/share/zed/languages" # the language servers Zed downloaded
+          # VS Code's leftovers, still on disk after it left (decision 0019): delete with the data.
+          "${home}/.vscode/extensions"
           "${home}/.vscode-server"
           "${home}/.config/Code/CachedExtensionVSIXs"
           "${home}/.npm"

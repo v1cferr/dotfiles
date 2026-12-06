@@ -24,18 +24,8 @@ let
   # gives the choice PER PACKAGE.
   overlayUnstable = _: _: { unstable = pkgsUnstable; };
 
-  # unstable's RECIPE with the SRC from pkgs/vscode. `import` and not callPackage, so the result
-  # keeps nixpkgs' `.override` (modules/home/apps/vscode.nix passes commandLineArgs through it).
-  overlayVscode = final: prev: {
-    unstable = prev.unstable // {
-      vscode = import ../pkgs/vscode/package.nix {
-        inherit (final) lib fetchurl callPackage;
-        inherit (prev.unstable) vscode;
-      };
-    };
-  };
-
-  # The same swap for the Antigravity IDE: unstable's recipe, the SRC from pkgs/antigravity-ide.
+  # unstable's RECIPE with the SRC from pkgs/antigravity-ide. `import` and not callPackage, so the
+  # result keeps nixpkgs' `.override`.
   overlayAntigravityIde = final: prev: {
     unstable = prev.unstable // {
       antigravity-ide = import ../pkgs/antigravity-ide/package.nix {
@@ -201,8 +191,8 @@ let
             nixpkgs.lib.getAttrs (builtins.attrNames (localPkgs final)) final
           )
           // {
-            # Not ./pkgs packages, but their src bumps the same way.
-            inherit (final.unstable) vscode antigravity-ide;
+            # Not a ./pkgs package, but its src bumps the same way.
+            inherit (final.unstable) antigravity-ide;
           };
       };
     };
@@ -223,8 +213,7 @@ in
 # no 3rd nixpkgs. The keyring one comes AFTER, since it re-wraps their package.
 [
   overlayUnstable
-  overlayVscode # AFTER overlayUnstable: it patches that `unstable.vscode`
-  overlayAntigravityIde # same, for `unstable.antigravity-ide`
+  overlayAntigravityIde # AFTER overlayUnstable: it patches that `unstable.antigravity-ide`
   overlayBtopXe # temporary: Intel Xe GPU (Arc B580) until PR #1457 merges
   overlayOpenrgbArc # temporary: the Arc B580's RGB, until the merge requests land
   overlayLocalPkgs

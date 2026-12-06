@@ -64,7 +64,6 @@ in
       gnome.enable = false; # no GNOME session; theme.nix owns the dconf interface keys (fonts, cursor)
       vicinae.enable = false; # desktop/vicinae: its theme needs border, which base16 lacks
       zen-browser.enable = false; # wrapped by hand, its theme measured in the lab (apps/zen/theme.nix)
-      vscode.enable = false; # settings.json is versioned in the repo (rule 14)
       # An official per-app theme beats a generic base16 one: base16 has no bright ANSI slots, so
       # Stylix painted kitty's color8 #292e42 (autosuggestions near invisible) and every bright
       # color the same as its normal one. Measured 13/10/2026.

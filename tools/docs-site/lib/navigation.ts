@@ -155,7 +155,6 @@ export const navigation: NavItem[] = [
       { title: "Dolphin", doc: "notes/apps/dolphin.md" },
       { title: "Recoll", doc: "notes/apps/recoll.md" },
       { title: "Dropbox", doc: "notes/apps/dropbox.md" },
-      { title: "VS Code", doc: "notes/apps/vscode.md" },
       { title: "Orca", doc: "notes/apps/orca.md" },
       { title: "Zed", doc: "notes/apps/zed.md" },
       { title: "OpenCode", doc: "notes/apps/opencode.md" },

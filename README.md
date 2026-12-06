@@ -61,14 +61,14 @@ Defined in [`modules/home/shell/zsh.nix`](modules/home/shell/zsh.nix):
 
 ```bash
 rebuild   # nh os switch <flake> && hyprctl reload
-update    # every vendored bump + nix flake update + vscode-extensions-dump, ahead of the nightly
+update    # every vendored bump + nix flake update, ahead of the nightly
 upgrade   # git pull of what the nightly CI validated + rebuild, mostly from the binary cache
 gc        # sudo nix-collect-garbage -d, drops old generations (no rollback after it)
 ```
 
 `update` does more than bump `flake.lock`: `vendored-bump` runs the bump of every vendored binary
-(VS Code, CurseForge, codex and the Antigravity CLI) and the VS Code extension mirror is
-regenerated. It runs as my user and not root, because that is who holds the SSH key for the
+(CurseForge, codex, the Antigravity CLI and IDE, and the rest of `pkgs/`), and the lock moves the
+fast-moving agent tools (Orca, the ACP adapters) through the `llm-agents` input. It runs as my user and not root, because that is who holds the SSH key for the
 private inputs.
 
 With no `#host`, `nixos-rebuild` matches the current `hostname` against `nixosConfigurations`. For
@@ -146,7 +146,7 @@ modules/home/      Home Manager capabilities: dotfiles + user apps
   packages.nix     the CENTRAL LIST of user apps/CLIs (the ones with no config of their own)
   shell/           zsh, starship, kitty, git, ssh, the AI CLIs (claude, codex, antigravity), ntfy
   desktop/         hypr (Lua), quickshell (the bar), lockscreen, launcher, palette, wallpaper, xdg
-  apps/            apps WITH a config of their own: vscode, dolphin, flameshot, media, zen, ...
+  apps/            apps WITH a config of their own: zed, orca, dolphin, flameshot, media, zen, ...
   network/         remote hosts: the FAI workstation, the T480, MEGA
   services/        the user's units and timers: mounts, disk hygiene, backups of saves, RPC
 

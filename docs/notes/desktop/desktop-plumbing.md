@@ -202,7 +202,7 @@ does not take over the selection when the app that copied it closes.
 
 ### clipboard-push: the clipboard onto a remote host
 
-`modules/home/desktop/clipboard-push.nix`. `clipboard-push [host|local]` (SUPER+ALT+V; with no argument the destination is a focused VS Code Remote-SSH host, else `workstation`) sends
+`modules/home/desktop/clipboard-push.nix`. `clipboard-push [host|local]` (SUPER+ALT+V; with no argument the destination is `workstation`) sends
 what is in the clipboard over scp and leaves the ABSOLUTE REMOTE PATH in the clipboard. With `local`
 it skips the network and drops the file in `~/.cache/clipboard-push` instead, which is the half the
 kitten below uses when the window is not an ssh. It exists for one
@@ -225,23 +225,10 @@ that is not mine, is the kind of mess nobody comes back to clean.
 **`wl-copy` gets the path with NO trailing newline**, and that is the detail the flow lives on: a
 newline pasted into a TUI SUBMITS the prompt instead of typing into it.
 
-**VS Code Remote-SSH gets the one-key flow from the compositor.** Its terminal has no hook that
-runs a LOCAL command, so nothing inside VS Code can reach this clipboard; Hyprland knows both the
-window and the clipboard. With no argument, `clipboard-push` reads `hyprctl activewindow`: a `code`
-window whose title carries `[SSH: <host>]` (VS Code's default title) becomes the destination, and
-after the copy `hl.dsp.send_shortcut` sends Ctrl+Shift+V (VS Code's terminal paste) to that window's
-ADDRESS, captured before the scp, for the same reason the kitten targets its own window. Any other
-window keeps the old behavior: push to `workstation`, no paste.
-
-**Ctrl+V does the same in that window**, through a Lua bind in `keybinds.lua` that is
-`non_consuming`: the key ALWAYS reaches the window as before, and the bind only adds work when the
-active window is VS Code with `[SSH:` in its title, a check that runs inside the compositor with no
-process spawned. There it runs `clipboard-push --image-only`, which exits quietly unless the
-clipboard holds an image, so text pastes stay VS Code's own and a copied path is never mistaken for
-a file to upload. A consuming bind with a `send_shortcut` passthrough was the alternative and was
-rejected: it would route the most used key of every app through the bind, and a mistake there
-breaks pasting everywhere. The price of non_consuming is that Claude Code also sees the Ctrl+V and
-finds no image on the workstation's clipboard; the path lands a moment later anyway.
+The VS Code Remote-SSH flow (the focused window's host as the destination, Ctrl+Shift+V sent to
+it, and a `non_consuming` Ctrl+V bind with `--image-only`) left with VS Code on 06/12/2026; it is
+in the history of `clipboard-push.nix` and `keybinds.lua`. A bridge for Zed's `ssh://`
+projects was not built; SUPER+ALT+V and the kitten below still cover the image-to-path need.
 
 It costs one handshake and not two, because the `workstation` block in `modules/home/shell/ssh.nix` sets
 `ControlMaster auto`: the scp reuses the master the ssh above opened. And the image is not lost when

@@ -8,7 +8,6 @@
     ./office.nix # WordCraft/GridCraft/DeckCraft: the defaults for .docx/.xlsx/.pptx (the MS fonts are in modules/nixos/)
     ./dolphin.nix # Dolphin: the view mode always "Details" (through activation)
     ./recoll.nix # Recoll: search documents and code by content (an hourly index)
-    ./vscode.nix # VS Code: the package plus versioned settings/keybindings (hot-reload through a symlink)
     ./zed.nix # Zed: the code editor, its settings merged at activation, the ACP agents through the repo's CLIs
     ./orca.nix # Orca: the agentic development environment, parallel agents in git worktrees
     ./antigravity-ide.nix # Antigravity IDE: Google's agent-first editor, the official tarball at its latest

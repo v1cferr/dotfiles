@@ -15,9 +15,9 @@ writeShellApplication {
     taplo
   ];
   text = ''
-    # JSONC in spite of the .json name: VS Code and oxlint DOCUMENT comments in these. Every other
+    # JSONC in spite of the .json name: the VS Code family (Antigravity) and oxlint DOCUMENT comments. Every other
     # .json has a STRICT reader (fromJSON, an MCP client), where a comment breaks the file.
-    jsonc=" .vscode/settings.json modules/home/apps/vscode/settings.json modules/home/apps/vscode/keybindings.json tools/docs-site/.oxlintrc.json "
+    jsonc=" .vscode/settings.json tools/docs-site/.oxlintrc.json "
 
     strict=()
     lax=()

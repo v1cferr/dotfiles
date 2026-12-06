@@ -55,6 +55,11 @@ global on purpose: `nixd` and `nixfmt` are in `modules/home/packages.nix`, and `
 so the two servers do not fight. Where a project brings no server, Zed downloads its default one,
 and nix-ld lets that binary run.
 
+This repo's own `.zed/settings.json` gives nixd the flake's nixpkgs and the desk's NixOS and
+home-manager options, the same expressions `.vscode/settings.json` gives the Antigravity IDE. Plain
+JSON on purpose: `data-syntax` reads it strictly. Both depend on the workspace root being this
+flake and on the host being named `ex-b560m-v5`.
+
 Markdown does not format on save: Zed's formatter is Prettier, which would rewrite emphasis and
 lists against markdownlint. The `markdownlint` extension reports instead, reading the global
 `~/.markdownlint.jsonc` (`modules/home/shell/markdownlint.nix`) unless the repo has its own.

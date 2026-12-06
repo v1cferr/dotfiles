@@ -8,7 +8,7 @@ Careful: in a Wayland session the keyboard and the monitors do NOT come from the
 xkb/xrandr. They are Hyprland config (`input.kb_layout` for ABNT2 and the `monitor=` lines for the
 arrangement and the primary). The system's xkb here only covers the greeter and Xwayland apps.
 
-`NIXOS_OZONE_WL = "1"` makes Electron/Chromium apps (vscode, chrome, claude-code) run
+`NIXOS_OZONE_WL = "1"` makes Electron/Chromium apps (Orca, chrome, Claude Desktop) run
 natively on Wayland instead of Xwayland. Only apps built on nixpkgs' Electron wrapper read it:
 Claude Desktop (a repacked .deb) gets `--ozone-platform=wayland` from its overlay in
 `flake/overlays.nix`, or its menus become Xwayland windows that the window glass covers.
@@ -33,7 +33,7 @@ locked right at boot, an `exec-once` of hyprlock in the autostart does it.
 added:
 
 - **portal-gtk** serves `org.freedesktop.appearance` (color-scheme), which is how Electron and
-  Chromium apps (vscode, chrome) go dark along with the system.
+  Chromium apps (Orca, chrome) go dark along with the system.
 - **portal-wlr** implements the Screenshot interface. portal-hyprland 1.3.12 only DECLARES it and
   then answers "Unknown method", which is why flameshot v14 gave "Unable to capture screen". It is
   the same portal that was on Arch: wlroots' screencopy. See [`flameshot.md`](../apps/flameshot.md).

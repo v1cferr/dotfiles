@@ -14,7 +14,7 @@ nixpkgs-unstable already packages it as `antigravity-ide` (`buildVscode`, the sa
 VS Code), and that recipe is worth keeping: the Electron wrapping, the desktop entry, the FHS
 variant. What lags is the src: on 22/11/2026 unstable carried 2.7.0 while Google shipped 2.8.0.
 
-So it is the [VS Code](vscode.md) arrangement again: `overlayAntigravityIde` in
+So it is the arrangement VS Code had until 06/12/2026: `overlayAntigravityIde` in
 `flake/overlays.nix` keeps `unstable.antigravity-ide` and swaps only `version` and `src`, read
 from `source.json`, the one file the bump writes. No GitHub release exists to track: the IDE is
 closed source, and the tarball on Google's CDN is the official download.
@@ -35,6 +35,6 @@ The url carries a space (`Antigravity IDE.tar.gz`): the bump stores it as `%20`,
 
 ## Nothing under its config is declared
 
-Same reasoning as VS Code's extensions: the app writes its own state (settings, the agent's
+Same reasoning as VS Code's extensions had: the app writes its own state (settings, the agent's
 login, extensions) at runtime, and a store symlink there would break the first write. Until a
 setting proves worth pinning, the package is the whole module.

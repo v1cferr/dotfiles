@@ -28,7 +28,7 @@ let
   jqBin = lib.getExe jq;
   gitRepo = "${lib.getExe git} -C ${osConfig.programs.nh.flake}"; # nh.flake = the repo path (SSOT)
 
-  # The version of the binary on PATH, from its store path (…-vscode-1.143.1/bin/code): never the
+  # The version of the binary on PATH, from its store path (…-zed-editor-1.30.2/bin/zeditor): never the
   # evaluated package, which can differ from what is installed, and never running the program.
   storeVersion =
     bin:
@@ -185,7 +185,7 @@ let
           echo —
         '';
       })
-      (row "35" "󰨞" "editor" "command" { text = "echo VS Code ${storeVersion "code"}"; })
+      (row "35" "󰨞" "editor" "command" { text = "echo Zed ${storeVersion "zeditor"}"; })
       # kitty's declared font: terminalfont finds nothing outside kitty, which shifted the rows.
       (row "35" "󰛖" "font" "custom" { format = "${font.name} (${toString font.size}pt)"; })
       # Qt and GTK on one line overflow the box, so each gets its own.

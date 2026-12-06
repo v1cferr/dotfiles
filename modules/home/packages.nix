@@ -28,7 +28,7 @@
     guvcview # the webcam viewer; why mine does not stream yet: docs/notes/hardware/webcam.md
 
     # ── Editor / dev ──
-    # VS Code owns its package in modules/home/apps/vscode.nix (it has settings of its own).
+    # Zed and Orca own their packages in modules/home/apps/ (they have settings of their own).
     nixd # the LSP that completes OPTIONS, because it evaluates the config instead of parsing text
     nixfmt # the official formatter since RFC 166; this attribute IS the rfc-style one
     statix # idiomatic anti-patterns; two lints are disabled in .config/statix.toml

@@ -14,11 +14,10 @@ let
   # SSOT of the repo path (rule 11): programs.nh.flake, read here through osConfig.
   flake = osConfig.programs.nh.flake;
 
-  # The bumps go BEFORE the lock (vscode's raises a versioned input), and `&&` stops a half-edited
+  # The bumps go BEFORE the lock (a bump can raise a versioned input), and `&&` stops a half-edited
   # repo. The bumps run from the CHECKOUT, not a path baked in at build time: a fixed bump works on
   # the very next run, with no rebuild and no `exec zsh` first (~5 s of eval, measured 24/10/2026).
-  update = "nix run ${flake}#vendored-bump -- ${flake} && ${lockUpdate} && ${extensionsDump}";
-  extensionsDump = "vscode-extensions-dump ${flake}";
+  update = "nix run ${flake}#vendored-bump -- ${flake} && ${lockUpdate}";
 
   # What the nightly CI already updated, gated, built and cached (docs/notes/repo/nix-cache.md).
   # Rebase, not fast-forward: local commits not pushed yet ride on top of the bot's instead of
@@ -27,7 +26,7 @@ let
     git -C ${flake} pull --rebase --autostash && {
       ( cd ${flake} && ${lib.getExe gh} run list --workflow cache.yml --status completed -L 1 --json conclusion,createdAt,url \
           --jq '.[0] | select(.conclusion != "success") | "upgrade: the last nightly did not pass (\(.createdAt[:10]), \(.url)); applying the last lock that did."' 2>/dev/null ) || true
-    } && ${extensionsDump}'';
+    }'';
 
   # ~20 GitHub inputs cost ~20 anonymous API calls per run, and that limit is 60/h per public IP:
   # three upgrades ran it dry on 24/10/2026. gh's token goes in through NIX_CONFIG, in a subshell, so

@@ -15,8 +15,8 @@ string.
 
 ```text
 rebuild [nh flags]   nh os switch <flags> <flake> && hyprctl -i 0 reload
-update               vendored-bump && nix flake update && vscode-extensions-dump
-upgrade [nh flags]   git pull --rebase --autostash && vscode-extensions-dump && rebuild <flags>
+update               vendored-bump && nix flake update
+upgrade [nh flags]   git pull --rebase --autostash && rebuild <flags>
 ```
 
 **`upgrade` applies what the nightly validated; `update` is the bleeding edge.** Until 13/11/2026
@@ -60,10 +60,9 @@ format) stops the run before anything else moves, and the repo is never applied 
 **`update` names no package.** `vendored-bump` is called by store path, and the list of what it
 bumps is derived from the packages themselves, so adding one never edits this file.
 
-`vscode-extensions-dump` touches no input: it rewrites the mirror of the installed extensions so
-the repo shows in the diff which extension came or went. Its triggers are `update` and `upgrade`
-and not `rebuild`, because those are the maintenance rituals; the price is the mirror lagging
-between two of them, which is fine for a record nobody consumes at runtime.
+Until 06/12/2026 both also ran `vscode-extensions-dump`, the mirror of VS Code's installed
+extensions; it left with VS Code ([decision 0019](../../decisions/0019-orca-and-zed-replace-vs-code.md)).
+Zed's extensions are DECLARED (`programs.zed-editor.extensions`), so there is nothing to mirror.
 
 **`update` runs as the USER**: that is who holds the SSH key for the private inputs
 (duo-streak-daemon). The pull of `upgrade` runs as the user too, and only on success goes on to

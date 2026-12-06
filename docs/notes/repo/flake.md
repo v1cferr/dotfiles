@@ -36,7 +36,7 @@ flowchart LR
     U["nixpkgs-unstable, ONE hoisted instance<br>pkgs.unstable.name, picked per package"]
     F["upstream flakes<br>zen-browser · quickshell · browser-previews · ..."]
     V["./pkgs, vendored<br>in neither nixpkgs nor a flake, bumped by vendored-bump"]
-    P["patched builds<br>vscode · btop · claude-desktop"]
+    P["patched builds<br>antigravity-ide · btop · claude-desktop"]
     SYS["one system<br>NixOS and home-manager, from one drvPath"]
 
     S --> SYS
@@ -84,48 +84,29 @@ the hm-module, so that side never gets evaluated.
 | `browser-previews`  | nixpkgs only packages Chrome stable; this maintained nix-community flake keeps `google-chrome-dev` fresh                                                                                                                                                                                                                                                                                                        |
 | `stylix`            | APPLIES `my.theme.palette` to every app it has a target for (GTK, kitty, bat, mpv...). The palette stays the owner of the hexes, because the stock base16 Tokyo Night is not folke's. Pinned to `release-26.05`, the same release as the base, since Stylix warns on a mismatch. See [decision 0012](../../decisions/0012-stylix-applies-the-palette.md)                                                        |
 | `git-hooks.nix`     | pre-commit managed by Nix, so the lint catches things BEFORE the commit instead of after the push. `cachix/git-hooks.nix` is the current name; the old `pre-commit-hooks.nix` repo redirects                                                                                                                                                                                                                    |
+| `llm-agents`        | numtide's daily-updated AI tooling: Orca and the ACP adapters for Zed. Follows `nixpkgs-unstable`, overlaid on the unstable instance only, its binary cache not trusted. See [orca](../apps/orca.md)                                                                                                                                                                                                            |
 
 ### claude-desktop
 
 NOT in nixpkgs (issue #366213 was closed; the channel only has claude-code and claude-monitor).
 This flake REPACKAGES the OFFICIAL `.deb` Anthropic started publishing on 30/06/2026 (the Linux
 beta, its own APT), which is the nixpkgs pattern for a vendored binary (`dpkg-deb` plus
-`autoPatchelfHook`), like discord and vscode.
+`autoPatchelfHook`), like discord.
 
 Passed over: `k3d3/claude-desktop-linux-flake`, the pioneer, but it reverse engineered the WINDOWS
 binary and has been idle since nov/2025; and `heytcass/claude-for-linux`, which extracts from the
 macOS DMG and has 6 stars against 77 issues. Upstream CI bumps version and hash on its own, so "the
 latest version" is `nix flake update claude-desktop`.
 
-### VS Code, and why the URL is versioned
+### VS Code, and why a URL must be versioned (retired 06/12/2026)
 
-VS Code from the OFFICIAL stable-channel tarball, at a FIXED version. It exists because nixpkgs
-does not serve: the bump there is human or bot and runs 3 to 14 days behind, and it sometimes SKIPS
-a release (1.125 to 1.127, 1.127 to 1.129.1 in jul/26). The cause is structural: the VS Code
-auto-updater does not run with a read-only store, so the version is literally whatever is pinned.
-This is NOT Insiders.
-
-**A VERSIONED URL and not `/latest/`**, changed on 05/08/2026 because the CI went RED:
-
-```text
-error: mismatch in field 'narHash' of input '.../latest/linux-x64/stable'
-       lock: sha256-2Fzf... | served: sha256-PLpT...
-```
-
-`/latest/` is a POINTER. 1.132.0 shipped, the pointer moved, and the pinned narHash (1.131.0's)
-stopped matching. Here it passed because the old tarball was already in the store; on a clean
-machine (CI, a fresh clone, a reinstall) the flake did not evaluate anymore. **The hole in rule 13
-was not a 2032 risk, it broke on every VS Code release.** A versioned artifact is immutable; a
-pointer is not.
-
-**It was a flake input (`vscode-tarball`) until 26/09/2026**, and it is now a vendored package like
-the others ([`pkgs/vscode/`](../../../pkgs/vscode/package.nix), see
-[version-bumps](version-bumps.md)). The input needed `readFile` on the unpacked `package.json` for
-the version and a `sourceRoot` for the tree the flake fetcher strips, and its bump had to edit
-`flake.nix` with `sed` and then run `nix flake update` on it. A `fetchurl` with the hash in
-`source.json` is what nixpkgs itself does for this package, so both workarounds went away. The
-update API publishes the tarball's sha256 (measured identical to a download on 26/09/2026), so the
-bump downloads nothing either.
+VS Code came from the OFFICIAL stable tarball, swapped into unstable's recipe, until it left for
+[Orca and Zed](../../decisions/0019-orca-and-zed-replace-vs-code.md). The lesson it left stays:
+until 05/08/2026 its src was the `/latest/` URL, a POINTER, and the day 1.132.0 shipped the pinned
+narHash (1.131.0's) stopped matching, so on a clean machine (CI, a fresh clone, a reinstall) the
+flake no longer evaluated. A versioned artifact is immutable; a pointer is not. Every vendored
+package since uses a versioned URL ([version-bumps](version-bumps.md)), and the Antigravity IDE
+keeps the same src swap over unstable's recipe.
 
 ## The unstable instance, and why it is hoisted
 
@@ -140,18 +121,22 @@ associates with evaluation OOM (discourse 1517): the cost shows up once the inst
 `overlayUnstable` then exposes `pkgs.unstable.<package>` while the whole rest of the system stays on
 the stable base. That is what gives the choice per package.
 
-## The four package overlays
+## The package overlays
 
-### vscode: the tarball SRC over the unstable RECIPE
+### antigravity-ide: the tarball SRC over the unstable RECIPE
 
-It swaps only the `src`, keeping the RECIPE from unstable. The nixpkgs `generic.nix` has
-version-gated logic (`versionAtLeast vscodeVersion "1.129.0"`), so patching a fresh recipe is the
-minimal delta; over the 26.05 recipe (which was 1.119) a 12-version jump would go through branches
-that do not exist.
+It swaps only the `src`, keeping the RECIPE from unstable (`buildVscode`, whose logic is gated on
+the version), which is the minimal delta; VS Code had the same overlay until 06/12/2026.
+`overlayAntigravityIde` calls the package with `import` and NOT `callPackage`, so the result keeps
+nixpkgs' own `.override` instead of a fresh one that only knows `pkgs/antigravity-ide/package.nix`'s
+arguments ([antigravity-ide](../apps/antigravity-ide.md)).
 
-`overlayVscode` calls the package with `import` and NOT `callPackage`. `callPackage` would wrap the
-result in a fresh `.override` that only knows `pkgs/vscode/package.nix`'s own arguments, and
-`modules/home/apps/vscode.nix` passes `commandLineArgs` through `.override`, which has to reach nixpkgs'.
+### llm-agents: an overlay on the UNSTABLE instance
+
+`inputs.llm-agents.overlays.shared-nixpkgs` is passed to the hoisted unstable `import`, not to the
+host's overlay list, so its packages build against unstable (the only nixpkgs upstream supports
+following) and appear as `pkgs.unstable.llm-agents.<name>`. The input follows `nixpkgs-unstable`, so
+the lock gains no nixpkgs of its own ([orca](../apps/orca.md)).
 
 ### btop with Intel Xe support: TEMPORARY, with an expiry date
 
@@ -167,7 +152,7 @@ dedicated VRAM, power through hwmon) and was tested on a B580. Here it runs WITH
 
 **Why the whole fork and not `patches = [ (fetchpatch ...) ]`**, which would be the smaller delta:
 the PR is against `main`, and the diff does NOT apply on top of tag v1.4.7 (`git apply --check`
-fails at `src/linux/btop_collect.cpp:317`). Swapping the `src` is the same pattern as the vscode
+fails at `src/linux/btop_collect.cpp:317`). Swapping the `src` is the same pattern as the antigravity-ide
 overlay: the nixpkgs recipe, code from somewhere else.
 
 **REMOVE once #1457 merges and the release carrying it reaches the channel**: delete this overlay,
@@ -186,7 +171,7 @@ Electron autodetects the secret backend from `XDG_CURRENT_DESKTOP`, "Hyprland" m
 Chromium's os_crypt, it falls back to "basic text", and `safeStorage` then declares itself
 unavailable, so the app warns "your sign-in won't be saved" and asks for a login EVERY time.
 
-The SAME bug and the SAME remedy as VS Code, but without `commandLineArgs`, since this is not the
+The SAME bug and the SAME remedy VS Code had, but without `commandLineArgs`, since this is not the
 nixpkgs electron, hence a wrapper. Only `claude-desktop` is wrapped: the upstream overlay builds the
 `-fhs` variant on top of `final.claude-desktop`, which is the FIXPOINT one, so the FHS variant
 inherits this wrap by itself. That is also why `overlayClaudeKeyring` comes AFTER the upstream
@@ -281,7 +266,7 @@ that lists them tells an attacker where to look for nothing.
 
 ## `nix fmt`
 
-Without this output, nixfmt would exist ONLY inside VS Code (through nixd/nix-ide), and "the repo
+Without this output, nixfmt would exist ONLY inside an editor (through nixd), and "the repo
 style" would depend on which editor someone opened. Declaring it makes the standard verifiable from
 outside the editor, which is what a CI uses. nixfmt is the OFFICIAL formatter since RFC 166, the
 same one nixpkgs adopted, so this is aligning with upstream, not picking a taste.
@@ -382,7 +367,7 @@ repo got the 2 rules committed in its own config: that is what holds in its CI a
 MEASURED before enabling: 3891 MD060 findings in 105 `.md`, MD055 already clean. Neither
 markdownlint-cli nor markdownlint-cli2 can fix MD060 (the rule has no `fixInfo`), so the backlog was
 aligned by a throwaway script and only the diff was committed. From now on the hook only FAILS; in
-VS Code, "Format Document" (Markdown All in One, the default formatter here) aligns the table.
+Zed the `markdownlint` extension reports it, and the table is aligned by hand.
 
 **`pre-commit-hook-ensure-sops`, and its `files` had to be narrowed (23/08/2026).** Rule 12 says
 the repo never holds a credential, and `sops.validateSopsFiles` already fails at eval on "declared
@@ -438,10 +423,10 @@ broken config by falling back to its defaults and saying nothing: an MCP server 
 appear, a keybinding that does not exist, a linter running its own ruleset instead of mine.
 
 THE DIALECT IS THE WHOLE DESIGN, and getting it wrong in either direction makes the check useless.
-VS Code DOCUMENTS comments in its own `settings.json` and `keybindings.json`, so parsing those
-strictly would fail on three correct files and the hook would be turned off within a day. Parsing
+The VS Code family DOCUMENTS comments in `.vscode/settings.json` (read by the Antigravity IDE),
+so parsing it strictly would fail on a correct file and the hook would be turned off within a day. Parsing
 everything laxly would accept a comment in `.mcp.json`, which its reader rejects. So the checker
-parses each file in the dialect its CONSUMER accepts: JSONC for the VS Code paths, oxlint's config
+parses each file in the dialect its CONSUMER accepts: JSONC for the `.vscode` path, oxlint's config
 and any `.jsonc`, strict JSON for the rest, TOML for TOML. Since 22/10/2026 it is shell (rule 24):
 `jq` for strict JSON (exactly ONE value per file, since `jq empty` alone accepts `{}{}`), `biome`
 as a JSONC parser only (one rule enabled, so a parse error is the only other way to fail, and a
@@ -460,7 +445,7 @@ derivations»: it EVALUATES the host and stops there. Measured before this line,
 "running 1 flake checks..." and the only thing built was pre-commit.
 
 The difference matters because what is fragile here is not evaluation, it is PACKAGING: nxbender's
-4 patches, vscode's recipe over a newer tarball and the `wrapProgram` over claude-desktop's `.deb` are assumptions
+4 patches, antigravity-ide's recipe over a newer tarball and the `wrapProgram` over claude-desktop's `.deb` are assumptions
 about someone else's tree. None of them breaks at eval, they break at BUILD, AFTER a
 `nix flake update`. And `upgrade` is `update && nh os switch`, so the breakage landed in the middle
 of the switch.

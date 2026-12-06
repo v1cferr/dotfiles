@@ -22,6 +22,7 @@
     ./games-disk.nix # the games that live on the Windows disk, symlinked where each launcher looks
     ./wow-addons # WoW Forever add-ons: a versioned list, installed and updated daily by instawow
     ./android.nix # adb over wireless debugging, scrcpy and uad-ng, to inspect and clean the phone
+    ./umu-games.nix # Wine games through umu: a Proton prefix each, `game <program>` plus launcher entries
     ./bottles.nix # Bottles: the package plus the library each bottle lists (through activation)
     ./librewolf.nix # LibreWolf: the browser plus the palette on its frame
     ./zen.nix # Zen: the browser plus the launch guard (a locked screen closes it)

@@ -16,16 +16,15 @@ let
     makeWrapper
     python3Packages
     symlinkJoin
-    umu-launcher
     writeShellApplication
     writers
     ;
-  # The same layer-2 GE that Steam gets in nixos/gaming/steam.nix.
-  inherit (pkgs.unstable) proton-ge-bin;
+  # Layer 2, the same umu `game` uses (apps/umu-games.nix): the Proton stack follows unstable.
+  inherit (pkgs.unstable) umu-launcher;
 
-  # Proton-GE, where Hydra scans for runners (the link is set below): the global default, and the
-  # runner hydra-offline installs with.
-  geProton = "${config.xdg.dataHome}/Steam/compatibilitytools.d/GE-Proton";
+  # Proton-GE, where Hydra scans for runners (the link lives in apps/umu-games.nix): the global
+  # default, and the runner hydra-offline installs with.
+  geProton = config.my.games.proton;
 
   # Where the repacks land, relative to $HOME: a subvolume below, and the app's download folder.
   downloads = "Games/Hydra";
@@ -138,10 +137,6 @@ in
     ".local/share/umu"
     downloads
   ];
-
-  # The Proton-GE Steam already gets (extraCompatPackages, an env var only Steam reads), where Hydra
-  # scans for runners: unversioned, so a bump never strands a game's choice on a dead folder name.
-  xdg.dataFile."Steam/compatibilitytools.d/GE-Proton".source = proton-ge-bin.steamcompattool;
 
   # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
   xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydralauncher.desktop";

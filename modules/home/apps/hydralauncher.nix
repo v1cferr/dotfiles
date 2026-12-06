@@ -28,8 +28,8 @@ let
 
   # The sources: the library.hydra.wiki catalog query (NSFW always dropped), minus `exclude`, plus
   # loose URLs. A source the catalog stops listing as Trusted leaves on the next launch, like one
-  # removed here. The download folder is pinned too: one changed in the app would land outside the
-  # subvolume.
+  # removed here. A few preferences are pinned too: a download folder changed in the app would land
+  # outside the subvolume.
   declared = writers.writeJSON "hydralauncher-declared.json" {
     catalog = "https://api.hydralibrary.com/sources?limit=100&status=Trusted";
     # Still Trusted in the catalog but DEAD in the app since 01/11/2026, and named in a June 2026
@@ -37,7 +37,14 @@ let
     exclude = [ "https://hydralinks.cloud/sources/dodi.json" ];
     # Safe For Use in the catalog: native Linux builds only, so games that skip Proton entirely.
     extra = [ "https://wkeynhk.online/rutrackerlinux.json" ];
-    downloadsPath = "${config.home.homeDirectory}/${downloads}";
+    # Pinned keys of its `userPreferences`, what the settings page writes; the rest stays the app's.
+    preferences = {
+      downloadsPath = "${config.home.homeDirectory}/${downloads}";
+      # GameMode (the performance hold plus game-fence, nixos/gaming/steam.nix) and the MangoHud
+      # overlay (apps/mangohud.nix) on every game; a game's own toggle can only add, not opt out.
+      autoRunGamemode = true;
+      autoRunMangohud = true;
+    };
   };
 
   syncPy = writers.writePython3Bin "hydralauncher-sync" {

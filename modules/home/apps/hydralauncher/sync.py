@@ -2,8 +2,9 @@
 
 Hydra keeps the sources in its LevelDB, under the `downloadSources` sublevel, keyed by the id its API
 hands out for each URL. This does what the app's own add/remove events do (the API call, then the
-put or del), so the app sees a source it could have added itself. The download folder is the
-`downloadsPath` of its `userPreferences` key, what the settings page writes.
+put or del), so the app sees a source it could have added itself. The pinned preferences
+(the download folder, GameMode, MangoHud) are keys of its `userPreferences`, what the settings page
+writes; any other key there stays the app's.
 """
 
 import json
@@ -76,7 +77,7 @@ def main():
         config = json.load(f)
 
     # Asked BEFORE the DB: a catalog that does not answer must not read as "declare nothing" and
-    # wipe the sources. It only skips them; the download folder is local and is pinned regardless.
+    # wipe the sources. It only skips them; the preferences are local and are pinned regardless.
     try:
         excluded = set(config.get("exclude", []))
         declared = [u for u in catalog_urls(config["catalog"]) if u not in excluded] + config["extra"]
@@ -93,10 +94,11 @@ def main():
 
     with db:
         prefs = json.loads(db.get(PREFERENCES) or b"{}")
-        if prefs.get("downloadsPath") != config["downloadsPath"]:
-            prefs["downloadsPath"] = config["downloadsPath"]
-            db.put(PREFERENCES, json.dumps(prefs).encode())
-            print(f"hydralauncher-sync: download folder set to {config['downloadsPath']}")
+        drift = {k: v for k, v in config["preferences"].items() if prefs.get(k) != v}
+        if drift:
+            db.put(PREFERENCES, json.dumps(prefs | drift).encode())
+            for key, value in drift.items():
+                print(f"hydralauncher-sync: {key} set to {value}")
 
         failed = 1 if declared is None else sync_sources(db, declared)
 

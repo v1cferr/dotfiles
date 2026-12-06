@@ -513,6 +513,23 @@
         "type": "github"
       }
     },
+    "orca-git-sync": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796601317,
+        "narHash": "sha256-CP573dvq7oEOVuMW2hT/WrZ3aO91aphBQzb4/PLCOgU=",
+        "owner": "v1cferr",
+        "repo": "orca-git-sync",
+        "rev": "009c5987b22196580cca81dac8350f16e82503a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "v1cferr",
+        "ref": "v1.0.0",
+        "repo": "orca-git-sync",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -592,6 +609,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "orca-git-sync": "orca-git-sync",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "quickshell": "quickshell",

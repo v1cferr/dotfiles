@@ -2,6 +2,7 @@
 # Every setting below is held against the UI (scripts/settings.py): docs/notes/apps/orca.md
 {
   config,
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -43,9 +44,10 @@ let
     localPlugins = [
       {
         # The VS Code status bar sync: branch, commits to pull and to push, uncommitted files.
+        # My own repo, v1cferr/orca-git-sync, pinned by the lock to its v1.0.0 tag (flake.nix).
         key = "local.git-sync";
-        path = "${./plugins/git-sync}";
-        approve = "ap1-bf34ab2af7834993ecd2d7e1ff666a48";
+        path = "${inputs.orca-git-sync}";
+        approve = "ap1-4fcb6769618312aeeda4834dec73dc41";
       }
     ];
 

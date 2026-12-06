@@ -160,8 +160,9 @@ Settings; the next `orca-settings` run connects it again with the new one.
 ## Git Sync: the status bar's pull and push
 
 Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status
-bar. [`plugins/git-sync`](../../../modules/home/apps/orca/plugins/git-sync/main.ts) is the repo's
-own plugin for that: `main  ↓2 ↑1  ●3`, the focused workspace's branch, the commits to pull
+bar. [Git Sync](https://github.com/v1cferr/orca-git-sync) is my own plugin for that, published
+in its own repo (listed in Orca's plugin directory through its `orca-plugin` topic and `v1.0.0`
+tag) and installed here from the flake input that pins it: `main  ↓2 ↑1  ●3`, the focused workspace's branch, the commits to pull
 (behind its upstream), to push (ahead of it) and the uncommitted files. Yellow when there is
 something to pull, accent when only something to push, green in sync. Pressing it opens Source
 Control, where Orca's own pull, push and sync are. It runs `git fetch --quiet --no-tags --prune`
@@ -175,7 +176,7 @@ capabilities) was approved the same way on 06/12/2026: a plugin entry can be `{ 
 It is a `trusted-worker`: a Node process with my user's access, asking only `workspace:read`.
 Approved on 06/12/2026, and the approval is PINNED: `localPlugins` in the module carries the
 fingerprint Orca printed for exactly these files and that access, and `orca-settings` installs
-the store copy with it. Changing the code changes the fingerprint, so the install is refused
+the store copy of the pinned release with it. Changing the code changes the fingerprint, so the install is refused
 until a commit approves the new one (`orca plugin install <dir>` without `--approve` prints it).
 
 ## One Claude agent, not one per account

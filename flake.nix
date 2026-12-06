@@ -85,6 +85,13 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable"; # dedup: upstream supports following unstable only
     };
 
+    # My Orca plugin Git Sync, published in its own repo; modules/home/apps/orca installs it from
+    # here. flake = false: plain plugin files. Pinned to a release tag: a new one is a new approval.
+    orca-git-sync = {
+      url = "github:v1cferr/orca-git-sync/v1.0.0";
+      flake = false;
+    };
+
     # Claude Code SKILLS from someone else's repo, delivered as MANAGED skills by
     # modules/nixos/services/claude-code.nix. flake = false: it is markdown, exposing no Nix outputs.
     mattpocock-skills = {

@@ -181,7 +181,6 @@ export const navigation: NavItem[] = [
       { title: "FAI Meet", doc: "notes/apps/fai-meet.md" },
       { title: "Hydra Launcher", doc: "notes/apps/hydralauncher.md" },
       { title: "umu games", doc: "notes/apps/umu-games.md" },
-      { title: "Bottles", doc: "notes/apps/bottles.md" },
       { title: "MEGA", doc: "notes/apps/mega.md" },
       { title: "LibreWolf", doc: "notes/apps/librewolf.md" },
       { title: "Zen", doc: "notes/apps/zen.md" },

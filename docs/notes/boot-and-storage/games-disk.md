@@ -82,8 +82,8 @@ The symlink deliberately sits where the launcher ALREADY looks, instead of reloc
   do NOT share a Battle.net config, only the files, so making the paths match across systems buys
   nothing and would cost a "locate the installation" round through the UI.
 - **RPCS3** keeps its `~/.config/rpcs3/games.yml` untouched for the same reason.
-- Bottles needs no change at all: the registered program is `Battle.net.exe`, which stays in the
-  prefix. Only the game data leaves.
+- The launcher needs no change at all: the program is `Battle.net.exe`, which stays in the prefix
+  (a umu prefix since 06/12/2026). Only the game data leaves.
 
 ## What was verified before deleting anything
 
@@ -171,6 +171,8 @@ nobody plays.
 Black Flag Resynced is absent from the table above because it was never a duplicate: the repack
 installed it straight into `/mnt/windows/Games` on 25/08 and the Kingston has never held a copy of
 its 67 GiB. All it needed on this side was a bottle, and the work turned out not to be the game.
+**By 06/12/2026 the folder was gone from the disk** (deleted from the Windows side); only its
+emulator saves were kept, in `~/.local/share/game-saves/black-flag-resynced`, for a reinstall.
 
 `Black-Flag` is its OWN prefix and not the Battle.net one because it is a DX12 game, so it needs
 vkd3d-proton where the others need only DXVK. Nothing had to be installed into it: a GE-Proton
@@ -272,15 +274,15 @@ of them, the other seven being `_CommonRedist` and the readme, and 56 GiB agains
 on the disk.
 
 `Bodycam` is its OWN prefix, for the same reason `Black-Flag` is: UE5 renders through DX12, so it
-needs vkd3d-proton, which the Battle.net bottle has no use for. What each bottle LISTS is declared
-in `modules/home/apps/bottles.nix` ([bottles.md](../apps/bottles.md)); the prefix itself stays state.
+needs vkd3d-proton, which the Battle.net bottle had no use for. What each bottle listed was declared
+in the Bottles module of the time (in git history since 06/12/2026); the prefix itself stays state.
 
 ## The game whose save was already on the Windows disk
 
 Victoria 3 is the third that was never duplicated: a RUNE repack installed straight into
 `/mnt/windows/Games` on 29/08, 16 GiB, which only got a bottle on 12/09. The game side holds no
-surprise. `Victoria-3` is its own prefix with the components the other repacks use, and the program
-declared in `modules/home/apps/bottles.nix` is `binaries/victoria3.exe` and NOT `launcher/dowser.exe`: the
+surprise. It has its own prefix (Hydra's `wine-prefixes/529340` since 06/12/2026), and the executable
+declared (`my.games.hydra.executables`) is `binaries/victoria3.exe` and NOT `launcher/dowser.exe`: the
 Paradox launcher opens on a Steam login a repack cannot pass, and what answers for Steam here is the
 `steam_api64.dll` sitting next to the exe.
 
@@ -318,9 +320,32 @@ fails at load, which reads as a corrupt save rather than a missing download. `ja
 allocates 37464 blocks against 19178897 bytes, so it is fully materialized, and its header reads
 `SAV01` straight from Linux.
 
-It is IRREPLACEABLE in the ironman sense and it is not in restic, the same as every other save in a
-bottle. OneDrive is the off-machine copy and it only runs when Windows does. If that stops being
-enough, the shape to copy is the retired `cs2-saves-backup` module (`git log -- modules/home/services/cs2-saves-backup.nix`).
+It is IRREPLACEABLE in the ironman sense and it is not in restic, unlike the saves below: OneDrive is
+its off-machine copy, and it only runs when Windows does. If that stops being enough, it can move to
+`~/.local/share/game-saves` like the others (see below) and lose the sharing with Windows.
+
+## Saves outside the prefixes
+
+The Wine prefixes are out of the backup on purpose (reinstallable, tens of GiB: Hydra's
+`wine-prefixes`, `~/Games`), and until 06/12/2026 every save inside one had no copy. Now the saves
+that matter live in `~/.local/share/game-saves/<game>`, which the backup keeps, and
+`my.games.saves` links each game's save folder inside its prefix to that copy
+(`hosts/ex-b560m-v5/games.nix`). Wine follows the link like any folder.
+
+| Game                | Folder in the prefix (Hydra's `wine-prefixes/<id>`)                                   | Copy                                           |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Cities: Skylines II | `AppData/LocalLow/Colossal Order/Cities Skylines II/Saves`                            | `game-saves/cities-skylines-ii`                |
+| Valheim             | `AppData/LocalLow/IronGate/Valheim`, `Public/Documents/{OnlineFix,Steam/RUNE}/892970` | `game-saves/valheim/{irongate,onlinefix,rune}` |
+| Victoria 3          | `Documents/Paradox Interactive/Victoria 3/save games`                                 | OneDrive (shared with Windows)                 |
+
+Moved on 06/12/2026 with Bottles' removal, copied and checked before anything was deleted: Cities
+II merged the 20 saves from its bottle with the 2 made under Hydra (44 files, no name clash), and
+Valheim's game folder went from inside its bottle to `/mnt/windows/Games/Valheim` (1003 files, same
+byte count both sides), which is where Hydra runs it from.
+
+A new game's saves join the same way: find the folder it writes in its prefix, move it into
+`game-saves`, add the link. The folder must not exist in the prefix when the link is created, or
+Home Manager refuses to replace it.
 
 ## What left the disk on 08/10
 

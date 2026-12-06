@@ -158,7 +158,6 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [fai-meet](apps/fai-meet.md)                         | the FAI's meeting recorder, on demand only (`fai-meet-latest`), never installed             |
 | [hydralauncher](apps/hydralauncher.md)               | the game launcher on upstream's latest, its download sources declared, and its login scheme |
 | [umu-games](apps/umu-games.md)                       | Wine games through umu: a prefix each, `game <program>` and its launcher entries            |
-| [bottles](apps/bottles.md)                           | the library declared without owning the prefix, and the name that is not the directory      |
 | [mega](apps/mega.md)                                 | megatools, the quota, and why the loop waits                                                |
 | [spotifast](apps/spotifast.md)                       | the native Spotify client, why the release binary, and the theme that must be a real file   |
 | [craft-apps](apps/craft-apps.md)                     | PdfCraft and the office three on one builder, the alpha caveat, the formats left behind     |

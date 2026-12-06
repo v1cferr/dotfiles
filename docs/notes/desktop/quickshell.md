@@ -53,7 +53,7 @@ component. The proxy is now actually declared and the path is real.
 
 ## The XEmbed to StatusNotifierItem bridge
 
-A legacy X11 app (Wine/Bottles, and therefore Battle.net) publishes its tray icon through the OLD
+A legacy X11 app (Wine and Proton, and therefore Battle.net) publishes its tray icon through the OLD
 protocol, XEmbed (`_NET_SYSTEM_TRAY_S0`), not through the SNI the bar understands. With no XEmbed
 host, Wine gives up and draws the tray in a LITTLE WINDOW of its own: MEASURED as
 `class=explorer.exe`, 160x20, floating over the desktop. That was the annoyance, since the

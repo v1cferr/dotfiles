@@ -74,11 +74,25 @@ Runtime 4 once a GE-Proton 11 runs), gets the same treatment since 06/12/2026: a
 runtime that umu updates in place and downloads again on its own. A prefix created before that is a plain directory, and the activation only warns about
 it: `convert-to-subvolume` is the deliberate way, as for any other path in that list.
 
-Why not hand the install to Bottles, considered on 01/11/2026: Hydra has no setting for another
-runner, it always spawns `umu-run`. Redirecting that means a fake interpreter behind
-`HYDRA_UMU_PYTHON` translating into `bottles-cli`, which trades Proton and its per-game fixes for
-Bottles' runners and takes the process away from Hydra, the thing its playtime and cloud saves
-watch. Bottles keeps what it already holds (Battle.net, CS2).
+Why not hand the install to another runner, considered on 01/11/2026: Hydra has no setting for
+one, it always spawns `umu-run`, and taking the process away from it loses the playtime and cloud
+saves it watches. Since 06/12/2026 Hydra is the ONLY home for games outside Steam and Battle.net:
+the repacks that sat in Bottles moved here, and Bottles left the repo
+([decision 0021](../../decisions/0021-wine-games-through-umu.md)).
+
+## Declared executables
+
+A game Hydra did not download (a repack already on disk) runs once its library entry points at the
+`.exe`. That pointer is the entry's `executablePath` in the LevelDB, what the game page's "Select
+executable" writes, and the sync pins it from `my.games.hydra.executables` (`hosts/<host>/games.nix`),
+keyed `steam:<id>` by the id in the game's Hydra URL. The library ENTRY itself is the app's, from the
+catalog and the account, so a game is added to the library once in the app; until then the sync
+reports it (`... is not in the library; add it in Hydra first`) and pins it on the next launch.
+
+The .exe can live anywhere, the Windows disk included: the prefix is always
+`wine-prefixes/<steam id>` on btrfs, and only the game folder sits on NTFS. Saves are pulled out of
+the prefix by `my.games.saves` into `~/.local/share/game-saves`, which the backup keeps
+([games disk](../boot-and-storage/games-disk.md#saves-outside-the-prefixes)).
 
 ## The runner: GE-Proton
 

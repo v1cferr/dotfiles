@@ -53,11 +53,11 @@ breaks: any shell that so much as types the path would look like a game session,
 own author tripped that while testing.
 
 `usageIgnoreCommands` is the backstop for the sweepers that walk these paths BY DEFINITION. The one
-that mattered was `cs2-saves-backup` (retired 04/12/2026): it rsynced out of the CS2 bottle every
+that mattered was `cs2-saves-backup` (retired 04/12/2026): it rsynced out of the CS2 prefix every
 hour, with the path in argv, which would have marked Cities Skylines II as played forever.
 
 **GAME granularity, not bucket.** `usagePaths` points at Hearthstone and World of Warcraft
-separately, never at `bottles` as a whole. A bucket is "used" the moment ANY game inside it opens, which is exactly
+separately, never at a prefix folder as a whole. A bucket is "used" the moment ANY game inside it opens, which is exactly
 the resolution that hides the one nobody has touched.
 
 ## What it cannot tell you
@@ -101,7 +101,7 @@ It runs `du` TWICE, once per list, and that is not stylistic. MEASURED while tes
 deduplicates by inode WITHIN a single invocation, so passing a parent and something nested under it
 drops the nested path from the output **entirely**, not even as a zero.
 
-Every `usagePath` lives under some `watchPath` (`Diablo IV` under `bottles`, `PS3` under `Games`).
+Every `usagePath` lives under some `watchPath` (a game under its prefix folder, `PS3` under `Games`).
 One combined run logged the 11 buckets and silently lost all 7 games, and nothing about the output
 looked wrong: a shorter file is not an error. Two invocations, two inode sets.
 

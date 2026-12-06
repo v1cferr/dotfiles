@@ -1,7 +1,9 @@
 # umu games
 
-`modules/home/apps/umu-games.nix`. Windows programs that are not Hydra's or Steam's run through
-`umu-run` with GE-Proton, one prefix each under `~/Games/prefixes`. Why umu and not Bottles:
+`modules/home/apps/umu-games.nix`. Windows LAUNCHERS (today Battle.net and the games it starts) run
+through `umu-run` with GE-Proton, one prefix each under `~/Games/prefixes`. A plain game goes to
+Hydra instead ([its declared executables](hydralauncher.md#declared-executables)), so the split is
+simple: Hydra holds games, umu-games holds launchers Hydra cannot run. Why umu and not Bottles:
 [decision 0021](../../decisions/0021-wine-games-through-umu.md).
 
 ## Declaring a program
@@ -66,7 +68,7 @@ so WoW and Hearthstone are `steam_app_battlenet` too. Consequences, all handled:
 ## The programs and their arguments
 
 The command lines are the ones the Bottles library used, which were taken from each game's `.lnk`
-or Battle.net's config ([the old note](bottles.md)):
+or Battle.net's config (the old Bottles note is in git history since 06/12/2026):
 
 | Program           | Starts                                   | Arguments                                         |
 | ----------------- | ---------------------------------------- | ------------------------------------------------- |

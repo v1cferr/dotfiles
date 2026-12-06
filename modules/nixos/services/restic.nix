@@ -293,7 +293,6 @@ in
           # Bulky and RE-OBTAINABLE: no sense in encrypting and keeping it.
           "${home}/Downloads"
           "${home}/Games"
-          "${home}/.local/share/bottles" # Wine prefixes; the CS2 saves have their own mirror
           "${home}/.local/share/Steam"
           "${home}/.config/Claude/vm_bundles" # Claude Desktop's VM image (14 GiB), downloaded again
           "${home}/.local/share/zed/extensions" # Zed downloads them again

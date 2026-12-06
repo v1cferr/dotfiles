@@ -537,7 +537,7 @@ finished work. What was closed is in the [august history](history/2026/08-august
       `/home`, runs `nixos-rebuild boot`, then checks the version, Secure Boot, iHD, failed units,
       Jellyfin 12's first start and the scrub timers. By eye: Hyprland, Quickshell and the
       lockscreen, sound and Bluetooth, the VPNs and rclone mounts, the keyring prompt (gcr 3),
-      Steam, Bottles and Moonlight, and `fail2ban-regex` on caddy-pos. `release-jump done` a week
+      Steam, a Hydra game, Battle.net and Moonlight, and `fail2ban-regex` on caddy-pos. `release-jump done` a week
       later deletes the snapshots. The t480s half waits for its install. The process for every
       later release, `stateVersion` included (it never moves), is the same note; the watch opens
       an issue when the next one is ready.

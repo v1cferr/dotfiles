@@ -1,20 +1,25 @@
-# THIS DESK's games beyond WoW: the ones on its Windows disk, their saves, and the launcher entries
-# that start them. Mechanism: modules/home/apps/{games-disk,umu-games,bottles}.nix
+# THIS DESK's games beyond WoW: the ones on its Windows disk, their saves, Hydra's executables and
+# the Battle.net entries. Mechanism: modules/home/apps/{games-disk,umu-games,hydralauncher}.nix
 { config, ... }:
 
 let
-  inherit (config.lib.bottles) inBottle;
   inherit (config.lib) games;
-  inBottleGame = config.lib.bottles.inGame;
+  inherit (config.my.games) root;
+
+  home = config.home.homeDirectory;
+  # Saves pulled OUT of the Wine prefixes, which the backup skips, into a folder it keeps; each game
+  # links its save folder back where it writes. docs/notes/boot-and-storage/games-disk.md
+  saves = "${home}/.local/share/game-saves";
+  hydraPrefix = id: ".config/hydralauncher/wine-prefixes/${id}/drive_c/users";
 in
 {
   # Horizon (Minecraft Java in Rust): Vulkan on the Arc B580. Why only here: docs/notes/apps/horizon.md
   my.games.horizon.enable = true;
 
   # SSOT (rule 11): with games-disk.nix's WoW link, this list is the ONLY place that says which
-  # game already moved. The key is where the LAUNCHER looks and must not change, because the two systems do not share
-  # a Battle.net config, only the files. Relocating the game inside Battle.net would buy nothing
-  # and cost a "locate the install" round through the UI.
+  # game already moved. The key is where the LAUNCHER looks and must not change, because the two
+  # systems do not share a Battle.net config, only the files. Relocating the game inside
+  # Battle.net would buy nothing and cost a "locate the install" round through the UI.
   my.games.linked = {
     # COPIED on 03/09, not deduplicated, and checked file by file (path and size) after the rsync.
     #
@@ -27,30 +32,9 @@ in
     # disk. VERIFIED: 2214 and 500 files, zero mismatches.
     "Games/prefixes/battlenet/drive_c/Program Files (x86)/Warcraft III" = "Warcraft III";
 
-    # The GAME folder only, never the bottle. A Wine prefix on NTFS does not survive (no unix
-    # permissions, no symlinks, no case sensitivity), and it does not need to: after this the
-    # three prefixes together weigh 8.4 GiB, down from 225.
-    #
-    # The CS2 saves are IRREPLACEABLE (a repack, so no Steam cloud) and live in
-    # `drive_c/users/...`, a different tree from `drive_c/Games`, so this move does not touch
-    # them. Verified before and after: 40 files, 1.3 GiB.
-    ".local/share/bottles/bottles/Cities-Skylines-II/drive_c/Games/Cities - Skylines II" =
-      "Cities - Skylines II";
-
-    # NEVER duplicated, unlike everything above: the repack installed it straight onto the
-    # Windows disk on 25/08 and the Kingston has never held a copy. The `Black-Flag` bottle was
-    # created EMPTY for this game alone (DX12 through vkd3d, which the Battle.net one does not
-    # need), so the 67 GiB stay exactly where they already were.
-    ".local/share/bottles/bottles/Black-Flag/drive_c/Games/Assassin Creed Black Flag Resynced" =
-      "Assassin Creed Black Flag Resynced";
-
-    # NEVER duplicated either, same as the two above: the repack was installed straight onto the
-    # Windows disk on 29/08 and only got a bottle on 12/09, so these 16 GiB never moved at all.
-    ".local/share/bottles/bottles/Victoria-3/drive_c/Games/Victoria 3" = "Victoria 3";
-
     # The first STEAM game here, COPIED on 08/10: Steam installed it into the only library it
     # knows, `@home`, on 06/10. The game folder alone; `compatdata` (the Proton prefix) stays on
-    # btrfs for the same reason every bottle does.
+    # btrfs, since a Wine prefix does not survive on NTFS.
     ".local/share/Steam/steamapps/common/Baldurs Gate 3" = "Baldurs Gate 3";
 
     # COPIED on 24/10, the same trap as BG3: Steam put it into `@home` on 14/10. VERIFIED by path
@@ -58,25 +42,41 @@ in
     ".local/share/Steam/steamapps/common/AION2" = "AION2";
   };
 
-  # SAVES ARE NOT UNDER `root`, which is why they need their own attrset: Paradox writes into
-  # the Windows user profile, and on that install Documents is redirected into OneDrive.
+  # Hydra runs these straight from where they live, no link needed: a Hydra game is any .exe, in
+  # the prefix wine-prefixes/<steam id>. The ids are the ones in each game's Hydra URL.
+  my.games.hydra.executables = {
+    # The ZeiRexa repack Hydra downloaded (06/12/2026), not the older copy on the Windows disk.
+    "steam:949230" = "${home}/Games/Hydra/Cities.Skylines.II.v1.7.0.f1.ZeiRexaGames.com/Cities2.exe";
+    # `binaries/` and NOT `launcher/dowser.exe`: the Paradox launcher is what the repack replaced
+    # a Steam login with, and going straight to the exe skips a login that cannot succeed.
+    "steam:529340" = "${root}/Victoria 3/binaries/victoria3.exe";
+    # Moved out of its old prefix onto the Windows disk on 06/12/2026 (4.3 GiB, BepInEx included).
+    "steam:892970" = "${root}/Valheim/valheim.exe";
+  };
+
+  # SAVES ARE NOT UNDER `root`, which is why they need their own attrset. Each maps the folder a
+  # game writes inside its prefix to the copy that lives outside it.
   my.games.saves = {
-    # `save games` ALONE and not the whole `Victoria 3` profile, which sits right beside it.
-    # What is deliberately left out and why: `shadercache` is built against the graphics API in
-    # use, DX11 native on Windows against DXVK here, so a shared one is stutter at best;
-    # `pdx_settings.json` carries the resolution and the video adapter of the other system; and
-    # `logs`, `crashes` and `dumps` are churn this repo keeps off NTFS on purpose. The cost is
+    # Cities: Skylines II, IRREPLACEABLE (a repack, so no Steam cloud): the 20 saves from its old
+    # prefix plus the first ones made under Hydra, 44 files, merged on 06/12/2026.
+    "${hydraPrefix "949230"}/steamuser/AppData/LocalLow/Colossal Order/Cities Skylines II/Saves" =
+      "${saves}/cities-skylines-ii";
+
+    # Valheim keeps its characters and worlds where the repack's OnlineFix emulator and its Steam
+    # emulator write, plus Unity's own folder (settings, local worlds).
+    "${hydraPrefix "892970"}/steamuser/AppData/LocalLow/IronGate/Valheim" = "${saves}/valheim/irongate";
+    "${hydraPrefix "892970"}/Public/Documents/OnlineFix/892970" = "${saves}/valheim/onlinefix";
+    "${hydraPrefix "892970"}/Public/Documents/Steam/RUNE/892970" = "${saves}/valheim/rune";
+
+    # Victoria 3: `save games` ALONE, onto the Windows install's OneDrive, so both systems share
+    # it. Left out on purpose: `shadercache` (built against DX11 there, DXVK here),
+    # `pdx_settings.json` (the other system's resolution and adapter), and the logs. The cost is
     # the Continue button, which reads `continue_game.json`: the save loads from the menu.
-    #
-    # NEVER WAS IN THE BACKUP, and nothing here changes that: the daily restic's `paths` was
-    # /home/v1cferr with `.local/share/bottles` excluded, and that backup is gone since
-    # 24/09/2026. The off-machine copy is OneDrive, which only syncs when Windows is the one
-    # running. One 19 MiB ironman save, accepted knowingly.
-    ".local/share/bottles/bottles/Victoria-3/drive_c/users/steamuser/Documents/Paradox Interactive/Victoria 3/save games" =
+    "${hydraPrefix "529340"}/steamuser/Documents/Paradox Interactive/Victoria 3/save games" =
       "/mnt/windows/Users/vfla1/OneDrive/Documentos/Paradox Interactive/Victoria 3/save games";
   };
 
-  # Where each argument comes from: docs/notes/apps/bottles.md
+  # Through Battle.net, in its umu prefix. Where each argument comes from: docs/notes/apps/umu-games.md
   my.games.wine.apps = {
     # Through Battle.net and NOT its own launcher, which is the route already proven here.
     "Hearthstone" = games.inPrefix "battlenet" "Program Files (x86)/Battle.net/Battle.net.exe" // {
@@ -94,19 +94,5 @@ in
     "Warcraft III" = games.inGame "Warcraft III" "Warcraft III Launcher.exe" // {
       arguments = [ "--productcode=w3" ];
     };
-  };
-
-  my.games.library = {
-    "Cities Skylines II" = inBottleGame "Cities - Skylines II" "Cities2.exe";
-    "Assassin's Creed Black Flag Resynced" =
-      inBottleGame "Assassin Creed Black Flag Resynced" "ACBlackFlag.exe";
-
-    # `binaries/` and NOT `launcher/dowser.exe`: the Paradox launcher is what the repack replaced
-    # a Steam login with, and going straight to the exe skips a login that cannot succeed.
-    "Victoria 3" = inBottleGame "Victoria 3" "binaries/victoria3.exe";
-
-    # Inside its own prefix (4.3 GiB of `@home`), never moved to the games disk. The GUI had
-    # added it as `valheim`, renamed in bottle.yml so this entry adopts it instead of a twin.
-    "Valheim" = inBottle "Valheim" "Valheim/valheim.exe";
   };
 }

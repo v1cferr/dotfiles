@@ -103,7 +103,7 @@ in
         "Pictures"
         "Videos"
         "Projects"
-        "Games" # games installed outside Steam/Bottles
+        "Games" # games outside Steam: Hydra's downloads and the umu prefixes
         ".dropbox-hm" # the Dropbox data (Obsidian vault); ~/Dropbox is a link the service recreates
         ".dropbox" # the Dropbox account link, or it asks to relink
 
@@ -138,7 +138,7 @@ in
         ".local/share/Bisq2" # Bisq trade keys
 
         # Games: the biggest and most expensive state to lose.
-        ".local/share/bottles" # the Wine prefixes, with saves
+        ".local/share/game-saves" # the saves pulled out of the Wine prefixes (hosts/<host>/games.nix)
         ".local/share/Steam"
         ".steam" # links into the folder above, plus the Steam runtime
         ".local/share/PrismLauncher" # Minecraft instances and worlds
@@ -147,7 +147,7 @@ in
         ".local/share/wenilla-rogue"
         ".config/CurseForge"
         ".config/hydralauncher" # Hydra's library, login and download queue
-        ".local/share/applications" # launchers Steam and Bottles create for games
+        ".local/share/applications" # launchers Steam and Hydra create for games
         ".local/share/icons" # their icons
 
         # Browsers.

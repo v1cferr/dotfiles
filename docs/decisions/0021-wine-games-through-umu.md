@@ -15,7 +15,7 @@ Victoria 3, Valheim), a Cities Skylines II copy that Hydra had already replaced,
 leftover. It brought a second runner stack (its own wine-staging, DXVK and vkd3d downloads) next to
 the GE-Proton that Hydra and Steam share, and its library lives in `bottle.yml` and `library.yml`,
 which the app rewrites, so the repo could only insert into it through an activation script
-([the old note](../notes/apps/bottles.md)). After the jump to NixOS 26.11 a restarted tray bridge
+(the Bottles note, in git history). After the jump to NixOS 26.11 a restarted tray bridge
 left Battle.net's tray orphaned, which is the kind of breakage a GUI-state layer hides.
 
 Compared on 06/12/2026, with the community's state of the art:
@@ -57,3 +57,12 @@ looks; prefixes stay on btrfs, never on NTFS ([games disk](../notes/boot-and-sto
   its native StatusNotifierItem support is an unmerged merge request.
 - A program's settings that Bottles exposed as toggles (DXVK version, sync mode) are now Proton's
   defaults or a variable in the prefix's `env`, written in the repo.
+
+## Amendment, same day
+
+Once Battle.net worked through umu, the three repacks went to **Hydra** instead of umu-games: Hydra
+runs any `.exe` from its library, so the rule became "Hydra holds games, umu-games holds launchers
+Hydra cannot run". Each repack's executable is pinned by the Hydra sync from
+`my.games.hydra.executables`, and the saves that lived inside the prefixes moved to
+`~/.local/share/game-saves`, which the backup keeps, linked back with `my.games.saves`.
+Black Flag Resynced had already been deleted from the Windows disk; only its saves were kept.

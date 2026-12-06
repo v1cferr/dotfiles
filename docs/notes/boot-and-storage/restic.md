@@ -210,15 +210,16 @@ It cost the first start (05/08/2026): the bisync version created an `RCLONE_TEST
 orphaned 0-byte file locked the mount into a restart loop. **If the mount does not come up, check
 `ls -a ~/Drive` BEFORE suspecting the network.**
 
-## The CS2 saves, and what they lost
+## Game saves
 
-The Cities: Skylines II saves live inside `~/.local/share/bottles`, which the backup excludes
-(reinstallable Wine prefixes), and they are irreplaceable: a pirated repack, so no Steam Cloud.
-A `cs2-saves-backup` module mirrored them into `~/CS2-Saves-Backup` for the daily restic to pick up.
-When that restic went away the mirror became an hourly rsync onto the same disk, then it was
-switched off on 30/11/2026 and retired on 04/12/2026 with its mirror. **Today the saves have no
-copy outside the prefix**; `git log -- modules/home/services/cs2-saves-backup.nix` has the shape
-to bring back if they matter again.
+The Wine prefixes stay out of the backup (reinstallable, tens of GiB), so saves that matter are
+pulled OUT of them: since 06/12/2026 they live in `~/.local/share/game-saves/<game>`, which the
+backup keeps, and each game's save folder inside its prefix is a link to that copy
+(`my.games.saves`, [games disk](games-disk.md#saves-outside-the-prefixes)). Cities: Skylines II's
+saves, irreplaceable (a repack, so no Steam Cloud), went from no copy at all to the backup this way.
+
+History: a `cs2-saves-backup` module once mirrored them into `~/CS2-Saves-Backup`; it was switched
+off on 30/11/2026 and retired on 04/12/2026, which left them with no copy until the move above.
 
 ## Moving to a new disk
 

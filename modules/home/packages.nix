@@ -40,7 +40,6 @@
     bitwarden-cli # `bw`, used by sync-secrets
 
     # ── Games (prefixes are state, not config: rule 6) ──
-    # Bottles owns its package in modules/home/apps/bottles.nix (it declares the library there now).
     # CurseForge owns its package in modules/home/apps/curseforge.nix (the login scheme handler).
 
     # ── Remote access ──

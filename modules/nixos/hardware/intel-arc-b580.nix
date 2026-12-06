@@ -9,7 +9,7 @@ let
 in
 {
   hardware.graphics.enable = true; # OpenGL/Vulkan (formerly hardware.opengl)
-  hardware.graphics.enable32Bit = true; # 32-bit libs for Wine/Proton (Bottles/WoW)
+  hardware.graphics.enable32Bit = true; # 32-bit libs for Wine/Proton (WoW and the Hydra games)
   hardware.graphics.package = if mesaFromUnstable then pkgs.unstable.mesa else pkgs.mesa;
   hardware.graphics.package32 =
     if mesaFromUnstable then pkgs.unstable.pkgsi686Linux.mesa else pkgs.pkgsi686Linux.mesa;

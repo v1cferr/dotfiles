@@ -47,10 +47,10 @@ let
       now="$(date +%s)"
 
       # One blob with every live process: the resolved exe, the cwd and the argv. The argv is what
-      # makes this work for Wine: a bottle's game runs as a /nix/store wine binary, so the exe
-      # never names the bottle and only the command line does.
+      # makes this work for Wine: a prefix's game runs as a /nix/store wine binary, so the exe
+      # never names the prefix and only the command line does.
       # MEASURED trap: a tool that merely NAMES a watched path in its argv is not the game running.
-      # An rsync out of a bottle carries that bottle's path, and disk-trend-snapshot's own du carries
+      # An rsync out of a prefix carries that prefix's path, and disk-trend-snapshot's own du carries
       # every path there is. Counting those marks everything "used" forever, which is the
       # exact failure this sampler exists to prevent.
       ignore="$(printf '%s\n' ${ignoreArgs})"
@@ -278,11 +278,10 @@ in
       "wine64-preloader"
       "wineserver"
       "steam"
-      "bottles"
-      "bottles-cli"
+      "umu-run"
     ];
 
-    # GAME granularity and not bucket: `bottles` as a whole is "used" the moment ANY game opens,
+    # GAME granularity and not bucket: a prefix folder as a whole is "used" the moment ANY game opens,
     # which is exactly the resolution that hides the one game nobody has touched in a month.
     my.disk.usagePaths =
       let

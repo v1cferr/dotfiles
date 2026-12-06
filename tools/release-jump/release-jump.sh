@@ -93,7 +93,7 @@ verify() {
   - VS Code or Bitwarden opens without an extra keyring password
   - sound on the speakers, a Bluetooth headset connects
   - the FAI and UFSCar VPNs come up; ssh workstation; ls ~/FAI-workstation ~/Drive
-  - Jellyfin shows the library; Steam and a Bottles game start; Moonlight connects
+  - Jellyfin shows the library; Steam, a Hydra game and Battle.net (`game battle-net`) start; Moonlight connects
 EOF
 
   step "Result"

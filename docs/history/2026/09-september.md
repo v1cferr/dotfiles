@@ -287,7 +287,7 @@
       across five bottles existed nowhere but in the GUI, so nothing in the repo said what a
       restored prefix SHOULD list, and the answer after a restore would be "whatever the backup
       happened to catch". `home/apps/bottles.nix` declares it now, and the reasoning is in
-      [notes/apps/bottles.md](../../notes/apps/bottles.md).
+      [notes/apps/bottles.md](https://github.com/v1cferr/dotfiles/blob/c60aff3702d0e74c1c885a918972a772e132f4f8/docs/notes/apps/bottles.md).
       • THE PREFIX STAYS STATE AND THE LIST BECOMES CONFIG, which is the whole design. A bottle is
         tens of thousands of files Wine rewrites at will, so it comes back from restic (rule 6);
         the programs it shows are a handful of names, paths and command lines, which is precisely
@@ -342,7 +342,7 @@
 - [x] Bodycam runs, and the two errors on the way were both about a DLL nobody loaded (08/09/2026).
       The game data landed on 07/09 (the entry below); this is the bottle finally opening it, and
       both fixes are declared in `my.games.onlineFix`, so the next repack of this kind is one list
-      entry. Full trace in [notes/apps/bottles.md](../../notes/apps/bottles.md).
+      entry. Full trace in [notes/apps/bottles.md](https://github.com/v1cferr/dotfiles/blob/c60aff3702d0e74c1c885a918972a772e132f4f8/docs/notes/apps/bottles.md).
       • THE FIRST ERROR WAS THE ONE I HAD PREDICTED, `Failed to get OnlineFix interface`, and the
         prediction was right for the right reason: the repack's `winmm.dll` sits next to the exe as
         a proxy that loads `OnlineFix64.dll`, Windows loads it because the application directory

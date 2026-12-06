@@ -64,8 +64,8 @@ runtime's sandbox it falls into the wrong ALSA device and goes MUTE. `pulse` con
 ## MangoHud
 
 The config is 100% declared, generating `~/.config/MangoHud/MangoHud.conf`. The INJECTION into the
-game comes from the bottle's `mangohud: true` toggle in Bottles; this module only CONFIGURES the
-overlay that one injects. Since the bottle maps `$HOME`, the overlay reads this conf normally. The
+game comes from `MANGOHUD=1`, which umu-games (`game <program>`) and Hydra (`autoRunMangohud`) set;
+this module only CONFIGURES the overlay. Proton maps `$HOME`, so the overlay reads this conf. The
 show/hide toggle is Shift(right)+F12.
 
 **Caveats of the `xe` driver on the Arc B580**: `gpu_power` will probably be EMPTY, because the

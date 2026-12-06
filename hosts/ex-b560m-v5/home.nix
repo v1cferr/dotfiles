@@ -5,7 +5,7 @@
 {
   home-manager.users.v1cferr = {
     imports = [
-      ./games.nix # the games on its Windows disk, their saves and their Bottles entries, beyond WoW
+      ./games.nix # the games on its Windows disk, their saves, Hydra's executables and the Battle.net entries
       ../../modules/home/desktop/backlight.nix # DDC/CI: both panels held at one declared brightness and white point
       ../../modules/home/desktop/keyring.nix # the TPM-sealed password oo7 unlocks the "Login" keyring with (autologin)
       ../../modules/home/desktop/lockscreen # the session lock plus hypridle: this desk logs in by itself, so the lock IS its login

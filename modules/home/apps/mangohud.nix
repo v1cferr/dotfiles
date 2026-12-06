@@ -1,4 +1,4 @@
-# MANGOHUD: the overlay's config only; the INJECTION comes from the bottle's `mangohud: true`.
+# MANGOHUD: the overlay's config only; the INJECTION comes from `MANGOHUD=1` (umu-games, Hydra).
 # What stays EMPTY on the Arc's xe driver: docs/notes/apps/apps-and-mime.md
 { config, ... }:
 

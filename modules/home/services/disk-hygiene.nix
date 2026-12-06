@@ -283,7 +283,6 @@ in
         "${config.home.homeDirectory}/Downloads" # 33 GiB
         "${config.home.homeDirectory}/.config" # 28 GiB, which a config dir has no business being
         "${config.home.homeDirectory}/.cache" # 18 GiB
-        "${config.home.homeDirectory}/.local/share/bottles" # 17 GiB, the Wine prefixes
         "${config.home.homeDirectory}/Documents" # 4.5 GiB
         "${config.home.homeDirectory}/Games" # 1.8 GiB
         "${config.home.homeDirectory}/.local/share/Trash" # ~0 (it expires on its own, below)

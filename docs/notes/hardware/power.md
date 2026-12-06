@@ -20,8 +20,8 @@ profile by hand (a manual pick always wins).
   stops it. It is `PartOf=hypridle.service`, so the Sunshine guard, which stops hypridle while
   streaming, ends it too. SignalSift stays on `balanced` under THIS Eco: the free PC is when its
   heavy jobs should run. A manual Eco still pauses it.
-- **A game → Gaming**, by two independent triggers: GameMode (`gamemoderun`, or a Bottles
-  bottle with GameMode on) starts `gamemode-performance`; and Hyprland itself starts
+- **A game → Gaming**, by two independent triggers: GameMode (`gamemoderun`, which Hydra
+  and umu-games put in front of every game) starts `gamemode-performance`; and Hyprland itself starts
   `game-performance` while any game WINDOW is mapped (`rules.lua`: `*.exe`, `steam_app_N`,
   `gamescope`, the confine rule's set, minus `battle.net.exe`, a launcher left open for hours). So a Steam game without the launch option still gets Gaming.
 - **Never Eco over a game.** ppd lets a power-saver hold win over a performance one, so both

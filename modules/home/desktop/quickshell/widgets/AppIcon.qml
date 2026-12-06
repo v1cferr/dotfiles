@@ -21,8 +21,8 @@ Item {
     // What to draw when no entry answers for the name: the icon a notification brought with it.
     property string fallback: ""
 
-    // The .desktop entry first; then a Steam game's own icon; a Wine app has neither, so then the
-    // icon Bottles extracted for it.
+    // The .desktop entry first (umu programs carry one, with the icon pulled out of the exe); then
+    // a Steam or Hydra game's own icon, found by the app id in its environment.
     readonly property string source: {
         if (DesktopEntries.applications.values.length > 0) {
             const e = DesktopEntries.heuristicLookup(app.name);
@@ -32,7 +32,7 @@ Item {
             if (e && e.icon && Quickshell.hasThemeIcon(e.icon))
                 return Quickshell.iconPath(e.icon);
         }
-        return SteamIcons.path(app.name, app.pid) || WineIcons.path(app.name) || app.fallback;
+        return SteamIcons.path(app.name, app.pid) || app.fallback;
     }
     implicitWidth: app.size
     implicitHeight: app.size

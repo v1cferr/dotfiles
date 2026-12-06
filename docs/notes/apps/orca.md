@@ -1,6 +1,6 @@
 # Orca
 
-Modules: [`modules/home/apps/orca.nix`](../../../modules/home/apps/orca.nix),
+Modules: [`modules/home/apps/orca`](../../../modules/home/apps/orca/default.nix),
 [`modules/nixos/services/orca.nix`](../../../modules/nixos/services/orca.nix)
 
 Orca ([stablyai/orca](https://github.com/stablyai/orca), MIT) is the primary agentic development
@@ -49,34 +49,52 @@ revision and a content hash. Nix never writes that file. It declares three thing
   cannot carry app settings: on 1.4.291 its parser accepts only `requireSignIn`,
   `allowedOrgIds`, `ssoDomainHint`, `offlineGraceHours` and `disableTelemetry` (read in
   `orcad-server.js`, 06/12/2026).
-- **The settings, pushed through Orca's own runtime API** by `orca-settings`, the script the
-  module builds. It calls the same methods the `orca` CLI uses (`settings.update` and
-  `settings.mutateAgentLaunch`) over the runtime's local socket, so Orca validates and stores
-  every value itself: an unknown key comes back as `invalid_argument`, never as a half-written
-  database. It also installs the declared plugins with `orca plugin install`.
+- **Every setting below, held against the UI** by `orca-settings`
+  ([its script](../../../modules/home/apps/orca/scripts/settings.py)). Orca keeps two
+  kinds of settings, and each goes in by the route Orca itself uses:
+  - RUNTIME settings go through the calls the `orca` CLI makes over the runtime's local socket
+    (`settings.update`, `settings.mutateAgentLaunch`), so Orca validates and stores each value:
+    an unknown key comes back as `invalid_argument`. Plugins go through `orca plugin install`.
+  - APP settings belong to the Electron app, and the runtime refuses them (`Unrecognized key`).
+    They are written into the `settings` document of the profile database, ONLY while Orca is
+    closed and in the same transaction shape the app uses: the payload, its sha256 as
+    `content_hash`, the next global `revision` in both the document and `profile_state_meta`.
+    A database whose `schemaVersion` or `domain_version` is not the one read here (1, on
+    1.4.291) is left alone with an error, never rewritten.
 - **No autostart.** Orca is opened by hand; nothing launches agents at login.
 
-| Declared in `orca.nix` | Value                             | Why                                                                      |
-| ---------------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| Permissions            | **Approve for me** (`auto`)       | each CLI's own auto mode instead of its bypass flag                      |
-| Default agent          | `claude`                          | plain `claude` is the FAI wrapper; Cesar's account is not a second agent |
-| Default surface        | `terminal`                        | each agent's own CLI, not Orca's chat UI                                 |
-| Terminal themes        | Tokyo Night / Tokyo Night Light   | Stylix's palette                                                         |
-| Plugins                | `stablyai.orca-tokyo-night-theme` | content only, from the official catalog                                  |
+| Declared in `orca/default.nix` | Route   | Value                                             |
+| ------------------------------ | ------- | ------------------------------------------------- |
+| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag  |
+| Default agent                  | runtime | `claude`, the FAI wrapper                         |
+| Default surface                | runtime | `terminal`, each agent's own CLI                  |
+| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)        |
+| Plugins                        | runtime | `stablyai.orca-tokyo-night-theme`, content only   |
+| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light      |
+| Open in                        | app     | Zed (`zeditor`)                                   |
 
-**When it applies.** At every Orca start: Orca rewrites `~/.config/orca/orca-runtime.json` when it
-launches, a user path unit (`orca-settings.path`) watches it, and the service waits for the
-socket. And at every home-manager activation, for an Orca already open. With Orca closed the
-script does nothing. It is a MERGE, like Zed's: a key changed in the UI holds until the next
-start or rebuild puts the declared value back, and keys the module does not name stay the
-app's. The auth token comes from that 0600 metadata file inside `jq`, so it never reaches argv,
-the store or a log.
+**When it applies, so the UI cannot drift:**
 
-**What the API cannot reach**, and so stays a one-time click: the APP theme (the plugin's Tokyo
-Night, `pluginAppThemeDark` / `pluginAppThemeLight`) and "Open in" (`openInApplications`, Zed).
-Both are settings of the Electron app, not of the runtime, and the runtime refuses them
-(`Unrecognized key`). Codex and OpenCode need no Command override: Orca finds `codex` and
-`opencode` on the PATH by those names.
+- **Before the window opens**: `orca-ide` is wrapped (the Hydra pattern), and the desktop entry
+  calls it by name, so every launch first writes the app settings back. A second launch while
+  Orca runs writes nothing.
+- **When Orca starts**: it rewrites `~/.config/orca/orca-runtime.json`, a user path unit watches
+  it, and the runtime settings and plugins land as soon as the socket answers.
+- **Every 30 s while it runs** (`orca-settings.timer`): a runtime setting changed in the UI is put
+  back. The check is two local reads and writes nothing when there is no drift (measured: the
+  revision did not move). An app setting changed in the UI is logged and comes back at the next
+  start, because the running app owns its database.
+- **At every activation**, for an Orca already open.
+
+`orca-settings check` reports drift and changes nothing. The auth token is read from the 0600
+runtime metadata inside the script, so it never reaches argv, the store or a log. Codex and
+OpenCode need no Command override: Orca finds `codex` and `opencode` on the PATH by name.
+
+MEASURED on 06/12/2026: with Orca open, a terminal theme changed through the API was restored
+by `apply`; `prelaunch` with Orca open left the revision untouched; on a COPY of the profile
+database with no runtime, `prelaunch` wrote "Open in", the hash and both revisions matched and
+`PRAGMA integrity_check` returned ok, and a second run found no drift. Not yet seen: a real
+Orca start reading a prelaunch write, since closing Orca ends the session that tested it.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security

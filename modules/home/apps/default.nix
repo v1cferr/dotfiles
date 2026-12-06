@@ -9,7 +9,7 @@
     ./dolphin.nix # Dolphin: the view mode always "Details" (through activation)
     ./recoll.nix # Recoll: search documents and code by content (an hourly index)
     ./zed.nix # Zed: the code editor, its settings merged at activation, the ACP agents through the repo's CLIs
-    ./orca.nix # Orca: the agentic development environment, parallel agents in git worktrees
+    ./orca # Orca: the agentic development environment, parallel agents in git worktrees
     ./antigravity-ide.nix # Antigravity IDE: Google's agent-first editor, the official tarball at its latest
     ./flameshot.nix # ~/.config/flameshot/flameshot.ini (screenshots; the keybind is in hypr.nix)
     ./screenrec.nix # screen recording: wl-screenrec plus the SUPER+SHIFT+R submap, GIF on demand

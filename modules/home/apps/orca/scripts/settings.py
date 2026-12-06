@@ -1,0 +1,234 @@
+"""Make Orca's settings match what Nix declares: docs/notes/apps/orca.md
+
+Two routes, because Orca keeps two kinds of settings:
+
+- RUNTIME settings (the permission mode, the default agent, the terminal themes) go through the
+  calls the `orca` CLI itself makes over the runtime's local socket, so Orca validates and stores
+  them. They apply only while Orca runs.
+- APP settings (the app theme, "Open in") are the Electron app's, and the runtime refuses them.
+  They are written into the `settings` document of the profile database, and ONLY while Orca is
+  closed: the same transaction the app makes (payload, its sha256, the next global revision).
+
+Usage: settings.py <declared.json> <orca-cli> {prelaunch|apply|check}
+  prelaunch  before the app starts: app settings into the database (Orca closed only)
+  apply      Orca running: plugins and runtime settings; reports drift in app settings
+  check      report any drift and exit 1 on it, change nothing
+"""
+
+import hashlib
+import json
+import os
+import socket
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "orca"
+META = CONFIG / "orca-runtime.json"
+# The profile format this was read against (Orca 1.4.291); anything else is left alone.
+SCHEMA_VERSION = "1"
+DOMAIN_VERSION = 1
+
+
+def log(msg):
+    print(f"orca-settings: {msg}", flush=True)
+
+
+# --- runtime -------------------------------------------------------------------------------
+
+
+class Runtime:
+    """One connection to the running Orca. The token is read here, never passed on argv."""
+
+    def __init__(self, meta):
+        self.token = meta["authToken"]
+        endpoint = next(t["endpoint"] for t in meta["transports"] if t["kind"] == "unix")
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.settimeout(15)
+        self.sock.connect(endpoint)
+        self.buf = b""
+        self.n = 0
+
+    def call(self, method, params=None):
+        self.n += 1
+        rid = f"nix-{self.n}"
+        req = {"id": rid, "authToken": self.token, "method": method}
+        if params is not None:
+            req["params"] = params
+        self.sock.sendall(json.dumps(req).encode() + b"\n")
+        while True:
+            while b"\n" not in self.buf:
+                chunk = self.sock.recv(1 << 16)
+                if not chunk:
+                    raise ConnectionError(f"{method}: Orca closed the connection")
+                self.buf += chunk
+            line, self.buf = self.buf.split(b"\n", 1)
+            reply = json.loads(line)
+            if reply.get("id") != rid:
+                continue  # not ours
+            if not reply.get("ok"):
+                raise RuntimeError(f"{method} refused: {reply.get('error')}")
+            return reply["result"]
+
+
+def connect(wait):
+    """The running Orca, or None. On a start Orca writes the metadata before it listens."""
+    for _ in range(wait + 1):
+        try:
+            return Runtime(json.loads(META.read_text()))
+        except (OSError, ValueError, KeyError, StopIteration):
+            if wait:
+                time.sleep(1)
+    return None
+
+
+def orca_running():
+    """Closed means no runtime answers AND Chromium's singleton lock names no live process."""
+    if connect(0):
+        return True
+    try:
+        pid = int(os.readlink(CONFIG / "SingletonLock").rsplit("-", 1)[1])
+        os.kill(pid, 0)
+        return True
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def runtime_drift(rt, want):
+    have = rt.call("settings.get")["settings"]
+    keys = {k: v for k, v in want["settings"].items() if have.get(k) != v}
+    perm = rt.call("settings.getAgentLaunch")["settings"]["agentPermission"]["default"]
+    return keys, (perm != want["permissions"]) and perm
+
+
+def apply_plugins(cli, plugins):
+    listed = subprocess.run([cli, "plugin", "list", "--json"], capture_output=True, check=True)
+    have = {p["pluginKey"] for p in json.loads(listed.stdout)["result"]["plugins"]}
+    for plugin in plugins:
+        if plugin not in have:
+            # Content-only plugins install without approval; one asking for more FAILS here.
+            subprocess.run([cli, "plugin", "install", plugin], check=True)
+            log(f"installed plugin {plugin}")
+
+
+# --- profile database ----------------------------------------------------------------------
+
+
+def database():
+    index = json.loads((CONFIG / "orca-profile-index.json").read_text())
+    return CONFIG / "profiles" / index["activeProfileId"] / "profile-state.db"
+
+
+def read_settings(db):
+    row = db.execute(
+        "SELECT payload, domain_version FROM profile_state_documents WHERE domain = 'settings'"
+    ).fetchone()
+    schema = db.execute(
+        "SELECT payload FROM profile_state_documents WHERE domain = 'schemaVersion'"
+    ).fetchone()
+    if not row or not schema or schema[0] != SCHEMA_VERSION or row[1] != DOMAIN_VERSION:
+        raise RuntimeError("the profile database is not the format this script knows; left alone")
+    return json.loads(row[0])
+
+
+def app_drift(app):
+    db = sqlite3.connect(f"file:{database()}?mode=ro", uri=True)
+    try:
+        have = read_settings(db)
+    finally:
+        db.close()
+    return {k: v for k, v in app.items() if have.get(k) != v}
+
+
+def write_app(app):
+    db = sqlite3.connect(database(), timeout=5, isolation_level=None)
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        settings = read_settings(db)
+        drift = {k: v for k, v in app.items() if settings.get(k) != v}
+        if not drift:
+            db.execute("ROLLBACK")
+            return {}
+        settings.update(drift)
+        payload = json.dumps(settings, separators=(",", ":"), ensure_ascii=False)
+        (rev,) = db.execute("SELECT value FROM profile_state_meta WHERE key = 'revision'").fetchone()
+        rev = int(rev) + 1
+        db.execute(
+            "UPDATE profile_state_documents SET payload = ?, content_hash = ?, revision = ?,"
+            " updated_at = ? WHERE domain = 'settings'",
+            (payload, hashlib.sha256(payload.encode()).hexdigest(), rev, int(time.time() * 1000)),
+        )
+        db.execute("UPDATE profile_state_meta SET value = ? WHERE key = 'revision'", (str(rev),))
+        db.execute("COMMIT")
+        return drift
+    except BaseException:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+    finally:
+        db.close()
+
+
+# --- modes ---------------------------------------------------------------------------------
+
+
+def prelaunch(want):
+    if orca_running():
+        return 0  # a second window: the running app owns the database
+    written = write_app(want["app"])
+    if written:
+        log(f"restored app settings: {', '.join(sorted(written))}")
+    return 0
+
+
+def apply(want, cli, wait):
+    rt = connect(wait)
+    if rt is None:
+        log("Orca is not running; its next start applies the settings")
+        return 0
+    apply_plugins(cli, want["plugins"])
+    keys, perm = runtime_drift(rt, want["runtime"])
+    if keys:
+        rt.call("settings.update", keys)
+        log(f"restored runtime settings: {', '.join(sorted(keys))}")
+    if perm:
+        rt.call("settings.mutateAgentLaunch", {"type": "permissions", "mode": want["runtime"]["permissions"]})
+        log(f"restored the permission mode ({perm} -> {want['runtime']['permissions']})")
+    drift = app_drift(want["app"])
+    if drift:
+        # The app owns its database while it runs: these come back at its next start.
+        log(f"app settings changed in the UI, restored at the next start: {', '.join(sorted(drift))}")
+    return 0
+
+
+def check(want):
+    rt = connect(0)
+    drift = sorted(app_drift(want["app"]))
+    if rt:
+        keys, perm = runtime_drift(rt, want["runtime"])
+        drift += sorted(keys) + (["permissions"] if perm else [])
+    if drift:
+        log(f"drift: {', '.join(drift)}")
+        return 1
+    log("no drift" + ("" if rt else " in app settings (Orca is not running)"))
+    return 0
+
+
+def main():
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    want = json.loads(Path(sys.argv[1]).read_text())
+    cli, mode = sys.argv[2], sys.argv[3]
+    if mode == "prelaunch":
+        return prelaunch(want)
+    if mode == "apply":
+        return apply(want, cli, wait=15 if "--wait" in sys.argv else 0)
+    if mode == "check":
+        return check(want)
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,123 @@
+# ORCA: the agentic development environment (parallel agents in git worktrees), from llm-agents.nix.
+# Every setting below is held against the UI (scripts/settings.py): docs/notes/apps/orca.md
+{
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  # Rule 19: everything this module reaches for, named once.
+  inherit (pkgs)
+    libnotify
+    makeWrapper
+    symlinkJoin
+    writers
+    writeShellApplication
+    ;
+  inherit (pkgs.unstable.llm-agents) orca;
+
+  tokyoNight = id: "plugin:stablyai.orca-tokyo-night-theme/${id}";
+
+  declared = {
+    # Content-only plugins from the official catalog: they install without an approval prompt, and
+    # one that asks for code or access FAILS instead of being approved by a script.
+    plugins = [ "stablyai.orca-tokyo-night-theme" ];
+
+    # Through the runtime's own settings calls, so Orca validates each one.
+    runtime = {
+      # Approve for me: each CLI's own auto mode (Claude `--permission-mode auto`, Codex
+      # `--approve-for-me`), never its bypass flag.
+      permissions = "auto";
+      settings = {
+        defaultTuiAgent = "claude"; # plain `claude` is the FAI wrapper
+        agentDefaultSurface = "terminal"; # each agent's own CLI, not Orca's chat UI
+        terminalThemeDark = tokyoNight "tokyo-night"; # Stylix's palette (nixos/desktop/stylix.nix)
+        terminalThemeLight = tokyoNight "tokyo-night-light";
+      };
+    };
+
+    # The Electron app's own settings, out of the runtime's reach: written before it starts.
+    app = {
+      pluginAppThemeDark = tokyoNight "tokyo-night";
+      pluginAppThemeLight = tokyoNight "tokyo-night-light";
+      openInApplications = [
+        {
+          id = "zed"; # Orca recognizes `zeditor` as Zed, for remote checkouts too
+          label = "Zed";
+          command = "zeditor";
+        }
+      ];
+    };
+  };
+  declaredJson = pkgs.writeText "orca-settings.json" (builtins.toJSON declared);
+
+  settingsPy = writers.writePython3Bin "orca-settings-py" {
+    flakeIgnore = [ "E501" ]; # the repo's line length is 100, not flake8's 79
+  } (builtins.readFile ./scripts/settings.py);
+
+  # `orca-settings [apply|check|prelaunch]`, with the declared set and the CLI baked in.
+  sync = writeShellApplication {
+    name = "orca-settings";
+    text = ''
+      exec ${lib.getExe settingsPy} ${declaredJson} ${lib.getExe' orca "orca"} "''${@:-check}"
+    '';
+  };
+
+  # The desktop entry's `Exec=orca-ide` is PATH-relative, so wrapping the binary covers every way
+  # in. The app settings land here, before the window exists; a failure warns, never blocks.
+  orcaSynced = symlinkJoin {
+    name = "orca-synced";
+    paths = [ orca ];
+    nativeBuildInputs = [ makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/orca-ide \
+        --run '${lib.getExe sync} prelaunch ||
+        ${libnotify}/bin/notify-send -a Orca Orca "Settings not synced: run orca-settings check"'
+    '';
+  };
+
+  apply = "${lib.getExe sync} apply";
+in
+{
+  # `orca-ide` is the desktop app, `orca` its CLI. Nothing starts at login: it is opened by hand.
+  home.packages = [
+    orcaSynced
+    sync
+  ];
+
+  # Every Orca start rewrites its runtime metadata: the runtime settings and plugins land then.
+  systemd.user.paths.orca-settings = {
+    Unit.Description = "Watches for an Orca start";
+    Path.PathChanged = "%h/.config/orca/orca-runtime.json";
+    Install.WantedBy = [ "default.target" ];
+  };
+  systemd.user.services.orca-settings = {
+    Unit.Description = "Holds Orca's settings to what Nix declares";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${apply} --wait";
+      # The timer fires every 30 s: keep the manager's Starting/Finished lines out of the journal,
+      # and the script's own lines (a restore, an error) in it.
+      SyslogLevel = "notice";
+      LogLevelMax = "notice";
+    };
+  };
+
+  # And a UI change to a runtime setting is undone within 30 s. The check is two local socket
+  # reads and writes nothing when there is no drift; with Orca closed it returns at once.
+  systemd.user.timers.orca-settings = {
+    Unit.Description = "Holds Orca's settings to what Nix declares";
+    Timer = {
+      OnActiveSec = "30s";
+      OnUnitActiveSec = "30s";
+      AccuracySec = "5s";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
+  # And on a rebuild, for an Orca already open; a refusal warns but never fails the switch.
+  home.activation.orcaSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${apply} || warnEcho "orca-settings: Orca refused a declared setting (orca-settings check)"
+  '';
+}

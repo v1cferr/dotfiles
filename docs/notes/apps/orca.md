@@ -63,18 +63,19 @@ revision and a content hash. Nix never writes that file. It declares three thing
     1.4.291) is left alone with an error, never rewritten.
 - **No autostart.** Orca is opened by hand; nothing launches agents at login.
 
-| Declared in `orca/default.nix` | Route   | Value                                            |
-| ------------------------------ | ------- | ------------------------------------------------ |
-| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag |
-| Default agent                  | runtime | `claude`, the FAI wrapper                        |
-| Default surface                | runtime | `terminal`, each agent's own CLI                 |
-| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)       |
-| Plugins                        | runtime | Tokyo Night, Git Sync; Nix, systemd, QML, HTTP   |
-| Fresh base                     | runtime | a new worktree branches from a main fetched now  |
-| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light     |
-| Open in                        | app     | Zed (`zeditor`)                                  |
-| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)   |
-| Compare against upstream       | app     | ahead/behind against origin                      |
+| Declared in `orca/default.nix` | Route   | Value                                              |
+| ------------------------------ | ------- | -------------------------------------------------- |
+| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag   |
+| Default agent                  | runtime | `claude`, the FAI wrapper                          |
+| Default surface                | runtime | `terminal`, each agent's own CLI                   |
+| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)         |
+| Plugins                        | runtime | Tokyo Night, Git Sync; Nix, systemd, QML, HTTP     |
+| Fresh base                     | runtime | a new worktree branches from a main fetched now    |
+| Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`) |
+| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light       |
+| Open in                        | app     | Zed (`zeditor`)                                    |
+| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)     |
+| Compare against upstream       | app     | ahead/behind against origin                        |
 
 **When it applies, so the UI cannot drift:**
 

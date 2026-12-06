@@ -55,6 +55,30 @@ let
         # A new worktree branches from a main fetched just now, not from a stale local one.
         refreshLocalBaseRefOnWorktreeCreate = true;
       };
+      # One click from any terminal (and the phone app). Ids `nix-*` are Nix's: one dropped here
+      # is deleted there, and a command added in the UI keeps its own id and stays.
+      quickCommands = [
+        {
+          id = "nix-rebuild";
+          label = "rebuild";
+          command = "rebuild";
+        }
+        {
+          id = "nix-update";
+          label = "update";
+          command = "update";
+        }
+        {
+          id = "nix-flake-check";
+          label = "flake check";
+          command = "nix flake check --option abort-on-warn true";
+        }
+        {
+          id = "nix-orca-check";
+          label = "orca drift";
+          command = "orca-settings check";
+        }
+      ];
     };
 
     # The Electron app's own settings, out of the runtime's reach: written before it starts.

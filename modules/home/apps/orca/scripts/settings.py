@@ -2,9 +2,9 @@
 
 Two routes, because Orca keeps two kinds of settings:
 
-- RUNTIME settings (the permission mode, the default agent, the terminal themes) go through the
-  calls the `orca` CLI itself makes over the runtime's local socket, so Orca validates and stores
-  them. They apply only while Orca runs.
+- RUNTIME settings (the permission mode, the default agent, the terminal themes, the quick
+  commands) go through the calls the `orca` CLI itself makes over the runtime's local socket, so
+  Orca validates and stores them. They apply only while Orca runs.
 - APP settings (the app theme, "Open in") are the Electron app's, and the runtime refuses them.
   They are written into the `settings` document of the profile database, and ONLY while Orca is
   closed: the same transaction the app makes (payload, its sha256, the next global revision).
@@ -101,6 +101,28 @@ def runtime_drift(rt, want):
     keys = {k: v for k, v in want["settings"].items() if have.get(k) != v}
     perm = rt.call("settings.getAgentLaunch")["settings"]["agentPermission"]["default"]
     return keys, (perm != want["permissions"]) and perm
+
+
+def quick_command_drift(rt, declared):
+    """The upserts and deletes that make Nix's quick commands (ids `nix-*`) match the
+    declaration; commands added in the UI carry other ids and are never touched."""
+    have = {c["id"]: c for c in rt.call("settings.getTerminalQuickCommands")["terminalQuickCommands"]}
+    ops = []
+    for c in declared:
+        want = {
+            "id": c["id"],
+            "label": c["label"],
+            "scope": {"type": "global"},
+            "action": "terminal-command",
+            "command": c["command"],
+            "appendEnter": True,
+        }
+        current = have.get(c["id"])
+        if not current or any(current.get(k) != v for k, v in want.items()):
+            ops.append({"type": "upsert", "command": want})
+    wanted = {c["id"] for c in declared}
+    ops += [{"type": "delete", "id": i} for i in have if i.startswith("nix-") and i not in wanted]
+    return ops
 
 
 def apply_plugins(cli, plugins, local):
@@ -208,6 +230,9 @@ def apply(want, cli, wait):
     if perm:
         rt.call("settings.mutateAgentLaunch", {"type": "permissions", "mode": want["runtime"]["permissions"]})
         log(f"restored the permission mode ({perm} -> {want['runtime']['permissions']})")
+    for op in quick_command_drift(rt, want["runtime"].get("quickCommands", [])):
+        rt.call("settings.updateTerminalQuickCommands", {"mutation": op})
+        log(f"quick command {op['type']}: {op.get('id') or op['command']['id']}")
     drift = app_drift(want["app"])
     if drift:
         # The app owns its database while it runs: these come back at its next start.
@@ -221,6 +246,8 @@ def check(want):
     if rt:
         keys, perm = runtime_drift(rt, want["runtime"])
         drift += sorted(keys) + (["permissions"] if perm else [])
+        if quick_command_drift(rt, want["runtime"].get("quickCommands", [])):
+            drift.append("quickCommands")
     if drift:
         log(f"drift: {', '.join(drift)}")
         return 1

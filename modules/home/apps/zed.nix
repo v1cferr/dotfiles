@@ -58,6 +58,15 @@ in
       # A project's devShell reaches the language servers, the same toolchain as the terminal's.
       load_direnv = "shell_hook";
       tab_bar.show_pinned_tabs_in_separate_row = true;
+      # VS Code's Source Control and GitLens, side by side: the file tree on the left, the git
+      # panel on the right (Changes and History tabs), both open. A dock shows one panel at a
+      # time, so the two cannot stack in one side.
+      project_panel.dock = "left";
+      git_panel = {
+        dock = "right";
+        starts_open = true;
+        tree_view = true; # the staged and unstaged files as folders, like VS Code's tree
+      };
 
       file_types."Shell Script" = [
         "zsh"

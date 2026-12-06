@@ -41,6 +41,23 @@ Windows terminal profiles and UNC hosts (they belonged to the FAI Windows machin
 Settings Sync), the file nesting patterns (Zed has no nesting), the custom layout command (Orca
 owns the agent layout now), and the MCP servers of VS Code's chat (see isolation below).
 
+## Git history, the GitLens replacement
+
+VS Code had Source Control with GitLens' commit list under it: click a commit, see its files,
+click a file, see its diff. Zed 1.30 has all three natively, read from its binary on 06/12/2026:
+
+- **The git panel** has two tabs, Changes (staged and unstaged, as a tree here) and History
+  (`git_panel::ActivateHistoryTab`), the commit list of the branch.
+- **The Git Graph** (`git graph: open` in the command palette) draws every branch; a commit opens
+  in a commit view (`git_graph::OpenCommitView`) with its changed files
+  (`git_graph::ToggleChangedFilesView`), each one opening its diff.
+- **A file's own history** is `git: file history` on an open buffer.
+
+Layout: the file tree docks LEFT and the git panel RIGHT, both open at start, so the two are on
+screen together. A dock shows one panel at a time, so they cannot stack top and bottom in one
+side, the arrangement VS Code allowed. Orca's right sidebar has the same limit (one tab of
+`rightSidebarTab`); its Source Control tab lists a branch's commits and their files too.
+
 ## Languages
 
 Built in: Rust, Python, TypeScript and JavaScript (TSX included), C and C++, Bash, Markdown, JSON

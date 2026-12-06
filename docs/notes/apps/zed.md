@@ -22,6 +22,13 @@ conflict) and leaves the file a plain, writable file. That is rule 14's idempote
 Nix owns the keys it declares, Zed owns the file and every key it writes from the UI. A UI change
 to a declared key lasts until the next activation; to keep one, declare it.
 
+That merge is DEEP (`$dynamic * $static`), so it only ever adds: an entry dropped from Nix stayed
+in the file. On 06/12/2026 the renamed `claude-pessoal` left "Claude Code (Pessoal)" behind, and
+Zed failed with "native binary not found". So a second step (`zedSettingsDeclared`) runs right
+after it and lets every DECLARED top-level key replace the file's whole (`. + $declared`): inside
+`agent_servers`, `languages` or any other declared key, the file is exactly what Nix says. Keys
+Nix never names (the agent's last model, a panel width) stay Zed's.
+
 Rejected: a mirror symlink into the repo, the old VS Code contract. Zed saves by rename
 (zed-industries/zed#65270 is about a settings file that stops hot-reloading after one), so a
 symlink would be replaced by a regular file on the first UI toggle, silently disconnecting the

@@ -11,6 +11,7 @@ let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
     codex
+    jq
     unstable # the CHANNEL and not a package, so `unstable.x` stays greppable at each use site
     ;
 
@@ -24,6 +25,11 @@ let
     command = lib.getExe claudeAcp;
     env.CLAUDE_CODE_EXECUTABLE = "${config.home.profileDirectory}/bin/claude-${profile}";
   };
+
+  # Every declared top-level key, as Nix has it (Stylix's theme and fonts included).
+  declared = pkgs.writeText "zed-declared-settings.json" (
+    builtins.toJSON config.programs.zed-editor.userSettings
+  );
 in
 {
   programs.zed-editor = {
@@ -114,4 +120,16 @@ in
       }
     ];
   };
+
+  # home-manager merges DEEP (`$dynamic * $static`), so a key dropped from Nix stays in the file
+  # for good: "Claude Code (Pessoal)" outlived its wrapper and broke the agent (06/12/2026). Each
+  # declared top-level key now replaces the file's whole; keys Nix does not name stay Zed's.
+  home.activation.zedSettingsDeclared = lib.hm.dag.entryAfter [ "zedSettingsActivation" ] ''
+    f=${config.xdg.configHome}/zed/settings.json
+    if merged=$(${lib.getExe jq} --slurpfile want ${declared} '. + $want[0]' "$f"); then
+      run install -m600 /dev/stdin "$f" <<<"$merged"
+    else
+      warnEcho "zed: $f is not plain JSON, the declared keys were only deep-merged"
+    fi
+  '';
 }

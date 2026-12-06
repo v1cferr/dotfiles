@@ -78,7 +78,8 @@ def main():
     # Asked BEFORE the DB: a catalog that does not answer must not read as "declare nothing" and
     # wipe the sources. It only skips them; the download folder is local and is pinned regardless.
     try:
-        declared = catalog_urls(config["catalog"]) + config["extra"]
+        excluded = set(config.get("exclude", []))
+        declared = [u for u in catalog_urls(config["catalog"]) if u not in excluded] + config["extra"]
     except Exception as e:
         print(f"hydralauncher-sync: the catalog did not answer, sources skipped: {e}", file=sys.stderr)
         declared = None

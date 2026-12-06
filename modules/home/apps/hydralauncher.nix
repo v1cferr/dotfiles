@@ -22,12 +22,17 @@ let
   # Where the repacks land, relative to $HOME: a subvolume below, and the app's download folder.
   downloads = "Games/Hydra";
 
-  # The sources: the library.hydra.wiki catalog query (NSFW always dropped) plus loose URLs. A
-  # source the catalog stops listing as Trusted leaves on the next launch, like one removed here.
-  # The download folder is pinned too: one changed in the app would land outside the subvolume.
+  # The sources: the library.hydra.wiki catalog query (NSFW always dropped), minus `exclude`, plus
+  # loose URLs. A source the catalog stops listing as Trusted leaves on the next launch, like one
+  # removed here. The download folder is pinned too: one changed in the app would land outside the
+  # subvolume.
   declared = writers.writeJSON "hydralauncher-declared.json" {
     catalog = "https://api.hydralibrary.com/sources?limit=100&status=Trusted";
-    extra = [ ];
+    # Still Trusted in the catalog but DEAD in the app since 01/11/2026, and named in a June 2026
+    # stealer report: only re-added on every launch to list nothing.
+    exclude = [ "https://hydralinks.cloud/sources/dodi.json" ];
+    # Safe For Use in the catalog: native Linux builds only, so games that skip Proton entirely.
+    extra = [ "https://wkeynhk.online/rutrackerlinux.json" ];
     downloadsPath = "${config.home.homeDirectory}/${downloads}";
   };
 

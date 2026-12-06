@@ -97,12 +97,15 @@ let
     nativeBuildInputs = [ makeWrapper ];
     # The app hard-codes PROTON_LOG=1 on every game, which turns on Wine's +unwind trace: 26 MiB/s
     # into ~/steam-<id>.log under Cyberpunk. Proton only `setdefault`s the channels, so these win.
+    # Mesa's shader cache caps at ~1 GiB and umu never gets Steam's raised cap: DX12 games evict
+    # their pipelines and recompile them, the stutter and the black first launch.
     postBuild = ''
       wrapProgram $out/bin/hydralauncher \
         --set-default WINEDEBUG -all \
         --set-default DXVK_LOG_LEVEL none \
         --set-default VKD3D_DEBUG none \
         --set-default PROTON_LOG_DIR "${config.xdg.configHome}/hydralauncher/logs" \
+        --set-default MESA_SHADER_CACHE_MAX_SIZE 10G \
         --run '${lib.getExe sync} ||
         ${libnotify}/bin/notify-send -a Hydra Hydra "Settings not synced: run hydralauncher-sync"'
     '';

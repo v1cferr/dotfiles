@@ -1088,7 +1088,11 @@ Scope {
             if (!t.workspace || t.workspace.id !== id)
                 continue;
             const o = t.lastIpcObject || {};
-            const cls = o.class || "";
+            // Proton names every window of a umu prefix `steam_app_<prefix>` (apps/umu-games.nix), so
+            // inside one the title tells the programs apart: WoW and the Battle.net client each get
+            // their own icon, found by the entry's name. Steam and Hydra ids are numeric and unaffected.
+            const shared = /^steam_app_\D/.test(o.class || "") && (o.title || "") !== "";
+            const cls = shared ? o.title : (o.class || "");
             if (cls === "")
                 continue;
             const raw = o.address || ("" + t.address);

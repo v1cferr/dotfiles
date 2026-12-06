@@ -10,12 +10,14 @@
 let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
+    bubblewrap
     hydralauncher
     libnotify
     makeWrapper
     proton-ge-bin
     python3Packages
     symlinkJoin
+    umu-launcher
     writeShellApplication
     writers
     ;
@@ -50,6 +52,42 @@ let
     '';
   };
 
+  # Where Hydra keeps one Wine prefix per game, named after the game's Steam id.
+  prefixes = "${config.xdg.configHome}/hydralauncher/wine-prefixes";
+  geProton = "${config.xdg.dataHome}/Steam/compatibilitytools.d/GE-Proton";
+
+  # A repack's installer with NO network: the June 2026 stealer campaign rode on repack installers,
+  # and Hydra's own install step runs them online with no hook to wrap. The prefix is prepared
+  # online first (umu's runtime download plus wineboot, Proton's code only); then the installer
+  # runs in a netns of its own. Hydra launches the result from the same prefix afterwards.
+  offline = writeShellApplication {
+    name = "hydra-offline";
+    runtimeInputs = [
+      bubblewrap
+      umu-launcher
+    ];
+    text = ''
+      if [ $# -lt 2 ]; then
+        echo "usage: hydra-offline <installer.exe> <steam-id> [installer args...]" >&2
+        echo "  installs into ${prefixes}/<steam-id>, the prefix Hydra uses for that game" >&2
+        exit 2
+      fi
+      installer=$(realpath "$1") id=$2
+      shift 2
+
+      export WINEPREFIX="${prefixes}/$id" GAMEID="umu-$id" PROTONPATH="${geProton}"
+      export WINEDEBUG=-all DXVK_LOG_LEVEL=none VKD3D_DEBUG=none
+      mkdir -p "$WINEPREFIX"
+
+      echo "hydra-offline: preparing $WINEPREFIX (online, Proton only)"
+      umu-run wineboot -u
+
+      echo "hydra-offline: running $(basename "$installer") with no network"
+      UMU_RUNTIME_UPDATE=0 exec bwrap --dev-bind / / --unshare-net --die-with-parent -- \
+        umu-run "$installer" "$@"
+    '';
+  };
+
   # The desktop entry's `Exec=hydralauncher` is PATH-relative, so wrapping the binary covers the
   # launcher and the hydralauncher:// callback alike. A failed sync warns and never blocks the app.
   hydra = symlinkJoin {
@@ -73,6 +111,7 @@ in
   home.packages = [
     hydra # ./pkgs: the official AppImage, pinned to the sha512 upstream publishes, plus the sync
     sync # `hydralauncher-sync`: the same sync by hand, with the app closed
+    offline # `hydra-offline`: a repack's installer into the game's prefix, with no network
   ];
 
   # The games churn and weigh tens of GiB, so neither the hourly @home snapshots nor the backup keep

@@ -96,12 +96,14 @@ in
       # EXTERNAL links, `.md` only. It needs NETWORK, so it can NEVER be part of the gate
       # (the build sandbox has none) and sits at the `manual` stage, run weekly by the CI.
       # Excluded: loopback (a local service's UI), the FAI's sup.fai.ufscar.br hosts (VPN only), and
-      # the two gov sites that time out or serve a broken TLS chain to any checker (calendar note).
+      # the two gov sites that time out or serve a broken TLS chain to any checker (calendar note),
+      # and gemini.google.com, an app behind a login that resets lychee's HTTP/2 (curl gets a 200,
+      # three of three canary tries failed on 06/12/2026).
       lychee = {
         enable = true;
         stages = [ "manual" ];
         files = "\\.md$";
-        settings.flags = "--max-concurrency 6 --no-progress --scheme https --scheme http --exclude-loopback --exclude sup.fai.ufscar.br --exclude planalto.gov.br --exclude saocarlos.sp.gov.br";
+        settings.flags = "--max-concurrency 6 --no-progress --scheme https --scheme http --exclude-loopback --exclude sup.fai.ufscar.br --exclude planalto.gov.br --exclude saocarlos.sp.gov.br --exclude gemini.google.com";
       };
       # Rule 17's commit GRAMMAR, at the commit-msg stage. It is the only hook here that the
       # gate cannot run: `pre-commit run --all-files` has no message to look at.

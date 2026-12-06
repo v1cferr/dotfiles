@@ -12,7 +12,12 @@ the split-DNS answers `192.168.1.10` and every port the LAN is allowed to reach 
    typed, so it has one owner (rule 11). An open port the mirror does not declare FAILS: that is a
    forward added by hand on the router, or a service on it listening on the WAN by mistake.
 2. **Every open port that answers `SSH-`** goes through [ssh-audit](https://github.com/jtesta/ssh-audit),
-   and any recommendation or a non-zero exit is reported.
+   and any recommendation or a non-zero exit is reported. Informational advice is shown and never
+   fails. A warning the house accepts lives in `ACCEPTED`, each with a review date that fails the
+   run once it passes (rule 22). Since 06/12/2026 that is ssh-audit's advice to drop the classic
+   `curve25519-sha256` kex, due 06/06/2027: OpenSSH already negotiates `mlkem768x25519-sha256` with
+   any client that has it, and dropping the classic one would lock out the clients that do not
+   (Termix on the phone, older PuTTY, a borrowed machine), which is why the port is open at all.
 3. **The methods THIS machine's sshd offers** to a login with no credential at all (`ssh -o
    PreferredAuthentications=none`), which must be exactly `publickey,keyboard-interactive`. A bare
    `password` in that list would mean the TOTP in the PAM stack was bypassed, which is the failure

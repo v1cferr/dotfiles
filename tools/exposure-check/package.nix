@@ -30,6 +30,14 @@ writers.writePython3Bin "exposure-check"
     # What this machine's sshd must offer and nothing more: a key, or password plus TOTP in PAM. A
     # bare `password` would mean the TOTP got bypassed (docs/notes/network/network.md).
     SSH_METHODS = {"publickey", "keyboard-interactive"}
+    # ssh-audit advice taken as a known exception, with its review date (rule 22): past it, the
+    # entry fails the run. Classic curve25519 stays so clients with no post-quantum kex (Termix,
+    # older PuTTY, a borrowed machine) still log in; OpenSSH already picks mlkem768x25519 when both
+    # sides have it. Informational advice is shown, never judged (docs/notes/network/exposure.md).
+    ACCEPTED = {
+        ("warning", "del", "kex", "curve25519-sha256"): "2027-06-06",
+        ("warning", "del", "kex", "curve25519-sha256@libssh.org"): "2027-06-06",
+    }
 
 
     def declared():
@@ -93,6 +101,23 @@ writers.writePython3Bin "exposure-check"
         return data.get("banner", {}).get("software", "?"), res.returncode, data.get("recommendations") or {}, offered, why
 
 
+    def judged(recs):
+        """The advice that fails the run: not informational, and not an exception still in date."""
+        today, left, late = time.strftime("%Y-%m-%d"), [], []
+        for level, actions in recs.items():
+            if level == "informational":
+                continue
+            for action, kinds in actions.items():
+                for kind, algs in kinds.items():
+                    for alg in algs:
+                        key = (level, action, kind, alg["name"])
+                        if key not in ACCEPTED:
+                            left.append(key)
+                        elif ACCEPTED[key] < today:
+                            late.append(f"{'/'.join(key)} was due for review on {ACCEPTED[key]}")
+        return left, late
+
+
     def main():
         expected, found = declared(), scanned()
         errors, warnings, rows = [], [], []
@@ -109,8 +134,12 @@ writers.writePython3Bin "exposure-check"
                 rows[-1] = f"| {port} | {expected.get(port, '**not declared**')} | open | {software}, {verdict}, auth: {','.join(sorted(offered)) or why} |"
                 # Only THIS machine's sshd is judged; another one (2223 is my brother's Windows) warns.
                 mine = errors if port == SSH_PORT else warnings
-                if code != 0 or recs:
+                left, late = judged(recs)
+                # ssh-audit exits 2 on a warning and 3 on a failure, both read from `recs` instead.
+                if code not in (0, 2, 3) or left:
                     mine.append(f"ssh-audit on {port}: {verdict}")
+                if port == SSH_PORT:
+                    errors.extend(late)
                 if port == SSH_PORT and offered != SSH_METHODS:
                     errors.append(f"{port} offers {sorted(offered)} ({why or 'answered'}), expected {sorted(SSH_METHODS)}")
 

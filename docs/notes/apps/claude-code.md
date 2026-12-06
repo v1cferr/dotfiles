@@ -305,6 +305,23 @@ JSON one-liner with escaped newlines, unreadable in a `git diff` and unreachable
 the most expensive documentation in the repo per line. It holds the rules and nothing else; the
 reasoning lives in [`../rules.md`](../../rules.md).
 
+**One text for every agent** (06/12/2026). Until then the rules reached Claude alone, and Codex,
+OpenCode and agy ran in Orca without them, free to sign a coauthor or write in Portuguese. The
+text now lives in
+[`agent-rules.md`](../../../modules/nixos/services/agent-rules.md), exposed read-only as
+`my.agents.rules`, and lands four times, identical byte for byte:
+
+| Agent       | Its global instructions                | Declared by                       |
+| ----------- | -------------------------------------- | --------------------------------- |
+| Claude Code | `/etc/claude-code/CLAUDE.md` (managed) | `nixos/services/claude-code.nix`  |
+| Codex       | `~/.codex/AGENTS.md`                   | `programs.codex.context`          |
+| OpenCode    | `~/.config/opencode/AGENTS.md`         | `programs.opencode.context`       |
+| agy         | `~/.gemini/AGENTS.md`                  | `home.file`, in `antigravity.nix` |
+
+agy's path is read from its binary (1.5.26 names `~/.gemini/GEMINI.md` and `~/.gemini/AGENTS.md`);
+`AGENTS.md` was taken because `GEMINI.md` is where the Gemini family appends its own memories,
+which a store link would break, the same reason Claude's user file stays undeclared.
+
 **The shared skills** (`/etc/claude-code/.claude/skills/`, 27/08/2026) are the third: `grill-me`
 and `grilling`, from the pinned `mattpocock-skills` input. The next section is the reasoning.
 

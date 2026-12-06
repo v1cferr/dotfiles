@@ -28,6 +28,10 @@ in
 {
   home.packages = [ antigravity-cli ];
 
+  # The machine rules every agent gets (nixos/services/agent-rules.md). agy reads
+  # ~/.gemini/AGENTS.md as global rules (in its binary); GEMINI.md is left free for its own memory.
+  home.file.".gemini/AGENTS.md".text = osConfig.my.agents.rules;
+
   # A MERGE and never a generated file: `agy` rewrites this path itself, so Nix owns the keys it
   # declares and leaves the rest alone (rule 14). Idempotent, so every rebuild reasserts it.
   home.activation = lib.mkIf osConfig.my.services.basic-memory {

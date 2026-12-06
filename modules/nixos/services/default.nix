@@ -8,6 +8,7 @@
     ./basic-memory.nix # the Basic Memory servers' SSOT (ports, projects); home is what runs them
     ./restic.nix # the daily restic backup to a local backup disk, plus the my.backup.* hooks
     ./btrbk.nix # hourly btrfs snapshots of @home (a local undo; it is NOT a backup)
+    ./agent-rules.nix # the machine-wide rules every coding agent reads (my.agents.rules)
     ./claude-code.nix # Claude Code's hooks (managed-settings in /etc) for the Discord Rich Presence
     ./codex.nix # the Codex CLI's declared config as its system layer (/etc/codex/config.toml)
     ./orca.nix # Orca's managed policy (/etc/orca/managed-policy.json): telemetry off

@@ -18,6 +18,8 @@ in
     enable = true;
     # Layer 2: it ships weekly, and the release lags (26.11 has 2.3 against unstable's 2.4 on 04/12/2026).
     package = unstable.opencode;
+    # ~/.config/opencode/AGENTS.md: the machine rules every agent gets (nixos/services/agent-rules.md).
+    context = osConfig.my.agents.rules;
     # Stylix still writes OpenCode 1's tui.json, which 2.x never reads. The theme pick lives in the
     # app-owned cli.json (state, rule 6; 2.x rewrites it from the TUI), so the dead file goes.
     tui = lib.mkForce { };

@@ -57,9 +57,9 @@ Rectangle {
         const ai = card.notif.appIcon || "";
         if (ai.startsWith("/"))
             return "file://" + ai;
-        if (card.wantedName !== "")
-            return Quickshell.hasThemeIcon(card.wantedName) ? Quickshell.iconPath(card.wantedName) : "";
-        return "";
+        if (card.wantedName !== "" && Quickshell.hasThemeIcon(card.wantedName))
+            return Quickshell.iconPath(card.wantedName);
+        return Notifs.entryIconOf(card.notif);
     }
     // A real picture (not a theme icon) gets rounded: a circle for a chat message, as a contact
     // photo (category im.*), and soft corners for the rest (a cover, a screenshot).

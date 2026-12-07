@@ -439,6 +439,9 @@ unplugged), 8 px under the bar, 380 px wide, 8 px apart; until 22/11/2026 it sto
 right corner. A
 toast is the COMPACT card: a 28 px icon, the summary on one line and the body on two, never taller.
 
+- **The icon:** the one the notification brings (its image or app icon), else its sender's
+  `.desktop` entry, by the desktop-entry hint or the app name, else the bell. Electron apps send no
+  icon at all, so Orca showed only the bell until 07/12/2026.
 - **Three at most.** A fourth pushes the oldest off the screen, never out of the history.
 - **None while the Center is open**, and opening it clears the ones on screen: the list already shows
   them. Do-not-disturb holds them too. A CRITICAL notification goes through both, as before.

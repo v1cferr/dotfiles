@@ -62,6 +62,16 @@ Singleton {
         const ai = n.appIcon || "";
         return (ai !== "" && !ai.startsWith("/") && ai.indexOf("://") < 0) ? ai : "";
     }
+    // The sender's .desktop entry icon, by its desktop-entry hint or its name: for an app that sends
+    // no icon at all, as Electron's do (Orca, 07/12/2026). Entries load async, hence the length read.
+    function entryIconOf(n) {
+        if (!n || DesktopEntries.applications.values.length === 0)
+            return "";
+        const e = DesktopEntries.heuristicLookup(n.desktopEntry || n.appName || "");
+        if (e && e.icon && e.icon.startsWith("/"))
+            return "file://" + e.icon;
+        return e && e.icon && Quickshell.hasThemeIcon(e.icon) ? Quickshell.iconPath(e.icon) : "";
+    }
     // The APP's icon as the notification itself gives it, for an app no .desktop entry answers
     // for. Never a chat message's picture (a contact's photo): that is not who sent it.
     function appIconOf(n) {
@@ -74,12 +84,12 @@ Singleton {
             return ai;
         const name = root.iconName(n);
         if (name !== "")
-            return Quickshell.hasThemeIcon(name) ? Quickshell.iconPath(name) : "";
+            return Quickshell.hasThemeIcon(name) ? Quickshell.iconPath(name) : root.entryIconOf(n);
         // An image with no name to it (a file's path, or a browser's own mark as data) is the last
         // thing to try. Quickshell hands a bare path over as an icon name, image://icon//home/...
         const img = n.image || "";
         if (img === "" || (n.hints && ("" + (n.hints.category || "")).startsWith("im.")))
-            return "";
+            return root.entryIconOf(n);
         const bare = img.match(/^(?:image:\/\/icon\/)?(\/.+)$/);
         return bare ? "file://" + bare[1] : img;
     }

@@ -295,11 +295,14 @@ in
         "${games}/Hearthstone"
         "${games}/World of Warcraft"
         "${games}/Warcraft III"
-        "${games}/Cities - Skylines II"
-        "${games}/Assassin Creed Black Flag Resynced"
         "${games}/Victoria 3"
+        "${games}/Valheim"
         "${games}/Baldurs Gate 3"
         "${games}/AION2"
+
+        # Hydra's downloads folder as one path: the repack's folder name carries its version
+        # (Cities Skylines II, today the only game there), so a per-game path would go stale.
+        "${config.home.homeDirectory}/Games/Hydra"
 
         # Steam's library also stays on the Kingston, on purpose: of its 7.9 GiB just 4.3 are the game, the
         # rest being the Steam Linux Runtime, which cannot leave Linux. Valve does not support an

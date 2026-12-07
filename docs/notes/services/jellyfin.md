@@ -42,6 +42,15 @@ Like the libraries, this is jellyfin's state and not Nix (rule 6): it lives in
 revert it, but a machine rebuilt from scratch starts without it, so the list is recorded here
 instead of enforced.
 
+## A major server bump breaks the plugin
+
+The plugin is built against one server ABI and is not updated with the server. The jump from
+10.11.11 to 12.4.0 with the 26.11 base (06/12/2026) left DLNA 11.0.0.0 (ABI 10.11.9) loaded but
+dead: `Error registering endpoint` with a `MissingMethodException`, no `Registering publisher`
+line, and the TV no longer listed the server. The daily "Update Plugins" task had not run yet.
+DLNA 14.0.0.0 (ABI 12.1) fixed it. After any major Jellyfin bump, check the journal for
+`Registering publisher` and update the plugin (Dashboard > Plugins) if it is missing.
+
 ## The boot race that publishes DLNA on 127.0.0.1
 
 `network-online.target` is not enough, and the unit already orders after it. NetworkManager's

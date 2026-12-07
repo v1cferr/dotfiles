@@ -143,5 +143,13 @@ means the portal offers NONE of them until it lists the new names: `bm_recent`, 
 `bm_delete`, `bm_move`, `bm_project_create`, `bm_schema_*` hidden. The portal is updated through
 the API after the rebuild that switches the server.
 
+**The portal had been dark since 28/10/2026, before the rename (found 07/12/2026).** Its last good
+sync was that day; every one after it failed with `421 Misdirected Request`. The MCP SDK inside
+Basic Memory gained a DNS-rebinding guard that accepts only a loopback `Host`, and cloudflared
+forwarded the public one. MEASURED the same day on the server itself: `Host: 127.0.0.1:8765` gets
+200 on `initialize`, `Host: memory.v1cferr.dev` gets 421. So every tunnel entry now sends its origin
+as `httpHostHeader`, which is the whole fix: Access still gates the public name, and the guard
+keeps refusing a browser that was tricked into the loopback port.
+
 The three old tunnels on the account (`Homelab-Victor`, `ssh-tunnel`, `uptime-kuma`) are from the
 Arch era, all down, and have nothing to do with this one.

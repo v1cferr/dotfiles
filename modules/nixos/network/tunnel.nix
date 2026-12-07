@@ -30,7 +30,14 @@ in
         # One hostname, one loopback port, nothing else: an unmapped name gets a 404.
         ingress = lib.mapAttrs' (
           name: s:
-          lib.nameValuePair "${name}.${config.my.net.domain}" "http://127.0.0.1:${toString s.upstream}"
+          let
+            origin = "127.0.0.1:${toString s.upstream}";
+          in
+          lib.nameValuePair "${name}.${config.my.net.domain}" {
+            service = "http://${origin}";
+            # The MCP SDK's DNS-rebinding guard answers a public Host with 421: the note has it.
+            originRequest.httpHostHeader = origin;
+          }
         ) entries;
         default = "http_status:404";
       };

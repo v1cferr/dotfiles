@@ -68,8 +68,13 @@ while IFS=$'\t' read -r key spec; do
   # "Not found." and set -e used to abort on it, so the one line you needed -- WHICH
   # item -- was the one line you did not get. Its stderr is dropped rather than
   # folded into $val: a warning on the happy path would become part of a secret.
-  if ! val="$(bw get "$field" "$item" 2>/dev/null)"; then
-    echo "  MISSING  $key  <-  Bitwarden item \"$item\" ($field): create it there, or drop the line from $(basename "$map")" >&2
+  # By EXACT name, then by id: `bw get` takes a SEARCH, and a search for "Restic Repo" also
+  # hits "Restic Arch Kingston", so bw refused with "more than one result" and the item read as
+  # missing (06/12/2026). Two items with the same exact name are refused here too.
+  id="$(bw list items --search "$item" 2>/dev/null |
+    jq -r --arg n "$item" '[.[] | select(.name == $n)] | if length == 1 then .[0].id else empty end')"
+  if [ -z "$id" ] || ! val="$(bw get "$field" "$id" 2>/dev/null)"; then
+    echo "  MISSING  $key  <-  Bitwarden item \"$item\" ($field): create it there (one item with that exact name), or drop the line from $(basename "$map")" >&2
     missing=$((missing + 1))
     continue
   fi

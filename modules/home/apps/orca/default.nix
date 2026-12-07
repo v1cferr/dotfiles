@@ -144,6 +144,10 @@ let
       workspaceDir = "${config.home.homeDirectory}/Projects/.worktrees";
       # Ahead/behind against origin, as Git Sync shows (read by the runtime, written by the app).
       sourceControlCompareAgainstUpstream = true;
+      # Orca Mobile dials the desk's LAN address, which the VPN routes to as well (wg -> lan on
+      # the router), so one address works at home and away. Pairing itself is by hand (QR).
+      mobilePairingConnectionMode = "local-only"; # never through Orca's cloud relay
+      mobilePairingCustomAddress = "192.168.1.10";
       pluginAppThemeDark = tokyoNight "tokyo-night";
       pluginAppThemeLight = tokyoNight "tokyo-night-light";
       openInApplications = [

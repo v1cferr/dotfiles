@@ -157,6 +157,23 @@ exist, the module declares nothing for Jira.
 Rotating the token: replace it in Bitwarden, `sync-secrets`, then disconnect the site in Orca's
 Settings; the next `orca-settings` run connects it again with the new one.
 
+## Orca Mobile: LAN and VPN only, never the relay
+
+The phone app (MIT, `mobile/` in `stablyai/orca`; installed from the store, which ships its
+Firebase build) talks to the DESKTOP app itself: `orca serve` refuses to start beside a desktop
+on the same profile, so there is no second server. A paired phone gets full file and terminal
+access, so it reaches the desk only from home:
+
+- `mobilePairingConnectionMode = "local-only"` (app key): LAN only, never Orca's cloud relay.
+  The values are `automatic` and `local-only`, read in the app on 06/12/2026.
+- `mobilePairingCustomAddress = 192.168.1.10`: the desk's LAN address, which also works over the
+  WireGuard VPN, because the router forwards `wg` to `lan`.
+- Firewall ([`nixos/services/orca.nix`](../../../modules/nixos/services/orca.nix)): TCP 6768
+  from `my.net.lanSubnet` only, by SOURCE, since the LAN NIC also holds a global IPv6. The VPN
+  subnet is already accepted whole by `remote-access.nix`.
+- Pairing is by hand: `orca pair --mobile --address 192.168.1.10` prints the QR, once per phone;
+  `orca pair devices` lists them and `orca pair revoke <id>` removes one. Termix (SSH) stays.
+
 ## Git Sync: the status bar's pull and push
 
 Orca shows ahead and behind only inside its Source Control tab; VS Code kept them in the status

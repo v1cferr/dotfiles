@@ -135,7 +135,6 @@ why, which is the same contract as a budget in `tools/eval-metrics/budget.json`.
 
 | Exception                         | Review by  | Why that date                                            |
 | --------------------------------- | ---------- | -------------------------------------------------------- |
-| `secret:restic_password`          | 2026-12-31 | new storage was the plan; a quarter is when to ask again |
 | `note:docs/notes/repo/license.md` | 2027-09-29 | a policy, so a yearly look is enough                     |
 
 **`--expired` also reads `.config/gitleaks.toml`**: the `# review-by:` line above each allowlist block,

@@ -224,7 +224,9 @@ Two upstream behaviors to know, read in the source on 06/12/2026:
   theme into the `settings.json` of the config dir the agent runs under. Here that file is a
   symlink into the repo (`modules/home/shell/claude/settings-*.json`), so whatever Orca adds shows
   up as a `git diff`. That is the mirror doing its job: review the diff, commit what is wanted,
-  and turn the theme sync off in Orca if it keeps fighting the repo.
+  and turn the theme sync off in Orca if it keeps fighting the repo. The agent-status hooks it
+  added to `settings-fai.json` (16 events, each calling `~/.orca/agent-hooks/claude-hook.sh`, a
+  no-op outside an Orca pane) are committed (07/12/2026); it also leaves a `.bak` of the old file.
 - **Orca has a managed Claude runtime** that downloads Claude Code from Anthropic's release
   bucket, but its chats PREFER the user's own install. With the wrappers on the PATH and set as
   the Command, the managed one has no reason to start; if `~/.config/orca` ever grows a Claude

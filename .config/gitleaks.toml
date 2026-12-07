@@ -76,10 +76,11 @@ description = "this house, and addresses that attacked it"
 regexTarget = "match"
 regexes = ['''^(?:177\.52\.84\.188|177\.52\.80\.0|176\.53\.159\.19[78]|179\.135\.127\.74|45\.7\.16\.59)$''']
 
-# review-by: 2026-12-31
-# SOMEONE ELSE'S network: FAI and UFSCar, in the VPN, the gateway and the SSH config. Kept until I
-# decide whether it belongs in a public repo at all (a private input is the alternative).
+# review-by: 2027-12-07
+# SOMEONE ELSE'S network: FAI and UFSCar, in the VPN, the gateway and the SSH config. Kept (decided
+# 07/12/2026): the university's public blocks (fai.ufscar.br resolves to one, RDAP lists them), 30
+# commits already hold them, and a private input would split the VPN and the router mirror for none.
 [[rules.allowlists]]
-description = "FAI and UFSCar addresses, pending a decision"
+description = "FAI and UFSCar addresses, the university's public blocks"
 regexTarget = "match"
 regexes = ['''^(?:200\.136\.(?:19[2-9]|2[01]\d)\.\d{1,3}|200\.133\.2(?:2[4-9]|3\d)\.\d{1,3}|186\.219\.(?:8\d|9[0-5])\.\d{1,3})$''']

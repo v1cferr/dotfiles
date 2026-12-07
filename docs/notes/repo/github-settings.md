@@ -103,7 +103,7 @@ applied to this list too. The first pass, measured over the tree and every commi
 | the Arch-era package lists                 | 2027-09-29     | history-only files, full of versions                                       |
 | the WoW add-on pins                        | 2027-12-06     | `pkgs/wow-addons/sources.json`: HappyCamper `1.1.5.x` (found 06/12/2026)   |
 | this house, and addresses that attacked it | 2027-09-29     | the home IP is already public through the DNS of `ssh.v1cferr.dev`         |
-| FAI and UFSCar                             | **2026-12-31** | someone else's network, kept until I decide if it belongs in a public repo |
+| FAI and UFSCar                             | 2027-12-07     | the university's public blocks, kept on 07/12/2026: already in 30 commits  |
 
 With it in, the full history scan reads no leaks. MEASURED in the other direction: a staged file
 with a new public address fails the hook, while an FAI address, a LAN address, a TEST-NET example

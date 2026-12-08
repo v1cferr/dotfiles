@@ -366,6 +366,8 @@ finished work. What was closed is in the [august history](history/2026/08-august
       Games 47) are LARGE and legitimate state. Impermanence does not erase them, but it forces
       declaring every path, and getting the list wrong means losing a save or a prefix on
       reboot. Candidates: the `impermanence` module (nix-community) or the Foundry scheme.
+      TOOL DECIDED on 08/12/2026: nix-community/preservation (decision 0022). Foundry's
+      pattern below still applies; its impermanence-specific bits are marked.
       THE MIGRATION ALREADY HAPPENED (01/08/2026) without turning impermanence on, so the
       original premise ("do it together, on a fresh install") has expired: now it is converting
       a machine in use, which was precisely the path I wanted to avoid. The btrfs layout saves
@@ -428,9 +430,10 @@ finished work. What was closed is in the [august history](history/2026/08-august
       Adapt the names in the wipeScript: Foundry uses `root`/`root-blank`/`persist`; here it is
       `@`/`@-blank`/`@persist`. Getting that wrong does not produce an evaluation error, it
       produces a broken boot.
-      Copy the impermanence#254 workaround too (`/var/lib/private` at 0700 +
-      `RemainAfterExit = false` on systemd-tmpfiles-resetup), otherwise a service with
-      DynamicUser breaks. And `@snapshots` (btrbk) survives by design: it is top-level, it does
+      The impermanence#254 workaround (`/var/lib/private` at 0700 +
+      `RemainAfterExit = false` on systemd-tmpfiles-resetup) was for the impermanence module:
+      under preservation the 0700 is an entry's `mode`, and whether the resetup half is still
+      needed is checked in the VM, otherwise a service with DynamicUser breaks. And `@snapshots` (btrbk) survives by design: it is top-level, it does
       not live inside `@`.
       ── HOW TO DE-RISK THE SWITCH (23/08/2026), because the fear here is the correct one ──
       The premise of this item is a persistence list that has to be right on the FIRST boot, and it

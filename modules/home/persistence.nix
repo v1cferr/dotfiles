@@ -21,8 +21,8 @@ let
 
   cfg = config.my.persist;
 
-  # The same entry shapes nix-community/impermanence takes (`"path"` or `{ directory; mode; }`),
-  # so turning it on is wiring this list in, not rewriting it.
+  # The entry shapes nix-community/preservation takes per user (`"path"` or `{ directory; mode; }`),
+  # so turning it on is wiring this list in, not rewriting it (decision 0022).
   entry = lib.types.either lib.types.str (lib.types.attrsOf lib.types.str);
   pathOf = e: if builtins.isString e then e else e.directory or e.file;
   paths = map pathOf (cfg.directories ++ cfg.files);
@@ -84,11 +84,11 @@ in
   options.my.persist = {
     directories = lib.mkOption {
       type = lib.types.listOf entry;
-      description = "Folders under ~ kept across boots (impermanence's users.<name>.directories).";
+      description = "Folders under ~ kept across boots (preservation's users.<name>.directories).";
     };
     files = lib.mkOption {
       type = lib.types.listOf entry;
-      description = "Single files under ~ kept across boots (impermanence's users.<name>.files).";
+      description = "Single files under ~ kept across boots (preservation's users.<name>.files).";
     };
   };
 

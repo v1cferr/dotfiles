@@ -24,9 +24,10 @@ the wrong unit.
 - **Everything else is wiped at boot**: caches, leftovers of removed apps, loose files at the root
   of the home. That is the point: a file outside the folders is a file that was never filed.
 
-The entries use the same shapes as [nix-community/impermanence](https://github.com/nix-community/impermanence)
-(`"path"` or `{ directory; mode; }`, relative to the home), so they can be handed to
-`environment.persistence."/persist".users.v1cferr` as they are.
+The entries use the shapes [nix-community/preservation](https://github.com/nix-community/preservation)
+takes per user (`"path"` or `{ directory; mode; }`, relative to the home), so they can be handed to
+`preservation.preserveAt."/persist".users.v1cferr` as they are. Why preservation and not the
+impermanence module: [decision 0022](../../decisions/0022-preservation-for-impermanence.md).
 
 ## `persist-diff`: what would be lost
 
@@ -54,11 +55,14 @@ the list is right.
 
 ## Turning it on (later, and only when I decide)
 
-1. Add `nix-community/impermanence` as a flake input and import its NixOS module.
+1. Add `nix-community/preservation` as a flake input, import its NixOS module and set
+   `preservation.enable`.
 2. Root first: wipe `@` at boot from a blank snapshot and declare the system list (`/var/lib`, the
-   machine id, NetworkManager connections and so on). That list does not exist yet.
+   machine id, NetworkManager connections and so on). That list does not exist yet. Early files
+   (the machine id, the SSH host keys, the sops age key) need `inInitrd` and, for some, `how =
+   "symlink"`; preservation has no runtime logic to guess it.
 3. Home after: hand `config.home-manager.users.v1cferr.my.persist` to
-   `environment.persistence."/persist".users.v1cferr`, move the data into `/persist/home/v1cferr`
+   `preservation.preserveAt."/persist".users.v1cferr`, move the data into `/persist/home/v1cferr`
    once, and only then wipe `@home`.
 
 Two things to settle at step 3: the nested subvolumes from `home-subvolumes.nix` (game libraries and

@@ -38,9 +38,9 @@ Quickshell, hyprlock and the `vpn` CLI. The binds for those are unchanged.
 
 Home Manager's own `programs.vicinae` module with `pkgs.unstable.vicinae`. It went to unstable when
 26.05 shipped 0.23 and the features below needed 0.29; 26.11 ships 0.30.0, and unstable stays the
-source because the two patches below track upstream releases (0.30.1 on 04/12/2026). There is no Vicinae flake input and no extra
+source because the patches below track upstream releases (0.30.1 on 04/12/2026). There is no Vicinae flake input and no extra
 substituter. Upstream's flake was the alternative: one version newer, but it wants its own nixpkgs
-plus vicinae.cachix.org. Since 14/10/2026 the package carries two patches, a one-line one for the
+plus vicinae.cachix.org. Since 14/10/2026 the package carries patches: a one-line one for the
 icons (see [the theme](#the-theme)) and the thumbnail backend (see [File search](#file-search)),
 a third since 08/12/2026, `clipboard-large-writes.patch`: a paste from the history handed an image
 over cut at 64 KiB, because the clipboard helper closed the pipe on the first `EAGAIN` from a

@@ -156,7 +156,12 @@ in
     # file search previews PDFs and videos through the shared ~/.cache/thumbnails. The built-in
     # volume commands look pactl up on PATH, where it is not; pinned (PipeWire answers it).
     package = pkgs.unstable.vicinae.overrideAttrs (old: {
-      patches = (old.patches or [ ]) ++ [ ./file-thumbnails.patch ];
+      patches = (old.patches or [ ]) ++ [
+        ./file-thumbnails.patch
+        # A paste from the history handed an image over cut at 64 KiB (08/12/2026): the clipboard
+        # helper closed the pipe on EAGAIN. Upstream through 0.31.0; drop when fixed there.
+        ./clipboard-large-writes.patch
+      ];
       postPatch = (old.postPatch or "") + ''
         substituteInPlace src/server/src/ui/image/image-stream.cpp \
           --replace-fail "if (c.isValid() && c.alpha() > 0) return c;" ""

@@ -42,6 +42,10 @@ source because the two patches below track upstream releases (0.30.1 on 04/12/20
 substituter. Upstream's flake was the alternative: one version newer, but it wants its own nixpkgs
 plus vicinae.cachix.org. Since 14/10/2026 the package carries two patches, a one-line one for the
 icons (see [the theme](#the-theme)) and the thumbnail backend (see [File search](#file-search)),
+a third since 08/12/2026, `clipboard-large-writes.patch`: a paste from the history handed an image
+over cut at 64 KiB, because the clipboard helper closed the pipe on the first `EAGAIN` from a
+non-blocking reader (Orca, measured with `wl-paste | wc -c`). It waits for room instead, and ignores
+SIGPIPE ([upstream #2171](https://github.com/vicinaehq/vicinae/issues/2171)); still unfixed in 0.31.0,
 plus the pinned `pactl` (see [Extensions](#extensions)) since 15/10/2026, so it is built here instead of coming from cache.nixos.org: 9 min 16 s on
 ex-b560m-v5 (12 threads, 14/10/2026), Qt dev outputs fetched from the cache, on every unstable bump
 that touches it.

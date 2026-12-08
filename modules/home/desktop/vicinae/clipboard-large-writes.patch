@@ -1,0 +1,30 @@
+diff -ruN a/src/data-control-server/src/clipboard-writer.cpp b/src/data-control-server/src/clipboard-writer.cpp
+--- a/src/data-control-server/src/clipboard-writer.cpp
++++ b/src/data-control-server/src/clipboard-writer.cpp
+@@ -1,8 +1,13 @@
+ #include <iostream>
+ #include <unistd.h>
++#include <cerrno>
++#include <csignal>
++#include <poll.h>
+ #include "clipboard-writer.hpp"
+ 
+ static void writeToFd(ActiveSource *active, const char *mimeType, int32_t fd) {
++  // A reader that closes early must end this write with EPIPE, not kill the helper.
++  std::signal(SIGPIPE, SIG_IGN);
+   if (auto it = active->offers.find(mimeType); it != active->offers.end()) {
+     const auto &buf = it->second;
+     size_t written = 0;
+@@ -10,6 +15,12 @@
+       ssize_t n = ::write(fd, buf.data() + written, buf.size() - written);
+       if (n < 0) {
+         if (errno == EINTR) continue;
++        // A reader that opened its pipe non-blocking fills it at 64 KiB: wait for room instead of
++        // closing on EAGAIN, which handed large images over truncated.
++        if (errno == EAGAIN || errno == EWOULDBLOCK) {
++          pollfd pfd{.fd = fd, .events = POLLOUT, .revents = 0};
++          if (::poll(&pfd, 1, 5000) > 0 && !(pfd.revents & (POLLERR | POLLHUP))) continue;
++        }
+         break;
+       }
+       written += n;

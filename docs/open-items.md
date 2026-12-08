@@ -368,6 +368,10 @@ finished work. What was closed is in the [august history](history/2026/08-august
       reboot. Candidates: the `impermanence` module (nix-community) or the Foundry scheme.
       TOOL DECIDED on 08/12/2026: nix-community/preservation (decision 0022). Foundry's
       pattern below still applies; its impermanence-specific bits are marked.
+      PHASE 0 DONE on 08/12/2026: `/srv` is the top-level `@srv` (notes/boot-and-storage/disko.md),
+      so the `/srv` risk below is closed. The systemd initrd is the only one since 26.11.
+      NEXT: `/persist` with `neededForBoot`; sops key, SSH host keys, sbctl and machine-id
+      read from `/persist`.
       THE MIGRATION ALREADY HAPPENED (01/08/2026) without turning impermanence on, so the
       original premise ("do it together, on a fresh install") has expired: now it is converting
       a machine in use, which was precisely the path I wanted to avoid. The btrfs layout saves

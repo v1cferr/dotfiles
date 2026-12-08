@@ -162,7 +162,7 @@ on purpose: its library changes little between updates, and the games live on th
 | metadata DUP on a single disk              | yes: `Metadata, DUP` and `System, DUP` (the mkfs default)                         |
 | balance only when unallocated runs low     | better: the kernel's dynamic plus periodic reclaim does exactly that              |
 | `chattr +C` before VM images and databases | Docker volumes, Jellyfin's SQLite, libvirt images                                 |
-| snapshots with automatic retention         | btrbk on `@home`, hourly `onchange`, `48h 7d 4w` ([btrbk](btrbk.md))              |
+| snapshots with automatic retention         | btrbk on `@home`, hourly `onchange`, `24h 7d 2w` ([btrbk](btrbk.md))              |
 | subvolumes to keep caches out of snapshots | `~/.cache`, above                                                                 |
 | restic, with databases dumped first        | yes, to the backup disk ([restic](restic.md))                                     |
 | reflinks and offline dedup                 | `cp` reflinks by default (coreutils 9+); `nix.optimise` dedups the store          |

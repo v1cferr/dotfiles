@@ -24,10 +24,10 @@ Where a copy of `@home` exists today, and where none does:
 ```mermaid
 flowchart LR
     accTitle: What protects @home, as of 13/10/2026
-    accDescr: btrbk snapshots @home hourly into @snapshots on the same NVMe, keeping 48 hours, 7 days and 4 weeks. restic copies it daily, encrypted, to the Seagate backup disk inside this machine. There is no offsite copy yet, by decision 0008.
+    accDescr: btrbk snapshots @home hourly into @snapshots on the same NVMe, keeping 24 hours, 7 days and 2 weeks. restic copies it daily, encrypted, to the Seagate backup disk inside this machine. There is no offsite copy yet, by decision 0008.
 
     subgraph nvme["the Kingston NVMe"]
-        HOME["@home"] -->|"hourly, onchange<br>48h 7d 4w"| SNAP["@snapshots<br>/.snapshots"]
+        HOME["@home"] -->|"hourly, onchange<br>24h 7d 2w"| SNAP["@snapshots<br>/.snapshots"]
     end
 
     HOME -->|"restic, daily"| SEA["the Seagate, /mnt/backup<br>btrfs, scrubbed monthly"]
@@ -54,9 +54,13 @@ noticing.
 - `snapshot_create = "onchange"`: nothing written since the last snapshot means no new one.
   Without it the machine on and idle would generate 24 identical snapshots a day and push the
   useful ones out of the retention window.
-- `snapshot_preserve = "48h 7d 4w"`: about 2 days of fine granularity plus a month of safety net.
-  It matched restic's `--keep-daily 7 --keep-weekly 4`, so btrbk covered exactly what was too
-  short for the daily backup to reach; with restic retired, it is the only history there is.
+- `snapshot_preserve = "24h 7d 2w"`: a day of hourly granularity, a week of dailies and two
+  weeklies, at most ~33 snapshots (24 + 7 + 2; `onchange` makes it fewer). Until 08/12/2026 it was
+  `48h 7d 4w`, sized to match restic's `--keep-daily 7 --keep-weekly 4`. That held 37 snapshots on
+  08/12/2026 and pinned a month of `@home` churn: `/` sat at 54% with ~300 GiB that no `du` of the
+  live tree explained. The hourly undo this note exists for is about the last day, and restic
+  carries the longer history, so halving the hourly and weekly tiers costs no real recovery and
+  frees whatever only weeks 3 and 4 still referenced.
   `snapshot_preserve_min = "latest"` guarantees it never ends up with NO snapshot at all.
 - `timestamp_format = "long"` because an hourly snapshot needs hour:minute in the name.
 - The ABSOLUTE PATH form, with no `volume` section. btrbk's other form (`volume <pool>` plus a

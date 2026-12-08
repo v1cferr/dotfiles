@@ -147,8 +147,8 @@ sudo btrfs subvolume sync /   # wait for btrfs-cleaner, or df still shows the ol
 ## What churns gets its own subvolume
 
 The alarm says the disk is full. This is what stops the snapshots from making it full. btrbk
-snapshots `@home` every hour and keeps `48h 7d 4w`, so every extent a VM image or a game patch
-rewrites stays pinned for up to four weeks. The live tree never shows it, and on 24/10/2026 the
+snapshots `@home` every hour and keeps `24h 7d 2w`, so every extent a VM image or a game patch
+rewrites stays pinned for up to two weeks. The live tree never shows it, and on 24/10/2026 the
 gap between `df` and the listed paths was 163 GiB. A snapshot does not descend into a nested
 subvolume, so a path that is its own subvolume costs its live size and nothing more.
 

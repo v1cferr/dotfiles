@@ -42,8 +42,8 @@ lib.mkIf config.my.services.btrbk {
       # "onchange": idle would otherwise mint 24 identical snapshots a day and evict the useful ones.
       snapshot_create = "onchange";
 
-      # 48h/7d/4w: sized to start where restic's --keep-daily 7 was too coarse to reach.
-      snapshot_preserve = "48h 7d 4w";
+      # 24h/7d/2w: a day of hourly undo plus two weeks; 4w pinned a month of churn (08/12/2026).
+      snapshot_preserve = "24h 7d 2w";
       snapshot_preserve_min = "latest"; # it never ends up with NO snapshot at all
 
       # The ABSOLUTE PATH form: btrbk's `volume <pool>` form needs subvolid=5 mounted, which would

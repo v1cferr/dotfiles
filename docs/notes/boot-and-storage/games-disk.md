@@ -124,7 +124,8 @@ All **59** btrbk snapshots still contained both games, because they had existed 
 the moment of the deletion, and a snapshot holding an extent keeps that extent alive.
 
 This is not a btrbk bug and there is nothing to fix in it. 59 is the exact steady state of
-`snapshot_preserve = "48h 7d 4w"` (48 hourly + 7 daily + 4 weekly), working as designed.
+`snapshot_preserve = "48h 7d 4w"` (48 hourly + 7 daily + 4 weekly), the retention then, working as
+designed. It has been `24h 7d 2w` since 08/12/2026 ([btrbk](btrbk.md)).
 
 What it changes is the TIMELINE, and this is worth planning around before moving the rest:
 
@@ -243,7 +244,7 @@ already the shape of this folder: one directory per game with the exe at its top
 **The extraction target was the destination, never `$HOME`.** That is not a shortcut, it is the
 snapshot section above applied BEFORE the fact instead of after. Unpacking into `~/Downloads` or
 into the bottle would have written 56 GiB inside `@home`, btrbk snapshots hourly, and from that
-moment the space stays pinned for the four weeks of `48h 7d 4w` however fast the files are moved out
+moment the space stays pinned for the two weeks of `24h 7d 2w` however fast the files are moved out
 afterwards. Writing straight into `/mnt/windows/Games` puts those bytes outside every subvolume on
 the first pass, and leaves nothing to reclaim.
 
@@ -393,8 +394,8 @@ It is ONE copy, on Linux only: Windows can't read btrfs, and the user doesn't pl
 
 **Its folder is its own btrfs subvolume** (`btrfs subvolume create`, inode 256). The section on
 snapshots above names that as the structural answer, and here it applies: btrbk snapshots `@home`,
-a snapshot doesn't descend into a nested subvolume, so the 83 GiB never enter the `48h 7d 4w`
-window and a weekly patch doesn't pin a month of old CASC extents.
+a snapshot doesn't descend into a nested subvolume, so the 83 GiB never enter the `24h 7d 2w`
+window and a weekly patch doesn't pin two weeks of old CASC extents.
 
 **Rejected: the NVMe as a cache in front of this disk.** bcache, lvmcache, dm-cache and
 dm-writecache all require reformatting the partition under their own block layer, which Windows

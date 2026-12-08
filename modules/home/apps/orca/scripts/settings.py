@@ -254,6 +254,36 @@ def write_app(app):
         db.close()
 
 
+# --- Chromium preferences ------------------------------------------------------------------
+
+
+def spellcheck_drift(langs):
+    """The declared spellcheck languages when Chromium's Preferences hold others, else None."""
+    if not langs:
+        return None
+    try:
+        have = json.loads((CONFIG / "Preferences").read_text()).get("spellcheck", {}).get("dictionaries")
+    except (OSError, ValueError):
+        have = None
+    return None if have == langs else langs
+
+
+def write_spellcheck(langs):
+    """Only while Orca is closed: Chromium rewrites the whole file on exit."""
+    if not spellcheck_drift(langs):
+        return False
+    path = CONFIG / "Preferences"
+    try:
+        prefs = json.loads(path.read_text())
+    except (OSError, ValueError):
+        prefs = {}
+    prefs.setdefault("spellcheck", {})["dictionaries"] = langs
+    tmp = path.with_suffix(".nix-tmp")
+    tmp.write_text(json.dumps(prefs, separators=(",", ":")))
+    tmp.replace(path)
+    return True
+
+
 # --- modes ---------------------------------------------------------------------------------
 
 
@@ -263,6 +293,8 @@ def prelaunch(want):
     written = write_app(want["app"])
     if written:
         log(f"restored app settings: {', '.join(sorted(written))}")
+    if write_spellcheck(want.get("spellcheck")):
+        log(f"spellcheck languages: {', '.join(want['spellcheck'])}")
     return 0
 
 
@@ -294,6 +326,8 @@ def apply(want, cli, wait):
 def check(want):
     rt = connect(0)
     drift = sorted(app_drift(want["app"]))
+    if spellcheck_drift(want.get("spellcheck")):
+        drift.append("spellcheck")
     if rt:
         keys, perm = runtime_drift(rt, want["runtime"])
         drift += sorted(keys) + (["permissions"] if perm else [])

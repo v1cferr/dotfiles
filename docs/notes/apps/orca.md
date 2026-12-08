@@ -76,11 +76,12 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Open in                        | app     | Zed (`zeditor`)                                        |
 | Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)         |
 | Compare against upstream       | app     | ahead/behind against origin                            |
+| Spellcheck                     | prefs   | `en-US` + `pt-BR`, in Chromium's `Preferences`         |
 
 **When it applies, so the UI cannot drift:**
 
 - **Before the window opens**: `orca-ide` is wrapped (the Hydra pattern), and the desktop entry
-  calls it by name, so every launch first writes the app settings back. A second launch while
+  calls it by name, so every launch first writes the app settings (and the spellcheck languages) back. A second launch while
   Orca runs writes nothing.
 - **When Orca starts**: it rewrites `~/.config/orca/orca-runtime.json`, a user path unit watches
   it, and the runtime settings and plugins land as soon as the socket answers.

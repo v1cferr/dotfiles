@@ -158,6 +158,13 @@ let
         }
       ];
     };
+
+    # Chromium's spellcheck languages (its Preferences file; Orca has no setting for them). The
+    # dictionaries download on first use; the UI stays en-US.
+    spellcheck = [
+      "en-US"
+      "pt-BR"
+    ];
   };
   declaredJson = pkgs.writeText "orca-settings.json" (builtins.toJSON declared);
 

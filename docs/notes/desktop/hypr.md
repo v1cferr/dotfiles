@@ -232,7 +232,9 @@ need their guard back, or dwindle spits an error toast PER EVENT; see [`keybinds
 
 `XCURSOR_*` covers XWayland and legacy apps plus Hyprland's fallback; `HYPRCURSOR_*` is the native
 format, which falls back to XCursor when the theme has no hyprcursor variant. GTK apps pick the
-cursor up from gsettings, not from here.
+cursor up from gsettings, not from here. `hl.env` reaches only what Hyprland itself starts, so the
+autostart also imports the four into `systemd --user`: an app the launcher starts is a scope there,
+and without them Orca (Electron) drew its own default cursor (07/12/2026).
 
 The Qt vars are set here even though the qt module already sets them as session vars, because on
 Wayland the session does not always load them. Their VALUES come from `hypr-colors.lua`, generated

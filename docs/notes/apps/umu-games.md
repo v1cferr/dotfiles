@@ -57,8 +57,9 @@ Proton names EVERY window of a prefix `steam_app_<prefix>` (from `GAMEID=umu-<pr
 the way plain Wine did (`hearthstone.exe`). A game started by the Battle.net client is its child,
 so WoW and Hearthstone are `steam_app_battlenet` too. Consequences, all handled:
 
-- **The bar's icon** comes from the `.desktop` entry: the one program per prefix that sets
-  `windowClass` gets `StartupWMClass`, and `heuristicLookup` matches it (Battle.net does).
+- **The bar's icon** comes from the `.desktop` entry, found by the window's TITLE, which is the
+  entry's `Name` (`AppIcon` matches it after `heuristicLookup`, which knows only ids and
+  `StartupWMClass`). `windowClass` still sets `StartupWMClass` for the launcher (Battle.net does).
 - **Hyprland rules** tell games apart by TITLE inside that class (`rules.lua`): Hearthstone's
   `render_unfocused`, and the Gaming profile counts any titled window that is not `Battle.net*`.
 - **Dialogs** open where Wine asks, which put Battle.net's on the other monitor at x=-480 and dimmed

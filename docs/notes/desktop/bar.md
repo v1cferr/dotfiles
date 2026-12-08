@@ -365,7 +365,10 @@ lookup the lock screen uses. A Steam game's class says nothing (`hl` for Northga
 `steam_app_<id>` under Proton), so `data/SteamIcons.qml` reads `SteamAppId` from the window's
 process, once per pid, and shows the `steam_icon_<id>` Steam installed. A umu program (Battle.net,
 WoW) has a .desktop entry of its own with the icon pulled out of its exe; since Proton names every
-window of a prefix `steam_app_<prefix>`, `wsApps` groups those by TITLE, which is the entry's name). An app with several windows there gets one 4 px mark per window
+window of a prefix `steam_app_<prefix>`, `wsApps` groups those by TITLE, which is the entry's name).
+`heuristicLookup` matches only ids and `StartupWMClass`, never `Name`, so `AppIcon` falls back to an
+exact `Name` match (08/12/2026: without it Battle.net lost its icon to the cube glyph).
+An app with several windows there gets one 4 px mark per window
 under its icon, up to three (accent on the active workspace, `subtext` on the
 others): no width, so a second window never moves the rail. A click on an icon focuses that app's
 window (`hl.dsp.focus({ window = "address:0x..." })`, with `cursor.no_warps` on for that one call so

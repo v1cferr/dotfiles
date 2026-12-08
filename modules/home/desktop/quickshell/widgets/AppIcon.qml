@@ -24,8 +24,14 @@ Item {
     // The .desktop entry first (umu programs carry one, with the icon pulled out of the exe); then
     // a Steam or Hydra game's own icon, found by the app id in its environment.
     readonly property string source: {
-        if (DesktopEntries.applications.values.length > 0) {
-            const e = DesktopEntries.heuristicLookup(app.name);
+        const all = DesktopEntries.applications.values;
+        if (all.length > 0) {
+            // heuristicLookup knows ids and StartupWMClass only; a umu program inside a shared prefix
+            // arrives by its title, which is its entry's Name (bar/Bar.qml wsApps).
+            let e = DesktopEntries.heuristicLookup(app.name);
+            for (let i = 0; !e && i < all.length; i++)
+                if (all[i].name === app.name)
+                    e = all[i];
             // A web app's entry, written by Chrome, names its icon by absolute path, not by theme name.
             if (e && e.icon && e.icon.startsWith("/"))
                 return "file://" + e.icon;

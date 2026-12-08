@@ -4,7 +4,7 @@ hl.on("hyprland.start", function()
   -- Without this the --user services do NOT come up, since LightDM launches a BARE Hyprland.
   -- DISPLAY too: X11-only tray clients (Dropbox) register no icon without Xwayland's display.
   -- The cursor too: an app the launcher starts is a scope of systemd --user, and Electron (Orca)
-  -- drew its own default cursor without XCURSOR_THEME (07/12/2026).
+  -- drew its own default cursor without XCURSOR_THEME (08/12/2026).
   hl.exec_cmd("systemctl --user import-environment DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE && systemctl --user start hyprland-session.target")
   -- LOCKING at boot, through the UNIT and not a loose hyprlock: one owner, and two session-lock
   -- surfaces break the keyboard grab. The machine autologins so Sunshine can come up.

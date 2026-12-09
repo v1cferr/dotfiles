@@ -338,8 +338,8 @@ calls the function. The same trap is documented in `shell.qml`, in the vpn `IpcH
 ## The workspace rail (18/10/2026, bare since 11/11/2026)
 
 `WorkspaceStrip.qml`, the ADAPTIVE WORKSPACE RAIL. On the clear bar (21/11/2026) a workspace has
-no number: it IS the icons of its apps (one per app, up to three, then `+N`), an empty one is a
-6 px dot, and the highlight that slides to the active one is a capsule of the strip's glass with a
+no number: it IS the icons of its apps (one per app, all of them since 09/12/2026), an empty one is
+a 6 px dot, and the highlight that slides to the active one is a capsule of the strip's glass with a
 hairline; an inactive workspace's icons keep their colors at 72%. The number is one hover away, in
 the hint. The tick of a new window sits under the workspace's middle, and the red highlight of a
 request is the same capsule. The rest of this section is the numbered rail, drawn with the strip:
@@ -359,8 +359,9 @@ control's 8 px radius).
 **The apps.** Each number carries its apps' icons, always. For a few minutes on 11/11/2026 they
 opened only on a rested hover, to make the rail quieter; the owner tried it live and preferred
 seeing them, so that went back the same day. The icons are one per window class in
-Hyprland's order (`wsApps` in `Bar.qml`, read from the toplevels' IPC object), up to three (two on
-the LG's narrower bar) and then `+N`: full color on the active workspace, greyed on the others (`widgets/AppIcon.qml`, the same
+Hyprland's order (`wsApps` in `Bar.qml`, read from the toplevels' IPC object), every one of them:
+the cap of three (two on the LG) and its `+N` left on 09/12/2026, the owner wants to see every
+open app. Full color on the active workspace, greyed on the others (`widgets/AppIcon.qml`, the same
 lookup the lock screen uses. A Steam game's class says nothing (`hl` for Northgard,
 `steam_app_<id>` under Proton), so `data/SteamIcons.qml` reads `SteamAppId` from the window's
 process, once per pid, and shows the `steam_icon_<id>` Steam installed. A umu program (Battle.net,

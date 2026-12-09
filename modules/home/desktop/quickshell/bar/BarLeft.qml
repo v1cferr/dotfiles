@@ -37,7 +37,6 @@ RowLayout {
         id: wsStrip
         host: left.host
         monitor: left.monitor
-        maxApps: left.bar.compact ? 2 : 3
         barContent: left.barContent
         barWindow: left.bar
     }

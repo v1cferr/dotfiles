@@ -1,7 +1,7 @@
 // The ADAPTIVE WORKSPACE RAIL: one monitor's workspaces, the active one under a highlight that slides.
-// On the clear bar a workspace IS its apps' icons (one per app, up to 3, 2 on the standing screen,
-// then +N; a click focuses that window), an empty one is a dot, and the active one sits in a glass
-// capsule; its number is one hover away. With the strip, each keeps its number, as before. A new
+// On the clear bar a workspace IS its apps' icons (one per app, every app, no cap; a click focuses
+// that window), an empty one is a dot, and the active one sits in a glass capsule; its number is
+// one hover away. With the strip, each keeps its number, as before. A new
 // window is a yellow tick and a request for attention a red highlight, neither pulsing.
 // The rail, its model (orphans of a gone secondary) and the 0.55 dispatch trap: docs/notes/desktop/bar.md
 import Quickshell.Hyprland
@@ -23,8 +23,6 @@ Item {
         return i >= 0 ? wsRep.itemAt(i) : null;
     }
     property bool placed: false // no slide in from x = 0 on the first frame
-    // How many app icons a number carries before "+N": fewer on the standing screen's narrow bar.
-    property int maxApps: 3
     // The clear bar drops the numbers: the icons, or a dot, are the workspace.
     readonly property bool numbered: !Theme.barClear
     readonly property int dot: 6
@@ -74,10 +72,9 @@ Item {
                 readonly property bool urgent: strip.host.wsUrgent[btn.modelData] === true
                 readonly property bool activity: strip.host.wsActivity[btn.modelData] === true
                 readonly property var apps: strip.host.wsApps(btn.modelData)
-                readonly property var shown: btn.apps.slice(0, strip.maxApps)
 
                 // The number from a template ("01" and "08" never differ), then its icons.
-                implicitWidth: Math.ceil(((strip.numbered ? numBox.width + (btn.shown.length > 0 ? appRow.implicitWidth + Theme.sp1 : 0) : (btn.shown.length > 0 ? appRow.implicitWidth : strip.dot)) + 2 * Theme.sp2) / 4) * 4
+                implicitWidth: Math.ceil(((strip.numbered ? numBox.width + (btn.apps.length > 0 ? appRow.implicitWidth + Theme.sp1 : 0) : (btn.apps.length > 0 ? appRow.implicitWidth : strip.dot)) + 2 * Theme.sp2) / 4) * 4
                 implicitHeight: Theme.barCell
 
                 // Asking for attention: the active highlight, in the alert color, until visited.
@@ -101,7 +98,7 @@ Item {
                 }
                 // No number and no window: a dot holds the place, lit when it is the active one.
                 Rectangle {
-                    visible: !strip.numbered && btn.shown.length === 0
+                    visible: !strip.numbered && btn.apps.length === 0
                     anchors.centerIn: parent
                     width: strip.dot
                     height: strip.dot
@@ -137,12 +134,12 @@ Item {
                 Row {
                     id: appRow
                     z: 1 // above the button's area, so an icon's own click wins
-                    visible: btn.shown.length > 0
+                    visible: btn.apps.length > 0
                     x: strip.numbered ? numBox.x + numBox.width + Theme.sp1 : Theme.sp2
                     height: Theme.barCell
                     spacing: Theme.sp1
                     Repeater {
-                        model: btn.shown
+                        model: btn.apps
                         AppIcon {
                             id: appIcon
                             required property var modelData
@@ -188,14 +185,6 @@ Item {
                                 }
                             }
                         }
-                    }
-                    Text {
-                        visible: btn.apps.length > btn.shown.length
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "+" + (btn.apps.length - btn.shown.length)
-                        color: Theme.colDim
-                        font.family: Theme.uiFont
-                        font.pixelSize: Theme.fontSmall
                     }
                 }
                 Accessible.role: Accessible.Button

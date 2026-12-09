@@ -1,0 +1,155 @@
+# outdated
+
+Status: DESIGN (09/12/2026), not built yet. Once built, this page becomes the topic note and the
+design sections below turn into "how it works".
+
+Every package I declared on the desk, with the layer it comes from, the version installed, the
+newest one that layer should have, and, when they differ, WHY; the rest of the closure summarized by
+layer. Seen at home through `upgrade` (a summary) and `outdated` (the whole table).
+
+## Why
+
+On 09/12/2026 Orca was found 7 releases behind by asking, not by being told: two nightlies had died
+on a dead forge and nothing said the lock was stuck. A package that is behind for any reason, in a
+layer that is meant to be current, has to show up on its own, with the reason next to it.
+
+## The rule: what "behind" means depends on the layer
+
+The 3-layer version strategy (stable / unstable / upstream direct) already decides it:
+
+| Layer    | Where it comes from                                                          | Must be the newest? | Shown as                            |
+| -------- | ---------------------------------------------------------------------------- | ------------------- | ----------------------------------- |
+| stable   | `pkgs` (`nixos-26.11`), the base                                             | No, on purpose      | `stable`, never an alarm            |
+| unstable | `pkgs.unstable.*`, the `pkgs.unstable.llm-agents.*` namespace included       | Yes                 | `ok`, or behind with a reason       |
+| upstream | `pkgs/<name>` (vendored), packages built from an input, rev-pinned overrides | Yes, unless pinned  | `ok`, `pinned`, or behind w/ reason |
+
+Decided with the owner on 09/12/2026:
+
+- **Declared packages get a row each; dependencies do not.** Declared = what reaches a profile:
+  `environment.systemPackages`, home-manager's `home.packages`, and what modules put there (a
+  module's `package` option ends up in one of the two). The rest of the closure (~3900 store paths
+  on 09/12/2026: libraries, units, `etc`, configs) is one summary line per layer.
+- **A dependency pulled from unstable only because an unstable package needs it** (wayland and mesa
+  under Hyprland) is NEUTRAL: it is counted under its parent, never alarmed. Only the packages I
+  chose to take from unstable (~23 on 09/12/2026) must be current.
+- **Rev-pinned overrides** (`overlayBtopXe`, `overlayOpenrgbArc`, pinned to a PR or a master rev) are
+  the upstream layer with the reason `pinned`, plus how many commits upstream moved since: no
+  alarm, but it shows when the PR landed and the override can go.
+
+## Goals, non-goals, anti-goals
+
+- Goal: every DECLARED package is listed, none silently dropped. One the tool cannot place shows up
+  as `unresolved`, not missing.
+- Goal: a behind package in the unstable or upstream layer carries one of the reasons below.
+- Non-goal: how far behind the stable layer is. Its age is the point of a release pin (the same
+  argument that rejected flake-checker on 16/08/2026, `flake.md`).
+- Non-goal: bumping anything. This reports; `update`, the nightly and the vendored bumps act.
+- Non-goal, for now: t480s and the second home. CI builds the desk only.
+- Anti-goal: an alarm that is not real. A report that cries wolf every night stops being read, so a
+  version source that guesses (a fuzzy name match, Repology) is marked as weaker, or left out.
+- Anti-goal: measuring AGE instead of VERSION. Rejected on 16/08/2026: `lastModified` is the
+  upstream commit date, not ours.
+
+## The reasons
+
+Checked in this order; the first that matches is the reason.
+
+| Reason               | Detected by                                                                                                           | Example                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `held back`          | the input is in the run's `held back:` annotation (fetch failed)                                                      | quickshell, 09/12/2026               |
+| `pinned`             | the input's `original` pins a tag or a rev (a branch ref is NOT a pin), or a rev-pinned override                      | orca-git-sync at `v1.0.0`, btop      |
+| `lock behind`        | the attribute at the CURRENT head of its source (nixos-unstable, llm-agents main, the input's ref) is newer than ours | Orca before the local bump           |
+| `waiting on channel` | newer on nixpkgs `master` than on `nixos-unstable` head (Hydra has not moved); not for llm-agents                     | a merged bump not yet in the channel |
+| `bump failed`        | a vendored `source.json` is older than its bump's `latest`, checked by the report itself                              | a bump that errored or kept a pin    |
+| `not packaged yet`   | upstream released a version that no Nix source has yet                                                                | Orca 1.4.302, 09/12/2026             |
+
+A tag versus a branch in `original.ref` (`v1.0.0` versus `release-26.11`) is told apart by asking the
+remote, not by the name's shape. A package pinned by rev compares revs, so it shows "N commits
+behind" instead of a version.
+
+## Approaches considered
+
+- **nix-olde alone** (packaged in nixpkgs, 0.3.0, reads Repology): zero code, but it knows neither
+  layers nor reasons, flags hundreds of stable packages, and nixpkgs' Repology export changed in
+  2026 and produces false positives. Rejected.
+- **A layered report of our own** (CHOSEN, 09/12/2026): exactly the rule above, and only it can
+  name the reason.
+- **The above plus a GitHub "dependency dashboard" issue** (Renovate-style): readable from the
+  phone, but one more moving part. Deferred, it can sit on top of the report later.
+
+## The design
+
+**Declared packages and their layer: one Nix eval, no build.** The declared lists are evaluated, not
+built, so CI gets them without the 41 GiB system. For each one the layer is proven by path equality,
+checked in this order because `pkgs` is the overlaid fixpoint and would otherwise claim the vendored
+and overridden ones as stable:
+
+1. vendored (`pkgs/<name>`), then built from an input, then a rev-pinned override (upstream layer);
+2. `pkgs.unstable.llm-agents.<name>`, then `pkgs.unstable.<name>` (unstable layer); the llm-agents
+   namespace goes first because a bare name collides (`orca` in nixpkgs is GNOME's screen reader);
+3. `pkgs.<name>` (stable layer);
+4. a wrapper or `.override` whose derivation has one of the above as a direct input takes that
+   attribute and is marked `via wrapper` (zen, google-chrome-dev, claude-agent-acp, claude-desktop);
+5. anything else is `unresolved`, shown, and each one that needs an explicit attribute name gets a
+   line in this note, not a silent fallback.
+
+Measured 09/12/2026: `pkgs.unstable.glibc` and the stable glibc are both 2.44 at different paths, so
+a version or glibc heuristic cannot tell the layers apart, and path equality can.
+
+**The dependency summary is computed at home**, where the system is realised: the closure of
+`/run/current-system` split by set difference into "pulled only by unstable packages", "only by
+upstream packages" and "the rest", one count each, attributed to their parents.
+
+**Where "newest" comes from, per layer:**
+
+- unstable: the same attribute evaluated at the current head of `nixos-unstable` and of `master`
+  (llm-agents: its `main`); then the upstream release.
+- upstream release: from the package's `src` when it is a GitHub or GitLab repo (latest release,
+  else latest tag); else Repology, marked as the weaker source; else `unknown`, shown.
+- vendored: a check-only mode added to `mkVendoredBump` (prints current and latest, writes
+  nothing), so the report asks the same `latest` the bump uses. wow-addons is one row with the
+  count of add-ons behind; the Craft apps follow their shared bump.
+- inputs: the head of the input's `original` ref, and the newest tag when it is pinned to a tag.
+  `flake = false` inputs (orca-git-sync, vicinae-extensions, mattpocock-skills) get an input row.
+  `duo-streak-daemon` is `unknown (private, CI stub)`.
+
+**Where it runs.** In the nightly, after the gate, with `if: !cancelled()`, against the CANDIDATE
+lock (the one the run updated). When the gate failed, the first line says `not pushed: gate failed`,
+since `main` keeps the old lock. It writes `outdated.json` (with the sha256 of the `flake.lock` it
+describes and the commit) as a run artifact, and a table to the job summary. API calls go through
+GraphQL batches on the run's token and are cached for the run; Repology gets at most one request per
+second and a User-Agent naming the repo, not a person.
+
+**At home.**
+
+- `upgrade`: after the pull, one line per behind package in the unstable and upstream layers, read
+  from the newest run that produced the artifact (with its date); nothing when all are current, and
+  nothing when `gh` is logged out or offline, like `sync` today.
+- `outdated`: the whole table from the same artifact plus the local dependency summary, behind
+  first. If the checkout's `flake.lock` is not the one the report describes (a local `update`, as on
+  09/12/2026), it says so on the first line instead of pretending.
+
+**Languages and layout (rules 7, 24).** Nix lists the declared packages and places each in its layer
+(JSON out); a Python program in `tools/outdated/` (with its `package.nix`) fetches the newest
+versions, compares with Nix's `compareVersions` semantics (ported, with a test against
+`builtins.compareVersions`) and picks the reason; shell is only the glue in the workflow and in
+`zsh.nix`. This page goes into `tools/docs-site/lib/navigation.ts` (rule 20).
+
+## Left to the builder
+
+- The exact JSON shape, the table's columns and sort, and the colours, within the sketch below.
+- How the GraphQL batches are cut.
+
+```text
+$ outdated
+lock 346fb7b8 · report 10/12/2026 05:37 · 2 behind, 2 pinned, 1 unresolved
+LAYER     PACKAGE        INSTALLED  NEWEST    REASON
+unstable  orca           1.4.301    1.4.302   not packaged yet (llm-agents.nix)
+upstream  quickshell     9b0f339    +12 commits  held back (fetch failed)
+upstream  btop           pr-1234    +40 commits  pinned (overlayBtopXe)
+upstream  orca-git-sync  v1.0.0     v1.1.0    pinned (tag)
+unstable  hyprland       0.57.1     0.57.1    ok
+stable    firefox        146.0      -         stable (26.11) by design
+… 312 more declared
+deps: 3 590 paths · 410 only under unstable packages · 22 only under upstream · rest stable
+```

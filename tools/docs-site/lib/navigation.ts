@@ -225,6 +225,7 @@ export const navigation: NavItem[] = [
       { title: "Secrets", doc: "notes/repo/secrets.md" },
       { title: "Version bumps", doc: "notes/repo/version-bumps.md" },
       { title: "Nix cache", doc: "notes/repo/nix-cache.md" },
+      { title: "Outdated", doc: "notes/repo/outdated.md" },
       { title: "Release lifecycle", doc: "notes/repo/release-lifecycle.md" },
       { title: "Link checker", doc: "notes/repo/link-checker.md" },
       { title: "Dead config", doc: "notes/repo/dead-config.md" },

@@ -1,3 +1,5 @@
 a2a7b6f68f41d046f9636606991e6e12c3d5b978:router/uci/adblock-fast.conf:generic-api-key:29
 dd734040d2c66753544882f49dbc78c07944d76a:cloudflare-ddns/config/.env.example:curl-auth-header:14
 50e37fdc1aebcc097559bb3b438f2623c8443f31:hosts/t480s/vpn.nix:generic-api-key:16
+e269b18fae52ac6aea60af9f0de91efcdb14b43a:docs/notes/services/jellyfin.md:public-ipv4:48
+e269b18fae52ac6aea60af9f0de91efcdb14b43a:docs/notes/services/jellyfin.md:public-ipv4:51

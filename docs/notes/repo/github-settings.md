@@ -79,6 +79,7 @@ scan on 27/09/2026 read 1419 commits and found exactly these two, both already d
 | `a2a7b6f` | the router's `rpcd_token`, a real credential: rotated, and the sync redacts it since `0277caf` |
 | `dd73404` | a `curl -H "Authorization: Bearer ..."` placeholder in an `.env.example`                       |
 | `50e37fd` | the router's WireGuard PUBLIC key in `hosts/t480s/vpn.nix`, public by design (06/12/2026)      |
+| `e269b18` | DLNA plugin versions `11.0.0.0` and `14.0.0.0` in the Jellyfin note, read as IPs (09/12/2026)  |
 
 A new finding means one of two things. A real credential gets ROTATED first, since it is already
 public and rewriting history is not an option (the `history` ruleset exists to forbid it). A false

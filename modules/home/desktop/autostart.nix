@@ -42,6 +42,13 @@ let
       exec = "${osConfig.programs.localsend.package}/bin/localsend_app --hidden";
       desc = "file transfer over the LAN";
     };
+    orca = {
+      # No tray-only flag exists on Linux (its close-to-tray is Windows-only), so the window opens,
+      # sent to workspace 2 without focus by hypr/lua/rules.lua. `orca-ide` is the settings wrapper.
+      exec = "${config.home.profileDirectory}/bin/orca-ide";
+      desc = "agent IDE";
+      proc = "orca-ide";
+    };
     spotifast = {
       # `--start-hidden` = the tray only. Keep its own "start with computer" Off, which is a second
       # owner (rule 15), the same as LocalSend's above.
@@ -68,6 +75,7 @@ in
     my.autostart = {
       discord = false; # chat/voice (off 30/11/2026: ~270 MiB at login, opened by hand)
       localsend = false; # the LAN file receiver, hidden in the tray
+      orca = true; # the agent IDE, on workspace 2 without focus (on 09/12/2026)
       spotifast = false; # music
       zapfast = false; # WhatsApp (off 30/11/2026: opened by hand)
     };

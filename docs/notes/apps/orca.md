@@ -61,7 +61,11 @@ revision and a content hash. Nix never writes that file. It declares three thing
     `content_hash`, the next global `revision` in both the document and `profile_state_meta`.
     A database whose `schemaVersion` or `domain_version` is not the one read here (1, on
     1.4.291) is left alone with an error, never rewritten.
-- **No autostart.** Orca is opened by hand; nothing launches agents at login.
+- **It opens at login** (`my.autostart.orca`, since 09/12/2026) on workspace 2 without focus, by a
+  window rule in `hypr/lua/rules.lua`. Orca has no start-hidden flag, and its close-to-tray
+  (`minimizeToTrayOnClose`) is Windows-only, so on Linux closing the window quits it (read in the
+  1.4.294 bundle, 09/12/2026). `orca serve` is no background mode either: it refuses to start beside
+  the desktop app. The cost is its memory, about 2.3 GiB RSS open with agents (09/12/2026).
 
 | Declared in `orca/default.nix` | Route   | Value                                                  |
 | ------------------------------ | ------- | ------------------------------------------------------ |

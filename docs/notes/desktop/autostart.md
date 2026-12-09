@@ -8,7 +8,7 @@ true/false in the panel plus `rebuild`. It mirrors the idiom of `modules/nixos/s
 
 | Place                    | For what                                                                                              | Why separate                                                                                             |
 | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `my.autostart` (here)    | GUI apps with no service of their own: Discord, Spotifast, LocalSend, ZapFast                         | LocalSend has a NixOS module, but only for the package and the firewall; what BRINGS IT UP is this panel |
+| `my.autostart` (here)    | GUI apps with no service of their own: Discord, Orca, Spotifast, LocalSend, ZapFast                   | LocalSend has a NixOS module, but only for the package and the firewall; what BRINGS IT UP is this panel |
 | `my.services.<n>`        | real services with a module or daemon (dropbox, jellyfin, ollama, sunshine, restic)                   | keys in `modules/nixos/services/toggles.nix`, values in `hosts/<host>/services.nix`                      |
 | `hypr/lua/autostart.lua` | session infrastructure that NEEDS the compositor's `exec-once`: the lock, quickshell, wl-clip-persist | only the compositor knows the right moment                                                               |
 
@@ -77,6 +77,10 @@ handed off to the live one and raised its window. Two guards now:
 The rule is that login opens NO window, so an app joins this panel only with a tray-only flag.
 The one exception was the ChatGPT desktop app (no tray, no start-hidden flag), hidden by the
 compositor through a PID marker. It left the repo on 08/11/2026 and the marker went with it.
+
+Orca is the second exception, by choice (09/12/2026): it has no tray-only flag on Linux, so its
+window opens, but on workspace 2 and without focus, through a window rule. [Its note](../apps/orca.md)
+has why no background mode exists.
 
 ## The per-app notes
 

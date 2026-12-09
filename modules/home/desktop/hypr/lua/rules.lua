@@ -150,3 +150,12 @@ hl.window_rule({
 -- Vicinae's layer surface: a fade and NO movement (150 ms in, 100 ms out). Pinned here so a later
 -- `layers` style cannot zoom the launcher; the measurements: docs/notes/desktop/motion.md
 hl.layer_rule({ match = { namespace = "^vicinae$" }, animation = "fade" })
+
+-- Orca opens at login (my.autostart.orca) on workspace 2, where it is used, without taking focus,
+-- so the boot still lands on 1. docs/notes/apps/orca.md
+hl.window_rule({
+  name = "orca-workspace",
+  match = { class = "^(orca)$" },
+
+  workspace = "2 silent",
+})

@@ -196,7 +196,7 @@ let
   apply = "${lib.getExe sync} apply";
 in
 {
-  # `orca-ide` is the desktop app, `orca` its CLI. Nothing starts at login: it is opened by hand.
+  # `orca-ide` is the desktop app, `orca` its CLI. Login opens it through my.autostart.orca.
   home.packages = [
     orcaSynced
     sync

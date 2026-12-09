@@ -10,5 +10,7 @@
     # The webhook secret (ZAP_BRIDGE_WEBHOOK_URL=...). A string, never a Nix path, so it stays out of
     # the store; the leading "-" lets the unit start without it. config.toml stays at the XDG default.
     environmentFile = "-/home/v1cferr/.config/zap-bridge/env";
+    # whisper.cpp model for audio/video transcripts, downloaded by hand; a string, so not in the store.
+    whisperModel = "/home/v1cferr/.local/state/zap-bridge/models/ggml-small.bin";
   };
 }

@@ -69,7 +69,14 @@ jobs:
           export NIX_CONFIG="access-tokens = github.com=$GH_TOKEN"
           nix run .#vendored-bump --override-input duo-streak-daemon path:./tools/ci/stub-duo -- "$PWD"
           mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[] | select(. != "duo-streak-daemon")' flake.lock)
-          nix flake update "${inputs[@]}"
+          # One upstream blinking (a 502 from a git forge, a 422 from GitHub's API) used to cost the
+          # whole day. The lock is only written on success, so a retry is safe.
+          for try in 1 2 3; do
+            nix flake update "${inputs[@]}" && break
+            (( try < 3 )) || exit 1
+            echo "::warning::flake update failed (try $try/3), retrying in $(( try * 60 ))s"
+            sleep $(( try * 60 ))
+          done
           git diff --stat
 
       # The gate, exactly as nix.yml runs it: a lock that fails it never reaches main.

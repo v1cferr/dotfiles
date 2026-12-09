@@ -23,7 +23,10 @@ Dropping the papers override and capping the build parallelism
 
 1. The vendored bumps, then `nix flake update` on every input EXCEPT `duo-streak-daemon`. That one
    is private, CI reads it through the empty stub like the gate does, and its lock entry is
-   updated at home by `update`.
+   updated at home by `update`. The update is tried up to three times (60 s, then 120 s apart):
+   the nightlies of 08/12/2026 and 09/12/2026 each died on one transient upstream error (a 502
+   from quickshell's forge, a 422 from GitHub's API for disko), and `upgrade` stayed on the lock
+   of 07/12/2026.
 2. `nix flake check`, the same gate as [`nix.yml`](../../../.github/workflows/nix.yml).
 3. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
    no substituter has, keeps only the derivations a cache would ever serve, builds them and

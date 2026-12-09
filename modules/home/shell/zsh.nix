@@ -10,6 +10,7 @@
 let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs) gh;
+  ghExe = lib.getExe gh;
 
   # SSOT of the repo path (rule 11): programs.nh.flake, read here through osConfig.
   flake = osConfig.programs.nh.flake;
@@ -21,17 +22,29 @@ let
 
   # What the nightly CI already updated, gated, built and cached (docs/notes/repo/nix-cache.md).
   # Rebase, not fast-forward: local commits not pushed yet ride on top of the bot's instead of
-  # stopping the pull. A nightly that failed leaves the last lock that passed, and says so.
+  # stopping the pull. A nightly that failed leaves the last lock that passed, and says so; one that
+  # passed with an input held back (its forge was down) names it, from the run's annotation.
   sync = ''
     git -C ${flake} pull --rebase --autostash && {
-      ( cd ${flake} && ${lib.getExe gh} run list --workflow cache.yml --status completed -L 1 --json conclusion,createdAt,url \
-          --jq '.[0] | select(.conclusion != "success") | "upgrade: the last nightly did not pass (\(.createdAt[:10]), \(.url)); applying the last lock that did."' 2>/dev/null ) || true
+      ( cd ${flake} || exit
+        read -r id ok day url < <(${ghExe} run list --workflow cache.yml --status completed -L 1 \
+          --json databaseId,conclusion,createdAt,url --jq '.[0] | "\(.databaseId) \(.conclusion) \(.createdAt[:10]) \(.url)"')
+        [[ -n $id ]] || exit # offline or logged out: say nothing rather than something wrong
+        if [[ $ok != success ]]; then
+          echo "upgrade: the last nightly did not pass ($day, $url); applying the last lock that did."
+        else
+          for job in $(${ghExe} run view "$id" --json jobs --jq '.jobs[].databaseId'); do
+            ${ghExe} api "repos/{owner}/{repo}/check-runs/$job/annotations" \
+              --jq '.[] | select(.message | startswith("held back:")) | "upgrade: \(.message)"'
+          done
+        fi
+      ) 2>/dev/null || true
     }'';
 
   # ~20 GitHub inputs cost ~20 anonymous API calls per run, and that limit is 60/h per public IP:
   # three upgrades ran it dry on 24/10/2026. gh's token goes in through NIX_CONFIG, in a subshell, so
   # it reaches neither the store, nor `ps`, nor the shell; logged out, the update stays anonymous.
-  lockUpdate = ''( t=$(${lib.getExe gh} auth token 2>/dev/null) && export NIX_CONFIG="access-tokens = github.com=$t"; nix flake update --flake ${flake} )'';
+  lockUpdate = ''( t=$(${ghExe} auth token 2>/dev/null) && export NIX_CONFIG="access-tokens = github.com=$t"; nix flake update --flake ${flake} )'';
 in
 {
   programs.zsh = {

@@ -69,14 +69,24 @@ jobs:
           export NIX_CONFIG="access-tokens = github.com=$GH_TOKEN"
           nix run .#vendored-bump --override-input duo-streak-daemon path:./tools/ci/stub-duo -- "$PWD"
           mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[] | select(. != "duo-streak-daemon")' flake.lock)
-          # One upstream blinking (a 502 from a git forge, a 422 from GitHub's API) used to cost the
-          # whole day. The lock is only written on success, so a retry is safe.
-          for try in 1 2 3; do
-            nix flake update "${inputs[@]}" && break
-            (( try < 3 )) || exit 1
-            echo "::warning::flake update failed (try $try/3), retrying in $(( try * 60 ))s"
-            sleep $(( try * 60 ))
+          # One input per call: a fetch that fails (a forge down for hours, like quickshell's on
+          # 09/12/2026) holds back only that input instead of the whole lock. Each one gets three
+          # tries for a blink; the lock is only written on success, so a retry is safe.
+          held=()
+          for input in "${inputs[@]}"; do
+            for try in 1 2 3; do
+              nix flake update "$input" && continue 2
+              (( try < 3 )) && sleep $(( try * 60 ))
+            done
+            held+=("$input")
           done
+          # Every input failing is the network, not an upstream: nothing to gate, so the run fails.
+          (( ${#held[@]} < ${#inputs[@]} )) || exit 1
+          if (( ${#held[@]} )); then
+            # `upgrade` reads this annotation back at home (modules/home/shell/zsh.nix).
+            echo "::warning::held back: ${held[*]} (fetch failed, kept on the locked rev)"
+            echo "Held back (fetch failed): ${held[*]}" >"$RUNNER_TEMP/held"
+          fi
           git diff --stat
 
       # The gate, exactly as nix.yml runs it: a lock that fails it never reaches main.
@@ -115,7 +125,8 @@ jobs:
               '[$b[0] | to_entries[] | select(.value.version != $a[0][.key].version)] | length')
             git commit -q -m "chore(wow-addons): bump $n add-on(s)" -- "$f"
           fi
-          git diff --quiet -- flake.lock || git commit -q -m "chore(flake): update the lock" -- flake.lock
+          held=$(cat "$RUNNER_TEMP/held" 2>/dev/null || true)
+          git diff --quiet -- flake.lock || git commit -q -m "chore(flake): update the lock" ${held:+-m "$held"} -- flake.lock
           remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
           git pull -q --rebase "$remote" main
           git push "$remote" HEAD:main

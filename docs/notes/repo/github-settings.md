@@ -46,6 +46,16 @@ back on, which nothing else would ever report. `bypass_actors` stays out of the 
 read-only token gets it as `null`. MEASURED before the commit: the live ruleset matches the file,
 and flipping `enforcement` in the file makes the diff fail.
 
+## Merged branches are deleted upstream
+
+[`branch-prune.yml`](../../../.github/workflows/branch-prune.yml) runs on every push to `main` and
+deletes each branch whose tip `main` already contains (GitHub's compare says `identical` or
+`behind`), so no deletion can lose a commit. Asked for on 09/12/2026. GitHub's own "Automatically
+delete head branches" does not cover this repo: it acts on a PR merge, and work lands here as a
+fast-forward push. A branch with commits of its own, like `release-watch`'s `release/nixos-<next>`,
+reads `ahead` and stays. The local side is Orca's: a branch checked out in a worktree is the
+worktree's, and [orca](../apps/orca.md) says why its cleanup rules stay off.
+
 ## Secret scanning
 
 Secret scanning and its **push protection** are ON (checked 27/09/2026 through

@@ -1,0 +1,39 @@
+# THE BRANCH PRUNE: on every push to main, a branch whose every commit main already holds is deleted
+# upstream. Branches land by fast-forward, never a PR merge: docs/notes/repo/github-settings.md
+name: branch-prune
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # it allows running by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  prune:
+    name: delete the branches main already holds
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # deleting a ref; the history ruleset still refuses it on main
+    steps:
+      # GitHub's compare answers `identical` or `behind` only when main contains the branch's tip, so
+      # nothing it deletes can lose a commit. A branch with work of its own reads `ahead`/`diverged`.
+      - name: prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$REPO/branches" --jq '.[].name' | while read -r b; do
+            [[ "$b" != main ]] || continue
+            status="$(gh api "repos/$REPO/compare/main...$(jq -rn --arg b "$b" '$b|@uri')" --jq .status)"
+            case "$status" in
+              identical | behind)
+                gh api -X DELETE "repos/$REPO/git/refs/heads/$b"
+                echo "deleted $b ($status)" ;;
+              *) echo "kept $b ($status)" ;;
+            esac
+          done

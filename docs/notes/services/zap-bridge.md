@@ -1,0 +1,55 @@
+# zap-bridge: the WhatsApp group bridge for my Orca bot
+
+`modules/home/services/zap-bridge.nix`, imported only by the desk (`hosts/ex-b560m-v5/home.nix`).
+[zap-bridge](https://github.com/v1cferr/zap-bridge) keeps a linked WhatsApp device, stores the
+messages of the allowed groups, forwards a `/zap` call to my Orca bot's webhook and serves an HTTP
+API on `127.0.0.1:8787`. The app lives in its own repo; this module is only the DEPLOY, pinned by
+the `zap-bridge` flake input.
+
+## Why a user service, from the app's own module
+
+- It needs no privilege: it talks to WhatsApp, listens on loopback and writes under my XDG
+  directories. So it is a systemd **user** unit, from the app's Home Manager module
+  (`homeManagerModules.default`), not a unit written here.
+- The restart policy is the app's and stays untouched: restart on failure after 60 s, at most 5
+  starts in 30 minutes, and never on exit status 3, since fast reconnect loops raise WhatsApp's ban
+  risk.
+- Desk only: `users.users.v1cferr.linger = true` lives in `hosts/ex-b560m-v5/roles.nix`, so the
+  unit comes up at boot with no login, and the linked session is on this machine. On the laptop it
+  would only fail for lack of a config.
+- The input follows this repo's `nixpkgs`: it is a static pure-Go binary (`CGO_ENABLED=0`), so
+  nothing benchmarked depends on the upstream lock.
+
+## What stays by hand
+
+None of the three is declared, because each is a secret or a device link:
+
+| Path                                 | What                                                    |
+| ------------------------------------ | ------------------------------------------------------- |
+| `~/.config/zap-bridge/config.toml`   | groups, senders, prefix; chmod 600, at the XDG default  |
+| `~/.config/zap-bridge/env`           | `ZAP_BRIDGE_WEBHOOK_URL=...`, the secret; chmod 600     |
+| `~/.local/state/zap-bridge/`         | the linked WhatsApp session and the message databases   |
+
+The env file is passed as a string (`"-/home/v1cferr/.config/zap-bridge/env"`), never a Nix path,
+so the secret is not copied into the store. Both `~/.config/zap-bridge` and
+`~/.local/state/zap-bridge` are in the persistence list (`modules/home/persistence.nix`).
+
+## Exit status 3: re-link, do not restart
+
+Status 3 means the session was logged out or replaced. The unit stays down on purpose:
+
+```sh
+zap-bridge login
+systemctl --user restart zap-bridge
+```
+
+## Checking it
+
+```sh
+systemctl --user status zap-bridge
+curl -s 127.0.0.1:8787/healthz # {"connected":true,"ok":true}
+journalctl --user -u zap-bridge -f
+```
+
+Until 08/12/2026 it ran as a transient `systemd-run --user --unit=zap-bridge` unit, which a reboot
+dropped. The first switch to this module has to stop that unit first (same name).

@@ -123,6 +123,7 @@ in
         ".config/credstore.encrypted" # the TPM-sealed keyring password (keyring-tpm-seal)
         ".config/rclone" # Drive and FAI-workstation remotes, with their tokens
         ".config/gh" # the GitHub CLI token
+        ".config/zap-bridge" # config.toml plus the webhook env file, both secret and hand-written
         ".config/Bitwarden CLI"
         ".config/immich" # immich-go's server key
         ".local/share/rbw" # the Bitwarden CLI's device registration
@@ -217,6 +218,7 @@ in
         ".local/state/lockscreen"
         ".local/state/quickshell"
         ".local/state/signalsift"
+        ".local/state/zap-bridge" # the linked WhatsApp session plus the message store
         ".local/state/credit-radar"
         ".local/state/disk-insight" # the size trend log
         ".local/state/claude-checks"

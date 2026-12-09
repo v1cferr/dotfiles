@@ -57,6 +57,13 @@
     # its package and Vulkan engines must be the benchmarked ones from ITS lock. docs/notes/services/signalsift.md
     signal-sift.url = "github:v1cferr/signal-sift";
 
+    # zap-bridge: the WhatsApp group bridge for my Orca bot, its own public repo; here it is only DEPLOY.
+    # A static pure-Go binary, so following this base costs nothing. docs/notes/services/zap-bridge.md
+    zap-bridge = {
+      url = "github:v1cferr/zap-bridge";
+      inputs.nixpkgs.follows = "nixpkgs"; # dedup
+    };
+
     # Quickshell: a shell/bar in QML, not in nixpkgs. The QML lives in the repo and hot-reloads;
     # see docs/notes/desktop/quickshell.md
     quickshell = {

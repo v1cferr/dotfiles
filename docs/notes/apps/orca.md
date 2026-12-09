@@ -143,10 +143,31 @@ newer push, is skipped). A healthy week ends at a one-second `gh` call. The firs
 local `nix flake check`, rejected: it takes minutes, and Orca caps a precheck at 600 s. The agent
 commits its fix and never pushes; the checkpoint marks the worktree for review.
 
-Cleanup rules stay OFF on purpose. Orca's `merged` rule counts a worktree with ZERO commits ahead
-of its base as merged (`rev-list --count base..HEAD == 0`, read in `orcad-server.js` on
-06/12/2026), so a worktree created a minute ago, before its agent commits anything, matches it and
-could be removed within seconds. Revisit when Orca tells new from merged.
+## Cleanup
+
+A finished task leaves nothing behind, without a click (asked for on 09/12/2026): `orca-prune`,
+on a user timer every 10 minutes, removes each worktree whose task is over, with its card and its
+branch, and then deletes the merged branches no worktree holds. Upstream, `branch-prune.yml` does
+the same for the remote branches ([github-settings](../repo/github-settings.md)).
+
+A worktree goes only when ALL of these hold, and `orca-prune --dry-run` lists what would go:
+
+| Condition                                                  | What it protects                                    |
+| ---------------------------------------------------------- | --------------------------------------------------- |
+| not pinned in Orca                                         | a workspace I keep on purpose                       |
+| no agent `working` in it, and 30 minutes with no activity  | an agent still on the task after its merge          |
+| `git status` clean, untracked files included               | anything not committed                              |
+| main holds the branch AND its reflog has more than a birth | a worktree made a minute ago, which is also in main |
+| or its upstream is `[gone]` with no commit off the remotes | the squash-merged PR, which main does not contain   |
+
+The removal is Orca's own `orca worktree rm --force --delete-branch`, so the card goes with the
+folder. `--force` only stops an idle agent's terminal: the tree was proven clean first.
+
+Orca's built-in cleanup rules stay OFF, which is why this script exists. Its `merged` rule counts a
+worktree with ZERO commits ahead of its base as merged (`rev-list --count base..HEAD == 0`, read in
+`orcad-server.js` on 06/12/2026), so a worktree created a minute ago, before its agent commits
+anything, matches it and could be removed within seconds. The reflog condition above is the
+difference.
 
 ## Jira: my own site, connected from sops
 

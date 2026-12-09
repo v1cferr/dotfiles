@@ -12,7 +12,11 @@
 let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
+    coreutils
+    git
+    jq
     libnotify
+    openssh
     makeWrapper
     symlinkJoin
     writers
@@ -194,12 +198,31 @@ let
   };
 
   apply = "${lib.getExe sync} apply";
+
+  # `orca-prune [--dry-run]`: a finished task's worktree and branch go, without a click. No errexit:
+  # one repo that fails to answer must not stop the others from being cleaned.
+  prune = writeShellApplication {
+    name = "orca-prune";
+    bashOptions = [
+      "nounset"
+      "pipefail"
+    ];
+    runtimeInputs = [
+      coreutils
+      git
+      jq
+      openssh # the fetch, over the repos' ssh remotes
+      orca
+    ];
+    text = builtins.readFile ./scripts/prune.sh;
+  };
 in
 {
   # `orca-ide` is the desktop app, `orca` its CLI. Login opens it through my.autostart.orca.
   home.packages = [
     orcaSynced
     sync
+    prune
   ];
 
   # Every Orca start rewrites its runtime metadata: the runtime settings and plugins land then.
@@ -236,4 +259,21 @@ in
   home.activation.orcaSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${apply} || warnEcho "orca-settings: Orca refused a declared setting (orca-settings check)"
   '';
+
+  # Every 10 minutes, so a task merged and left idle for 30 is gone within the next tick.
+  systemd.user.services.orca-prune = {
+    Unit.Description = "Removes the Orca worktrees and branches of finished tasks";
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe prune;
+    };
+  };
+  systemd.user.timers.orca-prune = {
+    Unit.Description = "Removes the Orca worktrees and branches of finished tasks";
+    Timer = {
+      OnActiveSec = "2min";
+      OnUnitActiveSec = "10min";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 }

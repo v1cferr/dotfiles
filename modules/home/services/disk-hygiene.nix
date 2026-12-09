@@ -172,8 +172,8 @@ let
     '';
   };
 
-  # The caches with an OWNER. Everything reclaimable in ~/.cache that is safe to touch turned out
-  # to be exactly this one, and the two obvious generic approaches are both wrong here:
+  # The caches with an OWNER prune through it. The age sweep below covers the rest, and the two
+  # naive generic approaches are both wrong for these:
   #
   # `-atime`: the filesystem is mounted `noatime` (`hosts/ex-b560m-v5/disko.nix`), so every
   # access time in there is frozen at the day the file landed on this disk. An age-by-access rule
@@ -341,6 +341,18 @@ in
       };
       Install.WantedBy = [ "timers.target" ];
     };
+
+    # The generic sweep for every cache WITHOUT an owner: anything not written in 30 days goes, on
+    # the user's systemd-tmpfiles-clean timer. Written, not read: under `noatime` an atime is the
+    # creation day, so the newest of the timestamps is the last write. The `x` lines are the
+    # multi-file stores an age cut corrupts instead of trims (the notes): nix's git object store,
+    # the xapian index, and uv, pruned by its own tool above.
+    systemd.user.tmpfiles.rules = [
+      "e %h/.cache - - - 30d"
+      "x %h/.cache/nix"
+      "x %h/.cache/recoll"
+      "x %h/.cache/uv"
+    ];
 
     # Trash expiry.
     systemd.user.services.trash-expire = {

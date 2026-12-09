@@ -147,8 +147,8 @@ sudo btrfs subvolume sync /   # wait for btrfs-cleaner, or df still shows the ol
 ## What churns gets its own subvolume
 
 The alarm says the disk is full. This is what stops the snapshots from making it full. btrbk
-snapshots `@home` every hour and keeps `48h 7d 4w`, so every extent a VM image or a game patch
-rewrites stays pinned for up to four weeks. The live tree never shows it, and on 24/10/2026 the
+snapshots `@home` every hour and keeps `24h 7d 2w`, so every extent a VM image or a game patch
+rewrites stays pinned for up to two weeks. The live tree never shows it, and on 24/10/2026 the
 gap between `df` and the listed paths was 163 GiB. A snapshot does not descend into a nested
 subvolume, so a path that is its own subvolume costs its live size and nothing more.
 
@@ -180,10 +180,10 @@ because its tools write the images in place and never move a file into `state/`.
 - **The old extents are still in the snapshots** taken before the conversion. The space comes back
   as those age out, or at once with a purge, the same trade [games-disk.md](games-disk.md) measured.
 
-## The cache expiry, and the two generic approaches that are both wrong here
+## The cache expiry, and the two naive approaches that are both wrong here
 
-`~/.cache` was 9 GiB with no policy at all. What survived scrutiny was ONE command, because the two
-obvious generic reapers are actively harmful on this machine:
+`~/.cache` was 9 GiB with no policy at all. The first policy was ONE command, because the two
+obvious naive reapers are actively harmful on this machine:
 
 **`find -atime`: meaningless.** The filesystem is mounted `noatime`
 (`hosts/ex-b560m-v5/disko.nix`), so every access time under `~/.cache` is frozen at the day the
@@ -213,6 +213,31 @@ build.
 Weekly and not daily, unlike the trash: a pruned cache costs a redownload on the next build, and
 that is not worth paying every day for a ~1 GiB drip. It runs at 05:15, ahead of the 05:30 trend
 snapshot, so the log measures the result instead of the backlog.
+
+### The age sweep, with the stores carved out
+
+`~/.cache` was back at 18 GiB on 08/12/2026, almost all of it in caches with no owner to prune
+them. So since that day a user tmpfiles rule sweeps the rest (`systemd.user.tmpfiles.rules` in
+`disk-hygiene.nix`, run daily by the user's `systemd-tmpfiles-clean.timer`):
+
+```text
+e %h/.cache - - - 30d
+x %h/.cache/nix
+x %h/.cache/recoll
+x %h/.cache/uv
+```
+
+It answers both objections above. tmpfiles ages an entry by the NEWEST of its timestamps, and
+under `noatime` the atime is the creation day, so in practice the cut is "not written in 30
+days", which is meaningful. The `x` lines exclude the multi-file stores, where an age cut removes
+parts of a whole: nix's git object store, recoll's xapian index (1.2 GiB on 08/12/2026), and uv,
+which its own prune already covers. A single-file SQLite cache that has not been written in a
+month goes whole, which is a cold cache, not a corrupt one. A new store of the same kind (a git
+`objects/`, a multi-file index) needs its own `x` line.
+
+`~/.cache` is its own subvolume (`btrfs.nix`), so what the sweep frees comes back at once: no
+snapshot holds those extents. On 08/12/2026 it measured 2.0 GiB after a hand cleanup, so the
+sweep is what keeps it there, not a one-time gain.
 
 ## A cache that comes back is a policy, not a cleanup
 

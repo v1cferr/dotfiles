@@ -31,12 +31,19 @@ Dropping the papers override and capping the build parallelism
    leaves a `held back:` warning on the run and a line in the lock commit, and `upgrade` prints
    that warning at home. Every input failing means the runner's network, so that run fails.
 2. `nix flake check`, the same gate as [`nix.yml`](../../../.github/workflows/nix.yml).
-3. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
+3. [`archive-inputs.sh`](../../../tools/ci/archive-inputs.sh) pushes the SOURCE of every locked
+   input hosted off GitHub to R2, even when the gate failed. Holding an input back is not enough:
+   the gate still has to evaluate it, and the runner starts empty, so on 09/12/2026 it went back to
+   quickshell's dead forge for the old rev too. A locked input is a fixed-output path, and Nix asks
+   the substituters before the forge: measured on 09/12/2026 with the forge answering 502, an empty
+   store failed without the cache and got the source from it with. GitHub's inputs stay out: if
+   GitHub is down, so is the runner, and nixpkgs alone would add ~150 MB a day to a 10 GB tier.
+4. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
    no substituter has, keeps only the derivations a cache would ever serve, builds them and
    pushes the outputs, signed. The runner reads R2 itself as a substituter (the read-write key in
    the daemon's environment, like the read key at home), so a night only builds what changed
    since the last one.
-4. Only when all of that passed: one commit per bumped package plus one for the lock, straight
+5. Only when all of that passed: one commit per bumped package plus one for the lock, straight
    to `main`.
 
 **Only what a cache would serve.** The whole system is 41 GiB, past the runner's disk. Trivial

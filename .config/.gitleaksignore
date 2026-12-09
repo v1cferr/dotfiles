@@ -3,3 +3,4 @@ dd734040d2c66753544882f49dbc78c07944d76a:cloudflare-ddns/config/.env.example:cur
 50e37fdc1aebcc097559bb3b438f2623c8443f31:hosts/t480s/vpn.nix:generic-api-key:16
 e269b18fae52ac6aea60af9f0de91efcdb14b43a:docs/notes/services/jellyfin.md:public-ipv4:48
 e269b18fae52ac6aea60af9f0de91efcdb14b43a:docs/notes/services/jellyfin.md:public-ipv4:51
+ef41e7e01c30865b994c713032898da564b28688:docs/notes/repo/github-settings.md:public-ipv4:82

@@ -125,6 +125,12 @@ in
         mode = "0400";
       }; # user-readable: opencode reads it through `{file:}`, the claude wrapper for the OpenRouter MCP
     }
+    // lib.optionalAttrs (builtins.elem "openrouter_management_key" sopsKeys) {
+      openrouter_management_key = {
+        owner = "v1cferr";
+        mode = "0400";
+      }; # user-readable: scripts that manage OpenRouter (keys, credits, activity) read it at run time
+    }
     // lib.optionalAttrs (builtins.elem "jira_api_token" sopsKeys) {
       jira_email = {
         owner = "v1cferr";

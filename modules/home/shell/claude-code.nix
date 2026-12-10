@@ -199,6 +199,9 @@ let
       runtimeInputs = [ coreutils ]; # `cat`, for the sops read below
       text = ''
         export CLAUDE_CONFIG_DIR="$HOME/${p.dir}"
+        # A stray token in the environment outranks the folder's login, so the account picked
+        # here would not be the one that runs (and bills): only the folder's OAuth counts.
+        unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
 
         # The Stitch MCP expands $STITCH_API_KEY when it connects, so the key has to be in
         # THIS process. Read here and not exported from the shell: only claude needs it

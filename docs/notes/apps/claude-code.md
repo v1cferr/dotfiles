@@ -65,6 +65,11 @@ FAI account: without that, the Azure MCP would only appear for whoever remembere
 `home.packages`, since two `bin/claude` would collide at activation; it is referenced through
 `lib.getExe` inside the wrappers.
 
+Each wrapper also unsets `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN`
+(09/12/2026). Any of them outranks the folder's OAuth login, so one left in the environment would
+silently run and bill an account other than the one picked. None is set here today; the multi-account
+guides list this as the second half of the `CLAUDE_CONFIG_DIR` pattern.
+
 `ctw` (one task per git worktree, in tmux) calls these same wrappers by name and adds nothing to
 them: its `--fai` / `--cesar` flags come from the account list here. See [tmux](tmux.md).
 

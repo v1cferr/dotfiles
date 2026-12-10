@@ -121,6 +121,13 @@ class Evals(unittest.TestCase):
         got = sources.run_keeping_stdout(["sh", "-c", "echo '{\"name\":\"a\"}'; exit 1"])
         self.assertEqual(got.strip(), '{"name":"a"}')
 
+    def test_timeout_keeps_the_partial_output(self) -> None:
+        got = sources.run_keeping_stdout(["sh", "-c", "echo partial; sleep 10"], timeout=1)
+        self.assertIn("partial", got)
+
+    def test_nix_gets_a_longer_leash_than_git(self) -> None:
+        self.assertGreater(sources._limit(["nix", "run"]), sources._limit(["git", "ls-remote"]))
+
     def test_graphql_top_level_error_is_surfaced(self) -> None:
         f = FakeFetch({"https://api.github.com/graphql": json.dumps({"errors": [{"message": "Bad credentials"}]}).encode()})
         n = sources.upstream({"kind": "github", "owner": "a", "repo": "b"}, fetch=f)

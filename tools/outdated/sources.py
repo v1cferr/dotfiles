@@ -18,7 +18,8 @@ Source = Literal["nixos-unstable", "master", "llm-agents", "github", "gitlab", "
 USER_AGENT = "v1cferr-dotfiles-outdated (+https://github.com/v1cferr/dotfiles)"
 PRIVATE = {"duo-streak-daemon": "private, CI stub"}
 SYSTEM = "x86_64-linux"
-TIMEOUT = 60
+GIT_TIMEOUT = 60
+NIX_TIMEOUT = 900
 
 
 class Newest(TypedDict):
@@ -51,24 +52,34 @@ def default_fetch(url: str, data: bytes | None = None, headers: dict[str, str] |
         raise HttpError(str(getattr(e, "reason", e))) from e
 
 
-def _exec(argv: list[str]) -> subprocess.CompletedProcess[str]:
+def _limit(argv: list[str]) -> int:
+    """A git probe is short; nix eval and `nix run` may build or curl for minutes."""
+    return GIT_TIMEOUT if argv[0] == "git" else NIX_TIMEOUT
+
+
+def _exec(argv: list[str], timeout: float | None = None) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-    try:
-        return subprocess.run(argv, capture_output=True, text=True, timeout=TIMEOUT, env=env)
-    except subprocess.TimeoutExpired as e:
-        raise RuntimeError(f"{argv[0]} timed out after {TIMEOUT}s") from e
+    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout or _limit(argv), env=env)
 
 
 def default_run(argv: list[str]) -> str:
-    r = _exec(argv)
+    try:
+        r = _exec(argv)
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"{argv[0]} timed out after {e.timeout:g}s") from e
     if r.returncode:
         raise RuntimeError(f"{argv[0]} failed: {r.stderr.strip()[-300:]}")
     return r.stdout
 
 
-def run_keeping_stdout(argv: list[str]) -> str:
-    """Like default_run, but a non-zero exit still returns what was printed (the status goes to stderr)."""
-    r = _exec(argv)
+def run_keeping_stdout(argv: list[str], timeout: float | None = None) -> str:
+    """Like default_run, but a non-zero exit or a timeout still returns what was printed (status to stderr)."""
+    try:
+        r = _exec(argv, timeout)
+    except subprocess.TimeoutExpired as e:
+        partial = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        print(f"outdated: {argv[0]} timed out after {e.timeout:g}s, kept its partial output", file=sys.stderr)
+        return partial
     if r.returncode:
         print(f"outdated: {argv[0]} exited {r.returncode}: {r.stderr.strip()[-300:]}", file=sys.stderr)
     return r.stdout

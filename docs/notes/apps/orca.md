@@ -243,6 +243,12 @@ meter and nothing else: the agent still ran on FAI. Now plain `claude` reads the
 | System default                                | `claude-fai`, as before                                          |
 | An account whose id a profile declares        | that profile's wrapper (`orcaAccount` in `claude-code.nix`)      |
 | Any other Orca account                        | Orca's folder as is, with the MCP set both accounts share        |
+| Orca's own call (`claude login` on add)       | the bare binary in Orca's folder, untouched                      |
+
+The last row is a fix measured the hard way (10/12/2026): `orca account add` runs
+`CLAUDE_CONFIG_DIR=<its folder> claude login` with no launch mark, the wrapper sent it to
+`claude-fai`, and Cesar's login overwrote FAI's in `~/.claude-fai`. A call into an Orca folder
+without `ORCA_CLAUDE_INJECTED_CONFIG_DIR` matching it now never leaves that folder.
 
 The declared route keeps the repo's folder, `settings-<name>.json` and MCP set, so Orca's login
 only selects and meters. That folder never received Orca's status hooks, so the wrapper adds Orca's

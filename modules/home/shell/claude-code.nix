@@ -269,14 +269,20 @@ let
   claudeDefault = writeShellApplication {
     name = "claude";
     text = ''
-      orca_dir="''${ORCA_CLAUDE_INJECTED_CONFIG_DIR-}"
-      if [ -n "$orca_dir" ] && [ "''${CLAUDE_CONFIG_DIR-}" = "$orca_dir" ]; then
-        case "$orca_dir" in
-          ${orcaRoutes}
-          *) exec ${lib.getExe orcaManaged} "$@" ;;
-        esac
+      orca_dir="''${CLAUDE_CONFIG_DIR-}"
+      case "$orca_dir" in
+        */claude-profiles/*/home) ;;
+        *) exec ${lib.getExe launchers.${defaultProfile}} "$@" ;;
+      esac
+      # Orca's own calls on its folder (`orca account add` runs `claude login` there) carry no
+      # launch mark: they get the bare binary in that folder, or the login lands in another account.
+      if [ "''${ORCA_CLAUDE_INJECTED_CONFIG_DIR-}" != "$orca_dir" ]; then
+        exec ${lib.getExe claude} "$@"
       fi
-      exec ${lib.getExe launchers.${defaultProfile}} "$@"
+      case "$orca_dir" in
+        ${orcaRoutes}
+        *) exec ${lib.getExe orcaManaged} "$@" ;;
+      esac
     '';
   };
 

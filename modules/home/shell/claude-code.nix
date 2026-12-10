@@ -181,6 +181,7 @@ let
     };
     cesar = {
       dir = ".claude-cesar";
+      orcaAccount = "7eaa71f7-3e78-416f-8b82-c6d424bc2239"; # Orca's switcher entry (orca account list)
       label = "Cesar    (dragons10021@outlook.com)";
       mcp = shared; # no memory server on purpose: see docs/notes/apps/basic-memory.md
     };

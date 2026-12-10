@@ -11,7 +11,7 @@
     immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
     ollama = true; # local AI (the Duolingo solver)
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
-    grad-radar = true; # GradRadar: the call-for-applications monitor 2x/day, the stack up only around it (V1C-72)
+    grad-radar = false; # GradRadar: the call-for-applications monitor (V1C-72); off 09/12/2026, archived: graduate school at USP from Q3 2027
     credit-radar = true; # CreditRadar: the daily collection, the stack up only around it, home only (V1C-76)
     sunshine = true; # screen streaming for Moonlight
     qbittorrent = false; # the torrent client (off 30/11/2026, unused)
@@ -43,19 +43,6 @@
   my.phoneSync.deviceId = "GEVX7TN-N65J2KA-ZZM3XF3-SVVMH6Y-5WQO6A6-ENGMBXI-MLFBX2V-H7XVAQV";
 
   my.ingress = {
-    pos = {
-      upstream = 3006;
-      routes = {
-        "/api/*" = 8006;
-      }; # FastAPI; the prefix is NOT stripped, so the same URL holds inside the container
-      expose = "public";
-      launcher.title = "GradRadar";
-      launcher.glyph = "md-school_outline";
-      # NO basic_auth: the login belongs to the app (F2). Until then the page shows only public
-      # dates and no personal data. Anything per candidate needs the app's login FIRST.
-      comment = "GradRadar (V1C-72), shared with JP and César. Open: auth will come in the app itself (F2).";
-    };
-
     jellyfin = {
       upstream = 8096;
       expose = "public";
@@ -155,6 +142,21 @@
       launcher.title = "qBittorrent";
       launcher.glyph = "md-download_network_outline";
       comment = "qBittorrent: its own login, the same criterion as jellyfin.";
+    };
+  }
+  # Only while GradRadar runs, so an archived radar is no public 502.
+  // lib.optionalAttrs config.my.services.grad-radar {
+    pos = {
+      upstream = 3006;
+      routes = {
+        "/api/*" = 8006;
+      }; # FastAPI; the prefix is NOT stripped, so the same URL holds inside the container
+      expose = "public";
+      launcher.title = "GradRadar";
+      launcher.glyph = "md-school_outline";
+      # NO basic_auth: the login belongs to the app (F2). Until then the page shows only public
+      # dates and no personal data. Anything per candidate needs the app's login FIRST.
+      comment = "GradRadar (V1C-72), shared with JP and César. Open: auth will come in the app itself (F2).";
     };
   }
   # Only while Immich runs, so a toggled-off library is no public 502.

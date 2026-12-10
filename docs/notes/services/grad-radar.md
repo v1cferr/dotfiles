@@ -3,6 +3,11 @@
 `modules/nixos/services/grad-radar.nix`. The app stack (Next.js + FastAPI + Postgres) comes up at BOOT,
 and the call-for-applications chain runs on a timer: collect, re-evaluate the schedule, notify.
 
+> **Off since 09/12/2026** (`grad-radar = false` in `hosts/ex-b560m-v5/services.nix`): the project
+> is archived, on GitHub too, since graduate school at USP starts in Q3 2027. The module stays, and
+> so does the last database dump in `/var/backup/postgres`, which the daily backup keeps.
+> `pos.v1cferr.dev` leaves the ingress with the toggle. Turning it back on is that one line.
+>
 > **On demand since 30/11/2026.** The stack no longer comes up at boot: the collection timer
 > starts it, runs, refreshes the database dump (`my.backup.postgresDump`, since the 03:00 backup
 > finds no container) and stops it again, unless it was already up by hand. Outside a run the

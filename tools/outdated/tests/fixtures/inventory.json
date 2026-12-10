@@ -1,0 +1,132 @@
+[
+  {
+    "candidates": {},
+    "drvPath": "/nix/store/gj129v2plgcgf9scpvp67ajz1cd81nfb-orca-synced.drv",
+    "from": "home:v1cferr",
+    "name": "orca-synced",
+    "out": "/nix/store/z4a6cbb52nj43vk2sijwrkfazdmgbw1p-orca-synced",
+    "pname": "orca-synced",
+    "srcHint": {
+      "kind": "none"
+    },
+    "version": "",
+    "via": [
+      {
+        "candidates": {
+          "input": {
+            "attr": "inputs.llm-agents.packages.x86_64-linux.orca",
+            "drvPath": "/nix/store/4p8rll1mzkysnhzi5g6ax1v3nd49zkyz-orca-1.4.301.drv",
+            "out": "/nix/store/y9laqm8vil78gdsgp0sh2z583v9gihya-orca-1.4.301",
+            "version": "1.4.301"
+          },
+          "llmAgents": {
+            "attr": "pkgs.unstable.llm-agents.orca",
+            "drvPath": "/nix/store/4p8rll1mzkysnhzi5g6ax1v3nd49zkyz-orca-1.4.301.drv",
+            "out": "/nix/store/y9laqm8vil78gdsgp0sh2z583v9gihya-orca-1.4.301",
+            "version": "1.4.301"
+          },
+          "stable": {
+            "attr": "pkgs.orca",
+            "drvPath": "/nix/store/s570qb0p98q6vhy6accbz2s6r7ln7k1n-orca-51.1.drv",
+            "out": "/nix/store/b0mdad4pzqwqcwy6lpfadv0k9l9hbbsj-orca-51.1",
+            "version": "51.1"
+          },
+          "unstable": {
+            "attr": "pkgs.unstable.orca",
+            "drvPath": "/nix/store/mg3g4g7pgqi3axh4kq41v2xvwlb067gp-orca-51.1.drv",
+            "out": "/nix/store/0k50myq7w0mf8a3np9h3kc23ds5j8yzn-orca-51.1",
+            "version": "51.1"
+          }
+        },
+        "out": "/nix/store/y9laqm8vil78gdsgp0sh2z583v9gihya-orca-1.4.301",
+        "pname": "orca"
+      }
+    ]
+  },
+  {
+    "candidates": {
+      "override": {
+        "attr": "pkgs.btop",
+        "drvPath": "/nix/store/n8fvq7ga96k88lljxp350pzam99kybdl-btop-1.4.7-unstable-2026-07-20.drv",
+        "out": "/nix/store/v53nk38sqvk699m7qvdmcmw32bm94h5m-btop-1.4.7-unstable-2026-07-20",
+        "version": "1.4.7-unstable-2026-07-20"
+      },
+      "stable": {
+        "attr": "pkgs.btop",
+        "drvPath": "/nix/store/mps9djf3lrgcb1y8dbz2q0yy38pj9b95-btop-1.4.8.drv",
+        "out": "/nix/store/xk06hvsqs0fwz6q8b79icam1fsyrp79c-btop-1.4.8",
+        "version": "1.4.8"
+      },
+      "unstable": {
+        "attr": "pkgs.unstable.btop",
+        "drvPath": "/nix/store/x8kxi4zq0x992gzvsm7rvb2wvxa8hz1v-btop-1.4.8.drv",
+        "out": "/nix/store/r5ibrp33zzf1hnsdjwl0kiv8nipmpxgj-btop-1.4.8",
+        "version": "1.4.8"
+      }
+    },
+    "drvPath": "/nix/store/n8fvq7ga96k88lljxp350pzam99kybdl-btop-1.4.7-unstable-2026-07-20.drv",
+    "from": "system",
+    "name": "btop-1.4.7-unstable-2026-07-20",
+    "out": "/nix/store/v53nk38sqvk699m7qvdmcmw32bm94h5m-btop-1.4.7-unstable-2026-07-20",
+    "pname": "btop",
+    "srcHint": {
+      "kind": "github",
+      "owner": "deveworld",
+      "repo": "btop",
+      "rev": "76530c80dd6184ccb72d7048c2589afdc4bdee52"
+    },
+    "version": "1.4.7-unstable-2026-07-20"
+  },
+  {
+    "candidates": {},
+    "drvPath": "/nix/store/02bqnbng1kw7cx2fgsj4in72zd3p0r7k-zen-beta-guarded.drv",
+    "from": "home:v1cferr",
+    "name": "zen-beta-guarded",
+    "out": "/nix/store/79b1vcb1w9jznr9mrgwq7hs3wsg5dxx0-zen-beta-guarded",
+    "pname": "zen-beta-guarded",
+    "srcHint": {
+      "kind": "none"
+    },
+    "version": "",
+    "via": []
+  },
+  {
+    "candidates": {},
+    "drvPath": "/nix/store/fcijh56jmmpj1kwfpbn8f9h3szg4db7l-quickshell-wrapped-0.3.2.drv",
+    "from": "home:v1cferr",
+    "name": "quickshell-wrapped-0.3.2",
+    "out": "/nix/store/bnm93l0cli0r0vz6ld7nalmixj1anqhc-quickshell-wrapped-0.3.2",
+    "pname": "quickshell-wrapped",
+    "srcHint": {
+      "kind": "none"
+    },
+    "version": "0.3.2",
+    "via": []
+  },
+  {
+    "candidates": {
+      "stable": {
+        "attr": "pkgs.git",
+        "drvPath": "/nix/store/r14iq6z5dvjcxp5ml81rf35jynmq18d7-git-2.56.1.drv",
+        "out": "/nix/store/b532kbnryf5cnyzrvbwvrzw0qp14vq5y-git-2.56.1",
+        "version": "2.56.1"
+      },
+      "unstable": {
+        "attr": "pkgs.unstable.git",
+        "drvPath": "/nix/store/7nm7mxncn22lvmdr38irhx469x171x45-git-2.56.1.drv",
+        "out": "/nix/store/j0vn7d8954pp81bykljvav4vnd4mlwfd-git-2.56.1",
+        "version": "2.56.1"
+      }
+    },
+    "drvPath": "/nix/store/r14iq6z5dvjcxp5ml81rf35jynmq18d7-git-2.56.1.drv",
+    "from": "system",
+    "name": "git-2.56.1",
+    "out": "/nix/store/b532kbnryf5cnyzrvbwvrzw0qp14vq5y-git-2.56.1",
+    "pname": "git",
+    "srcHint": {
+      "kind": "url",
+      "url": "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+    },
+    "version": "2.56.1"
+  }
+]

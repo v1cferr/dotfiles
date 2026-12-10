@@ -37,9 +37,13 @@ let
   tryAttr =
     label: set: name:
     let
+      # deepSeq: describe's fields are lazy, and a broken candidate must fail HERE, not in toJSON.
       r = builtins.tryEval (
         if set ? ${name} && lib.isDerivation set.${name} then
-          describe "${label}${name}" set.${name}
+          let
+            d = describe "${label}${name}" set.${name};
+          in
+          builtins.deepSeq d d
         else
           null
       );
@@ -178,6 +182,7 @@ let
     { from, p }:
     let
       pname = pnameOf p;
+      own = candidatesFor pname;
     in
     {
       name = safe p.name pname;
@@ -185,15 +190,15 @@ let
       version = versionOf p;
       out = noCtx (toString p.outPath);
       drvPath = noCtx p.drvPath;
-      srcHint = srcHintOf p;
-      candidates = candidatesFor pname;
+      srcHint = safe (
+        let
+          h = srcHintOf p;
+        in
+        builtins.deepSeq h h
+      ) { kind = "none"; };
+      candidates = own;
     }
-    // (
-      let
-        own = candidatesFor pname;
-      in
-      if own == { } then { via = wrappedOf p; } else { }
-    )
+    // (if own == { } then { via = wrappedOf p; } else { })
   ) byOut;
 
   lock = builtins.fromJSON (builtins.readFile (flake.outPath + "/flake.lock"));

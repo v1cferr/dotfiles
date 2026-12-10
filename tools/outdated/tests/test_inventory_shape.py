@@ -13,7 +13,22 @@ SLOTS = {"vendored", "input", "override", "llmAgents", "unstable", "stable"}
 
 class InventoryShape(unittest.TestCase):
     def setUp(self):
-        self.items = json.loads(FIXTURE.read_text())
+        data = json.loads(FIXTURE.read_text())
+        self.meta = data[0]["meta"]
+        self.items = data[1:]
+
+    def test_meta_item(self):
+        self.assertEqual(set(self.meta), {"stdenvs", "vendoredNames", "inputs"})
+        self.assertEqual(set(self.meta["stdenvs"]), {"stable", "unstable"})
+        for drvs in self.meta["stdenvs"].values():
+            self.assertTrue(drvs and all(d.endswith(".drv") for d in drvs))
+        self.assertIn("codex", self.meta["vendoredNames"])
+        for node in self.meta["inputs"].values():
+            self.assertLessEqual({"locked", "original"}, set(node))
+
+    def test_vendored_slot(self):
+        codex = next(i for i in self.items if i["pname"] == "codex")
+        self.assertEqual(codex["candidates"]["vendored"]["attr"], "pkgs.codex")
 
     def test_every_item_has_every_key(self):
         for item in self.items:

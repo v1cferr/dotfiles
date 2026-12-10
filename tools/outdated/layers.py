@@ -3,7 +3,7 @@
 from typing import Any, Literal, TypedDict
 
 Layer = Literal["upstream", "unstable", "stable", "unresolved"]
-Via = Literal["exact", "wrapper", "override", "none"]
+Via = Literal["exact", "wrapper", "override", "name", "none"]
 
 
 class Placement(TypedDict):
@@ -51,28 +51,40 @@ def _slots(cands: dict[str, Any]) -> list[tuple[str, Layer, dict[str, Any]]]:
     return found
 
 
-def _from(cands: dict[str, Any], out: str, pname: str, wrapped: bool) -> Placement | None:
-    slots = _slots(cands)
-    for slot, layer, c in slots:
+def _exact(cands: dict[str, Any], out: str, pname: str, wrapped: bool) -> Placement | None:
+    for slot, layer, c in _slots(cands):
         if c["out"] == out:
             via: Via = "wrapper" if wrapped else ("override" if slot == "override" else "exact")
             return {"layer": layer, "via": via, "source": _source(slot, c["attr"], pname), "attr": c["attr"]}
-    for slot, layer, c in slots:
-        if c["attr"].rsplit(".", 1)[-1] == pname:
-            return {"layer": layer, "via": "override", "source": _source(slot, c["attr"], pname), "attr": c["attr"]}
     return None
 
 
+def _named(item: dict[str, Any], layer: Layer | None) -> Placement | None:
+    """A name-only match: weaker evidence, so `via: name`; inside `layer` when the stdenv decided one."""
+    groups = [(item["pname"], item.get("candidates") or {})]
+    groups += [(v["pname"], v.get("candidates") or {}) for v in item.get("via") or []]
+    hits = []
+    for pname, cands in groups:
+        for slot, lay, c in _slots(cands):
+            if c["attr"].rsplit(".", 1)[-1] == pname and layer in (None, lay):
+                hits.append((lay != "stable", lay, _source(slot, c["attr"], pname), c["attr"]))
+    if not hits:
+        return None
+    _, lay, source, attr = min(hits, key=lambda h: h[0])  # the stable slot first
+    return {"layer": lay, "via": "name", "source": source, "attr": attr}
+
+
 def place(item: dict[str, Any], meta: dict[str, Any], input_drvs: list[str]) -> Placement:
-    pname = item["pname"]
-    found = _from(item.get("candidates") or {}, item["out"], pname, False)
+    found = _exact(item.get("candidates") or {}, item["out"], item["pname"], False)
     if found:
         return found
     for v in item.get("via") or []:
-        found = _from(v.get("candidates") or {}, v["out"], v["pname"], True)
+        found = _exact(v.get("candidates") or {}, v["out"], v["pname"], True)
         if found:
             return found
-    for layer, name in (("unstable", "nixpkgs-unstable"), ("stable", "nixpkgs")):
-        if set(meta["stdenvs"][layer]) & set(input_drvs):
-            return {"layer": layer, "via": "wrapper", "source": f"{name} stdenv", "attr": None}  # type: ignore[typeddict-item]
-    return {"layer": "unresolved", "via": "none", "source": "", "attr": None}
+    drvs = set(input_drvs)
+    steps: list[tuple[Layer, str]] = [("unstable", "nixpkgs-unstable stdenv"), ("stable", "nixpkgs stdenv")]
+    for layer, source in steps:
+        if set(meta["stdenvs"][layer]) & drvs:
+            return _named(item, layer) or {"layer": layer, "via": "wrapper", "source": source, "attr": None}
+    return _named(item, None) or {"layer": "unresolved", "via": "none", "source": "", "attr": None}

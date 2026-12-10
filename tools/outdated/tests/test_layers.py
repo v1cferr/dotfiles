@@ -57,10 +57,37 @@ class Place(unittest.TestCase):
         p = layers.place(item, self.meta, [])
         self.assertEqual((p["layer"], p["source"]), ("upstream", "inputs.foo"))
 
-    def test_name_match_without_path_is_an_override(self) -> None:
+    def test_name_match_without_path_is_weaker(self) -> None:
         item = {"pname": "x", "out": "/o/mine", "candidates": {"stable": cand("pkgs.x", "/o/theirs")}}
         p = layers.place(item, self.meta, [])
-        self.assertEqual((p["layer"], p["via"]), ("stable", "override"))
+        self.assertEqual((p["layer"], p["via"]), ("stable", "name"))
+
+    def test_name_collision_does_not_beat_the_via_path(self) -> None:
+        item = {
+            "pname": "orca-w",
+            "out": "/o/w",
+            "candidates": {},
+            "via": [
+                {
+                    "pname": "orca",
+                    "out": "/o/real",
+                    "candidates": {
+                        "stable": cand("pkgs.orca", "/o/gnome"),
+                        "llmAgents": cand("pkgs.unstable.llm-agents.orca", "/o/real"),
+                    },
+                }
+            ],
+        }
+        p = layers.place(item, self.meta, [])
+        self.assertEqual((p["layer"], p["via"]), ("unstable", "wrapper"))
+
+    def test_stable_stdenv_override_sharing_an_unstable_name(self) -> None:
+        item: dict[str, Any] = {"pname": "x", "out": "/o/mine", "candidates": {"unstable": cand("pkgs.unstable.x", "/o/u")}}
+        p = layers.place(item, self.meta, [self.meta["stdenvs"]["stable"][0]])
+        self.assertEqual((p["layer"], p["via"], p["attr"]), ("stable", "wrapper", None))
+        item["candidates"]["stable"] = cand("pkgs.x", "/o/s")
+        p = layers.place(item, self.meta, [self.meta["stdenvs"]["stable"][0]])
+        self.assertEqual((p["layer"], p["via"]), ("stable", "name"))
 
     def test_wrapper_takes_the_stdenv_of_its_inputs(self) -> None:
         drvs = ["/nix/store/other.drv", self.meta["stdenvs"]["unstable"][0]]

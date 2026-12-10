@@ -90,7 +90,10 @@ and overridden ones as stable:
 3. `pkgs.<name>` (stable layer);
 4. a wrapper or `.override` whose derivation has one of the above as a direct input takes that
    attribute and is marked `via wrapper` (zen, google-chrome-dev, claude-agent-acp, claude-desktop);
-5. anything else is `unresolved`, shown, and each one that needs an explicit attribute name gets a
+5. a match by NAME alone (the attribute's last component equals the package's name, the path does
+   not) is weaker evidence: it only picks the attribute inside the layer the stdenv decided, or
+   anything when there is no stdenv evidence (the stable slot first), and is labeled `via: name`;
+6. anything else is `unresolved`, shown, and each one that needs an explicit attribute name gets a
    line in this note, not a silent fallback.
 
 Measured 09/12/2026: `pkgs.unstable.glibc` and the stable glibc are both 2.44 at different paths, so

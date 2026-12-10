@@ -34,6 +34,11 @@ The env file is passed as a string (`"-/home/v1cferr/.config/zap-bridge/env"`), 
 so the secret is not copied into the store. Both `~/.config/zap-bridge` and
 `~/.local/state/zap-bridge` are in the persistence list (`modules/home/persistence.nix`).
 
+The whisper.cpp model for audio and video transcripts is downloaded by hand into
+`~/.local/state/zap-bridge/models/ggml-small.bin` (466 MB, see the app's README). `whisperModel`
+points at it as a string, so the file is never copied into the store and the build does not need it;
+until it exists, media gets no transcript.
+
 ## Exit status 3: re-link, do not restart
 
 Status 3 means the session was logged out or replaced. The unit stays down on purpose:

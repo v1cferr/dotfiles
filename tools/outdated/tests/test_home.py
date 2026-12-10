@@ -84,12 +84,24 @@ class Deps(unittest.TestCase):
         text = home.deps_summary(d, closure)
         self.assertEqual(text, "deps: 7 paths · 2 only under unstable packages · 2 only under upstream · rest stable")
 
+    def test_a_layer_with_no_roots_never_calls_closure_with_none(self) -> None:
+        d = doc()
+        d["rows"] = []
+        calls: list[list[str]] = []
+
+        def closure(roots: list[str]) -> set[str]:
+            calls.append(roots)
+            return {store("a")}
+
+        home.deps_summary(d, closure)
+        self.assertEqual(calls, [["/run/current-system"]])
+
 
 class Cmd(unittest.TestCase):
-    def run_cmd(self, argv: list[str], run: Any, env: dict[str, str] | None = None) -> tuple[int, str, str]:
+    def run_cmd(self, argv: list[str], run: Any, env: dict[str, str] | None = None, closure: Any = lambda roots: set()) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.dict("os.environ", env or {}, clear=True), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = cli.main(argv, run=run, closure=lambda roots: set())
+            rc = cli.main(argv, run=run, closure=closure)
         return rc, out.getvalue(), err.getvalue()
 
     def test_brief_is_silent_when_gh_fails(self) -> None:
@@ -129,6 +141,16 @@ class Cmd(unittest.TestCase):
         with tempfile.TemporaryDirectory() as r:
             rc, out, err = self.run_cmd(["--brief", "--repo", r], FakeGh([1], {1: {"rows": 1}}))
         self.assertEqual((rc, out, err), (0, "", ""))
+
+    def test_a_broken_deps_line_keeps_the_table(self) -> None:
+        def broken(roots: list[str]) -> set[str]:
+            raise KeyError("installed")
+
+        with tempfile.TemporaryDirectory() as r:
+            rc, out, err = self.run_cmd(["--repo", r], FakeGh([1], {1: doc()}), closure=broken)
+        self.assertEqual((rc, err), (0, ""))
+        self.assertIn("PACKAGE", out)
+        self.assertNotIn("deps:", out)
 
     def test_show_prints_the_table_then_the_deps_line(self) -> None:
         with tempfile.TemporaryDirectory() as r:

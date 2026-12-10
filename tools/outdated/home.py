@@ -51,9 +51,12 @@ def deps_summary(doc: dict[str, Any], closure: Callable[[list[str]], set[str]]) 
     paths that are declared packages of that layer; the stable layer also takes the unplaced ones.
     """
     everything = closure(["/run/current-system"])
-    unstable = closure(_roots(doc, "unstable", everything))
-    upstream = closure(_roots(doc, "upstream", everything))
-    stable = closure(_roots(doc, "stable", everything) + _roots(doc, "unresolved", everything))
+
+    def sub(roots: list[str]) -> set[str]:
+        return closure(roots) if roots else set()  # `nix path-info -r` with no installable means `.`
+    unstable = sub(_roots(doc, "unstable", everything))
+    upstream = sub(_roots(doc, "upstream", everything))
+    stable = sub(_roots(doc, "stable", everything) + _roots(doc, "unresolved", everything))
     only_unstable = unstable - upstream - stable
     only_upstream = upstream - unstable - stable
     return f"deps: {len(everything)} paths · {len(only_unstable)} only under unstable packages · {len(only_upstream)} only under upstream · rest stable"

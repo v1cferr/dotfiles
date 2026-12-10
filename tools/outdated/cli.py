@@ -186,7 +186,7 @@ def home_cmd(args: argparse.Namespace, run: Run, closure: Callable[[list[str]], 
         if not args.brief:
             try:
                 text += "\n" + home.deps_summary(doc, closure)
-            except (RuntimeError, OSError):
+            except Exception:
                 pass  # no nix, or the current system is not realised: the table stands alone
     except Exception as e:  # a malformed report must not break `upgrade`
         if args.brief:

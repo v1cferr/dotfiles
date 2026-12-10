@@ -67,7 +67,10 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
           export NIX_CONFIG="access-tokens = github.com=$GH_TOKEN"
-          nix run .#vendored-bump --override-input duo-streak-daemon path:./tools/ci/stub-duo -- "$PWD"
+          # One failing bump (a scrape that went empty) must not stop the rest: the others keep
+          # their source.json changes and the lock update still runs.
+          nix run .#vendored-bump --override-input duo-streak-daemon path:./tools/ci/stub-duo -- "$PWD" ||
+            echo "::warning::a vendored bump failed (see the outdated report); the others still apply"
           mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[] | select(. != "duo-streak-daemon")' flake.lock)
           # One input per call: a fetch that fails (a forge down for hours, like quickshell's on
           # 09/12/2026) holds back only that input instead of the whole lock. Each one gets three

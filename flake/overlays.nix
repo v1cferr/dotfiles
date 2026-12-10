@@ -160,6 +160,7 @@ let
     usage-audit = final.callPackage ../tools/usage-audit/package.nix { }; # each app next to the traces of its use
     release-jump = final.callPackage ../tools/release-jump/package.nix { }; # a NixOS release jump on this machine
     hypr-bench = final.callPackage ../tools/hypr-bench/package.nix { }; # A/B runs of the desktop's effects
+    outdated = final.callPackage ../tools/outdated/package.nix { }; # declared packages by layer, installed vs newest
     android-iac = final.callPackage ../tools/android-iac/package.nix {
       devices = [
         android

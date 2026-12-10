@@ -1,0 +1,80 @@
+"""layers.place proves a declared package's layer by path equality, in the spec's order."""
+
+import json
+import unittest
+from pathlib import Path
+from typing import Any
+
+import layers
+
+FIXTURE = Path(__file__).parent / "fixtures" / "inventory.json"
+
+
+def cand(attr: str, out: str, version: str = "1") -> dict[str, Any]:
+    return {"attr": attr, "out": out, "drvPath": out + ".drv", "version": version}
+
+
+class Place(unittest.TestCase):
+    def setUp(self) -> None:
+        data = json.loads(FIXTURE.read_text())
+        self.meta: dict[str, Any] = data[0]["meta"]
+        self.items = {i["pname"]: i for i in data[1:]}
+
+    def test_orca_is_unstable_by_llm_agents(self) -> None:
+        p = layers.place(self.items["orca-synced"], self.meta, [])
+        self.assertEqual(p["layer"], "unstable")
+        self.assertEqual(p["via"], "wrapper")
+        self.assertEqual(p["source"], "llm-agents.nix")
+        self.assertEqual(p["attr"], "pkgs.unstable.llm-agents.orca")
+
+    def test_btop_is_an_override_in_upstream(self) -> None:
+        p = layers.place(self.items["btop"], self.meta, [])
+        self.assertEqual((p["layer"], p["via"]), ("upstream", "override"))
+
+    def test_vendored_beats_the_unstable_stdenv(self) -> None:
+        item = self.items["codex"]
+        zap = {**item, "pname": "zapfast", "candidates": {"vendored": item["candidates"]["vendored"]}}
+        drvs = [self.meta["stdenvs"]["unstable"][0]]
+        p = layers.place(zap, self.meta, drvs)
+        self.assertEqual((p["layer"], p["via"]), ("upstream", "exact"))
+        self.assertEqual(p["source"], "pkgs/zapfast")
+
+    def test_codex_vendored_wins_over_llm_agents_input(self) -> None:
+        p = layers.place(self.items["codex"], self.meta, [])
+        self.assertEqual((p["layer"], p["via"]), ("upstream", "exact"))
+
+    def test_git_is_stable(self) -> None:
+        p = layers.place(self.items["git"], self.meta, [])
+        self.assertEqual((p["layer"], p["via"], p["attr"]), ("stable", "exact", "pkgs.git"))
+
+    def test_unstable_slot_is_unstable(self) -> None:
+        item = {"pname": "x", "out": "/o/x", "candidates": {"unstable": cand("pkgs.unstable.x", "/o/x")}}
+        p = layers.place(item, self.meta, [])
+        self.assertEqual((p["layer"], p["via"]), ("unstable", "exact"))
+
+    def test_input_slot_is_upstream(self) -> None:
+        item = {"pname": "x", "out": "/o/x", "candidates": {"input": cand("inputs.foo.packages.x86_64-linux.x", "/o/x")}}
+        p = layers.place(item, self.meta, [])
+        self.assertEqual((p["layer"], p["source"]), ("upstream", "inputs.foo"))
+
+    def test_name_match_without_path_is_an_override(self) -> None:
+        item = {"pname": "x", "out": "/o/mine", "candidates": {"stable": cand("pkgs.x", "/o/theirs")}}
+        p = layers.place(item, self.meta, [])
+        self.assertEqual((p["layer"], p["via"]), ("stable", "override"))
+
+    def test_wrapper_takes_the_stdenv_of_its_inputs(self) -> None:
+        drvs = ["/nix/store/other.drv", self.meta["stdenvs"]["unstable"][0]]
+        p = layers.place(self.items["zen-beta-guarded"], self.meta, drvs)
+        self.assertEqual((p["layer"], p["via"], p["attr"]), ("unstable", "wrapper", None))
+        drvs = [self.meta["stdenvs"]["stable"][0]]
+        p = layers.place(self.items["zen-beta-guarded"], self.meta, drvs)
+        self.assertEqual((p["layer"], p["via"]), ("stable", "wrapper"))
+
+    def test_nothing_matching_is_unresolved(self) -> None:
+        p = layers.place(self.items["quickshell-wrapped"], self.meta, ["/nix/store/other.drv"])
+        self.assertEqual(p["layer"], "unresolved")
+        self.assertIsNone(p["attr"])
+
+
+if __name__ == "__main__":
+    unittest.main()

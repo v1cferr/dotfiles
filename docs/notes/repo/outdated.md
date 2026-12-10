@@ -138,6 +138,15 @@ versions, compares with Nix's `compareVersions` semantics (ported, with a test a
 `builtins.compareVersions`) and picks the reason; shell is only the glue in the workflow and in
 `zsh.nix`. This page goes into `tools/docs-site/lib/navigation.ts` (rule 20).
 
+## Known limitations
+
+Measured 09/12/2026.
+
+- The match of an input's package by store path covers each input's `default` only. Indexing every
+  attribute of every input forces import-from-derivation and breaks the offline eval.
+- An overridden or wrapped INPUT package (zen-beta-guarded, google-chrome-dev, claude-desktop) is
+  placed stable by the stdenv fallback today, so it cannot alarm. A placement by lineage is future work.
+
 ## Left to the builder
 
 - The exact JSON shape, the table's columns and sort, and the colours, within the sketch below.

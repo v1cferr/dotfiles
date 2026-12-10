@@ -81,6 +81,11 @@ def _hint(item: dict[str, Any], place: Placement) -> dict[str, Any]:
     return hint
 
 
+def no_source(hint: dict[str, Any]) -> str:
+    """Why an own package has no upstream version: no source at all, or one that is not a forge."""
+    return "own package, no upstream" if hint["kind"] == "none" else "url source, not read"
+
+
 def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run: Run, rows_input: dict[str, Any]) -> dict[str, Facts]:
     facts: dict[str, Facts] = {it["name"]: {} for it in items}
     live = [(it, p) for it, p in zip(items, places) if p["layer"] in ("upstream", "unstable")]
@@ -121,7 +126,7 @@ def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run
         hint = _hint(it, p)
         if p["source"].startswith(("pkgs/", "inputs.")) and hint["kind"] not in ("github", "gitlab"):
             if p["source"].startswith("pkgs/"):
-                f["error"] = f.get("error") or "own package, no upstream"
+                f["error"] = f.get("error") or no_source(hint)
             continue  # an input's own row says what is known of it
         n = sources.upstream(hint, gh=gh)
         f["upstream"], f["upstream_source"] = n["version"], n["source"]

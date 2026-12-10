@@ -79,6 +79,24 @@ class Render(unittest.TestCase):
         d = report.build([{"meta": {}}, it], [pl], {}, [], gate_ok=True, lock_sha256="f" * 64, commit="a" * 40)
         self.assertEqual(d["rows"][0]["installed"], "3.0.0-beta.35")
 
+    def test_a_version_less_vendored_candidate_does_not_borrow_the_nixpkgs_one(self) -> None:
+        it = item("notify", "")
+        it["out"] = "/o/mine"
+        it["candidates"] = {
+            "stable": {"attr": "pkgs.notify", "out": "/o/nixpkgs", "version": "1.0.7"},
+            "vendored": {"attr": "pkgs.notify", "out": "/o/mine", "version": ""},
+        }
+        pl: Placement = {"layer": "upstream", "via": "exact", "source": "pkgs/notify", "attr": "pkgs.notify"}
+        d = report.build([{"meta": {}}, it], [pl], {}, [], gate_ok=True, lock_sha256="f" * 64, commit="a" * 40)
+        self.assertEqual(d["rows"][0]["installed"], "")
+
+    def test_a_held_input_already_carried_by_a_package_row_is_one_alarm_line(self) -> None:
+        d = doc()
+        d["rows"].append({**d["rows"][1], "name": "quickshell-wrapped", "source": "inputs.quickshell", "layer": "upstream", "reason": "held back"})
+        text = report.render(d, only_alarms=True, local_lock_sha256=None)
+        self.assertEqual(text.count("quickshell"), 1)
+        self.assertNotIn("quickshell 9b0f339", text)
+
     def test_a_different_local_lock_is_called_out(self) -> None:
         text = report.render(doc(), only_alarms=False, local_lock_sha256="0" * 64)
         self.assertIn("not the one the report describes", text.splitlines()[1])

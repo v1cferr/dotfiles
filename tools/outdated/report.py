@@ -30,13 +30,14 @@ def _installed(item: dict[str, Any], place: Placement) -> str:
     """The version of the candidate that IS the item (or what it wraps), told apart by store path."""
     outs = {item["out"], *(v["out"] for v in item.get("via") or [])}
     groups = [item.get("candidates") or {}, *((v.get("candidates") or {}) for v in item.get("via") or [])]
-    cands = [c for g in groups for c in g.values() if c.get("version")]
-    for c in cands:
+    cands = [c for g in groups for c in g.values()]
+    for c in cands:  # a version-less candidate (a script package) still IS the item: no borrowing
         if c["out"] in outs:
-            return str(c["version"])
-    for c in cands:  # a name-only placement: the attribute it chose
-        if c["attr"] == place["attr"]:
-            return str(c["version"])
+            return str(c.get("version") or item.get("version") or "")
+    if place["via"] == "name":  # name-only evidence: the attribute it chose
+        for c in cands:
+            if c["attr"] == place["attr"] and c.get("version"):
+                return str(c["version"])
     return str(item.get("version") or "")
 
 
@@ -139,7 +140,10 @@ def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | N
     if not doc["gate_ok"]:
         out.append("not pushed: gate failed, main keeps the old lock")
     if only_alarms:
+        covered = {r["source"].split(".")[1] for r in doc["rows"] if r["source"].startswith("inputs.") and _group(r["reason"]) == "behind"}
         for layer, name, installed, newest, reason in _table(doc):
+            if layer == "input" and name in covered:
+                continue  # a package row already carries it
             weak = "repology" in reason  # a guess never wakes anyone
             held = layer == "input" and reason.startswith("held back")
             if held or (layer in ("unstable", "upstream") and _group(reason) == "behind" and not weak):

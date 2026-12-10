@@ -35,3 +35,9 @@ class Failing(unittest.TestCase):
         places, errors = cli.place_all(items, meta, run)
         self.assertEqual(places[0]["layer"], "unresolved")
         self.assertIn("nix failed", errors["x"])
+
+
+class NoSource(unittest.TestCase):
+    def test_a_url_source_and_no_source_read_differently(self) -> None:
+        self.assertEqual(cli.no_source({"kind": "none"}), "own package, no upstream")
+        self.assertEqual(cli.no_source({"kind": "url", "url": "https://registry.npmjs.org/x"}), "url source, not read")

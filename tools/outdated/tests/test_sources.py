@@ -105,13 +105,26 @@ class Evals(unittest.TestCase):
         got = sources.llm_agents_versions(["orca"], run=lambda argv: '{"orca": "1.4.302"}')
         self.assertEqual(got, {"orca": "1.4.302"})
 
-    def test_vendored_reads_json_lines_and_skips_errors(self) -> None:
+    def test_vendored_keeps_error_rows_and_behind(self) -> None:
         out = (
             '{"name":"codex","current":"0.1.0","latest":"0.2.0"}\n'
             "noise\n"
             '{"name":"zapfast","current":"1","latest":null,"error":"upstream unreachable"}\n'
+            '{"name":"wow-addons","current":"5 add-ons","latest":"5 add-ons, 2 newer","behind":2,"error":"1 not checked"}\n'
         )
-        self.assertEqual(sources.vendored(Path("/repo"), run=lambda argv: out), {"codex": ("0.1.0", "0.2.0")})
+        got = sources.vendored(Path("/repo"), run=lambda argv: out)
+        self.assertEqual(got["codex"], ("0.1.0", "0.2.0", None, None))
+        self.assertEqual(got["zapfast"], ("1", None, "upstream unreachable", None))
+        self.assertEqual(got["wow-addons"][2:], ("1 not checked", 2))
+
+    def test_runner_keeps_stdout_on_a_failing_exit(self) -> None:
+        got = sources.run_keeping_stdout(["sh", "-c", "echo '{\"name\":\"a\"}'; exit 1"])
+        self.assertEqual(got.strip(), '{"name":"a"}')
+
+    def test_graphql_top_level_error_is_surfaced(self) -> None:
+        f = FakeFetch({"https://api.github.com/graphql": json.dumps({"errors": [{"message": "Bad credentials"}]}).encode()})
+        n = sources.upstream({"kind": "github", "owner": "a", "repo": "b"}, fetch=f)
+        self.assertEqual(n["error"], "Bad credentials")
 
 
 if __name__ == "__main__":

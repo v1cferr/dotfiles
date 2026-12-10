@@ -17,7 +17,11 @@ tmp=$(mktemp -d)
 # An UNREACHABLE upstream keeps the pins and exits 0: it must not take `upgrade` down with it.
 on_exit() {
   rc=$?
-  if [ "$rc" -ne 0 ] && [ -e "$tmp/unreachable" ]; then
+  if [ "$rc" -ne 0 ] && [ "$check" = 1 ]; then
+    # Under --check every failure still answers in its own line, so one broken bump never blanks the table.
+    jq -nc '{ name: "wow-addons", current: "", latest: null, error: "check failed" }'
+    rc=0
+  elif [ "$rc" -ne 0 ] && [ -e "$tmp/unreachable" ]; then
     echo "wow-addons-bump: upstream unreachable, kept the current pins." >&2
     rc=0
   fi

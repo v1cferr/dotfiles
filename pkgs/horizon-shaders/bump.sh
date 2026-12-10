@@ -12,6 +12,16 @@ file="$repo/pkgs/horizon-shaders/sources.json"
 index_url=https://dl.playhorizon.dev/mods/index.json
 files_url=https://dl.playhorizon.dev/mods/files
 
+# Under --check every failure still answers in its own line, so one broken bump never blanks the table.
+on_exit() {
+  rc=$?
+  if [ "$rc" -ne 0 ] && [ "$check" = 1 ]; then
+    jq -nc '{ name: "horizon-shaders", current: "", latest: null, error: "check failed" }'
+    exit 0
+  fi
+}
+trap on_exit EXIT
+
 # An UNREACHABLE registry keeps the pins and exits 0: it must not take `upgrade` down with it.
 rc=0
 index=$(curl -fsS --connect-timeout 5 --max-time 60 "$index_url") || rc=$?

@@ -30,7 +30,15 @@ writeShellApplication {
     if [ "''${1:-}" = --check ]; then check=1; shift; fi
     repo="''${1:?usage: ${pname}-bump [--check] <path-to-the-flake-repo>}"
     file="$repo/pkgs/${pname}/source.json"
-    current=$(jq -er .version "$file")
+    # Under --check a package that cannot even read its own file still answers, in its own line.
+    if ! current=$(jq -er .version "$file" 2>/dev/null); then
+      if [ "$check" = 1 ]; then
+        jq -nc '{ name: "${pname}", current: "", latest: null, error: "no readable source.json" }'
+        exit 0
+      fi
+      echo "${pname}-bump: cannot read the version of $file" >&2
+      exit 1
+    fi
 
     # A scratch dir for `latest`/`resolve`, cleaned on ANY exit so a package never has to. An
     # upstream that is UNREACHABLE (no VPN, no network) keeps the current version and exits 0: it
@@ -69,8 +77,14 @@ writeShellApplication {
 
     if [ "$check" = 1 ]; then
       # Never fails the run: a bump that cannot answer says why in its own line.
-      rc=0
-      version=$(latest 2>"$tmp/err") || rc=$?
+      # errexit is switched back on INSIDE latest, so a half-failed one cannot print a wrong version.
+      set +e
+      version=$(
+        set -e
+        latest 2>"$tmp/err"
+      )
+      rc=$?
+      set -e
       err=""
       if [ -e "$tmp/unreachable" ]; then
         err="upstream unreachable"

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -17,6 +18,7 @@ Source = Literal["nixos-unstable", "master", "llm-agents", "github", "gitlab", "
 USER_AGENT = "v1cferr-dotfiles-outdated (+https://github.com/v1cferr/dotfiles)"
 PRIVATE = {"duo-streak-daemon": "private, CI stub"}
 SYSTEM = "x86_64-linux"
+TIMEOUT = 60
 
 
 class Newest(TypedDict):
@@ -49,10 +51,26 @@ def default_fetch(url: str, data: bytes | None = None, headers: dict[str, str] |
         raise HttpError(str(getattr(e, "reason", e))) from e
 
 
+def _exec(argv: list[str]) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=TIMEOUT, env=env)
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"{argv[0]} timed out after {TIMEOUT}s") from e
+
+
 def default_run(argv: list[str]) -> str:
-    r = subprocess.run(argv, capture_output=True, text=True)
+    r = _exec(argv)
     if r.returncode:
         raise RuntimeError(f"{argv[0]} failed: {r.stderr.strip()[-300:]}")
+    return r.stdout
+
+
+def run_keeping_stdout(argv: list[str]) -> str:
+    """Like default_run, but a non-zero exit still returns what was printed (the status goes to stderr)."""
+    r = _exec(argv)
+    if r.returncode:
+        print(f"outdated: {argv[0]} exited {r.returncode}: {r.stderr.strip()[-300:]}", file=sys.stderr)
     return r.stdout
 
 
@@ -93,7 +111,9 @@ class GitHub:
                 json.dumps({"query": "{ " + body + " }"}).encode(),
                 {"Content-Type": "application/json"},
             )
-            data = json.loads(raw).get("data") or {}
+            answer = json.loads(raw)
+            data = answer.get("data") or {}
+            problem = ((answer.get("errors") or [{}])[0]).get("message") or "not found"
         except (HttpError, ValueError) as e:
             for r in repos:
                 self.cache[r] = _empty(error=str(e))
@@ -101,7 +121,7 @@ class GitHub:
         for i, r in enumerate(repos):
             repo = data.get(f"r{i}")
             if not repo:
-                self.cache[r] = _empty(error="not found")
+                self.cache[r] = _empty(error=problem)
                 continue
             tag = (repo.get("latestRelease") or {}).get("tagName")
             if not tag:
@@ -209,15 +229,19 @@ def llm_agents_versions(names: list[str], *, run: Run = default_run) -> dict[str
     return _eval_versions(names, "github:numtide/llm-agents.nix", ["packages", SYSTEM], run)
 
 
-def vendored(repo: Path, *, run: Run = default_run) -> dict[str, tuple[str, str]]:
-    """name -> (current, latest) from `vendored-bump --check`; a line that carries an error is left out."""
+def vendored(repo: Path, *, run: Run = run_keeping_stdout) -> dict[str, tuple[str, str | None, str | None, int | None]]:
+    """name -> (current, latest, error, behind) from `vendored-bump --check`.
+
+    A bump that could not answer keeps its row (latest None, error set); `behind` is only set by the
+    multi-entry bumps (wow-addons, horizon-shaders). Lines that are not JSON are noise and skipped.
+    """
     out = run(["nix", "run", f"{repo}#vendored-bump", "--", "--check", str(repo)])
-    found: dict[str, tuple[str, str]] = {}
+    found: dict[str, tuple[str, str | None, str | None, int | None]] = {}
     for line in out.splitlines():
         try:
             row = json.loads(line)
         except ValueError:
             continue
-        if isinstance(row, dict) and row.get("latest") and not row.get("error"):
-            found[row["name"]] = (row["current"], row["latest"])
+        if isinstance(row, dict) and "name" in row:
+            found[row["name"]] = (row.get("current", ""), row.get("latest"), row.get("error"), row.get("behind"))
     return found

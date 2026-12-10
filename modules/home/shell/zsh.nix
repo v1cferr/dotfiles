@@ -9,9 +9,16 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) gh outdated;
+  inherit (pkgs) gh outdated writeShellApplication;
   ghExe = lib.getExe gh;
   outdatedExe = lib.getExe outdated;
+
+  # A switch replaces the files, never what is already running (Orca 1.4.301 asked for 1.4.304 while
+  # 1.4.304 was installed, 10/12/2026): this names what still runs a replaced version.
+  staleRunning = lib.getExe (writeShellApplication {
+    name = "stale-running";
+    text = builtins.readFile ./scripts/stale-running.sh;
+  });
 
   # SSOT of the repo path (rule 11): programs.nh.flake, read here through osConfig.
   flake = osConfig.programs.nh.flake;
@@ -80,6 +87,7 @@ in
         if (( rc == 0 )); then
           qs ipc call island task rebuild Rebuild ok $(( SECONDS - t0 )) >/dev/null 2>&1
           hyprctl -i 0 reload || true
+          ${staleRunning} || true
         else
           qs ipc call island task rebuild Rebuild fail $(( SECONDS - t0 )) >/dev/null 2>&1
         fi

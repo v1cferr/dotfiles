@@ -14,10 +14,21 @@ a function stops being what its name says and nobody notices. That is rule 11 ap
 string.
 
 ```text
-rebuild [nh flags]   nh os switch <flags> <flake> && hyprctl -i 0 reload
+rebuild [nh flags]   nh os switch <flags> <flake> && hyprctl -i 0 reload && stale-running
 update               vendored-bump && nix flake update
-upgrade [nh flags]   git pull --rebase --autostash && rebuild <flags>
+upgrade [nh flags]   git pull --rebase --autostash && outdated --brief && rebuild <flags>
 ```
+
+**A switch never touches what is already running.** On 10/12/2026 Orca 1.4.301, open since the
+morning, asked to be updated to 1.4.304 while the system already carried 1.4.304. So after a
+successful switch `rebuild` runs [`stale-running`](../../../modules/home/shell/scripts/stale-running.sh),
+which reads `/proc/*/exe` and names each program the new generation carries only under ANOTHER
+version (`orca 1.4.301 -> 1.4.304`), once per program. A store path the generation never had (a
+`nix shell`, a dev shell) is not stale and stays out. It warns and never restarts: closing Orca or
+the browser kills what runs inside it, and that is my call, the same default as Debian's
+`needrestart`. System services are not its business, the switch already restarts them. The version
+is read the way Nix's `parseDrvName` splits a name, at the first `-` before a digit; the check took
+1.3 s on the desk (10/12/2026).
 
 **`upgrade` applies what the nightly validated; `update` is the bleeding edge.** Until 13/11/2026
 `upgrade` was `update && rebuild`: it moved every input to the tip of unstable on the spot, so each

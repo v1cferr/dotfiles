@@ -1,6 +1,9 @@
 """cli's glue: the held-back file, and the batched inputDrvs."""
 
+import argparse
 import json
+import os
+import tempfile
 import unittest
 from typing import Any
 
@@ -11,6 +14,19 @@ class Glue(unittest.TestCase):
     def test_the_held_file_of_the_nightly_and_bare_names_both_parse(self) -> None:
         self.assertEqual(cli.parse_held("Held back (fetch failed): quickshell vicinae\n"), {"quickshell", "vicinae"})
         self.assertEqual(cli.parse_held(""), set())
+
+    def test_a_missing_held_file_means_nothing_was_held(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            ran: list[list[str]] = []
+
+            def run(argv: list[str]) -> str:
+                ran.append(argv)
+                raise RuntimeError("stop after the held file")
+
+            args = argparse.Namespace(repo=d, host="h", held=os.path.join(d, "nope"), gate_ok="true", out=os.path.join(d, "o"))
+            with self.assertRaises(RuntimeError):
+                cli.report_cmd(args, run)  # the inventory eval is the first call: the missing file did not stop it before
+            self.assertEqual(len(ran), 1)
 
     def test_input_drvs_come_back_as_store_paths_from_one_call(self) -> None:
         calls: list[list[str]] = []

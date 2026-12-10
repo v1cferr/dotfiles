@@ -143,7 +143,8 @@ def report_cmd(args: argparse.Namespace, run: Run = sources.default_run) -> int:
     repo = Path(args.repo).resolve()
     inv = json.loads(run(["nix", "eval", "--impure", "--json", "--expr", INVENTORY.format(repo=repo, host=args.host)]))
     meta, items = inv[0]["meta"], inv[1:]
-    held = parse_held(Path(args.held).read_text())
+    held_file = Path(args.held)
+    held = parse_held(held_file.read_text()) if held_file.exists() else set()  # the nightly writes it only when it held something back
     places, placing = place_all(items, meta, run)
     rows_input = inputs_mod.inspect(meta["inputs"], held)
     facts = gather(items, places, repo, run, meta["inputs"])
@@ -165,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("report", help="gather every source and write outdated.json")
     r.add_argument("--host", required=True)
-    r.add_argument("--held", required=True, help="the run's held-back file (/dev/null for none)")
+    r.add_argument("--held", required=True, help="the run's held-back file (a missing one means none held)")
     r.add_argument("--gate-ok", required=True, choices=["true", "false"])
     r.add_argument("--out", required=True)
     r.add_argument("--repo", default=".")

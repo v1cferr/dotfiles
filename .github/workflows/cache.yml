@@ -91,6 +91,7 @@ jobs:
 
       # The gate, exactly as nix.yml runs it: a lock that fails it never reaches main.
       - name: nix flake check
+        id: gate
         run: nix flake check --option abort-on-warn true --override-input duo-streak-daemon path:./tools/ci/stub-duo
 
       # The sources of the inputs hosted off GitHub, so the NEXT run evaluates even while their
@@ -106,6 +107,29 @@ jobs:
           key="$RUNNER_TEMP/nix-cache.key"
           (umask 077; printf '%s' "$SIGNING_KEY" >"$key")
           tools/ci/archive-inputs.sh "$key"
+
+      # The report evals the flake through builtins.getFlake, which takes no --override-input, so
+      # it runs on a copy whose lock already points the private input at the stub. The copy is
+      # the one place the lock is rewritten: the commit step below still sees the real one.
+      - name: the outdated report
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GATE_OK: ${{ steps.gate.outcome == 'success' }}
+        run: |
+          export NIX_CONFIG="access-tokens = github.com=$GH_TOKEN"
+          copy="$RUNNER_TEMP/outdated-repo"
+          cp -a . "$copy"
+          (cd "$copy" && nix flake lock --override-input duo-streak-daemon path:./tools/ci/stub-duo)
+          cd "$copy"
+          nix run .#outdated -- report --host "$HOST" --held "$RUNNER_TEMP/held" --gate-ok "$GATE_OK" --out "$RUNNER_TEMP/outdated.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: outdated
+          path: ${{ runner.temp }}/outdated.json
+          retention-days: 30
 
       - name: build and push to the cache
         env:

@@ -38,12 +38,16 @@ Dropping the papers override and capping the build parallelism
    the substituters before the forge: measured on 09/12/2026 with the forge answering 502, an empty
    store failed without the cache and got the source from it with. GitHub's inputs stay out: if
    GitHub is down, so is the runner, and nixpkgs alone would add ~150 MB a day to a 10 GB tier.
-4. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
+4. `nix run .#outdated -- report` (see [outdated](outdated.md)) writes the table of every declared
+   package to the job summary and keeps `outdated.json` as a 30-day artifact, even when the gate
+   failed. It runs on a copy of the checkout whose lock points the private input at the stub,
+   because `builtins.getFlake` takes no `--override-input`.
+5. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
    no substituter has, keeps only the derivations a cache would ever serve, builds them and
    pushes the outputs, signed. The runner reads R2 itself as a substituter (the read-write key in
    the daemon's environment, like the read key at home), so a night only builds what changed
    since the last one.
-5. Only when all of that passed: one commit per bumped package plus one for the lock, straight
+6. Only when all of that passed: one commit per bumped package plus one for the lock, straight
    to `main`.
 
 **Only what a cache would serve.** The whole system is 41 GiB, past the runner's disk. Trivial

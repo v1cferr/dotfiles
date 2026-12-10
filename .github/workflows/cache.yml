@@ -113,7 +113,8 @@ jobs:
 
       # The report evals the flake through builtins.getFlake, which takes no --override-input, so
       # it runs on a copy whose lock already points the private input at the stub. The copy is
-      # the one place the lock is rewritten: the commit step below still sees the real one.
+      # the one place the lock is rewritten: the commit step below still sees the real one,
+      # and --lock makes the report hash that one.
       - name: the outdated report
         if: ${{ !cancelled() }}
         env:
@@ -122,10 +123,11 @@ jobs:
         run: |
           export NIX_CONFIG="access-tokens = github.com=$GH_TOKEN"
           copy="$RUNNER_TEMP/outdated-repo"
+          real_lock="$PWD/flake.lock"
           cp -a . "$copy"
           (cd "$copy" && nix flake lock --override-input duo-streak-daemon path:./tools/ci/stub-duo)
           cd "$copy"
-          nix run .#outdated -- report --host "$HOST" --held "$RUNNER_TEMP/held" --gate-ok "$GATE_OK" --out "$RUNNER_TEMP/outdated.json"
+          nix run .#outdated -- report --host "$HOST" --held "$RUNNER_TEMP/held" --gate-ok "$GATE_OK" --out "$RUNNER_TEMP/outdated.json" --lock "$real_lock"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

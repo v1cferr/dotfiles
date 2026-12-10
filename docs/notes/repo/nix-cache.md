@@ -21,7 +21,8 @@ Dropping the papers override and capping the build parallelism
 
 [`cache.yml`](../../../.github/workflows/cache.yml), daily at 05:37 UTC:
 
-1. The vendored bumps (one failing, like a release scrape that went empty on 10/12/2026, only warns: the others still apply), then `nix flake update` on every input EXCEPT `duo-streak-daemon`. That one
+1. The vendored bumps (one failing, like a release scrape that went empty on 10/12/2026, only warns:
+   the others still apply), then `nix flake update` on every input EXCEPT `duo-streak-daemon`. That one
    is private, CI reads it through the empty stub like the gate does, and its lock entry is
    updated at home by `update`. The update runs ONE INPUT PER CALL, each with three tries (60 s,
    then 120 s apart). An input whose fetch still fails is held back on its locked rev and the rest

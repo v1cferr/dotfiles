@@ -1,13 +1,18 @@
 """cli's glue: the held-back file, and the batched inputDrvs."""
 
 import argparse
+import hashlib
 import json
 import os
+import pathlib
 import tempfile
 import unittest
+from unittest import mock
 from typing import Any
 
 import cli
+import inputs as inputs_mod
+import report
 
 
 class Glue(unittest.TestCase):
@@ -23,10 +28,33 @@ class Glue(unittest.TestCase):
                 ran.append(argv)
                 raise RuntimeError("stop after the held file")
 
-            args = argparse.Namespace(repo=d, host="h", held=os.path.join(d, "nope"), gate_ok="true", out=os.path.join(d, "o"))
+            args = argparse.Namespace(repo=d, host="h", held=os.path.join(d, "nope"), gate_ok="true", out=os.path.join(d, "o"), lock=None)
             with self.assertRaises(RuntimeError):
                 cli.report_cmd(args, run)  # the inventory eval is the first call: the missing file did not stop it before
             self.assertEqual(len(ran), 1)
+
+    def test_the_lock_hash_comes_from_the_lock_flag_when_given(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            pathlib.Path(d, "flake.lock").write_text("stubbed copy")
+            real = pathlib.Path(d, "real.lock")
+            real.write_text("committed")
+            seen: list[str] = []
+
+            def run(argv: list[str]) -> str:
+                if argv[0] == "nix":
+                    return json.dumps([{"meta": {"inputs": {}}}])
+                return "abc\n"
+
+            def build(*a: Any, **k: Any) -> dict[str, Any]:
+                seen.append(k["lock_sha256"])
+                raise RuntimeError("stop")
+
+            for lock, want in ((str(real), "committed"), (None, "stubbed copy")):
+                args = argparse.Namespace(repo=d, host="h", held="/nonexistent", gate_ok="true", out=os.path.join(d, "o"), lock=lock)
+                with mock.patch.object(report, "build", build), mock.patch.object(cli, "place_all", lambda *a: ([], {})), mock.patch.object(inputs_mod, "inspect", lambda *a: []), mock.patch.object(cli, "gather", lambda *a: {}):
+                    with self.assertRaises(RuntimeError):
+                        cli.report_cmd(args, run)
+                self.assertEqual(seen[-1], hashlib.sha256(want.encode()).hexdigest())
 
     def test_input_drvs_come_back_as_store_paths_from_one_call(self) -> None:
         calls: list[list[str]] = []

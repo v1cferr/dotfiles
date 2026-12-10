@@ -151,7 +151,7 @@ def report_cmd(args: argparse.Namespace, run: Run = sources.default_run) -> int:
     for name, msg in placing.items():
         facts[name]['error'] = msg
     commit = run(["git", "-C", str(repo), "rev-parse", "HEAD"]).strip()
-    doc = report.build(inv, places, facts, rows_input, gate_ok=args.gate_ok == "true", lock_sha256=sha256(repo / "flake.lock"), commit=commit)
+    doc = report.build(inv, places, facts, rows_input, gate_ok=args.gate_ok == "true", lock_sha256=sha256(Path(args.lock) if args.lock else repo / "flake.lock"), commit=commit)
     Path(args.out).write_text(json.dumps(doc, indent=1) + "\n")
     print(report.render(doc, only_alarms=False, local_lock_sha256=None))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -170,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--gate-ok", required=True, choices=["true", "false"])
     r.add_argument("--out", required=True)
     r.add_argument("--repo", default=".")
+    r.add_argument("--lock", help="the flake.lock to hash (default: REPO/flake.lock); CI points it at the committed one")
     args = ap.parse_args(argv)
     return report_cmd(args)
 

@@ -1,4 +1,4 @@
-"""The entry point of outdated: `outdated report` gathers every source and writes outdated.json."""
+"""The entry point of outdated: `report` (the nightly) gathers and writes outdated.json; `show` (home) reads it."""
 
 import argparse
 import hashlib
@@ -7,8 +7,9 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+import home
 import inputs as inputs_mod
 import layers
 import report
@@ -161,9 +162,49 @@ def report_cmd(args: argparse.Namespace, run: Run = sources.default_run) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="outdated")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+def nix_closure(roots: list[str]) -> set[str]:
+    return set(sources.default_run(["nix", "path-info", "-r", *roots]).split())
+
+
+def home_cmd(args: argparse.Namespace, run: Run, closure: Callable[[list[str]], set[str]]) -> int:
+    """`outdated` / `outdated show`: the table and the deps line; `--brief`: alarms only, never an error."""
+    repo = args.top_repo or os.environ.get("NH_FLAKE")  # programs.nh.flake, the repo's single source of truth
+    if not repo:
+        if args.brief:
+            return 0
+        print("outdated: no repo: pass --repo or set NH_FLAKE", file=sys.stderr)
+        return 1
+    try:
+        doc = home.fetch_latest(run, repo)
+        if doc is None:
+            if args.brief:
+                return 0
+            print("outdated: could not fetch the latest report (gh offline, logged out or no artifact)", file=sys.stderr)
+            return 1
+        lock = Path(repo) / "flake.lock"
+        text = report.render(doc, only_alarms=args.brief, local_lock_sha256=sha256(lock) if lock.exists() else None)
+        if not args.brief:
+            try:
+                text += "\n" + home.deps_summary(doc, closure)
+            except (RuntimeError, OSError):
+                pass  # no nix, or the current system is not realised: the table stands alone
+    except Exception as e:  # a malformed report must not break `upgrade`
+        if args.brief:
+            return 0
+        print(f"outdated: could not read the report: {e}", file=sys.stderr)
+        return 1
+    if text:
+        print(text)
+    return 0
+
+
+def main(argv: list[str] | None = None, run: Run = sources.default_run, closure: Callable[[list[str]], set[str]] = nix_closure) -> int:
+    ap = argparse.ArgumentParser(prog="outdated", description="With no subcommand: show.")
+    ap.add_argument("--brief", action="store_true", help="only the alarms (what `upgrade` prints); silent when offline")
+    ap.add_argument("--repo", dest="top_repo", help="the checkout whose flake.lock the report is compared with (default: $NH_FLAKE)")
+    sub = ap.add_subparsers(dest="cmd")
+    show = sub.add_parser("show", help="the latest nightly report as a table, plus the deps line (the default)")
+    show.add_argument("--repo", dest="top_repo", default=argparse.SUPPRESS, help="as above")
     r = sub.add_parser("report", help="gather every source and write outdated.json")
     r.add_argument("--host", required=True)
     r.add_argument("--held", required=True, help="the run's held-back file (a missing one means none held)")
@@ -172,7 +213,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--repo", default=".")
     r.add_argument("--lock", help="the flake.lock to hash (default: REPO/flake.lock); CI points it at the committed one")
     args = ap.parse_args(argv)
-    return report_cmd(args)
+    if args.cmd == "report":
+        return report_cmd(args, run)
+    return home_cmd(args, run, closure)
 
 
 if __name__ == "__main__":

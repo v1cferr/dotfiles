@@ -30,8 +30,6 @@ writeShellApplication {
     why[secret:openrouter_management_key]="read by the owner's OpenRouter tooling, not by Nix" by[secret:openrouter_management_key]=2027-06-09
     # A policy no module implements: the README's License section is its only way in.
     why[note:docs/notes/repo/license.md]="the why of LICENSE, reached from the README" by[note:docs/notes/repo/license.md]=2027-09-29
-    # A DESIGN waiting to be built: tools/outdated will point at it, and this line goes with that commit.
-    why[note:docs/notes/repo/outdated.md]="design approved 09/12/2026, not built yet" by[note:docs/notes/repo/outdated.md]=2027-01-31
 
     # Rule 22's clock half: an exception past its review date. It never runs in the gate.
     if [[ "''${1:-}" == --expired ]]; then

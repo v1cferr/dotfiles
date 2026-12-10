@@ -7,6 +7,7 @@
   python3,
   git,
   nix,
+  gh,
 }:
 
 let
@@ -41,6 +42,7 @@ runCommand "outdated"
         lib.makeBinPath [
           git
           nix
+          gh
         ]
       }
   ''

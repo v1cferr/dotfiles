@@ -99,7 +99,17 @@ class Render(unittest.TestCase):
 
     def test_a_different_local_lock_is_called_out(self) -> None:
         text = report.render(doc(), only_alarms=False, local_lock_sha256="0" * 64)
-        self.assertIn("not the one the report describes", text.splitlines()[1])
+        self.assertEqual(text.splitlines()[0], "report is for lock ffffffff, this checkout has 00000000")
+
+    def test_the_lock_mismatch_comes_before_the_gate_line_and_also_in_brief(self) -> None:
+        for only_alarms in (False, True):
+            text = report.render(doc(gate_ok=False), only_alarms=only_alarms, local_lock_sha256="0" * 64)
+            self.assertEqual(text.splitlines()[0], "report is for lock ffffffff, this checkout has 00000000")
+            self.assertTrue(text.splitlines()[1].startswith("not pushed"))
+
+    def test_a_matching_local_lock_adds_nothing(self) -> None:
+        text = report.render(doc(), only_alarms=True, local_lock_sha256="f" * 64)
+        self.assertNotIn("report is for lock", text)
 
     def test_the_markdown_table_is_aligned(self) -> None:
         lines = report.markdown(doc()).splitlines()

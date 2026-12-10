@@ -137,6 +137,8 @@ def _counts(doc: dict[str, Any]) -> str:
 
 def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | None) -> str:
     out: list[str] = []
+    if local_lock_sha256 and local_lock_sha256 != doc["lock_sha256"]:  # first: it says whether the report applies at all
+        out.append(f"report is for lock {doc['lock_sha256'][:8]}, this checkout has {local_lock_sha256[:8]}")
     if not doc["gate_ok"]:
         out.append("not pushed: gate failed, main keeps the old lock")
     if only_alarms:
@@ -150,8 +152,6 @@ def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | N
                 out.append(f"{name} {installed} -> {newest}: {reason}")
         return "\n".join(out)
     out.append(f"lock {doc['lock_sha256'][:8]} · report {doc['made']} · commit {doc['commit'][:8]} · {_counts(doc)}")
-    if local_lock_sha256 and local_lock_sha256 != doc["lock_sha256"]:
-        out.append("this checkout's flake.lock is not the one the report describes (a local update?)")
     table = [("LAYER", "PACKAGE", "INSTALLED", "NEWEST", "REASON"), *_table(doc)]
     widths = [max(len(r[c]) for r in table) for c in range(5)]
     out += ["  ".join(cell.ljust(w) for cell, w in zip(r, widths)).rstrip() for r in table]

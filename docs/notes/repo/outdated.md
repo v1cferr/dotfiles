@@ -1,7 +1,6 @@
 # outdated
 
-Status: DESIGN (09/12/2026), not built yet. Once built, this page becomes the topic note and the
-design sections below turn into "how it works".
+Status: built (10/12/2026). The nightly writes the report, `outdated` and `upgrade` read it.
 
 Every package I declared on the desk, with the layer it comes from, the version installed, the
 newest one that layer should have, and, when they differ, WHY; the rest of the closure summarized by
@@ -67,7 +66,7 @@ A tag versus a branch in `original.ref` (`v1.0.0` versus `release-26.11`) is tol
 remote, not by the name's shape. A package pinned by rev compares revs, so it shows "N commits
 behind" instead of a version.
 
-## Approaches considered
+## Approaches considered (09/12/2026)
 
 - **nix-olde alone** (packaged in nixpkgs, 0.3.0, reads Repology): zero code, but it knows neither
   layers nor reasons, flags hundreds of stable packages, and nixpkgs' Repology export changed in
@@ -77,7 +76,7 @@ behind" instead of a version.
 - **The above plus a GitHub "dependency dashboard" issue** (Renovate-style): readable from the
   phone, but one more moving part. Deferred, it can sit on top of the report later.
 
-## The design
+## How it works
 
 **Declared packages and their layer: one Nix eval, no build.** The declared lists are evaluated, not
 built, so CI gets them without the 41 GiB system. For each one the layer is proven by path equality,
@@ -93,15 +92,17 @@ and overridden ones as stable:
 5. a match by NAME alone (the attribute's last component equals the package's name, the path does
    not) is weaker evidence: it only picks the attribute inside the layer the stdenv decided, or
    anything when there is no stdenv evidence (the stable slot first), and is labeled `via: name`;
-6. anything else is `unresolved`, shown, and each one that needs an explicit attribute name gets a
-   line in this note, not a silent fallback.
+6. anything else is `unresolved`, shown, never guessed.
 
 Measured 09/12/2026: `pkgs.unstable.glibc` and the stable glibc are both 2.44 at different paths, so
 a version or glibc heuristic cannot tell the layers apart, and path equality can.
 
-**The dependency summary is computed at home**, where the system is realised: the closure of
-`/run/current-system` split by set difference into "pulled only by unstable packages", "only by
-upstream packages" and "the rest", one count each, attributed to their parents.
+**The dependency summary is computed at home**, where the system is realised: `nix path-info -r` of
+`/run/current-system`, then of the store paths in it that are declared packages of each layer (found
+by `name-version`), and a set difference gives "only under unstable packages", "only under upstream
+packages" and the rest, one count each. The stable roots are the declared stable and unresolved
+packages, so the base system (kernel, systemd) counts as "the rest". It is skipped silently when
+`nix` fails.
 
 **Where "newest" comes from, per layer:**
 
@@ -123,14 +124,19 @@ describes and the commit) as a run artifact, and a table to the job summary. API
 GraphQL batches on the run's token and are cached for the run; Repology gets at most one request per
 second and a User-Agent naming the repo, not a person.
 
-**At home.**
+**At home.** Both read the newest completed `cache.yml` run that kept the `outdated` artifact
+(`gh run list` and `gh run download`, 30 days of retention), against `$NH_FLAKE` (`--repo PATH`
+overrides it).
 
-- `upgrade`: after the pull, one line per behind package in the unstable and upstream layers, read
-  from the newest run that produced the artifact (with its date); nothing when all are current, and
-  nothing when `gh` is logged out or offline, like `sync` today.
-- `outdated`: the whole table from the same artifact plus the local dependency summary, behind
-  first. If the checkout's `flake.lock` is not the one the report describes (a local `update`, as on
-  09/12/2026), it says so on the first line instead of pretending.
+- `upgrade`: after the pull, `outdated --brief`, then `rebuild`. It prints one line per behind
+  package in the unstable and upstream layers (and a held-back input), nothing when all are
+  current, and nothing when `gh` is offline, logged out or has no artifact, like `sync`. It can
+  never fail the upgrade.
+- `outdated` (or `outdated show`): the whole table, behind first, then the dependency line. With
+  no report to read it says so on stderr and exits 1.
+- If the checkout's `flake.lock` is not the one the report describes (a local `update`, as on
+  09/12/2026), the first line says `report is for lock <a>, this checkout has <b>`, in both forms,
+  before anything else.
 
 **Languages and layout (rules 7, 24).** Nix lists the declared packages and places each in its layer
 (JSON out); a Python program in `tools/outdated/` (with its `package.nix`) fetches the newest
@@ -147,21 +153,26 @@ Measured 09/12/2026.
 - An overridden or wrapped INPUT package (zen-beta-guarded, google-chrome-dev, claude-desktop) is
   placed stable by the stdenv fallback today, so it cannot alarm. A placement by lineage is future work.
 
-## Left to the builder
+## What it cannot place
 
-- The exact JSON shape, the table's columns and sort, and the colours, within the sketch below.
-- How the GraphQL batches are cut.
+Measured 10/12/2026 (5 unresolved of 377 declared packages). Own packages with no upstream
+(`curseforge-fix-perms`, `notify`, `razer-dpi`), a url source it does not read (`azure-mcp`) and an
+input that is not a GitHub one (`quickshell-wrapped`) show `unknown (reason)`; nothing is guessed.
+There is no `pname` to attribute table: a package the store paths cannot place stays unresolved
+(or `via: name`, the weaker evidence, which shows as `(by name)` in its reason) instead of getting
+a hand-written attribute, which would rot.
+
+## Output
 
 ```text
 $ outdated
-lock 346fb7b8 · report 10/12/2026 05:37 · 2 behind, 2 pinned, 1 unresolved
-LAYER     PACKAGE        INSTALLED  NEWEST    REASON
-unstable  orca           1.4.301    1.4.302   not packaged yet (llm-agents.nix)
-upstream  quickshell     9b0f339    +12 commits  held back (fetch failed)
-upstream  btop           pr-1234    +40 commits  pinned (overlayBtopXe)
-upstream  orca-git-sync  v1.0.0     v1.1.0    pinned (tag)
-unstable  hyprland       0.57.1     0.57.1    ok
-stable    firefox        146.0      -         stable (26.11) by design
-… 312 more declared
-deps: 3 590 paths · 410 only under unstable packages · 22 only under upstream · rest stable
+lock 33cb3423 · report 2026-12-10T21:30:35+00:00 · commit d9901ea2 · 8 behind, 2 pinned, 5 unresolved
+LAYER     PACKAGE      INSTALLED  NEWEST   REASON
+unstable  fastfetch    2.71.0     2.72.0   waiting on channel
+unstable  yt-dlp       2026.11.23 2026.12.06  not packaged yet
+upstream  btop         1.4.7-...  76530c8  pinned (override)
+input     orca-git-sync 009c598   1.0.0    pinned (tag)
+stable    zsh          5.9.2      -        stable (26.11) by design
+377 declared packages, 22 flake inputs
+deps: 4635 paths · 110 only under unstable packages · 70 only under upstream · rest stable
 ```

@@ -9,8 +9,9 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) gh;
+  inherit (pkgs) gh outdated;
   ghExe = lib.getExe gh;
+  outdatedExe = lib.getExe outdated;
 
   # SSOT of the repo path (rule 11): programs.nh.flake, read here through osConfig.
   flake = osConfig.programs.nh.flake;
@@ -47,6 +48,8 @@ let
   lockUpdate = ''( t=$(${ghExe} auth token 2>/dev/null) && export NIX_CONFIG="access-tokens = github.com=$t"; nix flake update --flake ${flake} )'';
 in
 {
+  home.packages = [ outdated ]; # `outdated`: the table behind the line `upgrade` prints
+
   programs.zsh = {
     enable = true;
     enableCompletion = true; # completes commands and paths with Tab (compinit)
@@ -85,7 +88,8 @@ in
       # The bleeding edge, ahead of the nightly: bumps the lock plus the vendored versions here.
       inherit update;
       # The day-to-day one: what the nightly validated, mostly downloaded from the R2 cache.
-      upgrade = ''${sync} && rebuild "$@"'';
+      # What the nightly says is behind, from its artifact (docs/notes/repo/outdated.md), then the switch.
+      upgrade = ''${sync} && { ${outdatedExe} --brief || true; } && rebuild "$@"'';
       # The macOS Tahoe VM, from its own lab repo (not here); `RAM=4096 THREADS=4 macos` overrides.
       macos = ''
         local lab=$HOME/Projects/Local/macos-kvm-lab

@@ -173,6 +173,25 @@ let
           pname = pn;
           inherit out;
           candidates = candidatesFor pn;
+          # Where the wrapped package comes from: the wrapper has no src of its own.
+          srcHint =
+            let
+              sets = [
+                (pkgs.unstable.llm-agents or { })
+                pkgs.unstable
+                pkgs
+              ];
+              hit = lib.findFirst (s: outOf s pn == out) null sets;
+            in
+            if hit == null then
+              { kind = "none"; }
+            else
+              safe (
+                let
+                  h = srcHintOf hit.${pn};
+                in
+                builtins.deepSeq h h
+              ) { kind = "none"; };
         }
       ) direct;
     in

@@ -5,6 +5,8 @@
   runCommand,
   makeWrapper,
   python3,
+  git,
+  nix,
 }:
 
 let
@@ -34,5 +36,11 @@ runCommand "outdated"
     mkdir -p $out/lib/outdated
     cp *.py $out/lib/outdated/
     makeWrapper ${python3}/bin/python3 $out/bin/outdated \
-      --add-flags "-s $out/lib/outdated/cli.py"
+      --add-flags "-s $out/lib/outdated/cli.py" \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          git
+          nix
+        ]
+      }
   ''

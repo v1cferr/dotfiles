@@ -4,7 +4,10 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-repo="${1:?usage: wow-addons-bump <path-to-the-flake-repo>}"
+# --check prints ONE JSON line (how many add-ons are behind) and writes nothing: the report's probe.
+check=0
+if [ "${1:-}" = --check ]; then check=1; shift; fi
+repo="${1:?usage: wow-addons-bump [--check] <path-to-the-flake-repo>}"
 file="$repo/pkgs/wow-addons/sources.json"
 forever=88568 # CurseForge's gameVersionTypeId for "WoW Forever"
 cf_api=https://api.curseforge.com/v1
@@ -69,26 +72,37 @@ gh_latest() {
 
 new=$(<"$file")
 changed=()
+behind=0
+unchecked=0
 for name in $(jq -r 'keys[]' <<<"$new"); do
   entry=$(jq -c --arg n "$name" '.[$n]' <<<"$new")
   case "$(jq -r .source <<<"$entry")" in
     curseforge)
       if [ -z "$cf_key" ]; then
         echo "wow-addons-bump: no CurseForge key (CURSEFORGE_API_KEY or $key_file), kept $name." >&2
+        unchecked=$((unchecked + 1))
         continue
       fi
-      latest=$(cf_latest "$(jq -r .projectId <<<"$entry")")
+      latest=$(cf_latest "$(jq -r .projectId <<<"$entry")") || { [ "$check" = 1 ] || exit 1; latest=""; }
       ;;
-    github) latest=$(gh_latest "$(jq -r .repo <<<"$entry")") ;;
+    github) latest=$(gh_latest "$(jq -r .repo <<<"$entry")") || { [ "$check" = 1 ] || exit 1; latest=""; } ;;
     *)
       echo "wow-addons-bump: $name has an unknown source." >&2
       exit 1
       ;;
   esac
 
+  if [ -z "$latest" ] && [ "$check" = 1 ]; then
+    unchecked=$((unchecked + 1))
+    continue
+  fi
   version=$(jq -r .version <<<"$latest")
   current=$(jq -r .version <<<"$entry")
   [ "$version" = "$current" ] && continue
+  if [ "$check" = 1 ]; then
+    behind=$((behind + 1))
+    continue
+  fi
 
   url=$(jq -r .url <<<"$latest")
   hash=$(prefetch "$url")
@@ -96,6 +110,16 @@ for name in $(jq -r 'keys[]' <<<"$new"); do
     '.[$n] += { version: $v, url: $u, hash: $h }' <<<"$new")
   changed+=("$name $current -> $version")
 done
+
+if [ "$check" = 1 ]; then
+  total=$(jq length <<<"$new")
+  jq -nc --argjson total "$total" --argjson behind "$behind" --argjson unchecked "$unchecked" '
+    { name: "wow-addons", current: "\($total) add-ons",
+      latest: (if $behind == 0 then "\($total) add-ons" else "\($total) add-ons, \($behind) newer" end),
+      behind: $behind }
+    + (if $unchecked > 0 then { error: "\($unchecked) not checked" } else {} end)'
+  exit 0
+fi
 
 if [ "${#changed[@]}" -eq 0 ]; then
   echo "wow-addons-bump: every add-on is on its latest stable Forever release."

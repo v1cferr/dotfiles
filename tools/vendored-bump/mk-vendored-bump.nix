@@ -25,7 +25,10 @@ writeShellApplication {
   # set -euo pipefail comes from writeShellApplication; inherit_errexit makes it reach into $(...).
   text = ''
     shopt -s inherit_errexit
-    repo="''${1:?usage: ${pname}-bump <path-to-the-flake-repo>}"
+    # --check prints {name,current,latest} as ONE JSON line and writes nothing: the report's probe.
+    check=0
+    if [ "''${1:-}" = --check ]; then check=1; shift; fi
+    repo="''${1:?usage: ${pname}-bump [--check] <path-to-the-flake-repo>}"
     file="$repo/pkgs/${pname}/source.json"
     current=$(jq -er .version "$file")
 
@@ -63,6 +66,26 @@ writeShellApplication {
     resolve() {
       ${resolve}
     }
+
+    if [ "$check" = 1 ]; then
+      # Never fails the run: a bump that cannot answer says why in its own line.
+      rc=0
+      version=$(latest 2>"$tmp/err") || rc=$?
+      err=""
+      if [ -e "$tmp/unreachable" ]; then
+        err="upstream unreachable"
+      elif [ "$rc" -ne 0 ]; then
+        err="latest failed: $(head -c 200 "$tmp/err")"
+      else
+        case "$version" in
+          *[!${versionChars}]* | "") err="implausible version: $version" ;;
+        esac
+      fi
+      jq -nc --arg name "${pname}" --arg current "$current" --arg latest "$version" --arg err "$err" \
+        'if $err == "" then { name: $name, current: $current, latest: $latest }
+         else { name: $name, current: $current, latest: null, error: $err } end'
+      exit 0
+    fi
 
     version=$(latest)
     # An endpoint that starts answering HTML or an error page is what this catches.

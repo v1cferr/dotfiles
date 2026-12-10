@@ -22,14 +22,17 @@ writeShellApplication {
   # upstream instead of the sum of all of them. Each output is buffered and printed in order, and
   # any failure still fails the run, after every bump has had its turn.
   text = ''
-    repo="''${1:?usage: vendored-bump <path-to-the-flake-repo>}"
+    # --check goes to every bump: one JSON line each, nothing written.
+    check=()
+    if [ "''${1:-}" = --check ]; then check=(--check); shift; fi
+    repo="''${1:?usage: vendored-bump [--check] <path-to-the-flake-repo>}"
     logs=$(mktemp -d)
     trap 'rm -rf "$logs"' EXIT
     pids=()
   ''
   + lib.concatStrings (
     lib.mapAttrsToList (name: p: ''
-      ${exe name p} "$repo" >"$logs/${name}" 2>&1 &
+      ${exe name p} "''${check[@]}" "$repo" >"$logs/${name}" 2>&1 &
       pids+=("$!")
     '') packages
   )

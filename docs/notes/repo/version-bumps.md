@@ -178,6 +178,14 @@ so `resolve` reads the same answer. Upstream publishes the AppImage's sha256 TWI
 asset digest and as a line in the release notes, and the bump requires both to agree before it
 pins either: a release edited after the fact stops the bump instead of moving the hash.
 
+## `--check`: the same question, asked without writing
+
+`vendored-bump --check <repo>` (and each `<name>-bump --check <repo>`) prints one JSON line per
+package, `{"name", "current", "latest"}`, and writes nothing; a bump that cannot answer prints
+`"latest": null` and an `"error"` in its own line instead of stopping the others. It runs the very
+`latest` the bump uses, so the `outdated` report ([outdated](outdated.md)) never keeps a second idea
+of "the newest". `wow-addons` and `horizon-shaders` are one line each for all their entries, with a `behind` count.
+
 ## Parallel, and an unreachable upstream is not a failure
 
 On 05/11/2026 an `upgrade` sat ~4 minutes in `fai-meet-bump` and then died before the lock update:

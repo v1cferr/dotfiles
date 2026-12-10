@@ -71,10 +71,12 @@ def _named(item: dict[str, Any], layer: Layer | None) -> Placement | None:
     for pname, cands in groups:
         for slot, lay, c in _slots(cands):
             if c["attr"].rsplit(".", 1)[-1] == pname and layer in (None, lay):
-                hits.append((lay != "stable", lay, _source(slot, c["attr"], pname), c["attr"]))
+                same = bool(c.get("version")) and c.get("version") == item.get("version")
+                hits.append((lay != "stable", not same, lay, _source(slot, c["attr"], pname), c["attr"]))
     if not hits:
         return None
-    _, lay, source, attr = min(hits, key=lambda h: h[0])  # the stable slot first
+    # the stable slot first; within a layer, the slot whose version IS the installed one
+    _, _, lay, source, attr = min(hits, key=lambda h: h[:2])
     return {"layer": lay, "via": "name", "source": source, "attr": attr}
 
 

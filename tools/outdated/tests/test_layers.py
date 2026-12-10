@@ -118,3 +118,15 @@ class Place(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SameLayerSlots(unittest.TestCase):
+    def test_a_name_match_prefers_the_slot_whose_version_is_the_installed_one(self) -> None:
+        # ccusage: unstable.ccusage.overrideAttrs, with llm-agents' ccusage ahead in slot order
+        item: dict[str, Any] = {
+            "name": "ccusage", "pname": "ccusage", "out": "/o/mine", "version": "20.1.3",
+            "candidates": {"llmAgents": cand("pkgs.unstable.llm-agents.ccusage", "/o/llm", "21.0.0"), "unstable": cand("pkgs.unstable.ccusage", "/o/unst", "20.1.3")},
+        }
+        meta = {"stdenvs": {"stable": [], "unstable": ["/d/u"]}}
+        p = layers.place(item, meta, ["/d/u"])
+        self.assertEqual((p["via"], p["attr"], p["source"]), ("name", "pkgs.unstable.ccusage", "nixpkgs-unstable"))

@@ -15,6 +15,7 @@ import layers
 import report
 import sources
 from layers import Placement
+from reasons import Row
 from report import Facts
 from sources import GitHub, Run
 
@@ -87,7 +88,8 @@ def no_source(hint: dict[str, Any]) -> str:
     return "own package, no upstream" if hint["kind"] == "none" else "url source, not read"
 
 
-def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run: Run, rows_input: dict[str, Any]) -> dict[str, Facts]:
+def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run: Run) -> tuple[dict[str, Facts], list[Row]]:
+    """The facts per item, and a row for every vendored check result no item consumed (wow-addons, horizon-shaders, antigravity-ide)."""
     facts: dict[str, Facts] = {it["name"]: {} for it in items}
     live = [(it, p) for it, p in zip(items, places) if p["layer"] in ("upstream", "unstable")]
 
@@ -117,10 +119,12 @@ def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run
     vend = sources.vendored(repo)
     gh = GitHub()
     gh.prefetch([(h["owner"], h["repo"]) for it, p in live for h in [_hint(it, p)] if h["kind"] == "github" and not h.get("rev")])
+    consumed: set[str] = set()
     for it, p in live:
         f = facts[it["name"]]
         name = (p["attr"] or "").rsplit(".", 1)[-1]
         if p["source"].startswith("pkgs/") and name in vend:
+            consumed.add(name)
             cur, latest, err, behind = vend[name]
             f.update({"vendored": True, "installed": cur or None, "upstream": latest, "error": err, "behind": behind, "upstream_source": "vendored"})  # type: ignore[typeddict-item]
             continue
@@ -129,11 +133,15 @@ def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run
             if p["source"].startswith("pkgs/"):
                 f["error"] = f.get("error") or no_source(hint)
             continue  # an input's own row says what is known of it
-        n = sources.upstream(hint, gh=gh)
+        try:
+            n = sources.upstream(hint, gh=gh)
+        except Exception as e:  # a source answering garbage costs its row, never the report
+            n = {"version": None, "source": "none", "error": f"unexpected answer: {e!r}", "behind": None}
         f["upstream"], f["upstream_source"] = n["version"], n["source"]
         f["behind"] = n["behind"]
         f["error"] = f.get("error") or n["error"]
-    return facts
+    extra = [report.vendored_row(name, *vend[name]) for name in sorted(set(vend) - consumed)]
+    return facts, extra
 
 
 def sha256(path: Path) -> str:
@@ -148,11 +156,11 @@ def report_cmd(args: argparse.Namespace, run: Run = sources.default_run) -> int:
     held = parse_held(held_file.read_text()) if held_file.exists() else set()  # the nightly writes it only when it held something back
     places, placing = place_all(items, meta, run)
     rows_input = inputs_mod.inspect(meta["inputs"], held)
-    facts = gather(items, places, repo, run, meta["inputs"])
+    facts, extra = gather(items, places, repo, run)
     for name, msg in placing.items():
         facts[name]['error'] = msg
     commit = run(["git", "-C", str(repo), "rev-parse", "HEAD"]).strip()
-    doc = report.build(inv, places, facts, rows_input, gate_ok=args.gate_ok == "true", lock_sha256=sha256(Path(args.lock) if args.lock else repo / "flake.lock"), commit=commit)
+    doc = report.build(inv, places, facts, rows_input, gate_ok=args.gate_ok == "true", lock_sha256=sha256(Path(args.lock) if args.lock else repo / "flake.lock"), commit=commit, extra=extra)
     Path(args.out).write_text(json.dumps(doc, indent=1) + "\n")
     print(report.render(doc, only_alarms=False, local_lock_sha256=None))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

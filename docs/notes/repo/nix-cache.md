@@ -42,7 +42,10 @@ Dropping the papers override and capping the build parallelism
 4. `nix run .#outdated -- report` (see [outdated](outdated.md)) writes the table of every declared
    package to the job summary and keeps `outdated.json` as a 30-day artifact, even when the gate
    failed. It runs on a copy of the checkout whose lock points the private input at the stub,
-   because `builtins.getFlake` takes no `--override-input`.
+   because `builtins.getFlake` takes no `--override-input`; `--lock` makes the report hash the
+   committed `flake.lock`, not the stubbed copy's. The step is `continue-on-error`: it is advisory
+   and a crash in it never skips the push. The signing key is removed once the archive step ends,
+   and the push step writes it again.
 5. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
    no substituter has, keeps only the derivations a cache would ever serve, builds them and
    pushes the outputs, signed. The runner reads R2 itself as a substituter (the read-write key in

@@ -115,3 +115,10 @@ class Render(unittest.TestCase):
         lines = report.markdown(doc()).splitlines()
         table = [ln for ln in lines if ln.startswith("|")]
         self.assertEqual(len({len(ln) for ln in table}), 1)
+
+
+class InstalledVersion(unittest.TestCase):
+    def test_the_installed_version_is_the_items_not_the_chosen_attributes(self) -> None:
+        it = {**item("cc", "20.1.3"), "candidates": {"x": {"attr": "pkgs.unstable.llm-agents.cc", "out": "/o/other", "version": "21.0.0"}}}
+        pl: Placement = {"layer": "unstable", "via": "name", "source": "llm-agents.nix", "attr": "pkgs.unstable.llm-agents.cc"}
+        self.assertEqual(report._installed(it, pl), "20.1.3")

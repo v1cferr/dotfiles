@@ -87,8 +87,10 @@ and overridden ones as stable:
 2. `pkgs.unstable.llm-agents.<name>`, then `pkgs.unstable.<name>` (unstable layer); the llm-agents
    namespace goes first because a bare name collides (`orca` in nixpkgs is GNOME's screen reader);
 3. `pkgs.<name>` (stable layer);
-4. a wrapper or `.override` whose derivation has one of the above as a direct input takes that
-   attribute and is marked `via wrapper` (zen, google-chrome-dev, claude-agent-acp, claude-desktop);
+4. a wrapper or `.override` whose derivation has the unstable or the stable stdenv as a direct
+   input is placed in that layer, marked `via wrapper`, WITHOUT an attribute, so it has no newest
+   version to compare (zen-beta-guarded, google-chrome-dev and claude-desktop read `stable`; measured
+   10/12/2026), unless step 5 finds a name match inside that layer;
 5. a match by NAME alone (the attribute's last component equals the package's name, the path does
    not) is weaker evidence: it only picks the attribute inside the layer the stdenv decided, or
    anything when there is no stdenv evidence (the stable slot first), and is labeled `via: name`;
@@ -112,7 +114,10 @@ packages, so the base system (kernel, systemd) counts as "the rest". It is skipp
   else latest tag); else Repology, marked as the weaker source; else `unknown`, shown.
 - vendored: a check-only mode added to `mkVendoredBump` (prints current and latest, writes
   nothing), so the report asks the same `latest` the bump uses. wow-addons is one row with the
-  count of add-ons behind; the Craft apps follow their shared bump.
+  count of add-ons behind; the Craft apps follow their shared bump. A check result that no declared
+  package consumed (wow-addons and horizon-shaders, which home modules copy and never put in
+  `home.packages`; antigravity-ide, placed as `pkgs.unstable.antigravity-ide`) gets its own
+  `pkgs/<name>` row in the upstream layer, so a broken check or a pack behind still shows.
 - inputs: the head of the input's `original` ref, and the newest tag when it is pinned to a tag.
   `flake = false` inputs (orca-git-sync, vicinae-extensions, mattpocock-skills) get an input row.
   `duo-streak-daemon` is `unknown (private, CI stub)`.
@@ -150,8 +155,15 @@ Measured 09/12/2026.
 
 - The match of an input's package by store path covers each input's `default` only. Indexing every
   attribute of every input forces import-from-derivation and breaks the offline eval.
-- An overridden or wrapped INPUT package (zen-beta-guarded, google-chrome-dev, claude-desktop) is
-  placed stable by the stdenv fallback today, so it cannot alarm. A placement by lineage is future work.
+- An overridden or wrapped package whose own store path matches no candidate is placed by its
+  stdenv, and one built on the stable stdenv reads `stable`, so it cannot alarm. Measured
+  10/12/2026, that covers zen-beta-guarded, google-chrome-dev and claude-desktop (no attribute);
+  `claude`, `claude-fai`, `claude-cesar` and `claude-pick`, which are `writeShellApplication`
+  wrappers around `unstable.claude-code` (`modules/home/shell/claude-code.nix`) and read
+  "stable (26.11) by design", so claude-code is effectively absent from the report; and the same
+  for the three input packages. The planned fix, a decision for the owner and not built: match a
+  weak item's `inputDrvs` (its string context) against the `drvPath` of the unstable, llm-agents
+  and input candidates, so the wrapper takes the layer of what it wraps.
 
 ## What it cannot place
 
@@ -167,12 +179,20 @@ a hand-written attribute, which would rot.
 ```text
 $ outdated
 lock 33cb3423 · report 2026-12-10T21:30:35+00:00 · commit d9901ea2 · 8 behind, 2 pinned, 5 unresolved
-LAYER     PACKAGE      INSTALLED  NEWEST   REASON
-unstable  fastfetch    2.71.0     2.72.0   waiting on channel
-unstable  yt-dlp       2026.11.23 2026.12.06  not packaged yet
-upstream  btop         1.4.7-...  76530c8  pinned (override)
-input     orca-git-sync 009c598   1.0.0    pinned (tag)
-stable    zsh          5.9.2      -        stable (26.11) by design
+LAYER     PACKAGE           INSTALLED                  NEWEST      REASON
+unstable  bisq2             2.1.14                     2.1.16      not packaged yet
+unstable  fastfetch         2.71.0                     2.72.0      waiting on channel
+unstable  yt-dlp            2026.11.23                 2026.12.06  not packaged yet
+upstream  horizon-launcher  0.2.109-mirror.4           -           bump failed (implausible version: )
+upstream  btop              1.4.7-unstable-2026-07-20  76530c8     pinned (override)
+input     orca-git-sync     009c598                    1.0.0       pinned (tag)
+upstream  azure-mcp         3.0.0-beta.35              -           unknown (url source, not read)
+input     quickshell        9b0f339                    -           unknown (not a GitHub input)
+unstable  hyprland          0.57.2                     0.57.2      ok
+upstream  codex             0.176.0                    0.176.0     ok
+upstream  pdfcraft          0.23.2                     0.23.2      ok
+stable    fastfetch         2.71.0                     -           stable (26.11) by design
+stable    zsh               5.9.2                      -           stable (26.11) by design
 377 declared packages, 22 flake inputs
 deps: 4635 paths · 110 only under unstable packages · 70 only under upstream · rest stable
 ```

@@ -108,6 +108,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           key="$RUNNER_TEMP/nix-cache.key"
+          trap 'rm -f "$key"' EXIT  # the report below runs network-facing code: no key left on disk
           (umask 077; printf '%s' "$SIGNING_KEY" >"$key")
           tools/ci/archive-inputs.sh "$key"
 
@@ -115,8 +116,10 @@ jobs:
       # it runs on a copy whose lock already points the private input at the stub. The copy is
       # the one place the lock is rewritten: the commit step below still sees the real one,
       # and --lock makes the report hash that one.
+      # It is advisory: continue-on-error, so a crash in it never skips the push below.
       - name: the outdated report
         if: ${{ !cancelled() }}
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GATE_OK: ${{ steps.gate.outcome == 'success' }}

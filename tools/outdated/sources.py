@@ -20,6 +20,7 @@ PRIVATE = {"duo-streak-daemon": "private, CI stub"}
 SYSTEM = "x86_64-linux"
 GIT_TIMEOUT = 60
 NIX_TIMEOUT = 900
+GH_TIMEOUT = 30
 
 
 class Newest(TypedDict):
@@ -53,8 +54,8 @@ def default_fetch(url: str, data: bytes | None = None, headers: dict[str, str] |
 
 
 def _limit(argv: list[str]) -> int:
-    """A git probe is short; nix eval and `nix run` may build or curl for minutes."""
-    return GIT_TIMEOUT if argv[0] == "git" else NIX_TIMEOUT
+    """A git or gh probe is short; nix eval and `nix run` may build or curl for minutes."""
+    return {"git": GIT_TIMEOUT, "gh": GH_TIMEOUT}.get(argv[0], NIX_TIMEOUT)
 
 
 def _exec(argv: list[str], timeout: float | None = None) -> subprocess.CompletedProcess[str]:
@@ -77,7 +78,7 @@ def run_keeping_stdout(argv: list[str], timeout: float | None = None) -> str:
     try:
         r = _exec(argv, timeout)
     except subprocess.TimeoutExpired as e:
-        partial = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        partial = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         print(f"outdated: {argv[0]} timed out after {e.timeout:g}s, kept its partial output", file=sys.stderr)
         return partial
     if r.returncode:
@@ -123,6 +124,8 @@ class GitHub:
                 {"Content-Type": "application/json"},
             )
             answer = json.loads(raw)
+            if not isinstance(answer, dict):
+                raise ValueError("unexpected answer")
             data = answer.get("data") or {}
             problem = ((answer.get("errors") or [{}])[0]).get("message") or "not found"
         except (HttpError, ValueError) as e:
@@ -164,6 +167,8 @@ def _gitlab(owner: str, repo: str, fetch: Fetch) -> Newest:
                 return _empty("gitlab", normalize(rows[0][key]))
     except (HttpError, ValueError) as e:
         return _empty(error=str(e))
+    except (KeyError, TypeError, IndexError):
+        return _empty(error="unexpected answer")
     return _empty(error="no release or tag")
 
 
@@ -173,6 +178,8 @@ def _repology(name: str, fetch: Fetch, sleep: Callable[[float], None]) -> Newest
         rows = json.loads(fetch(f"https://repology.org/api/v1/project/{urllib.parse.quote(name)}", None, None))
     except (HttpError, ValueError) as e:
         return _empty("repology", error=str(e))
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("version"), str) for r in rows):
+        return _empty("repology", error="unexpected answer")
     versions = [r["version"] for r in rows if r.get("status") == "newest"] or [r["version"] for r in rows]
     if not versions:
         return _empty(error="unknown to repology")

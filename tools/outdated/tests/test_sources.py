@@ -127,6 +127,13 @@ class Evals(unittest.TestCase):
 
     def test_nix_gets_a_longer_leash_than_git(self) -> None:
         self.assertGreater(sources._limit(["nix", "run"]), sources._limit(["git", "ls-remote"]))
+        self.assertEqual(sources._limit(["gh", "run", "list"]), sources.GH_TIMEOUT)
+        self.assertLess(sources.GH_TIMEOUT, sources.NIX_TIMEOUT)
+
+    def test_a_gitlab_or_repology_body_of_the_wrong_shape_is_an_error_not_a_crash(self) -> None:
+        odd = FakeFetch({"https://gitlab.com/api/v4/projects/a%2Fb/releases?per_page=1": b'[{"nope": 1}]', "https://repology.org/api/v1/project/x": b'{"a": 1}'})
+        self.assertEqual(sources.upstream({"kind": "gitlab", "owner": "a", "repo": "b"}, fetch=odd)["error"], "unexpected answer")
+        self.assertEqual(sources.upstream({"name": "x"}, fetch=odd, sleep=lambda s: None)["error"], "unexpected answer")
 
     def test_graphql_top_level_error_is_surfaced(self) -> None:
         f = FakeFetch({"https://api.github.com/graphql": json.dumps({"errors": [{"message": "Bad credentials"}]}).encode()})

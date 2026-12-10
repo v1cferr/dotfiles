@@ -34,7 +34,7 @@ def _installed(item: dict[str, Any], place: Placement) -> str:
     for c in cands:  # a version-less candidate (a script package) still IS the item: no borrowing
         if c["out"] in outs:
             return str(c.get("version") or item.get("version") or "")
-    if place["via"] == "name":  # name-only evidence: the attribute it chose
+    if place["via"] == "name" and not item.get("version"):  # name-only evidence: the attribute it chose
         for c in cands:
             if c["attr"] == place["attr"] and c.get("version"):
                 return str(c["version"])
@@ -74,6 +74,32 @@ def _row(item: dict[str, Any], place: Placement, facts: Facts, inputs: dict[str,
     return row
 
 
+def vendored_row(name: str, current: str, latest: str | None, error: str | None, behind: int | None) -> Row:
+    """A vendored bump's check result no declared item consumed (a pack a home module copies, or a package placed elsewhere)."""
+    row: Row = {
+        "name": name,
+        "layer": "upstream",
+        "via": "exact",
+        "source": f"pkgs/{name}",
+        "attr": None,
+        "installed": current,
+        "held": False,
+        "pinned": None,
+        "head": None,
+        "master": None,
+        "upstream": latest,
+        "upstream_source": "vendored",
+        "behind": behind,
+        "vendored": True,
+        "error": error,
+        "reason": "",
+        "newest": "",
+    }
+    row["reason"] = reasons.pick(row)
+    row["newest"] = reasons.show_newest(row)
+    return row
+
+
 def build(
     inventory: list[dict[str, Any]],
     placements: list[Placement],
@@ -84,11 +110,13 @@ def build(
     lock_sha256: str,
     commit: str,
     made: str | None = None,
+    extra: list[Row] | None = None,
 ) -> dict[str, Any]:
     """`inventory` is the inventory.nix list (the meta item first); `placements` follows its items."""
     items = inventory[1:]
     by_input = {i["name"]: i for i in inputs}
     rows = [_row(it, pl, newest.get(it["name"], {}), by_input) for it, pl in zip(items, placements, strict=True)]
+    rows += extra or []
     return {
         "version": 1,
         "made": made or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

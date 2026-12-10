@@ -198,7 +198,12 @@ let
       name = binName;
       runtimeInputs = [ coreutils ]; # `cat`, for the sops read below
       text = ''
-        export CLAUDE_CONFIG_DIR="$HOME/${p.dir}"
+        ${
+          if p.dir == null then
+            "# CLAUDE_CONFIG_DIR stays the folder Orca handed over"
+          else
+            ''export CLAUDE_CONFIG_DIR="$HOME/${p.dir}"''
+        }
         # A stray token in the environment outranks the folder's login, so the account picked
         # here would not be the one that runs (and bills): only the folder's OAuth counts.
         unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
@@ -241,7 +246,39 @@ let
 
   # `claude-fai` / `claude-cesar`, plus plain `claude` pointing at the default account.
   launchers = lib.mapAttrs (name: mkLauncher "claude-${name}") profiles;
-  claudeDefault = mkLauncher "claude" profiles.${defaultProfile};
+
+  # Orca's account switcher (docs/notes/apps/orca.md): its `claude` shell function exports the
+  # picked account's folder as both variables tested below. An account declared with its Orca id
+  # runs its own wrapper, which Orca never hooked, so it gets Orca's status hooks as the plugin Orca
+  # uses for such folders; any other Orca account keeps Orca's folder and the shared MCP set.
+  orcaManaged = mkLauncher "claude-orca-managed" {
+    dir = null;
+    mcp = shared;
+  };
+  orcaRoutes = lib.concatStrings (
+    lib.mapAttrsToList (
+      name: p:
+      lib.optionalString (p ? orcaAccount) ''
+        */claude-profiles/${p.orcaAccount}/home)
+          plugin="''${ORCA_CLAUDE_HOOK_PLUGIN_DIR-}"
+          [ -z "$plugin" ] || export CLAUDE_CODE_PLUGIN_DIRS="''${CLAUDE_CODE_PLUGIN_DIRS:+$CLAUDE_CODE_PLUGIN_DIRS:}$plugin"
+          exec ${lib.getExe launchers.${name}} "$@" ;;
+      ''
+    ) profiles
+  );
+  claudeDefault = writeShellApplication {
+    name = "claude";
+    text = ''
+      orca_dir="''${ORCA_CLAUDE_INJECTED_CONFIG_DIR-}"
+      if [ -n "$orca_dir" ] && [ "''${CLAUDE_CONFIG_DIR-}" = "$orca_dir" ]; then
+        case "$orca_dir" in
+          ${orcaRoutes}
+          *) exec ${lib.getExe orcaManaged} "$@" ;;
+        esac
+      fi
+      exec ${lib.getExe launchers.${defaultProfile}} "$@"
+    '';
+  };
 
   # "<wrapper>\tlabel" for fzf: it filters on everything and shows only the label.
   # Carrying the WRAPPER is what makes the pick inherit the account for free.

@@ -70,7 +70,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Declared in `orca/default.nix` | Route   | Value                                                  |
 | ------------------------------ | ------- | ------------------------------------------------------ |
 | Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag       |
-| Default agent                  | runtime | `claude`, the FAI wrapper                              |
+| Default agent                  | runtime | `claude`, FAI unless Orca's switcher picks another     |
 | Default surface                | runtime | `terminal`, each agent's own CLI                       |
 | Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)             |
 | Plugins                        | runtime | Tokyo Night, Git Sync, SQLite; Nix, systemd, QML, HTTP |
@@ -222,18 +222,39 @@ fingerprint Orca printed for exactly these files and that access, and `orca-sett
 the store copy of the pinned release with it. Changing the code changes the fingerprint, so the install is refused
 until a commit approves the new one (`orca plugin install <dir>` without `--approve` prints it).
 
-## One Claude agent, not one per account
+## One Claude agent, the account picked in Orca
 
 Orca lists agents by CLI, not by account: there is ONE Claude row, and its Command runs plain
-`claude`, which here is the FAI wrapper. `claude-cesar` does not show up as a second agent, and
-pointing the one row at it would make every chat Cesar's.
+`claude`. Which account it runs is Orca's own switcher (status bar, Usage, "Add another
+account…", or `orca account select`), honored by the wrapper since 09/12/2026.
 
-Orca's own account switcher (Settings, AI Provider Accounts, or `orca account add`) is not the way
-in either: it runs a fresh `claude login` into a folder of Orca's, and the wrappers export
-`CLAUDE_CONFIG_DIR` unconditionally, so the switch would not reach a wrapped launch, and an
-unwrapped one would carry no per-account MCP set. So Cesar's account runs in Orca as a TERMINAL:
-open a terminal tab in the worktree and type `claude-cesar`. In [Zed](zed.md) both accounts are
-agents of their own, because Zed's entries are declared per command.
+How Orca routes it, read in the 1.4.301 source: "Add another account" runs `claude login` into
+`~/.config/orca/claude-profiles/<id>/home`, a folder seeded from the System default (a copy of its
+`settings.json`, links to its `projects/`, `plugins/`, `skills/`). Picking that account makes
+Orca's `claude` shell function, in every Orca pane, export the folder as `CLAUDE_CONFIG_DIR` and
+`ORCA_CLAUDE_INJECTED_CONFIG_DIR` on the next launch. "System default" is the session's own
+`CLAUDE_CONFIG_DIR`, so it is FAI.
+
+The wrappers used to export `CLAUDE_CONFIG_DIR` unconditionally, so the switch moved the usage
+meter and nothing else: the agent still ran on FAI. Now plain `claude` reads the two variables:
+
+| Orca's pick                                   | What runs                                                        |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| System default                                | `claude-fai`, as before                                          |
+| An account whose id a profile declares        | that profile's wrapper (`orcaAccount` in `claude-code.nix`)      |
+| Any other Orca account                        | Orca's folder as is, with the MCP set both accounts share        |
+
+The declared route keeps the repo's folder, `settings-<name>.json` and MCP set, so Orca's login
+only selects and meters. That folder never received Orca's status hooks, so the wrapper adds Orca's
+hook plugin (`ORCA_CLAUDE_HOOK_PLUGIN_DIR`) to `CLAUDE_CODE_PLUGIN_DIRS`, which is what Orca's own
+function does for a folder it never hooked. A new account works the moment it is added in Orca;
+declaring its id is the upgrade to the repo's settings. The id is not a secret: `orca account
+list --json`. Rejected: a community account plugin (third-party code handling OAuth tokens, and it
+would hit the same wrapper), and letting Orca's folder win for Cesar too (a copy of FAI's settings
+drifting outside the repo, rule 11).
+
+`claude-cesar` typed in a terminal tab still works and ignores the switcher. In [Zed](zed.md)
+both accounts are agents of their own, because Zed's entries are declared per command.
 
 ## The agents are the ones already installed
 
@@ -263,8 +284,8 @@ Two upstream behaviors to know, read in the source on 06/12/2026:
 Worktrees separate checkouts, not trust: an agent in one still reads anything its user can. What
 actually keeps the FAI and the Cesar accounts apart is the WRAPPER chosen per agent, which
 sets `CLAUDE_CONFIG_DIR` and with it the credentials, the memory and the MCP servers. Orca's
-"account hot-swap" works on the same folders and is NOT a boundary: one Orca window can run both
-accounts, so the account is chosen per agent, per project. Orca's own MCP list (Settings, MCP
+account switcher picks among those wrappers and is NOT a boundary: one Orca window can run both
+accounts, and the pick applies to the agents launched after it. Orca's own MCP list (Settings, MCP
 servers) is global to the host, which is why none is configured there: each agent keeps the MCP
 set its own config declares.
 

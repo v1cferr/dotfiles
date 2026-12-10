@@ -48,6 +48,11 @@ class Inspect(unittest.TestCase):
         self.assertEqual((row["pinned"], row["behind"]), (None, 3))
         self.assertTrue(f.urls[0].endswith("...release-26.11"))
 
+    def test_a_non_github_input_that_measured_nothing_is_not_ok(self) -> None:
+        lock = {"quickshell": {"locked": {"rev": "9b0f339b"}, "original": {"type": "git", "url": "https://x/y"}}}
+        (row,) = inputs.inspect(lock, set(), fetch=Fetch(), run=lambda argv: "")
+        self.assertEqual(row["error"], "not a GitHub input")
+
     def test_held_input_is_marked_and_not_asked(self) -> None:
         lock = {"quickshell": {"locked": {"rev": "9b0f339b"}, "original": {"type": "git", "url": "https://git.outfoxxed.me/quickshell/quickshell"}}}
 

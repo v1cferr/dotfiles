@@ -57,6 +57,19 @@ class Place(unittest.TestCase):
         p = layers.place(item, self.meta, [])
         self.assertEqual((p["layer"], p["source"]), ("upstream", "inputs.foo"))
 
+    def test_an_input_that_re_exports_nixpkgs_is_the_nixpkgs_layer(self) -> None:
+        item = {
+            "pname": "uv",
+            "out": "/o/uv",
+            "candidates": {
+                "input": cand("inputs.git-hooks.packages.x86_64-linux.uv", "/o/uv"),
+                "unstable": cand("pkgs.unstable.uv", "/o/uv"),
+                "stable": cand("pkgs.uv", "/o/other"),
+            },
+        }
+        p = layers.place(item, self.meta, [])
+        self.assertEqual((p["layer"], p["source"]), ("unstable", "nixpkgs-unstable"))
+
     def test_name_match_without_path_is_weaker(self) -> None:
         item = {"pname": "x", "out": "/o/mine", "candidates": {"stable": cand("pkgs.x", "/o/theirs")}}
         p = layers.place(item, self.meta, [])

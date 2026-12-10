@@ -40,12 +40,16 @@ def _source(slot: str, attr: str, pname: str) -> str:
 
 def _slots(cands: dict[str, Any]) -> list[tuple[str, Layer, dict[str, Any]]]:
     found = []
+    # An input that merely re-exports a nixpkgs package (git-hooks follows nixpkgs) is not a source.
+    reexported = {cands[k]["out"] for k in ("stable", "unstable") if cands.get(k)}
     for slot, layer in SLOTS:
         c = cands.get(slot)
         if not c:
             continue
         # The input that is llm-agents' own package is the llmAgents slot, not a package of mine.
         if slot == "input" and c["attr"].startswith(LLM_AGENTS):
+            continue
+        if slot == "input" and c["out"] in reexported:
             continue
         found.append((slot, layer, c))
     return found

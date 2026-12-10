@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from typing import Any
 
 import cli
 
@@ -22,3 +23,15 @@ class Glue(unittest.TestCase):
         got = cli.input_drvs(["/nix/store/aaa-x.drv"], run)
         self.assertEqual(got, {"/nix/store/aaa-x.drv": ["/nix/store/bbb-stdenv.drv"]})
         self.assertEqual(len(calls), 1)
+
+
+class Failing(unittest.TestCase):
+    def test_a_failing_derivation_show_leaves_unresolved_rows_not_a_crash(self) -> None:
+        def run(argv: list[str]) -> str:
+            raise RuntimeError("nix failed")
+
+        meta: dict[str, Any] = {"stdenvs": {"stable": [], "unstable": []}}
+        items: list[dict[str, Any]] = [{"name": "x", "pname": "x", "out": "/o/x", "drvPath": "/d/x.drv", "candidates": {}}]
+        places, errors = cli.place_all(items, meta, run)
+        self.assertEqual(places[0]["layer"], "unresolved")
+        self.assertIn("nix failed", errors["x"])

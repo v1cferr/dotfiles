@@ -51,7 +51,8 @@ class Pick(unittest.TestCase):
         self.assertEqual(reasons.pick(row(held=True, pinned="tag")), "held back")
 
     def test_pinned_beats_a_newer_upstream(self) -> None:
-        self.assertEqual(reasons.pick(row(pinned="override", upstream="9")), "pinned")
+        self.assertEqual(reasons.pick(row(pinned="override", upstream="9")), "pinned (override)")
+        self.assertEqual(reasons.pick(row(pinned="rev", error="HTTP 404")), "pinned (rev, HTTP 404)")
 
     def test_stable_is_by_design(self) -> None:
         self.assertEqual(reasons.pick(row(layer="stable", upstream="99")), "stable (26.11) by design")
@@ -62,6 +63,19 @@ class Pick(unittest.TestCase):
 
     def test_an_unreachable_source_is_unknown(self) -> None:
         self.assertEqual(reasons.pick(row(error="private, CI stub")), "unknown (private, CI stub)")
+
+    def test_newest_is_a_dash_unless_upstream_is_newer_or_equal(self) -> None:
+        self.assertEqual(reasons.show_newest(row(installed="0.3.2", upstream="0.3.1")), "-")
+        self.assertEqual(reasons.show_newest(row(installed="0.6.0", upstream="push")), "-")
+        self.assertEqual(reasons.show_newest(row(installed="1.0", upstream="1.0")), "1.0")
+
+    def test_repology_is_noted_on_not_packaged_only(self) -> None:
+        r = row(upstream="2", installed="1", upstream_source="repology")
+        self.assertEqual(reasons.pick(r), "not packaged yet (repology)")
+
+    def test_an_unresolved_row_keeps_its_error(self) -> None:
+        r = row(layer="unresolved", error="nix derivation show failed: x")
+        self.assertEqual(reasons.pick(r), "unresolved (nix derivation show failed: x)")
 
     def test_an_input_that_moved_is_a_lock_behind(self) -> None:
         r = row(layer="upstream", source="inputs.zed", installed="abc1234", behind=12)

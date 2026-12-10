@@ -54,6 +54,8 @@ def _row(name: str, node: dict[str, Any], held: bool, run: Run, gh: GitHub) -> I
     try:
         row["pinned"] = _pin(original, run)
         if original.get("type") != "github":
+            if row["pinned"] is None:
+                row["error"] = "not a GitHub input"  # nothing was measured: not an all-clear
             return row
         owner, repo = original["owner"], original["repo"]
         if row["pinned"] == "tag":

@@ -90,12 +90,23 @@ let
     if a != null && b != null && a != b && hasRev pkgs.${n} then tryAttr "pkgs." pkgs n else null;
 
   candidatesFor =
-    n:
+    n: out:
     lib.filterAttrs (_: v: v != null) {
       vendored = if builtins.elem n vendoredNames then tryAttr "pkgs." pkgs n else null;
-      input = lib.findFirst (c: c != null) null (
-        lib.mapAttrsToList (i: set: tryAttr "inputs.${i}.packages.${system}." set n) inputPackages
-      );
+      # By name, else an input's `default`, which is what a module takes when the package is named
+      # after the project (inputs.quickshell...default is quickshell-wrapped). Matched by store path.
+      input =
+        let
+          byName = lib.mapAttrsToList (i: set: tryAttr "inputs.${i}.packages.${system}." set n) inputPackages;
+          byDefault = lib.mapAttrsToList (
+            i: set:
+            let
+              c = tryAttr "inputs.${i}.packages.${system}." set "default";
+            in
+            if c != null && c.out == out then c else null
+          ) inputPackages;
+        in
+        lib.findFirst (c: c != null) null (byDefault ++ byName);
       override = overrideOf n;
       llmAgents = tryAttr "pkgs.unstable.llm-agents." (pkgs.unstable.llm-agents or { }) n;
       unstable = tryAttr "pkgs.unstable." pkgs.unstable n;
@@ -172,7 +183,7 @@ let
         {
           pname = pn;
           inherit out;
-          candidates = candidatesFor pn;
+          candidates = candidatesFor pn out;
           # Where the wrapped package comes from: the wrapper has no src of its own.
           srcHint =
             let
@@ -201,7 +212,7 @@ let
     { from, p }:
     let
       pname = pnameOf p;
-      own = candidatesFor pname;
+      own = candidatesFor pname (noCtx (toString p.outPath));
     in
     {
       name = safe p.name pname;

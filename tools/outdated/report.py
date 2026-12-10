@@ -27,11 +27,15 @@ LAYER_ORDER = {"unstable": 0, "upstream": 1, "stable": 2, "unresolved": 3, "inpu
 
 
 def _installed(item: dict[str, Any], place: Placement) -> str:
-    cands = [*(item.get("candidates") or {}).values()]
-    for v in item.get("via") or []:
-        cands += (v.get("candidates") or {}).values()
+    """The version of the candidate that IS the item (or what it wraps), told apart by store path."""
+    outs = {item["out"], *(v["out"] for v in item.get("via") or [])}
+    groups = [item.get("candidates") or {}, *((v.get("candidates") or {}) for v in item.get("via") or [])]
+    cands = [c for g in groups for c in g.values() if c.get("version")]
     for c in cands:
-        if c["attr"] == place["attr"] and c.get("version"):
+        if c["out"] in outs:
+            return str(c["version"])
+    for c in cands:  # a name-only placement: the attribute it chose
+        if c["attr"] == place["attr"]:
             return str(c["version"])
     return str(item.get("version") or "")
 
@@ -136,7 +140,9 @@ def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | N
         out.append("not pushed: gate failed, main keeps the old lock")
     if only_alarms:
         for layer, name, installed, newest, reason in _table(doc):
-            if layer in ("unstable", "upstream") and _group(reason) == "behind":
+            weak = "repology" in reason  # a guess never wakes anyone
+            held = layer == "input" and reason.startswith("held back")
+            if held or (layer in ("unstable", "upstream") and _group(reason) == "behind" and not weak):
                 out.append(f"{name} {installed} -> {newest}: {reason}")
         return "\n".join(out)
     out.append(f"lock {doc['lock_sha256'][:8]} · report {doc['made']} · commit {doc['commit'][:8]} · {_counts(doc)}")

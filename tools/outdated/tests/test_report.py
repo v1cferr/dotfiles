@@ -9,7 +9,7 @@ from layers import Placement
 
 
 def item(pname: str, version: str = "1.0") -> dict[str, Any]:
-    return {"name": pname, "pname": pname, "version": version, "candidates": {}, "srcHint": {"kind": "none"}}
+    return {"name": pname, "pname": pname, "out": "/o/" + pname, "version": version, "candidates": {}, "srcHint": {"kind": "none"}}
 
 
 def place(layer: str, source: str = "x", via: str = "exact") -> Placement:
@@ -38,7 +38,7 @@ class Build(unittest.TestCase):
         by = {r["name"]: r for r in doc()["rows"]}
         self.assertEqual(by["orca"]["reason"], "not packaged yet")
         self.assertEqual(by["orca"]["newest"], "1.4.302")
-        self.assertEqual(by["btop"]["reason"], "pinned")
+        self.assertEqual(by["btop"]["reason"], "pinned (override)")
         self.assertEqual(by["ghost"]["reason"], "unresolved")
         self.assertEqual(by["hypr"]["reason"], "unknown (no release or tag)")
 
@@ -53,13 +53,31 @@ class Render(unittest.TestCase):
         order = [ln for ln in lines if ln.startswith(("unstable", "upstream", "stable", "input", "unresolved"))]
         reasons = [ln.split("  ")[-1].strip() for ln in order]
         self.assertEqual(set(reasons[:2]), {"held back (fetch failed)", "not packaged yet"})
-        self.assertEqual(reasons[2], "pinned")
+        self.assertEqual(reasons[2], "pinned (override)")
         self.assertEqual({reasons[3], reasons[4]}, {"unresolved", "unknown (no release or tag)"})
         self.assertTrue(reasons[-1].startswith("stable"))
 
     def test_only_alarms_is_one_line_per_behind_package(self) -> None:
         text = report.render(doc(), only_alarms=True, local_lock_sha256=None)
-        self.assertEqual(text, "orca 1.4.301 -> 1.4.302: not packaged yet")
+        self.assertEqual(text, "orca 1.4.301 -> 1.4.302: not packaged yet\nquickshell 9b0f339 -> -: held back (fetch failed)")
+
+    def test_a_held_input_is_an_alarm_and_a_repology_guess_is_not(self) -> None:
+        d = doc()
+        d["rows"].append({**d["rows"][1], "name": "guess", "reason": "not packaged yet (repology)"})
+        text = report.render(d, only_alarms=True, local_lock_sha256=None)
+        self.assertIn("quickshell 9b0f339 -> -: held back (fetch failed)", text)
+        self.assertNotIn("guess", text)
+
+    def test_the_installed_version_is_the_candidate_with_the_items_path(self) -> None:
+        it = item("azure-mcp", "")
+        it["out"] = "/o/mine"
+        it["candidates"] = {
+            "stable": {"attr": "pkgs.azure-mcp", "out": "/o/nixpkgs", "version": "3.0.0-beta.33"},
+            "vendored": {"attr": "pkgs.azure-mcp", "out": "/o/mine", "version": "3.0.0-beta.35"},
+        }
+        pl: Placement = {"layer": "upstream", "via": "exact", "source": "pkgs/azure-mcp", "attr": "pkgs.azure-mcp"}
+        d = report.build([{"meta": {}}, it], [pl], {}, [], gate_ok=True, lock_sha256="f" * 64, commit="a" * 40)
+        self.assertEqual(d["rows"][0]["installed"], "3.0.0-beta.35")
 
     def test_a_different_local_lock_is_called_out(self) -> None:
         text = report.render(doc(), only_alarms=False, local_lock_sha256="0" * 64)

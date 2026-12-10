@@ -42,15 +42,28 @@ def input_drvs(drvs: list[str], run: Run) -> dict[str, list[str]]:
     return found
 
 
-def place_all(items: list[dict[str, Any]], meta: dict[str, Any], run: Run) -> list[Placement]:
-    """Exact matches need no derivation; the rest (name, stdenv evidence) get their inputDrvs, batched."""
+def place_all(items: list[dict[str, Any]], meta: dict[str, Any], run: Run) -> tuple[list[Placement], dict[str, str]]:
+    """Exact matches need no derivation; the rest (name, stdenv evidence) get their inputDrvs, batched.
+
+    When `nix derivation show` fails those rows stay unplaced (`unresolved`) with the error, and the
+    report goes on.
+    """
     first = [layers.place(it, meta, []) for it in items]
-    todo = [it["drvPath"] for it, p in zip(items, first) if p["via"] in ("name", "none")]
-    drvs = input_drvs(todo, run)
-    return [
-        layers.place(it, meta, drvs.get(it["drvPath"], [])) if p["via"] in ("name", "none") else p
-        for it, p in zip(items, first)
-    ]
+    weak = [p["via"] in ("name", "none") for p in first]
+    todo = [it["drvPath"] for it, w in zip(items, weak) if w]
+    try:
+        drvs = input_drvs(todo, run)
+    except (RuntimeError, ValueError) as e:
+        msg = f"nix derivation show failed: {e}"
+        unresolved: Placement = {"layer": "unresolved", "via": "none", "source": "", "attr": None}
+        return (
+            [dict(unresolved) if w else p for p, w in zip(first, weak)],  # type: ignore[misc]
+            {it["name"]: msg for it, w in zip(items, weak) if w},
+        )
+    return (
+        [layers.place(it, meta, drvs.get(it["drvPath"], [])) if w else p for it, p, w in zip(items, first, weak)],
+        {},
+    )
 
 
 def _hint(item: dict[str, Any], place: Placement) -> dict[str, Any]:
@@ -62,7 +75,8 @@ def _hint(item: dict[str, Any], place: Placement) -> dict[str, Any]:
                 break
     if place["via"] != "override":
         hint.pop("rev", None)  # a src rev is the tag the package builds, not a pin: ask for the newest release
-    if hint["kind"] not in ("github", "gitlab") and place["via"] in ("exact", "override"):
+    # Repology, the weaker source, only for an exact match, and never for a package of my own.
+    if hint["kind"] not in ("github", "gitlab") and place["via"] in ("exact", "override") and not place["source"].startswith(("pkgs/", "inputs.")):
         hint["name"] = item["pname"]  # Repology, the weaker source, only when the match is exact
     return hint
 
@@ -104,7 +118,12 @@ def gather(items: list[dict[str, Any]], places: list[Placement], repo: Path, run
             cur, latest, err, behind = vend[name]
             f.update({"vendored": True, "installed": cur or None, "upstream": latest, "error": err, "behind": behind, "upstream_source": "vendored"})  # type: ignore[typeddict-item]
             continue
-        n = sources.upstream(_hint(it, p), gh=gh)
+        hint = _hint(it, p)
+        if p["source"].startswith(("pkgs/", "inputs.")) and hint["kind"] not in ("github", "gitlab"):
+            if p["source"].startswith("pkgs/"):
+                f["error"] = f.get("error") or "own package, no upstream"
+            continue  # an input's own row says what is known of it
+        n = sources.upstream(hint, gh=gh)
         f["upstream"], f["upstream_source"] = n["version"], n["source"]
         f["behind"] = n["behind"]
         f["error"] = f.get("error") or n["error"]
@@ -120,9 +139,11 @@ def report_cmd(args: argparse.Namespace, run: Run = sources.default_run) -> int:
     inv = json.loads(run(["nix", "eval", "--impure", "--json", "--expr", INVENTORY.format(repo=repo, host=args.host)]))
     meta, items = inv[0]["meta"], inv[1:]
     held = parse_held(Path(args.held).read_text())
-    places = place_all(items, meta, run)
+    places, placing = place_all(items, meta, run)
     rows_input = inputs_mod.inspect(meta["inputs"], held)
     facts = gather(items, places, repo, run, meta["inputs"])
+    for name, msg in placing.items():
+        facts[name]['error'] = msg
     commit = run(["git", "-C", str(repo), "rev-parse", "HEAD"]).strip()
     doc = report.build(inv, places, facts, rows_input, gate_ok=args.gate_ok == "true", lock_sha256=sha256(repo / "flake.lock"), commit=commit)
     Path(args.out).write_text(json.dumps(doc, indent=1) + "\n")

@@ -48,11 +48,11 @@ def _pick(row: Row) -> str:
     if row["layer"] == "stable":
         return STABLE
     if row["layer"] == "unresolved":
-        return "unresolved"
+        return f"unresolved ({row['error']})" if row["error"] else "unresolved"
     if row["held"]:
         return "held back"
     if row["pinned"]:
-        return "pinned"
+        return f"pinned ({row['pinned']}, {row['error']})" if row["error"] else f"pinned ({row['pinned']})"
     installed = row["installed"]
     if newer(installed, row["head"]) or (row["source"].startswith("inputs.") and (row["behind"] or 0) > 0):
         return "lock behind"
@@ -80,6 +80,7 @@ def show_newest(row: Row) -> str:
         return f"{row['behind']} behind" if row["vendored"] else f"+{row['behind']} commits"
     installed = row["installed"]
     for v in (row["head"], row["master"], row["upstream"]):
-        if newer(installed, v) and v:
+        if v and newer(installed, v):
             return v
-    return row["upstream"] or row["head"] or "-"
+    up = row["upstream"]
+    return up if up and installed and vercmp.compare(installed, up) == 0 else "-"

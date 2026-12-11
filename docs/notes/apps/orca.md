@@ -67,20 +67,22 @@ revision and a content hash. Nix never writes that file. It declares three thing
   1.4.294 bundle, 09/12/2026). `orca serve` is no background mode either: it refuses to start beside
   the desktop app. The cost is its memory, about 2.3 GiB RSS open with agents (09/12/2026).
 
-| Declared in `orca/default.nix` | Route   | Value                                                  |
-| ------------------------------ | ------- | ------------------------------------------------------ |
-| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag       |
-| Default agent                  | runtime | `claude`, FAI unless Orca's switcher picks another     |
-| Default surface                | runtime | `terminal`, each agent's own CLI                       |
-| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)             |
-| Plugins                        | runtime | Tokyo Night, Git Sync, SQLite; Nix, systemd, QML, HTTP |
-| Fresh base                     | runtime | a new worktree branches from a main fetched now        |
-| Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)     |
-| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light           |
-| Open in                        | app     | Zed (`zeditor`)                                        |
-| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)         |
-| Compare against upstream       | app     | ahead/behind against origin                            |
-| Spellcheck                     | prefs   | `en-US` + `pt-BR`, in Chromium's `Preferences`         |
+| Declared in `orca/default.nix` | Route   | Value                                                          |
+| ------------------------------ | ------- | -------------------------------------------------------------- |
+| Permissions                    | runtime | **Approve for me** (`auto`), never a bypass flag               |
+| Default agent                  | runtime | `claude`, FAI unless Orca's switcher picks another             |
+| Default surface                | runtime | `terminal`, each agent's own CLI                               |
+| Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)                     |
+| Plugins                        | runtime | Tokyo Night, Git Sync, Material Icons; Nix, systemd, QML, HTTP |
+| Editors                        | runtime | SQLite, Excalidraw, Image Markup, Word, Spreadsheet            |
+| Fresh base                     | runtime | a new worktree branches from a main fetched now                |
+| Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)             |
+| App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light                   |
+| Icon theme                     | app     | the plugin's Material Icons                                    |
+| Open in                        | app     | Zed (`zeditor`)                                                |
+| Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)                 |
+| Compare against upstream       | app     | ahead/behind against origin                                    |
+| Spellcheck                     | prefs   | `en-US` + `pt-BR`, in Chromium's `Preferences`                 |
 
 **When it applies, so the UI cannot drift:**
 

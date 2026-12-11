@@ -35,11 +35,30 @@ let
       "stablyai.orca-systemd" # the units, timers and Quadlet files the modules generate
       "stablyai.orca-qml" # the quickshell bar and lock
       "stablyai.orca-http" # .http and .rest request files
+      "stablyai.orca-material-icons" # file-type icons in the tree (picked below, pluginIconTheme)
       {
         # A read-only editor for .db/.sqlite in a sandboxed frame, no capabilities. Approved
         # 06/12/2026; the fingerprint is the one Orca printed for its 2.0.1 release.
         id = "stablyai.orca-sqlite-browser";
         approve = "ap1-a88ce74d91023e5b32d8382cd004d4ec";
+      }
+      # The editors below are sandboxed frames with no capabilities either (an editor reads only the
+      # file it opens). Approved 10/12/2026 with the fingerprints Orca printed for these releases.
+      {
+        id = "stablyai.orca-excalidraw"; # 2.5.0: .excalidraw diagrams an agent writes, drawn
+        approve = "ap1-a5e39bab2d1b43b3f9426eb441090e65";
+      }
+      {
+        id = "stablyai.orca-image-markup"; # 2.0.1: mark up and redact a screenshot for an agent
+        approve = "ap1-8a5d7afd0a49754c80bc78f603096186";
+      }
+      {
+        id = "stablyai.orca-docx"; # 2.0.1: read a .docx an agent produced, without leaving Orca
+        approve = "ap1-3476bf26b4f46578f89461f22e8df451";
+      }
+      {
+        id = "stablyai.orca-spreadsheet"; # 2.0.2: .xlsx/.ods, edited in place with formatting kept
+        approve = "ap1-242099eab4f9cb9f6a91f5dc594759ae";
       }
     ];
 
@@ -154,6 +173,7 @@ let
       mobilePairingCustomAddress = "192.168.1.10";
       pluginAppThemeDark = tokyoNight "tokyo-night";
       pluginAppThemeLight = tokyoNight "tokyo-night-light";
+      pluginIconTheme = "plugin:stablyai.orca-material-icons/material"; # one for both appearances
       openInApplications = [
         {
           id = "zed"; # Orca recognizes `zeditor` as Zed, for remote checkouts too

@@ -20,10 +20,15 @@ compositor to stream. With autologin the session comes up at boot, `graphical-se
 activates, and Sunshine (`autoStart`) comes up with it, so you can connect from Moonlight without
 anybody touching the machine.
 
-The autologin is greetd's `initial_session`, which runs ONCE per greetd start, the boot. After a log
-out or a crash the session does NOT come back by itself: tuigreet, a text greeter on tty1, asks for
-the login. That is on purpose: LightDM's fallback was an X11 greeter that hung on the Arc on
-11/12/2026 and froze the screen (0023). A reboot brings the autologin back.
+The autologin is greetd's `initial_session`, which runs ONCE per greetd start: the boot, and a log
+out. The power menu's log out runs the host's `session-logout`, which starts the system unit
+`greetd-relogin`: it ends the session, waits for it to close and restarts greetd, so the autologin
+brings a fresh session back LOCKED, and the lockscreen (with its cards on both monitors) is the only
+thing that asks for the password. A polkit rule lets only this user start only that unit.
+
+A CRASH does not restart greetd, on purpose, so a session that cannot start never loops: tuigreet,
+a text greeter on tty1, asks for the login, and that session locks at start too. LightDM's
+fallback was an X11 greeter that hung on the Arc on 11/12/2026 and froze the screen (0023).
 
 `defaultSession` is a display-manager assertion and what GDM on the t480s offers first. greetd does
 not read it: its command is in `greetd-autologin.nix`.

@@ -171,8 +171,8 @@ once, since each is undone by coming back to the keyboard. Details in
 
 **The commands are the power menu's, unchanged** (they live in `power/PowerMath.qml` now), with the same reasons: the lock starts
 `lockscreen.service` before marking the `LockedHint` (`loginctl lock-session` alone only emits the
-signal), logging out is `loginctl
-terminate-user` because greetd starts a bare Hyprland. The history of each is in
+signal), logging out is the host's `session-logout` (on the desk, a fresh autologin through greetd)
+or else `loginctl terminate-user`, because greetd starts a bare Hyprland. The history of each is in
 [bar.md](bar.md#the-power-menu) and [lockscreen.md](lockscreen.md).
 
 ## The confirmation

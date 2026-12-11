@@ -1,8 +1,9 @@
 # 0023. The desk logs in through greetd, not LightDM
 
 The desk's autologin moves from LightDM to greetd. `initial_session` logs the user in once at boot
-with the exact command LightDM ran, and anything after that session ends (a log out, a crash)
-lands on tuigreet, a text greeter on tty1 that needs neither an X server nor the GPU.
+with the exact command LightDM ran. A log out restarts greetd, so the autologin brings the session
+back locked; a crash lands on tuigreet, a text greeter on tty1 that needs neither an X server nor
+the GPU.
 
 - **Status**: accepted
 - **Date**: 11/12/2026
@@ -59,13 +60,17 @@ greetd is `display-manager.service` and already orders itself after `plymouth-qu
   existed. Every unit gated on `ConditionEnvironment=WAYLAND_DISPLAY` was skipped and never retried:
   hyprpaper (no wallpaper), hypridle (no lock at 5 min), hyprsunset, the Hyprland and wlr portals,
   the polkit agent and Vicinae. And `XDG_SESSION_TYPE=tty` reached every app, which sends Electron's
-  `--ozone-platform-hint=auto` to Xwayland. A login through tuigreet should get the three from the
-  session entry it starts; not yet measured, to check at the first log out.
-- A log out or a crash lands on tuigreet. Sunshine has no session to stream until someone logs in
-  there; that was already true of a hung LightDM greeter, and a reboot brings the autologin back.
+  `--ozone-platform-hint=auto` to Xwayland. A login through tuigreet gets the three from the session
+  entry it starts (measured at the first log out, 11/12/2026).
+- **A log out restarts greetd (added the same day).** Landing on tuigreet meant two passwords in a
+  row, tuigreet's and then the lock every session starts with. `session-logout` starts
+  `greetd-relogin.service` (polkit: this user, this unit, `start` only), which ends the session,
+  waits for it to close and restarts greetd, so the autologin returns to the lockscreen alone.
+- A crash still lands on tuigreet, with no restart, so a session that cannot start never loops.
+  Sunshine has no session to stream until someone logs in there.
 - The log out still sends SIGTERM, so Hyprland still crashes on it (a core dump, nothing lost).
   UWSM, the other half of the open item, is what fixes the order of the stop.
 - The t480s keeps GDM ([0018](0018-a-shared-laptop.md)); `desktop.nix` keeps `services.xserver`
   for it and for the shared xkb.
 - What has to hold after the first boot: the keyring (greetd's PAM gets no password, the TPM seal
-  unlocks it), the Plymouth handoff, Sunshine, the lock at boot and the log out to tuigreet.
+  unlocks it), the Plymouth handoff, Sunshine, the lock at boot and the log out back to the lock.

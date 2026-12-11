@@ -18,7 +18,9 @@ QtObject {
             key: "logout",
             icon: "󰗽",
             label: "Log out",
-            cmd: ["sh", "-c", "loginctl terminate-user \"$USER\""], // greetd launches a bare Hyprland (no uwsm)
+            // `session-logout` is the HOST's (the desk restarts greetd, so its autologin brings the
+            // session back locked); the rest ends the session, since greetd launches a bare Hyprland.
+            cmd: ["sh", "-c", "command -v session-logout >/dev/null && exec session-logout; loginctl terminate-user \"$USER\""],
             confirm: true,
             ends: true,
             going: "Logging out"

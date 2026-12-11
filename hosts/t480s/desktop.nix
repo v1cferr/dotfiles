@@ -1,5 +1,5 @@
 # The t480s's greeter and what it offers: GNOME, the shared Hyprland, and each person's own session.
-# Why GDM and not the desk's LightDM: docs/decisions/0018-a-shared-laptop.md
+# Why GDM and not the desk's display manager: docs/decisions/0018-a-shared-laptop.md
 { ... }:
 
 {

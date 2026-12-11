@@ -18,7 +18,7 @@ QtObject {
             key: "logout",
             icon: "󰗽",
             label: "Log out",
-            cmd: ["sh", "-c", "loginctl terminate-user \"$USER\""], // LightDM launches a bare Hyprland (no uwsm)
+            cmd: ["sh", "-c", "loginctl terminate-user \"$USER\""], // greetd launches a bare Hyprland (no uwsm)
             confirm: true,
             ends: true,
             going: "Logging out"

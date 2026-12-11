@@ -15,21 +15,18 @@ finished work. What was closed is in the [august history](history/2026/08-august
       floor, so it is CPU-side, likely something animating every frame at the panels' refresh.
       Find it with the QML profiler on a locked session before changing anything.
 
-- [ ] Hyprland under UWSM, with greetd in place of LightDM (opened 03/11/2026). Every shutdown
+- [ ] Hyprland under UWSM (opened 03/11/2026; greetd replaced LightDM on 11/12/2026, see
+      [0023](decisions/0023-greetd-instead-of-lightdm.md), so UWSM is what is left). Every shutdown
       crashes the session's Wayland clients: logind stops `session-N.scope` (Hyprland) BEFORE
       `user@1000` (the scope is `After=user@1000.service`), so hyprpaper and hyprsunset abort, the
       Hyprland portal segfaults and Sunshine exits 255, all in the first 30 ms. Cosmetic (no state
       lost, they would be killed 0.1 s later), but they are the red lines on the shutdown splash.
       • WHY NOT A HYPRLAND HOOK: in 0.56.2 `hyprland.shutdown` and `exec-shutdown` fire only from
         the `exit` dispatcher; SIGTERM goes straight to `stopCompositor()` (`Compositor.cpp:92`).
-      • THE FIX: UWSM runs Hyprland as a `user@` service, so systemd stops the clients first.
-        greetd's `initial_session` replaces LightDM's autologin, which drops the X server that
-        `services.xserver.enable` brings up only for an unseen greeter, and runs once, so a log out
-        lands on tuigreet instead of racing a new autologin (what kept hyprshutdown out,
-        [shutdown](notes/boot-and-storage/shutdown.md)).
-      • WHAT HAS TO HOLD: the keyring (greetd's PAM plus the TPM seal), the Plymouth handoff (greetd
-        is `display-manager.service` too), Sunshine, the lockscreen, and PowerMath's log out
-        (`loginctl terminate-user`).
+      • THE FIX: UWSM runs Hyprland as a `user@` service, so systemd stops the clients first. It
+        also ends the segfault Hyprland 0.57.2 takes on `loginctl terminate-user` (11/12/2026).
+      • WHAT HAS TO HOLD: the keyring (the TPM seal), Sunshine, the lockscreen, and PowerMath's log
+        out landing on tuigreet.
 
 - [ ] Refine the Zen theme, by hand and at my own pace (opened 13/10/2026). The minimal one in
       `modules/home/apps/zen/theme.nix` recolors Zen through its own variables; what it does NOT

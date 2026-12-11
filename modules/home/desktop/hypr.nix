@@ -229,7 +229,7 @@ in
   xdg.configFile."hypr/lua".source =
     config.lib.file.mkOutOfStoreSymlink "${osConfig.programs.nh.flake}/modules/home/desktop/hypr/lua";
 
-  # LightDM launches Hyprland RAW, so graphical-session.target was never activated and none of
+  # The display manager launches Hyprland RAW, so graphical-session.target was never activated and none of
   # the --user desktop services came up. This target activates it through BindsTo.
   systemd.user.targets.hyprland-session = {
     Unit = {

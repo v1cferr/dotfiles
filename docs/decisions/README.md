@@ -34,3 +34,4 @@ Each record follows the same short shape, after [Michael Nygard's ADR](https://a
 | [0020](0020-release-lifecycle.md)                      | Backports land nightly on main; a release jump is proposed           | accepted                                                                     |
 | [0021](0021-wine-games-through-umu.md)                 | Wine games run through umu, declared, and Bottles leaves             | accepted                                                                     |
 | [0022](0022-preservation-for-impermanence.md)          | Impermanence goes through preservation, not the impermanence module  | accepted                                                                     |
+| [0023](0023-greetd-instead-of-lightdm.md)              | The desk logs in through greetd, not LightDM                         | accepted                                                                     |

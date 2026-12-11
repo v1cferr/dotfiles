@@ -1,7 +1,7 @@
 -- Autostart. hyprland.start fires ONCE at session boot, not on a reload; hypridle is a
 -- systemd --user service instead. What each line does: docs/notes/desktop/hypr.md
 hl.on("hyprland.start", function()
-  -- Without this the --user services do NOT come up, since LightDM launches a BARE Hyprland.
+  -- Without this the --user services do NOT come up, since greetd launches a BARE Hyprland.
   -- DISPLAY too: X11-only tray clients (Dropbox) register no icon without Xwayland's display.
   -- The cursor too: an app the launcher starts is a scope of systemd --user, and Electron (Orca)
   -- drew its own default cursor without XCURSOR_THEME (08/12/2026).

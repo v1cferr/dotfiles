@@ -387,7 +387,7 @@ was a lock depending on one inherited variable.
 - The password lives in one QML string while typed and goes only to PAM; it is never logged, never
   on a command line. A QML `Process` here only reads (`find`, `cat`, `tail`, `glance-feed read`).
 - Strings from outside (titles, artists, quotes) are plain `Text`, never markup that runs anything.
-- PAM, LightDM's autologin, the boot-time lock and Sunshine are untouched.
+- PAM, the autologin, the boot-time lock and Sunshine are untouched.
 - No DPMS, brightness, refresh rate or power-profile change: Eco stays with `power-idle-eco`.
 
 ## Hardware lessons, durable and independent of the GPU. Do NOT touch

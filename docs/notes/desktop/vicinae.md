@@ -67,7 +67,7 @@ gets its own `app-Hyprland-<name>-<random>.scope` under `app.slice`. Without it 
 in `vicinae.service`'s cgroup (seen on 15/10/2026: Zen and VS Code there). Nothing died on a
 restart, since the unit kills only the main process, but their memory counted as Vicinae's and
 `systemctl --user status vicinae` listed every Zen tab. Left empty, the prefix is auto-detected only
-under uwsm, which this session (LightDM, plain Hyprland) does not run.
+under uwsm, which this session (greetd, plain Hyprland) does not run.
 
 No `vicinae-input-server`. Pasting straight into the focused app and snippet keyword expansion
 both need it, and it is a capability binary (`cap_dac_override`) that reads every keyboard and

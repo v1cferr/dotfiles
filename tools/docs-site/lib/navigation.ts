@@ -62,6 +62,7 @@ export const navigation: NavItem[] = [
       { title: "0020 Release lifecycle", doc: "decisions/0020-release-lifecycle.md" },
       { title: "0021 Wine games through umu", doc: "decisions/0021-wine-games-through-umu.md" },
       { title: "0022 Preservation for impermanence", doc: "decisions/0022-preservation-for-impermanence.md" },
+      { title: "0023 greetd instead of LightDM", doc: "decisions/0023-greetd-instead-of-lightdm.md" },
     ],
   },
   { title: "How the notes work", doc: "notes/README.md" },

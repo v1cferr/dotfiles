@@ -904,7 +904,7 @@ draws its own menu at the cursor.
 Lock, log out, suspend, reboot and shut down live in the NixOS Center's footer since
 17/10/2026 ([nixos-center.md](nixos-center.md)), with the commands they always had. No sudo:
 poweroff, reboot and suspend go through systemd-logind, where an active session is authorized with
-no password, and logging out is `loginctl terminate-user`, since LightDM starts a bare Hyprland.
+no password, and logging out is `loginctl terminate-user`, since greetd starts a bare Hyprland.
 
 **The lock brings the lock screen up DIRECTLY** (`lockscreen.service`) and only then marks the
 `LockedHint`. `loginctl lock-session` on its own did NOT lock: it only emits the Lock signal, and

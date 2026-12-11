@@ -18,7 +18,7 @@ in
     + "(${pkgs.glibc.version}), so Mesa falls back to stable until they match again."
   );
 
-  # X (LightDM) uses modesetting/KMS; Wayland/Hyprland goes straight to KMS.
+  # X, when something starts it, uses modesetting/KMS; Wayland/Hyprland goes straight to KMS.
   services.xserver.videoDrivers = [ "modesetting" ];
   boot.initrd.kernelModules = [ "xe" ]; # KMS early, so the screen comes up smooth, with no black screen
   # `reboot=pci`: on a hot reboot the Arc can freeze the POST at the ASUS logo; 0xCF9 forces a

@@ -63,13 +63,12 @@ a boot or a shutdown can be read without leaving the splash.
   half second before poweroff, after the last frame; the color rule is the same code as the green
   and yellow lines that were seen.
 
-- **Handoff**: `plymouth-quit` ends the splash, and only then does LightDM start
-  (`display-manager` is ordered `After=plymouth-quit.service`). Without that order both ran at
-  once: on 26/10/2026 LightDM sent `deactivate` while plymouthd was already quitting, plymouthd
-  died with SIGSEGV in `on_deactivate` (`ply_device_manager_pause`) and `plymouth-start.service`
-  was left failed. The desktop came up anyway; it was a race, seen once in five boots. With the
-  order, LightDM finds no splash and leaves Plymouth alone. nixpkgs' `lightdm.nix` still starts
-  `plymouth-quit` as the display manager's `onFailure`.
+- **Handoff**: the splash ends before the display manager starts. greetd (the display manager since
+  11/12/2026, [0023](../../decisions/0023-greetd-instead-of-lightdm.md)) is ordered
+  `After=plymouth-quit-wait.service` by nixpkgs itself, so nothing here adds an order. LightDM
+  needed one (`After=plymouth-quit.service`): on 26/10/2026 it sent `deactivate` while plymouthd
+  was already quitting, plymouthd died with SIGSEGV in `on_deactivate`, and
+  `plymouth-start.service` was left failed, once in five boots.
 - **The GPU**: `xe` is already in the initrd for early KMS ([intel-arc-b580](../../../modules/nixos/hardware/intel-arc-b580.nix)),
   so the splash draws on the real driver, not on `simpledrm`. Seen on the B580 on 22/10/2026,
   at boot and at poweroff, with no black screen (stage C1 of the migration).

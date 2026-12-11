@@ -29,7 +29,7 @@ Checked on 04/12/2026:
 | Limine                    | 12.11.2, signed, config hash enrolled                                                    |
 | TPM                       | 2.0 present (`/sys/class/tpm/tpm0`)                                                      |
 | TPM sealing, already used | the keyring password, `systemd-creds --tpm2-pcrs=7` (`modules/home/desktop/keyring.nix`) |
-| Login                     | LightDM autologin that starts LOCKED (`hypr/lua/autostart.lua` starts the lockscreen)    |
+| Login                     | greetd autologin that starts LOCKED (`hypr/lua/autostart.lua` starts the lockscreen)     |
 | A LUKS template           | t480s: `hosts/t480s/disko.nix`, ESP plain, `cryptroot` with btrfs inside                 |
 
 The locked autologin matters: with TPM unlock, powering the machine on must not land in an open

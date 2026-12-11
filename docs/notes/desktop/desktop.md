@@ -1,8 +1,8 @@
 # The desktop: Hyprland, autologin, portals, keyring
 
 `modules/nixos/desktop/desktop.nix`. A Wayland compositor; Xwayland covers X11 apps. The greeter
-is the host's choice: on the desk LightDM (an X11 greeter) launches the Hyprland session and
-logs in by itself, from `modules/nixos/desktop/lightdm-autologin.nix`.
+is the host's choice: on the desk greetd launches the Hyprland session and logs in by itself,
+from `modules/nixos/desktop/greetd-autologin.nix` ([0023](../../decisions/0023-greetd-instead-of-lightdm.md)).
 
 Careful: in a Wayland session the keyboard and the monitors do NOT come from the system's
 xkb/xrandr. They are Hyprland config (`input.kb_layout` for ABNT2 and the `monitor=` lines for the
@@ -18,10 +18,15 @@ Claude Desktop (a repacked .deb) gets `--ozone-platform=wayland` from its overla
 Sunshine (remote access) captures a LIVE graphical session, so with nobody logged in there is no
 compositor to stream. With autologin the session comes up at boot, `graphical-session.target`
 activates, and Sunshine (`autoStart`) comes up with it, so you can connect from Moonlight without
-anybody touching the machine. A bonus: if Hyprland crashes, LightDM logs back in on its own.
+anybody touching the machine.
 
-`defaultSession` is MANDATORY (a lightdm assertion) and it defines which session the autologin
-enters.
+The autologin is greetd's `initial_session`, which runs ONCE per greetd start, the boot. After a log
+out or a crash the session does NOT come back by itself: tuigreet, a text greeter on tty1, asks for
+the login. That is on purpose: LightDM's fallback was an X11 greeter that hung on the Arc on
+11/12/2026 and froze the screen (0023). A reboot brings the autologin back.
+
+`defaultSession` is a display-manager assertion and what GDM on the t480s offers first. greetd does
+not read it: its command is in `greetd-autologin.nix`.
 
 **The security trade**: the boot lands in an UNLOCKED session. The mitigation is hypridle locking
 at 5 min (`modules/home/desktop/lockscreen/default.nix`) plus remote access only through WireGuard. If you want it
@@ -46,7 +51,7 @@ ScreenCast and GlobalShortcuts, gtk for appearance and FileChooser).
 gnome-keyring provides `org.freedesktop.secrets`, where apps store secrets: git through libsecret,
 NetworkManager, Chrome, Spotifast, Dropbox.
 
-MIND THE AUTOLOGIN. `lightdm-autologin`'s PAM does NOT type a password, so `pam_gnome_keyring`
+MIND THE AUTOLOGIN. greetd's `initial_session` does NOT type a password, so `pam_gnome_keyring`
 NEVER receives an authtok, which means the auto-unlock does NOT come from PAM.
 
 ### Electron finds it through a legacy variable (22/11/2026)
@@ -119,8 +124,8 @@ leaves the daemon running and locked.
   would take three overrides plus the `ImportCredential`, so the unit stays. NixOS 26.11 still only
   collects `lib/systemd/user`, and oo7 ships its unit in `share/`, which is why it is copied.
 
-`security.pam.services.lightdm.enableGnomeKeyring` only serves an INTERACTIVE login, a rescue path
-if the autologin is turned off. It is inert under autologin. `seahorse` is the "Passwords and Keys"
+A login typed into tuigreet goes through greetd's PAM (the `login` stack), which gets the password
+but has no keyring module either; the TPM seal unlocks it the same way. `seahorse` is the "Passwords and Keys"
 GUI, to manage or change the keyring's password.
 
 ## The lockscreen's PAM

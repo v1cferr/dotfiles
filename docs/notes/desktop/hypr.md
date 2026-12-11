@@ -28,7 +28,7 @@ Idleness and the lock screen live in [`lockscreen.md`](lockscreen.md).
 
 ## The user systemd session
 
-LightDM launches Hyprland "raw", with no systemd integration, so `graphical-session.target`, which
+greetd launches Hyprland "raw", with no systemd integration, so `graphical-session.target`, which
 the desktop's `--user` services use as `WantedBy`, was never activated and none of them came up at
 login.
 
@@ -250,7 +250,7 @@ is a `systemd --user` service.
 It does four things:
 
 1. Imports the Wayland env and starts `hyprland-session.target`. Without this the `--user` services
-   do NOT come up at login, since LightDM launches a bare Hyprland with no systemd integration.
+   do NOT come up at login, since greetd launches a bare Hyprland with no systemd integration.
 2. **Locks at boot**, through the UNIT and not a loose lock. The machine logs itself in so
    Sunshine can come up, but the session is born LOCKED, so Moonlight lands straight on the lock.
    Going through `lockscreen.service` keeps ONE owner: a loose process would break systemd's

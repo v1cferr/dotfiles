@@ -321,6 +321,13 @@ computer use can't reach the AT-SPI accessibility bus`, so `services/orca.nix` t
 two variables live in the session environment, so the change reaches apps only after a new login,
 and an app started before it keeps answering as if the bus were missing.
 
+Measured right after the switch, same day: the bus and the registry come up with no new login and
+`orca computer capabilities` answers, but `list-apps` stays empty, because every running app was
+started with `NO_AT_BRIDGE=1`. A throwaway zenity started without the two variables showed up,
+its tree was read and a `click` on its OK button closed it. The `orca-computer-use-linux` provider
+reads trees and element frames and does click, type, key, scroll and set-value. It has no
+screenshot, OCR, hotkey or drag, and it does not see menus or dialogs as surfaces.
+
 ## Isolation
 
 Worktrees separate checkouts, not trust: an agent in one still reads anything its user can. What

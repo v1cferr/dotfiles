@@ -311,6 +311,16 @@ Two upstream behaviors to know, read in the source on 06/12/2026:
   the Command, the managed one has no reason to start; if `~/.config/orca` ever grows a Claude
   binary, that is the place to look.
 
+## Computer use: the AT-SPI bus
+
+`orca computer` (list apps, snapshot, click, type) works on Linux through the AT-SPI
+accessibility bus. nixpkgs leaves that bus OFF unless `services.gnome.at-spi2-core.enable` is
+set, and while it is off it exports `NO_AT_BRIDGE=1` and `GTK_A11Y=none` for the whole session.
+Measured on 11/12/2026: every `orca computer` command answered `unsupported_capability: Linux
+computer use can't reach the AT-SPI accessibility bus`, so `services/orca.nix` turns it on. The
+two variables live in the session environment, so the change reaches apps only after a new login,
+and an app started before it keeps answering as if the bus were missing.
+
 ## Isolation
 
 Worktrees separate checkouts, not trust: an agent in one still reads anything its user can. What

@@ -1,4 +1,4 @@
-# ORCA (system): the managed policy in /etc (telemetry off), and the phone's way in, LAN only.
+# ORCA (system): the managed policy in /etc (telemetry off), the phone's way in (LAN only), and AT-SPI.
 # A COPY and not a store link, because Orca refuses a symlinked policy: docs/notes/apps/orca.md
 { config, ... }:
 
@@ -11,6 +11,10 @@ in
     text = builtins.toJSON { disableTelemetry = true; };
     mode = "0644";
   };
+
+  # Orca's Linux computer use reads and drives apps through the AT-SPI bus. Off, nixpkgs exports
+  # NO_AT_BRIDGE=1 and GTK_A11Y=none and Orca refuses every `orca computer` command.
+  services.gnome.at-spi2-core.enable = true;
 
   # Orca Mobile from the home LAN only. The VPN is already accepted whole by remote-access.nix,
   # and the global IPv6 on the LAN NIC is why this filters by SOURCE, not by interface: a phone

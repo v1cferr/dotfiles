@@ -43,7 +43,8 @@ The note `desktop.md` also claimed that LightDM "logs back in on its own" after 
 `modules/nixos/desktop/greetd-autologin.nix`, imported by the desk's `roles.nix`:
 
 - `initial_session` runs `sessionData.wrapper` around `start-hyprland`, the same two store paths
-  LightDM ran, so the session's environment does not change;
+  LightDM ran, with the three variables LightDM exported from the session entry:
+  `XDG_SESSION_TYPE=wayland`, `XDG_CURRENT_DESKTOP=Hyprland` and `XDG_SESSION_DESKTOP=Hyprland`;
 - `default_session` is tuigreet, offering the `wayland-sessions` entries through the same wrapper;
 - `useTextGreeter`, so boot and unit messages stay off the greeter's tty.
 
@@ -52,6 +53,14 @@ greetd is `display-manager.service` and already orders itself after `plymouth-qu
 
 ## Consequences
 
+- **The first boot without the XDG variables (11/12/2026) lost the session's services.** The wrapper
+  reads `XDG_CURRENT_DESKTOP` to tell a systemd-aware session; with it unset it started
+  `nixos-fake-graphical-session.target`, which pulled `graphical-session.target` up before Hyprland
+  existed. Every unit gated on `ConditionEnvironment=WAYLAND_DISPLAY` was skipped and never retried:
+  hyprpaper (no wallpaper), hypridle (no lock at 5 min), hyprsunset, the Hyprland and wlr portals,
+  the polkit agent and Vicinae. And `XDG_SESSION_TYPE=tty` reached every app, which sends Electron's
+  `--ozone-platform-hint=auto` to Xwayland. A login through tuigreet should get the three from the
+  session entry it starts; not yet measured, to check at the first log out.
 - A log out or a crash lands on tuigreet. Sunshine has no session to stream until someone logs in
   there; that was already true of a hung LightDM greeter, and a reboot brings the autologin back.
 - The log out still sends SIGTERM, so Hyprland still crashes on it (a core dump, nothing lost).

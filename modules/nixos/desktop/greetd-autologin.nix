@@ -8,10 +8,16 @@
 }:
 
 let
-  inherit (pkgs) tuigreet;
+  inherit (pkgs) tuigreet coreutils;
   sessions = config.services.displayManager.sessionData;
-  # NixOS's session wrapper (profile, systemd env, journal) around start-hyprland: LightDM's exact launch.
-  hyprland = "${sessions.wrapper} ${lib.getExe' config.programs.hyprland.package "start-hyprland"}";
+  # LightDM's exact launch (session wrapper around start-hyprland) plus the XDG names it exported:
+  # without them the wrapper fakes graphical-session.target early, see decision 0023.
+  hyprland = lib.concatStringsSep " " [
+    (lib.getExe' coreutils "env")
+    "XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland"
+    sessions.wrapper
+    (lib.getExe' config.programs.hyprland.package "start-hyprland")
+  ];
 in
 {
   services.greetd = {

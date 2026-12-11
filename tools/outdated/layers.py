@@ -65,7 +65,9 @@ def _exact(cands: dict[str, Any], out: str, pname: str, wrapped: bool) -> Placem
 
 def _named(item: dict[str, Any], layer: Layer | None) -> Placement | None:
     """A name-only match: weaker evidence, so `via: name`; inside `layer` when the stdenv decided one."""
-    groups = [(item["pname"], item.get("candidates") or {})]
+    # A version-less item that shares a nixpkgs name is my own script (a `fastfetch` wrapper), not
+    # that package: only what it wraps can still match by name.
+    groups = [(item["pname"], item.get("candidates") or {})] if item.get("version") else []
     groups += [(v["pname"], v.get("candidates") or {}) for v in item.get("via") or []]
     hits = []
     for pname, cands in groups:

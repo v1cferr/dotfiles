@@ -71,9 +71,15 @@ class Place(unittest.TestCase):
         self.assertEqual((p["layer"], p["source"]), ("unstable", "nixpkgs-unstable"))
 
     def test_name_match_without_path_is_weaker(self) -> None:
-        item = {"pname": "x", "out": "/o/mine", "candidates": {"stable": cand("pkgs.x", "/o/theirs")}}
+        item = {"pname": "x", "version": "1", "out": "/o/mine", "candidates": {"stable": cand("pkgs.x", "/o/theirs")}}
         p = layers.place(item, self.meta, [])
         self.assertEqual((p["layer"], p["via"]), ("stable", "name"))
+
+    def test_a_version_less_script_is_not_the_package_it_is_named_after(self) -> None:
+        # my own `fastfetch` script (no version) beside nixpkgs' fastfetch 2.71.0
+        item = {"pname": "fastfetch", "version": "", "out": "/o/script", "candidates": {"stable": cand("pkgs.fastfetch", "/o/ff", "2.71.0")}}
+        p = layers.place(item, {"stdenvs": {"stable": ["/d/s"], "unstable": []}}, ["/d/s"])
+        self.assertEqual((p["layer"], p["via"], p["attr"]), ("stable", "wrapper", None))
 
     def test_name_collision_does_not_beat_the_via_path(self) -> None:
         item = {
@@ -95,7 +101,7 @@ class Place(unittest.TestCase):
         self.assertEqual((p["layer"], p["via"]), ("unstable", "wrapper"))
 
     def test_stable_stdenv_override_sharing_an_unstable_name(self) -> None:
-        item: dict[str, Any] = {"pname": "x", "out": "/o/mine", "candidates": {"unstable": cand("pkgs.unstable.x", "/o/u")}}
+        item: dict[str, Any] = {"pname": "x", "version": "1", "out": "/o/mine", "candidates": {"unstable": cand("pkgs.unstable.x", "/o/u")}}
         p = layers.place(item, self.meta, [self.meta["stdenvs"]["stable"][0]])
         self.assertEqual((p["layer"], p["via"], p["attr"]), ("stable", "wrapper", None))
         item["candidates"]["stable"] = cand("pkgs.x", "/o/s")
@@ -116,10 +122,6 @@ class Place(unittest.TestCase):
         self.assertIsNone(p["attr"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SameLayerSlots(unittest.TestCase):
     def test_a_name_match_prefers_the_slot_whose_version_is_the_installed_one(self) -> None:
         # ccusage: unstable.ccusage.overrideAttrs, with llm-agents' ccusage ahead in slot order
@@ -130,3 +132,7 @@ class SameLayerSlots(unittest.TestCase):
         meta = {"stdenvs": {"stable": [], "unstable": ["/d/u"]}}
         p = layers.place(item, meta, ["/d/u"])
         self.assertEqual((p["via"], p["attr"], p["source"]), ("name", "pkgs.unstable.ccusage", "nixpkgs-unstable"))
+
+
+if __name__ == "__main__":
+    unittest.main()

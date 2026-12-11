@@ -93,8 +93,18 @@ and overridden ones as stable:
    10/12/2026), unless step 5 finds a name match inside that layer;
 5. a match by NAME alone (the attribute's last component equals the package's name, the path does
    not) is weaker evidence: it only picks the attribute inside the layer the stdenv decided, or
-   anything when there is no stdenv evidence (the stable slot first), and is labeled `via: name`;
+   anything when there is no stdenv evidence (the stable slot first), and is labeled `via: name`.
+   A version-less item never matches by its own name: that is my own script named after a package
+   (the `fastfetch` launcher beside `unstable.fastfetch`), and only what it wraps can match;
 6. anything else is `unresolved`, shown, never guessed.
+
+**One row per package.** The declared lists hold one entry per OUTPUT (polkit's `bin` and `out`,
+bind's `host` and `dnsutils`) and helpers carrying their parent's name (glibc's `getent` and
+`getconf`), so the inventory keeps one entry per derivation, then one per name and version, the
+one that IS a candidate first. home-manager's plumbing (`dummy-fc-dir*`, `dummy-xdg-mime-dirs*`,
+`hm-session-vars.sh`, `home-configuration-reference-manpage`) is no declared package and is left
+out. Measured 11/12/2026: 377 rows became 365, the only name left twice being `fastfetch`, which is
+two things.
 
 Measured 09/12/2026: `pkgs.unstable.glibc` and the stable glibc are both 2.44 at different paths, so
 a version or glibc heuristic cannot tell the layers apart, and path equality can.

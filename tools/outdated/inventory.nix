@@ -155,13 +155,21 @@ let
     ) (config.home-manager.users or { })
   );
 
-  declared = builtins.filter (e: isDrv e.p) (fromSystem ++ fromHome);
+  # home-manager's own plumbing lands in home.packages too; it is no package anybody declared.
+  internal =
+    n:
+    builtins.match "(dummy-fc-dir|dummy-xdg-mime-dirs)[0-9]*|hm-session-vars\\.sh|home-configuration-reference-manpage" n
+    != null;
+  declared = builtins.filter (e: isDrv e.p && !internal (safe e.p.name "")) (fromSystem ++ fromHome);
+  # One row per DERIVATION: glibc's getent, polkit's bin or bind's dnsutils are outputs of one
+  # package. listToAttrs keeps the first, so the default output goes first and wins.
+  isDefault = e: safe ((e.p.outputName or "out") == builtins.head (e.p.outputs or [ "out" ])) true;
   byOut = builtins.attrValues (
     builtins.listToAttrs (
       map (e: {
-        name = noCtx (toString e.p.outPath);
+        name = noCtx e.p.drvPath;
         value = e;
-      }) declared
+      }) (builtins.filter isDefault declared ++ builtins.filter (e: !isDefault e) declared)
     )
   );
 
@@ -208,7 +216,7 @@ let
     in
     builtins.filter (r: lib.any (c: c.out == r.out) (builtins.attrValues r.candidates)) resolved;
 
-  items = map (
+  rawItems = map (
     { from, p }:
     let
       pname = pnameOf p;
@@ -230,6 +238,18 @@ let
     }
     // (if own == { } then { via = wrappedOf p; } else { })
   ) byOut;
+
+  # And one row per name and version: glibc's getent and getconf are derivations of their own that
+  # carry glibc's name. The item that IS a candidate (by store path) goes first and stays.
+  exact = i: lib.any (c: c.out == i.out) (builtins.attrValues i.candidates);
+  items = builtins.attrValues (
+    builtins.listToAttrs (
+      map (i: {
+        name = "${i.pname} ${i.version}"; # no pname holds a space
+        value = i;
+      }) (builtins.filter exact rawItems ++ builtins.filter (i: !exact i) rawItems)
+    )
+  );
 
   lock = builtins.fromJSON (builtins.readFile (flake.outPath + "/flake.lock"));
   meta = {

@@ -44,6 +44,14 @@ class Build(unittest.TestCase):
 
 
 class Render(unittest.TestCase):
+    def test_the_day_to_day_table_hides_stable_by_design_and_says_how_many(self) -> None:
+        text = report.render(doc(), only_alarms=False, local_lock_sha256=None, show_stable=False)
+        rows = [ln for ln in text.splitlines() if ln.startswith("stable")]
+        self.assertEqual(rows, [])
+        self.assertIn("(2 stable by design hidden: outdated --all)", text)
+        everything = report.render(doc(), only_alarms=False, local_lock_sha256=None)
+        self.assertEqual(len([ln for ln in everything.splitlines() if ln.startswith("stable")]), 2)
+
     def test_a_failed_gate_says_so_first(self) -> None:
         text = report.render(doc(gate_ok=False), only_alarms=False, local_lock_sha256=None)
         self.assertTrue(text.startswith("not pushed: gate failed"))

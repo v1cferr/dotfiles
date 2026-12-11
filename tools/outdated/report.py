@@ -163,7 +163,7 @@ def _counts(doc: dict[str, Any]) -> str:
     return f"{groups.count('behind')} behind, {groups.count('pinned')} pinned, {groups.count('unresolved')} unresolved"
 
 
-def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | None) -> str:
+def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | None, show_stable: bool = True) -> str:
     out: list[str] = []
     if local_lock_sha256 and local_lock_sha256 != doc["lock_sha256"]:  # first: it says whether the report applies at all
         out.append(f"report is for lock {doc['lock_sha256'][:8]}, this checkout has {local_lock_sha256[:8]}")
@@ -180,10 +180,15 @@ def render(doc: dict[str, Any], *, only_alarms: bool, local_lock_sha256: str | N
                 out.append(f"{name} {installed} -> {newest}: {reason}")
         return "\n".join(out)
     out.append(f"lock {doc['lock_sha256'][:8]} · report {doc['made']} · commit {doc['commit'][:8]} · {_counts(doc)}")
-    table = [("LAYER", "PACKAGE", "INSTALLED", "NEWEST", "REASON"), *_table(doc)]
+    rows = _table(doc)
+    # stable (26.11) by design never asks for anything: the day-to-day table leaves those rows out
+    hidden = 0 if show_stable else sum(1 for r in rows if r[0] == "stable")
+    rows = rows if show_stable else [r for r in rows if r[0] != "stable"]
+    table = [("LAYER", "PACKAGE", "INSTALLED", "NEWEST", "REASON"), *rows]
     widths = [max(len(r[c]) for r in table) for c in range(5)]
     out += ["  ".join(cell.ljust(w) for cell, w in zip(r, widths)).rstrip() for r in table]
-    out.append(f"{len(doc['rows'])} declared packages, {len(doc['inputs'])} flake inputs")
+    tail = f" ({hidden} stable by design hidden: outdated --all)" if hidden else ""
+    out.append(f"{len(doc['rows'])} declared packages{tail}, {len(doc['inputs'])} flake inputs")
     return "\n".join(out)
 
 

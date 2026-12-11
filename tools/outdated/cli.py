@@ -190,7 +190,7 @@ def home_cmd(args: argparse.Namespace, run: Run, closure: Callable[[list[str]], 
             print("outdated: could not fetch the latest report (gh offline, logged out or no artifact)", file=sys.stderr)
             return 1
         lock = Path(repo) / "flake.lock"
-        text = report.render(doc, only_alarms=args.brief, local_lock_sha256=sha256(lock) if lock.exists() else None)
+        text = report.render(doc, only_alarms=args.brief, local_lock_sha256=sha256(lock) if lock.exists() else None, show_stable=args.all)
         if not args.brief:
             try:
                 text += "\n" + home.deps_summary(doc, closure)
@@ -210,9 +210,11 @@ def main(argv: list[str] | None = None, run: Run = sources.default_run, closure:
     ap = argparse.ArgumentParser(prog="outdated", description="With no subcommand: show.")
     ap.add_argument("--brief", action="store_true", help="only the alarms (what `upgrade` prints); silent when offline")
     ap.add_argument("--repo", dest="top_repo", help="the checkout whose flake.lock the report is compared with (default: $NH_FLAKE)")
+    ap.add_argument("--all", action="store_true", help="also the stable (26.11) rows, which never ask for anything")
     sub = ap.add_subparsers(dest="cmd")
     show = sub.add_parser("show", help="the latest nightly report as a table, plus the deps line (the default)")
     show.add_argument("--repo", dest="top_repo", default=argparse.SUPPRESS, help="as above")
+    show.add_argument("--all", action="store_true", default=argparse.SUPPRESS, help="as above")
     r = sub.add_parser("report", help="gather every source and write outdated.json")
     r.add_argument("--host", required=True)
     r.add_argument("--held", required=True, help="the run's held-back file (a missing one means none held)")

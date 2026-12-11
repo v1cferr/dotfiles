@@ -147,8 +147,10 @@ overrides it).
   package in the unstable and upstream layers (and a held-back input), nothing when all are
   current, and nothing when `gh` is offline, logged out or has no artifact, like `sync`. It can
   never fail the upgrade.
-- `outdated` (or `outdated show`): the whole table, behind first, then the dependency line. With
-  no report to read it says so on stderr and exits 1.
+- `outdated` (or `outdated show`): the table, behind first, then the dependency line. The
+  `stable (26.11) by design` rows, ~340 that never ask for anything, are left out and counted on
+  the last line; `outdated --all` shows them too. With no report to read it says so on stderr and
+  exits 1.
 - If the checkout's `flake.lock` is not the one the report describes (a local `update`, as on
   09/12/2026), the first line says `report is for lock <a>, this checkout has <b>`, in both forms,
   before anything else.
@@ -201,8 +203,6 @@ input     quickshell        9b0f339                    -           unknown (not 
 unstable  hyprland          0.57.2                     0.57.2      ok
 upstream  codex             0.176.0                    0.176.0     ok
 upstream  pdfcraft          0.23.2                     0.23.2      ok
-stable    fastfetch         2.71.0                     -           stable (26.11) by design
-stable    zsh               5.9.2                      -           stable (26.11) by design
-377 declared packages, 22 flake inputs
+377 declared packages (339 stable by design hidden: outdated --all), 22 flake inputs
 deps: 4635 paths · 110 only under unstable packages · 70 only under upstream · rest stable
 ```

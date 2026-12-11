@@ -75,6 +75,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Terminal themes                | runtime | Tokyo Night / Tokyo Night Light (Stylix's)                     |
 | Plugins                        | runtime | Tokyo Night, Git Sync, Material Icons; Nix, systemd, QML, HTTP |
 | Editors                        | runtime | SQLite, Excalidraw, Image Markup, Word, Spreadsheet            |
+| Community panels               | runtime | Pitwall, Agent Progress, Ballast, Git Log, Claude Memory       |
 | Fresh base                     | runtime | a new worktree branches from a main fetched now                |
 | Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)             |
 | App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light                   |
@@ -223,6 +224,29 @@ Approved on 06/12/2026, and the approval is PINNED: `localPlugins` in the module
 fingerprint Orca printed for exactly these files and that access, and `orca-settings` installs
 the store copy of the pinned release with it. Changing the code changes the fingerprint, so the install is refused
 until a commit approves the new one (`orca plugin install <dir>` without `--approve` prints it).
+
+## Community plugins: audited, then pinned
+
+Five community plugins were picked on 10/12/2026 from the catalog (about 950 plugins, no
+popularity sort yet). A community plugin is a `trusted-worker`: a Node process with my user's
+full access, and the Orca capabilities it declares only gate Orca's own API. So each one was
+audited at the exact commit of Stably's `orca-community-mirror` the catalog installs (no network
+code, no credentials, no obfuscation in any of them), and `flake.nix` pins that commit. A new
+version is a new audit and a new fingerprint, never a silent update.
+
+| Plugin         | Version | Verdict                  | What to know                                                         |
+| -------------- | ------- | ------------------------ | -------------------------------------------------------------------- |
+| Pitwall        | 0.3.0   | approve, with a caveat   | reads full transcripts; point `claudeConfigDir` at `~/.claude-fai`   |
+| Agent Progress | 0.2.1   | approve                  | reads only `docs/superpowers/` and `.superpowers/sdd/` ledgers       |
+| Ballast        | 0.7.0   | approve, with a caveat   | a toggle edits the project's `.claude/settings*.json` with no prompt |
+| Git Log        | 0.3.1   | approve, with a caveat   | cherry-pick, revert and reset run without asking                     |
+| Claude Memory  | 0.4.2   | approve, with a caveat   | Verify starts a `claude` session at once; set `projectsRoot`         |
+
+Ballast refuses `~/.claude*`, managed settings and Orca's profile homes in code, so the
+Nix-generated settings are never touched; prefer its `settings.local.json` target so a toggle
+does not dirty a tracked file. Git Log's destructive actions (force-push, hard reset, branch
+delete, rebase) confirm in its panel. Pitwall and Claude Memory default to `~/.claude`, which
+does not exist here: their folder settings are set by hand in each plugin's settings.
 
 ## One Claude agent, the account picked in Orca
 

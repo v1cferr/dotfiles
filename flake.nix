@@ -99,6 +99,29 @@
       flake = false;
     };
 
+    # Community Orca plugins, pinned to the commit of Stably's mirror that was AUDITED (the code the
+    # catalog installs). A new commit is a new audit and a new approval (docs/notes/apps/orca.md).
+    orca-pitwall = {
+      url = "git+https://github.com/stablyai/orca-community-mirror?rev=7149f643e0e4d92ce5af1e80b06ed332f30cdf69";
+      flake = false;
+    };
+    orca-agent-progress = {
+      url = "git+https://github.com/stablyai/orca-community-mirror?rev=c63ea60e5aa8f4d99c7014d488915e407b279ed1";
+      flake = false;
+    };
+    orca-ballast = {
+      url = "git+https://github.com/stablyai/orca-community-mirror?rev=83e0ee87e9f35b01514feb9ee4499a4d03bc4aea";
+      flake = false;
+    };
+    orca-git-log = {
+      url = "git+https://github.com/stablyai/orca-community-mirror?rev=ca9c02c2aadd597a77f2598aa9613d0ae33765d1";
+      flake = false;
+    };
+    orca-claude-memory = {
+      url = "git+https://github.com/stablyai/orca-community-mirror?rev=dc00b2a146d6c1bb9aa1cd78b81e6a6237fae5f8";
+      flake = false;
+    };
+
     # Claude Code SKILLS from someone else's repo, delivered as MANAGED skills by
     # modules/nixos/services/claude-code.nix. flake = false: it is markdown, exposing no Nix outputs.
     mattpocock-skills = {

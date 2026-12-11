@@ -513,6 +513,74 @@
         "type": "github"
       }
     },
+    "orca-agent-progress": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795458848,
+        "narHash": "sha256-qXNXV7VjzWwHEQxpvQQtnhtyRtTsB2LR8+njpX4ehWE=",
+        "ref": "master",
+        "rev": "c63ea60e5aa8f4d99c7014d488915e407b279ed1",
+        "revCount": 29,
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      },
+      "original": {
+        "rev": "c63ea60e5aa8f4d99c7014d488915e407b279ed1",
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      }
+    },
+    "orca-ballast": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794488131,
+        "narHash": "sha256-rRecbMbgicuoGnGIdK1ox+nKd0kvvO2/TZvV3GcaUHg=",
+        "ref": "master",
+        "rev": "83e0ee87e9f35b01514feb9ee4499a4d03bc4aea",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      },
+      "original": {
+        "rev": "83e0ee87e9f35b01514feb9ee4499a4d03bc4aea",
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      }
+    },
+    "orca-claude-memory": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795425157,
+        "narHash": "sha256-WMJbvSGbxDr8gwP2+8YhCNwG97sQnVvpXuKUz0c27Yg=",
+        "ref": "master",
+        "rev": "dc00b2a146d6c1bb9aa1cd78b81e6a6237fae5f8",
+        "revCount": 21,
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      },
+      "original": {
+        "rev": "dc00b2a146d6c1bb9aa1cd78b81e6a6237fae5f8",
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      }
+    },
+    "orca-git-log": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794840496,
+        "narHash": "sha256-f4bhnwqDQX7S7CxMFldTDgqHnzazSYAPfolh1TJo6kc=",
+        "ref": "master",
+        "rev": "ca9c02c2aadd597a77f2598aa9613d0ae33765d1",
+        "revCount": 17,
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      },
+      "original": {
+        "rev": "ca9c02c2aadd597a77f2598aa9613d0ae33765d1",
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      }
+    },
     "orca-git-sync": {
       "flake": false,
       "locked": {
@@ -528,6 +596,23 @@
         "ref": "v1.0.0",
         "repo": "orca-git-sync",
         "type": "github"
+      }
+    },
+    "orca-pitwall": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795366844,
+        "narHash": "sha256-CapJTujqDpwt4dVI8II171IIC5cKT9h66bLt6FJmlt4=",
+        "ref": "master",
+        "rev": "7149f643e0e4d92ce5af1e80b06ed332f30cdf69",
+        "revCount": 10,
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
+      },
+      "original": {
+        "rev": "7149f643e0e4d92ce5af1e80b06ed332f30cdf69",
+        "type": "git",
+        "url": "https://github.com/stablyai/orca-community-mirror"
       }
     },
     "pyproject-build-systems": {
@@ -609,7 +694,12 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "orca-agent-progress": "orca-agent-progress",
+        "orca-ballast": "orca-ballast",
+        "orca-claude-memory": "orca-claude-memory",
+        "orca-git-log": "orca-git-log",
         "orca-git-sync": "orca-git-sync",
+        "orca-pitwall": "orca-pitwall",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "quickshell": "quickshell",

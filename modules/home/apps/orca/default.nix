@@ -72,6 +72,39 @@ let
         path = "${inputs.orca-git-sync}";
         approve = "ap1-4fcb6769618312aeeda4834dec73dc41";
       }
+      # Community plugins: trusted workers (a Node process with my user's access), so each is the
+      # exact commit of Stably's mirror that was AUDITED on 10/12/2026 (flake.nix pins it, the
+      # verdicts are in docs/notes/apps/orca.md). Approved with the fingerprint for these files.
+      {
+        # 0.3.0: live context, cost, subagents and tool calls per agent. Reads transcripts only.
+        key = "local.pitwall";
+        path = "${inputs.orca-pitwall}";
+        approve = "ap1-f8c8a25b2863af9edd0c9940e17a89cb";
+      }
+      {
+        # 0.2.1: where a Superpowers plan stands (its ledger and plan files), read-only.
+        key = "local.agent-progress-sp";
+        path = "${inputs.orca-agent-progress}";
+        approve = "ap1-c053057918c53f9b2bfb3fe628de8f66";
+      }
+      {
+        # 0.7.0: what weighs on each agent's context; toggles only a project's .claude/settings*.
+        key = "local.ballast";
+        path = "${inputs.orca-ballast}";
+        approve = "ap1-620a952074fd9de999aaecabfdceaffc";
+      }
+      {
+        # 0.3.1: commit graph and interactive rebase; it can rewrite history and push.
+        key = "local.git-log";
+        path = "${inputs.orca-git-log}";
+        approve = "ap1-6574781f8f3227c123e2331777774b62";
+      }
+      {
+        # 0.4.2: flags stale Claude memories; its Verify button starts a `claude` session.
+        key = "local.claude-memory";
+        path = "${inputs.orca-claude-memory}";
+        approve = "ap1-974f573f9e225dd9dd7d1c6ff21167d0";
+      }
     ];
 
     # Created by name when missing (disabled first), then held on or off by `enabled`.

@@ -109,7 +109,8 @@ writeShellApplication {
       ' "''${nix[@]}")
 
     # 2. A flake input nothing consumes still gets fetched, locked and evaluated. The declaration
-    # block is cut out of flake.nix, so a name that appears ONLY there is never consumed.
+    # block is cut out of flake.nix, so a name that appears ONLY there is never consumed, unless
+    # another input `follows` it there (an input pinned only to feed another one).
     flake=$(<flake.nix)
     head=''${flake%%"inputs = {"*}
     tail=''${flake#*"inputs = {"}
@@ -119,7 +120,8 @@ writeShellApplication {
     others=()
     for f in "''${code[@]}"; do [[ "$f" == flake.nix ]] || others+=("$f"); done
     while IFS= read -r name; do
-      rg -q -w -F -- "$name" "$rest" "''${others[@]}" || flag input "$name" "declared in flake.nix, consumed nowhere"
+      rg -q -w -F -- "$name" "$rest" "''${others[@]}" || rg -q -F -- "follows = \"$name\"" flake.nix ||
+        flag input "$name" "declared in flake.nix, consumed nowhere"
     done < <(jq -r '.nodes[.root].inputs | keys[]' flake.lock)
 
     # 3. A `my.*` option nobody reads is an SSOT with no consumer, which rule 11 exists to avoid.

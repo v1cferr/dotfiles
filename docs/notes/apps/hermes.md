@@ -26,12 +26,12 @@ Files cross to me through `/var/lib/hermes/exports` (mode 2770, group `hermes`, 
 
 ## The provider chain
 
-| Order | Provider                              | Model              | When it is used                                    |
-| ----- | ------------------------------------- | ------------------ | -------------------------------------------------- |
-| 1     | `openai-codex` (ChatGPT subscription) | `gpt-6.1-sol`      | always first                                       |
-| 2     | Gemini (subscription)                 | reserved           | not wired: see below                               |
-| 3     | `openrouter`, zero data retention     | `kimi-k3.1-pro`    | the primary answered 429, 5xx or an auth failure   |
-| 4     | `custom`, llama-swap on loopback      | `qwen3.5-9b`       | OpenRouter failed as well                          |
+| Order | Provider                              | Model           | When it is used                                  |
+| ----- | ------------------------------------- | --------------- | ------------------------------------------------ |
+| 1     | `openai-codex` (ChatGPT subscription) | `gpt-6.1-sol`   | always first                                     |
+| 2     | Gemini (subscription)                 | reserved        | not wired: see below                             |
+| 3     | `openrouter`, zero data retention     | `kimi-k3.1-pro` | the primary answered 429, 5xx or an auth failure |
+| 4     | `custom`, llama-swap on loopback      | `qwen3.5-9b`    | OpenRouter failed as well                        |
 
 `fallback_providers` is native to Hermes. Each new message starts again from the primary.
 
@@ -55,13 +55,43 @@ to update, take the new Hermes rev and the `.nodes.nixpkgs.locked.rev` from its 
 
 ## Memory and context
 
-- **MCP:** the only server is the context repo's, over HTTP with the bearer token
-  (`context-mcp-http`, see [basic-memory](basic-memory.md)). It runs with remote locality, so
-  `restricted` facts stay out of every provider, even the local one.
+- **MCP:** the context repo's server, over HTTP with the bearer token (`context-mcp-http`, see
+  [basic-memory](basic-memory.md)). It runs with remote locality, so `restricted` facts stay out
+  of every provider, even the local one. The only other server is `google`, below.
 - **No Basic Memory:** Hermes does not get it, because that server knows nothing about sensitivity.
 - **Approval:** `memory.write_approval` and `skills.write_approval` are on, so its own memories and
   skills wait for me.
-- **Off:** the messaging gateway, the browser tools and cron are not configured.
+- **Off:** the messaging gateway and cron are not configured; the browser and computer-use
+  toolsets are disabled.
+
+## Web research
+
+Nothing here is paid beyond the ChatGPT subscription (decided 12/12/2026). Searches come from
+several origins, and the model is told to cross them:
+
+| Origin                | What it is                                                                   | Cost             |
+| --------------------- | ---------------------------------------------------------------------------- | ---------------- |
+| `web_search`          | `openai-native`: the Responses API's server-side search, chatgpt.com's       | the subscription |
+| keyless ring (rescue) | Exa, Parallel, Firecrawl, Keenable, anonymous, skipping one that rate-limits | free             |
+| `google_search` (MCP) | Google through Gemini 2.5 Flash grounding, `pkgs/google-search-mcp`          | free API tier    |
+| `web_extract`         | full page text, through the same keyless ring                                | free             |
+
+- **`openai-native` exists only on the primary.** On the OpenRouter or local fallback the call
+  fails, and `web.keyless_rescue` retries that one call on the keyless ring.
+- **Google's links expire.** Grounding returns `vertexaisearch.cloud.google.com` redirects; the
+  MCP resolves each to the real URL so a citation still works next week.
+- **The free Gemini tier:** about 500 grounded requests a day on 2.5 Flash, per third-party
+  sources in December 2026 (Google no longer publishes the number). Under the unpaid-services
+  terms Google may use the queries, which are the search phrases Hermes writes, not the
+  conversation. The key is `google_search_api_key`, an AI Studio key on a project with no
+  billing; without it Hermes runs with one origin less. It is not named `GEMINI_API_KEY`, which
+  would also make Gemini a model provider.
+- **Behaviour:** `research-prompt.md` is appended to Hermes' system prompt (search before
+  answering what changes, two origins, `grounded-citations`, context proposals only after a yes).
+  `skills/research/deep-research` is a skill of ours, loaded through `skills.external_dirs`: plan
+  subquestions, `delegate_task` per subquestion, cross-check, a verified cited report.
+- **Left out:** paid search keys (Parallel, Exa, Tavily); SearXNG, since its Google engine draws
+  CAPTCHAs and the other origins already cover it; a browser for the agent.
 
 ## Turning it on
 

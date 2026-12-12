@@ -207,6 +207,10 @@ let
       pluginAppThemeDark = tokyoNight "tokyo-night";
       pluginAppThemeLight = tokyoNight "tokyo-night-light";
       pluginIconTheme = "plugin:stablyai.orca-material-icons/material"; # one for both appearances
+      # Agent sleep (experimental): a finished background agent idle 30 min (Orca's own default)
+      # has its terminal stopped and resumes on open. A running or focused agent never sleeps.
+      experimentalAgentHibernation = true;
+      agentHibernationIdleMs = 30 * 60 * 1000;
       openInApplications = [
         {
           id = "zed"; # Orca recognizes `zeditor` as Zed, for remote checkouts too

@@ -83,6 +83,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Open in                        | app     | Zed (`zeditor`)                                                |
 | Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)                 |
 | Compare against upstream       | app     | ahead/behind against origin                                    |
+| Agent sleep (experimental)     | app     | on, after 30 min idle (Orca's default window)                  |
 | Spellcheck                     | prefs   | `en-US` + `pt-BR`, in Chromium's `Preferences`                 |
 
 **When it applies, so the UI cannot drift:**
@@ -107,6 +108,13 @@ by `apply`; `prelaunch` with Orca open left the revision untouched; on a COPY of
 database with no runtime, `prelaunch` wrote "Open in", the hash and both revisions matched and
 `PRAGMA integrity_check` returned ok, and a second run found no drift. Not yet seen: a real
 Orca start reading a prelaunch write, since closing Orca ends the session that tested it.
+
+**Agent sleep** (`experimentalAgentHibernation`, `agentHibernationIdleMs`) is the only automatic
+unload Orca has (1.4.304, read 12/12/2026): it stops the terminal of a FINISHED background agent
+idle for the window (1 min to 24 h, default 30 min) and resumes the session when it is opened.
+Sleeping a whole workspace is manual only (right click, Sleep). Both keys are app settings: the
+runtime's `settings.get` does not return them. 30 min, not less, so an agent whose diff is still
+being read is not put to sleep under it.
 
 **The permission default is the one setting that matters most.** Orca pre-fills each CLI's bypass
 flag for new launches, and its own docs say a worktree "is an isolated checkout, not a security

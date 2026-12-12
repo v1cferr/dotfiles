@@ -39,6 +39,31 @@ The whisper.cpp model for audio and video transcripts is downloaded by hand into
 points at it as a string, so the file is never copied into the store and the build does not need it;
 until it exists, media gets no transcript.
 
+## career-intel: the job posting CLI
+
+The same module puts `career-intel` on my PATH, from the same input
+(`packages.<system>.career-intel`, added upstream in PR #10, pinned here on 12/12/2026). It is a
+Python command-line tool the bot's `career-intel` skill calls to resolve public job postings,
+verify extractions against their source text and score them against my career profile. It is not a
+service: no unit, no listener. `withJobSpy` stays at its default (off), so the Indeed/Glassdoor
+source is not even built in.
+
+Nothing about it is declared beyond the package, because the rest is optional or belongs to the bot:
+
+| Path                                                | What                                                 |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| `~/.config/career-intel/config.toml`                | optional, every key has a default; copy the example  |
+| `~/.local/state/career-intel/`                      | `career.db` and the request inbox, made by the tool  |
+| `~/.orca/bots/zapfast/skills/career-intel/SKILL.md` | the skill, copied from the app's repo                |
+
+Both directories are in the persistence list. The example config, the skill and the exact command
+forms to allow in the bot's permissions are in the app's
+[`tools/career-intel`](https://github.com/v1cferr/zap-bridge/tree/main/tools/career-intel).
+
+```sh
+career-intel status # database counts, fetch policy and recent events
+```
+
 ## Exit status 3: re-link, do not restart
 
 Status 3 means the session was logged out or replaced. The unit stays down on purpose:

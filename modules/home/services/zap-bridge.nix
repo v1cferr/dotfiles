@@ -1,6 +1,6 @@
 # ZAP-BRIDGE: the WhatsApp group bridge for my Orca bot, as a user service from the app's own module.
 # The hand-made config, the secret env file and the re-link on exit 3: docs/notes/services/zap-bridge.md
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   imports = [ inputs.zap-bridge.homeManagerModules.default ];
@@ -13,4 +13,7 @@
     # whisper.cpp model for audio/video transcripts, downloaded by hand; a string, so not in the store.
     whisperModel = "/home/v1cferr/.local/state/zap-bridge/models/ggml-small.bin";
   };
+
+  # career-intel: the job posting CLI the bot's skill calls, from the same input. Not a service; JobSpy stays off.
+  home.packages = [ inputs.zap-bridge.packages.${pkgs.stdenv.hostPlatform.system}.career-intel ];
 }

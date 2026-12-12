@@ -11,8 +11,14 @@ exposes an OpenAI-compatible API (`/v1/chat/completions`, `/v1/embeddings`, `/v1
 | `bge-m3`     | `ggml-org/bge-m3-Q8_0-GGUF` (~0.6 GB)        | duo's few-shot memory (embeddings)     |
 
 The two share one group with `swap: false`, so duo's solve-then-embed loop never reloads weights.
-They download at their first use into `/var/cache/llama-swap`, never into the store. The first
-request after a fresh install therefore waits for about 6 GB (`healthCheckTimeout = 900`).
+They are `fetchurl`s pinned by Hugging Face commit and sha256, so they land in the store at
+build time and `llama-server` gets a `-m` path. The first design let `-hf` download them at first
+use, and it died on its first request (12/12/2026): `-hf` lists the repo through Hugging Face's
+API, which answered 429 to an anonymous client, while the plain `resolve/` URL kept serving the
+file. From the store, measured the same day: loaded in about 8 s, the tool call right
+(`get_weather {"city":"Recife"}`), 207 tok/s prompt and 41 tok/s generation. To bump a model,
+the HEAD of its `resolve/main/<file>` URL gives `x-repo-commit` and, as `x-linked-etag`, the
+sha256.
 
 ## Why it replaced Ollama (12/12/2026)
 

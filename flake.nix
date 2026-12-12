@@ -92,7 +92,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable"; # dedup: upstream supports following unstable only
     };
 
-    # Hermes Agent: the everyday personal agent, as its own OS user (modules/nixos/services/hermes.nix).
+    # Hermes Agent: the everyday personal agent, as its own OS user (modules/nixos/services/hermes).
     # Its own nixpkgs, pinned to the rev ITS flake.lock carries: its uv2nix and pnpm builds break on
     # any other (measured on 12/12/2026, a patchelf patch that does not apply to ours). Without this
     # input, Nix merges its `nixpkgs` into ours, same URL, and the build fails. Bump both together:

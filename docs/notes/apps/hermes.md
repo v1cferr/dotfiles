@@ -1,6 +1,6 @@
 # Hermes Agent
 
-`modules/nixos/services/hermes.nix`, from upstream's NixOS module (flake input `hermes-agent`). It is
+`modules/nixos/services/hermes/`, from upstream's NixOS module (flake input `hermes-agent`). It is
 the everyday personal agent. The design and its threat model live in the context repo
 (`docs/hermes-agent.md`, ADR 0013); this note covers how this machine runs it.
 

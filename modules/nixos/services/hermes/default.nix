@@ -96,14 +96,22 @@ in
             keyless_fallback = true;
             keyless_rescue = true;
           };
-          # Pages come in through web_extract; driving a browser or the desktop is not its job.
-          agent.disabled_toolsets = [
-            "browser"
-            "computer_use"
-          ];
+          agent = {
+            # Pages come in through web_extract; driving a browser or the desktop is not its job.
+            disabled_toolsets = [
+              "browser"
+              "computer_use"
+            ];
+            # Appended to Hermes' own system prompt, never in place of it.
+            system_prompt = builtins.readFile ./research-prompt.md;
+          };
           # Its own memories and skills wait for my approval too, like the context repo's inbox.
           memory.write_approval = true;
-          skills.write_approval = true;
+          skills = {
+            write_approval = true;
+            # Skills of mine, read-only from the store: deep-research.
+            external_dirs = [ "${./skills}" ];
+          };
         };
         # The context repo, read-only plus proposals; nothing else. Basic Memory is NOT given
         # to it: that server knows no sensitivity and no locality (the context repo's ADR 0012).

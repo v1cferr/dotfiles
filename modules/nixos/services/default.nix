@@ -15,7 +15,7 @@
     ./jellyfin.nix # the Jellyfin media server (native, systemd, the library in /srv/media)
     ./immich.nix # Immich, a self-hosted Google Photos (native, systemd, the library in /srv/photos)
     ./qbittorrent.nix # the download client (a Web UI on 8080; it writes to /srv/media/torrents)
-    ./hermes.nix # Hermes Agent as its own user: ChatGPT, then OpenRouter (ZDR), then llama-swap
+    ./hermes # Hermes Agent as its own user: ChatGPT, then OpenRouter (ZDR), then llama-swap
     ./llama-swap.nix # local models on demand: llama.cpp (Vulkan) behind llama-swap, loopback only
     ./duo.nix # duo-streak-daemon's stack (a declarative compose; it self-activates with the secret)
     ./grad-radar.nix # GradRadar's stack at boot plus the call-for-applications monitor's timer

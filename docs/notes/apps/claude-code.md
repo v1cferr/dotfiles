@@ -106,9 +106,9 @@ cause is that these commands follow ONE link instead of the full realpath before
 write. That is a hypothesis: confirming it takes an `strace -f -e trace=file` of a `/model` save.
 The answer is the same as for the permissions: a setting the TUI cannot save goes in the
 versioned file by hand. `model` is deliberately NOT pinned, so the account follows the default.
-On the Cesar account `effortLevel` is left out too (12/12/2026): both stay on Claude Code's
+On both accounts `effortLevel` is left out too (12/12/2026): both stay on Claude Code's
 recommended values, which move to each new model on their own, where a pin goes stale (it had
-drifted to `claude-fable-5[1m]` and `xhigh`).
+drifted to `claude-fable-5[1m]` and `xhigh` on Cesar, `xhigh` on FAI).
 
 `settings.local.json`, in that same directory and NOT a symlink, is where the TUI writes an
 "always allow" answered at a prompt. It carried three rules from 23/07/2026 (`lspci`, `lspci -nn`,

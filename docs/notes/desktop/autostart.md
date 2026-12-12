@@ -9,7 +9,7 @@ true/false in the panel plus `rebuild`. It mirrors the idiom of `modules/nixos/s
 | Place                    | For what                                                                                              | Why separate                                                                                             |
 | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `my.autostart` (here)    | GUI apps with no service of their own: Discord, Orca, Spotifast, LocalSend, ZapFast                   | LocalSend has a NixOS module, but only for the package and the firewall; what BRINGS IT UP is this panel |
-| `my.services.<n>`        | real services with a module or daemon (dropbox, jellyfin, ollama, sunshine, restic)                   | keys in `modules/nixos/services/toggles.nix`, values in `hosts/<host>/services.nix`                      |
+| `my.services.<n>`        | real services with a module or daemon (dropbox, jellyfin, llama-swap, sunshine, restic)               | keys in `modules/nixos/services/toggles.nix`, values in `hosts/<host>/services.nix`                      |
 | `hypr/lua/autostart.lua` | session infrastructure that NEEDS the compositor's `exec-once`: the lock, quickshell, wl-clip-persist | only the compositor knows the right moment                                                               |
 
 The lock is the interesting case: the TRIGGER is still the `exec-once`, but the lock itself is a

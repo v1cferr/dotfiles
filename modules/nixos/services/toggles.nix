@@ -9,7 +9,6 @@
     "ci-webhook"
     "jellyfin"
     "immich"
-    "ollama"
     "llama-swap"
     "hermes"
     "duo"

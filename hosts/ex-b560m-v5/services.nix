@@ -9,7 +9,6 @@
     ci-webhook = true; # the FAI GitLab pipeline hook for the glance band (inert until its secret exists)
     jellyfin = true; # the media server (/srv/media)
     immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
-    ollama = true; # local AI (the Duolingo solver)
     hermes = true; # Hermes Agent, the everyday agent (its own uid; needs context_mcp_token)
     llama-swap = true; # local models on demand (llama.cpp, Vulkan), Hermes' last fallback
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
@@ -79,12 +78,6 @@
       upstream = config.my.memory.servers.general.port;
       expose = "tunnel";
       comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
-    };
-
-    ai = {
-      upstream = 11434;
-      expose = "lan";
-      comment = "Ollama has NO native auth. `lan` is the ONLY protection; do not change it without putting auth in front.";
     };
 
     # Why `lan` and not `public`, and why `auth` would rot here:

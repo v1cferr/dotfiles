@@ -147,9 +147,10 @@ lib.mkIf (enabled && config.my.services.duo) {
     RUN_ON_START=false
     DATA_DIR=/data
     ACTIVITY=practice
-    SOLVER=ollama
-    OLLAMA_HOST=http://localhost:11434
-    OLLAMA_MODEL=qwen3:4b
+    SOLVER=openai
+    OPENAI_BASE_URL=http://localhost:${toString config.services.llama-swap.port}/v1
+    OPENAI_MODEL=qwen3.5-9b
+    EMBED_MODEL=bge-m3
     LOG_LEVEL=INFO
     NTFY_URL=https://ntfy.sh
     ALERT_AFTER=20:00
@@ -169,18 +170,18 @@ lib.mkIf (enabled && config.my.services.duo) {
     config.sops.secrets ? duolingo_password
   ) "DUOLINGO_PASSWORD=${config.sops.placeholder.duolingo_password}\n";
 
-  # It only builds what is missing (the layers are cached), and it needs the native Ollama.
+  # It only builds what is missing (the layers are cached), and it needs the host's llama-swap.
   systemd.services.duo-stack = {
     description = "duo-streak-daemon stack (compose: daemon + api + web + db)";
     after = [
       "docker.service"
       "network-online.target"
-      "ollama.service"
+      "llama-swap.service"
     ];
     requires = [ "docker.service" ];
     wants = [
       "network-online.target"
-      "ollama.service"
+      "llama-swap.service"
     ];
     path = [ docker ];
     # A change in a secret's VALUE alone does not move this hash: `systemctl restart duo-stack`.

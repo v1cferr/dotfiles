@@ -28,8 +28,8 @@ lines with it (rule 16):
 `/var/lib/nixos` is the quiet one: it maps names to uid/gid, and without it a restored file can
 land owned by whichever user took that number on the new install.
 
-Not in: `/srv/media` (re-downloadable, 168 GiB MEASURED on 03/10/2026), Docker images, Ollama
-models, and the sops age key, which travels through Bitwarden only
+Not in: `/srv/media` (re-downloadable, 168 GiB MEASURED on 03/10/2026), Docker images, the local
+models (llama-swap re-downloads them), and the sops age key, which travels through Bitwarden only
 ([disaster recovery](../../guides/disaster-recovery.md#why-the-key-does-not-get-copied-into-this-repo)).
 
 The three dumps were MEASURED on 03/10/2026 both ways: taken from the live containers, then

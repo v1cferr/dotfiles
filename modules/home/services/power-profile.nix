@@ -1,4 +1,4 @@
-# POWER PROFILE SYNC: on every ppd profile change, the user-side effects (SignalSift, idle Ollama models).
+# POWER PROFILE SYNC: on every ppd profile change, the user-side effects (SignalSift, idle local models).
 # The profile map, the state file and the rollback: docs/notes/hardware/power.md
 {
   config,
@@ -21,7 +21,8 @@ let
     ;
 
   signalsift = config.services.signalsift.enable;
-  ollama = osConfig.my.services.ollama;
+  llama = osConfig.my.services.llama-swap;
+  llamaPort = toString osConfig.services.llama-swap.port;
 
   # ONE apply for every trigger, serialized by flock; its outcome lands in a state file the shell reads.
   apply = writeShellApplication {
@@ -63,30 +64,25 @@ let
         done
       ''}
 
-      # A SignalSift-only run keeps the last Ollama outcome instead of overwriting it.
-      ol_res="$(jq -r '.ollama // "kept"' "$state" 2>/dev/null || echo kept)"
-      [ "''${1:-}" = --signalsift-only ] || ol_res=kept
+      # A SignalSift-only run keeps the last llama-swap outcome instead of overwriting it.
+      ll_res="$(jq -r '.llm // "kept"' "$state" 2>/dev/null || echo kept)"
+      [ "''${1:-}" = --signalsift-only ] || ll_res=kept
       # Only an UNLOAD, never a block: the next request (Duo's 08:00 run) loads the model again.
-      ${lib.optionalString ollama ''
+      ${lib.optionalString llama ''
         if [ "$ss" != balanced ] && [ "''${1:-}" != --signalsift-only ]; then
-          if models="$(curl -fsS --max-time 3 http://127.0.0.1:11434/api/ps | jq -r '.models[].name')"; then
-            n=0
-            for m in $models; do
-              jq -nc --arg m "$m" '{model: $m, keep_alive: 0}' \
-                | curl -fsS --max-time 30 -d @- http://127.0.0.1:11434/api/generate >/dev/null && n=$((n + 1))
-            done
-            ol_res="unloaded $n"
+          if curl -fsS --max-time 30 -X POST http://127.0.0.1:${llamaPort}/api/models/unload >/dev/null; then
+            ll_res=unloaded
           else
-            ol_res="failed: the API did not answer"
+            ll_res="failed: the API did not answer"
           fi
         fi
       ''}
 
-      jq -nc --arg p "$profile" --arg ss "$ss" --arg ssr "$ss_res" --arg ol "$ol_res" \
-        --arg at "$(date -Is)" '{profile: $p, signalsift: $ss, signalsiftResult: $ssr, ollama: $ol, at: $at}' \
+      jq -nc --arg p "$profile" --arg ss "$ss" --arg ssr "$ss_res" --arg ll "$ll_res" \
+        --arg at "$(date -Is)" '{profile: $p, signalsift: $ss, signalsiftResult: $ssr, llm: $ll, at: $at}' \
         >"$state.tmp"
       mv "$state.tmp" "$state"
-      echo "power-profile: $profile -> signalsift $ss ($ss_res), ollama ($ol_res)"
+      echo "power-profile: $profile -> signalsift $ss ($ss_res), llama-swap ($ll_res)"
     '';
   };
 
@@ -110,7 +106,7 @@ lib.mkIf osConfig.services.power-profiles-daemon.enable {
 
   systemd.user.services.power-profile-sync = {
     # default.target and not the graphical session: none of its effects needs a screen.
-    Unit.Description = "Applies the power profile's side effects (SignalSift, idle Ollama models)";
+    Unit.Description = "Applies the power profile's side effects (SignalSift, idle local models)";
     Service = {
       ExecStart = lib.getExe watch;
       Restart = "on-failure";

@@ -45,10 +45,9 @@ let
       ];
       ingress = "photos";
     };
-    ollama = {
-      label = "ollama";
-      system = [ "ollama.service" ];
-      ingress = "ai";
+    llama-swap = {
+      label = "llama-swap";
+      system = [ "llama-swap.service" ];
     };
     qbittorrent = {
       label = "qbittorrent";

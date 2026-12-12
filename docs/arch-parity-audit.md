@@ -159,22 +159,22 @@ This was the biggest gap by far, and the only one that would have been a project
 served **14 subdomains**; this branch declares **5**, and one of those (`pos`, GradRadar) is new
 and never existed over there.
 
-| Subdomain    | Port  | On NixOS                                                                                            |
-| ------------ | ----- | --------------------------------------------------------------------------------------------------- |
-| `jellyfin`   | 8096  | Yes, and NATIVE now instead of a container                                                          |
-| `torrent`    | 8080  | Yes, native ([`modules/nixos/services/qbittorrent.nix`](../modules/nixos/services/qbittorrent.nix)) |
-| `ai`         | 11434 | Yes, `expose = "lan"` ([`modules/nixos/services/ollama.nix`](../modules/nixos/services/ollama.nix)) |
-| `duo`        | 3010  | Yes ([`modules/nixos/services/duo.nix`](../modules/nixos/services/duo.nix))                         |
-| `chat`       | 3000  | Dropped. open-webui: Ollama stays in `ai`, and the chat I use is Claude and agy                     |
-| `jellyseerr` | 5055  | Dropped, with the whole \*arr stack: no media is fetched on a schedule anymore                      |
-| `prowlarr`   | 9696  | Dropped (\*arr)                                                                                     |
-| `radarr`     | 7878  | Dropped (\*arr)                                                                                     |
-| `sonarr`     | 8989  | Dropped (\*arr)                                                                                     |
-| `bazarr`     | 6767  | Dropped (\*arr)                                                                                     |
-| `spendflow`  | 3001  | Dropped. My own project, not in use; it can come back like `credit` and `pos` if it is              |
-| `ap`         | 3005  | Dropped. ufscar-housing-radar (V1C-68), idle since 30/06/2026                                       |
-| `dash`       | 3003  | Dropped. Homepage: the Quickshell dash is the status page now, and it needed the docker socket      |
-| `files`      | 3004  | Dropped. FileBrowser: Dolphin, SSH and rclone cover it, without files on the web                    |
+| Subdomain    | Port  | On NixOS                                                                                                   |
+| ------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| `jellyfin`   | 8096  | Yes, and NATIVE now instead of a container                                                                 |
+| `torrent`    | 8080  | Yes, native ([`modules/nixos/services/qbittorrent.nix`](../modules/nixos/services/qbittorrent.nix))        |
+| `ai`         | 11434 | Yes, `expose = "lan"` (Ollama; both removed on 12/12/2026, see [llama-swap](notes/services/llama-swap.md)) |
+| `duo`        | 3010  | Yes ([`modules/nixos/services/duo.nix`](../modules/nixos/services/duo.nix))                                |
+| `chat`       | 3000  | Dropped. open-webui: Ollama stays in `ai`, and the chat I use is Claude and agy                            |
+| `jellyseerr` | 5055  | Dropped, with the whole \*arr stack: no media is fetched on a schedule anymore                             |
+| `prowlarr`   | 9696  | Dropped (\*arr)                                                                                            |
+| `radarr`     | 7878  | Dropped (\*arr)                                                                                            |
+| `sonarr`     | 8989  | Dropped (\*arr)                                                                                            |
+| `bazarr`     | 6767  | Dropped (\*arr)                                                                                            |
+| `spendflow`  | 3001  | Dropped. My own project, not in use; it can come back like `credit` and `pos` if it is                     |
+| `ap`         | 3005  | Dropped. ufscar-housing-radar (V1C-68), idle since 30/06/2026                                              |
+| `dash`       | 3003  | Dropped. Homepage: the Quickshell dash is the status page now, and it needed the docker socket             |
+| `files`      | 3004  | Dropped. FileBrowser: Dolphin, SSH and rclone cover it, without files on the web                           |
 
 Two containers had no subdomain and were dropped too: `flaresolverr` (the \*arr stack's captcha
 solver, gone with the stack) and the RustDesk server (`hbbs`/`hbbr`), which Sunshine/Moonlight and

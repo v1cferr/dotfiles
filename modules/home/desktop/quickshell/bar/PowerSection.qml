@@ -89,7 +89,7 @@ ColumnLayout {
     }
     // No state file means the sync never ran: ppd is not up yet (before the switch) or the unit died.
     readonly property bool live: power.state !== null
-    readonly property bool applyFailed: power.live && ((power.state.signalsiftResult || "").indexOf("failed") === 0 || (power.state.ollama || "").indexOf("failed") === 0)
+    readonly property bool applyFailed: power.live && ((power.state.signalsiftResult || "").indexOf("failed") === 0 || (power.state.llm || "").indexOf("failed") === 0)
     readonly property string status: {
         if (power.error !== "")
             return power.error;
@@ -97,7 +97,7 @@ ColumnLayout {
             return "power-profiles-daemon not running";
         const s = power.state;
         const ss = s.signalsiftResult === "ok" ? s.signalsift : (s.signalsiftResult === "off" ? "off" : s.signalsiftResult);
-        return "SignalSift " + ss + " · Ollama " + s.ollama;
+        return "SignalSift " + ss + " · llama-swap " + s.llm;
     }
 
     RowLayout {

@@ -70,14 +70,6 @@ in
     })
     (mk "timer" { }) # "25m Pomodoro": a transient systemd timer that ends in a notification
     (mk "reminders" { }) # natural-language reminders, also transient units, with Complete/Snooze
-    # Translate, summarize, explain with the local Ollama. `think: false`, or qwen3.5 reasons first
-    # and a one-line translation takes seconds more.
-    (mk "ollama-wordsmith" {
-      postPatch = ''
-        substituteInPlace src/services/ollama.ts \
-          --replace-fail 'JSON.stringify({ model, messages, stream })' 'JSON.stringify({ model, messages, stream, think: false })'
-      '';
-    })
     # Zed's recent projects (local and ssh://), read from its database. It looks for `zed`, but
     # nixpkgs names the binary `zeditor`; the login shell's PATH finds that one.
     (mk "zed-recents" {

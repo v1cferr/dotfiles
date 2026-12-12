@@ -167,7 +167,6 @@ in
         ".codex"
         ".gemini" # agy reads it
         ".basic-memory"
-        ".ollama" # the client key; the models live in the system service
 
         # Apps whose state is not declared here.
         ".config/zed" # settings.json: Nix merges its keys in, Zed writes the rest

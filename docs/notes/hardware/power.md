@@ -5,11 +5,11 @@
 (the user-side effects), `modules/home/desktop/hypr/lua/rules.lua` (the game-window trigger). Three operating profiles
 with ONE owner of the state: power-profiles-daemon (ppd). Everything else FOLLOWS it.
 
-| Profile                | ppd profile   | CPU (intel_pstate EPP)                    | GPU (xe, both GTs)                     | SignalSift                        | Ollama                                                                                |
-| ---------------------- | ------------- | ----------------------------------------- | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
-| Balanced (the default) | `balanced`    | `balance_performance`, the kernel default | `base`, the driver's floor             | `balanced`                        | its own 5 min keep-alive                                                              |
-| Gaming                 | `performance` | `performance`                             | `base`, the driver's floor             | `gaming`                          | idle models unloaded once                                                             |
-| Eco                    | `power-saver` | `power`                                   | `power_saving`, floor at RPn (400 MHz) | `eco` (`balanced` when automatic) | idle models unloaded once (manual Eco; the automatic one leaves its 5 min keep-alive) |
+| Profile                | ppd profile   | CPU (intel_pstate EPP)                    | GPU (xe, both GTs)                     | SignalSift                        | llama-swap                                                                         |
+| ---------------------- | ------------- | ----------------------------------------- | -------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
+| Balanced (the default) | `balanced`    | `balance_performance`, the kernel default | `base`, the driver's floor             | `balanced`                        | its own 2 min `ttl`                                                                |
+| Gaming                 | `performance` | `performance`                             | `base`, the driver's floor             | `gaming`                          | loaded models unloaded once                                                        |
+| Eco                    | `power-saver` | `power`                                   | `power_saving`, floor at RPn (400 MHz) | `eco` (`balanced` when automatic) | loaded models unloaded once (manual Eco; the automatic one leaves its 2 min `ttl`) |
 
 **Automatic by default** (19/10/2026). I never pick a profile: Balanced is the base, and two
 HOLDS move it, both released by ppd when their unit stops, when it crashes, or when I pick a
@@ -152,12 +152,12 @@ bus, which covers its own start. Event-driven, no polling. The apply, serialized
   profile lives only until the daemon restarts, so `signalsift.service` gets an
   `ExecStartPost=-power-profile-apply --signalsift-only` that re-applies it, retrying for 10 s
   while the daemon comes up.
-- **Ollama**: in Gaming and Eco, every model in `/api/ps` gets `keep_alive: 0`, which frees its
-  VRAM as soon as any request in flight ends. It never blocks the API: Duo's next run simply
-  loads the model again. Its VRAM no longer competes with a game.
+- **llama-swap**: in Gaming and Eco, `POST /api/models/unload` stops every loaded model, which
+  frees its VRAM. It never blocks the API: Duo's next run simply loads the model again. Its VRAM
+  no longer competes with a game. (Until 12/12/2026 this was Ollama's `keep_alive: 0`.)
 
 The outcome of each apply lands in `$XDG_RUNTIME_DIR/power-profile.json` (profile, SignalSift
-result, Ollama result, time), which the NixOS Center reads, and in the journal:
+result, llama-swap result under `llm`, time), which the NixOS Center reads, and in the journal:
 
 ```sh
 journalctl --user -u power-profile-sync -b
@@ -280,7 +280,7 @@ systemctl --user status gamemode-performance
   `custom.*`/`desiredgov` lines in `steam.nix`; EPP goes back to the kernel default, and
   `power-profile.nix` turns itself off (it is gated on ppd).
 - Only the side effects: delete `./power-profile.nix` from `modules/home/services/default.nix`.
-  SignalSift then stays on its config's profile and Ollama on its own keep-alive.
+  SignalSift then stays on its config's profile and llama-swap on its own `ttl`.
 - Only the automatic mode: delete the `power-idle-eco` listener in `lockscreen.nix` and the
   game-window block in `rules.lua`; GameMode's hold stays.
 - Only the GPU half: delete `systemd.services.power-profile-gpu` in `power.nix`, then

@@ -16,8 +16,8 @@ certificate Caddy already holds. From outside it answers 403.
 
 ## Why `lan` and not `public`
 
-The same criterion as `ai`, and for a heavier reason. Ollama is `lan` because it has no native
-auth, so the IP gate is the only protection. CreditRadar is in that same position, except that
+The criterion the old `ai` entry (Ollama, no native auth, removed on 12/12/2026) followed, and for a
+heavier reason: with no auth of its own, the IP gate is the only protection. CreditRadar is in that position, except that
 what sits behind the gate is not a model: it is a CPF, the debts under it, the scores each bureau
 assigns to it and the credit exposure reported to Banco Central SCR. `public` would not be
 "exposing a dashboard", it would be publishing a credit report.

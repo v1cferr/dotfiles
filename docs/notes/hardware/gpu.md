@@ -10,8 +10,8 @@ card swap. The Arc was validated (fastfetch, vainfo, `xe` loaded) and NVIDIA was
 since the destination was always pure Intel. To resurrect NVIDIA, this file's git history has the
 complete profile.
 
-Ollama runs ON THIS GPU through Vulkan/Mesa ANV, so the Mesa here is a critical path for AI, not
-only for games. See [`ollama.md`](../services/ollama.md).
+The local models (llama.cpp behind llama-swap) run ON THIS GPU through Vulkan/Mesa ANV, so the
+Mesa here is a critical path for AI, not only for games. See [`llama-swap.md`](../services/llama-swap.md).
 
 The Battlemage requirements are already satisfied: kernel 6.18 (needs >= 6.12), Mesa 25.x (needs
 >= 24.3), redistributable firmware turned on (`modules/nixos/hardware/hardware.nix`).

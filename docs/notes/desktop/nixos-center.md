@@ -315,7 +315,7 @@ what each one changes and why ppd owns them: [power](../hardware/power.md).
 - **A hold says so**: while GameMode holds `performance`, a line reads `Held at Performance by
   GameMode, until it ends`, and the pick underneath stays the one ppd returns to.
 - **The status line** is `power-profile-sync`'s last apply, from
-  `$XDG_RUNTIME_DIR/power-profile.json`: SignalSift's profile and the Ollama outcome, red when
+  `$XDG_RUNTIME_DIR/power-profile.json`: SignalSift's profile and the llama-swap outcome, red when
   either failed. It is read when the Center opens and 1.5 s after a profile change, never on a
   timer. Without the file the buttons are greyed and the line reads `power-profiles-daemon not
   running`, which is the state before the switch.

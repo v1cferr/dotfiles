@@ -2,9 +2,10 @@
 
 `modules/nixos/services/duo.nix`. The app's stack (a Playwright daemon + API + web + Postgres) through
 Docker Compose, declared in Nix, brought up by systemd 2 minutes after boot (a timer, so the build
-never races the desktop: see `grad-radar.md`). The solver is the host's NATIVE
-Ollama (`modules/nixos/services/ollama.nix`), reached on `localhost:11434` through `network_mode: host`,
-exactly as the app was designed.
+never races the desktop: see `grad-radar.md`). The solver is the host's
+llama-swap (`modules/nixos/services/llama-swap.nix`), reached on `localhost:9292` through `network_mode: host`
+with `SOLVER=openai` (the app's OpenAI-compatible backend, 12/12/2026). The same runtime serves the
+memory's `bge-m3` embeddings. Until then it was the native Ollama, which this machine no longer runs.
 
 ## Declarative end to end
 

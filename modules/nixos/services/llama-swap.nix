@@ -61,7 +61,7 @@ in
     };
   };
 
-  # At boot, unlike Ollama: idle it is a small Go proxy, and the weights load only per request.
+  # At boot: idle it is a small Go proxy, and the weights load only per request.
   systemd.services.llama-swap = lib.mkIf config.my.services.llama-swap {
     serviceConfig = {
       # The render node: DynamicUser has no groups, and PrivateUsers would hide the one it gets.

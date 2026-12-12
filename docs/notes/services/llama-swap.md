@@ -54,6 +54,14 @@ That favours Vulkan over SYCL, and makes InferZero interesting. InferZero, howev
 person's project with several releases a day, no nixpkgs package and an Ubuntu target. It stays
 an experiment until `llm-bench` reproduces those numbers here.
 
+`nix run .#llm-bench` downloads the same GGUF once into `~/.cache/llm-bench` and unloads llama-swap.
+It runs `llama-bench` (pp4096, tg128, 5 repetitions) on Vulkan and writes JSON to
+`~/.local/state/llm-bench/`.
+
+- `--sycl` adds llama.cpp SYCL through `nix shell nixpkgs#llama-cpp-sycl`. oneAPI is a long local
+  build, which is why it never enters the system.
+- `--inferzero '<cmd>'` runs InferZero's own bench on the same file.
+
 Swapping the runtime is one `cmd` line per model. The clients only see llama-swap's model
 names, so nothing else changes.
 

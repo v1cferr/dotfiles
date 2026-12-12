@@ -46,6 +46,7 @@ in
     usage-audit # ./tools: same flake8 at build time; I run it by hand, it reads my ~
     release-jump # ./tools: the build IS the wrapper's shellcheck; I run it on the desk around a release reboot
     hypr-bench # ./tools: flake8 and its unit tests at build time; I run it by hand, on the desk
+    llm-bench # ./tools: the build IS the wrapper's shellcheck; I run it by hand, before picking a backend
     android-iac # ./tools: flake8, mypy and the fixture tests at build; it reads the phone and the watch over ADB
     outdated # ./tools: flake8, mypy and the fixture tests at build; the nightly report of every declared package
     rules-index # ./tools: the build IS the wrapper's shellcheck, and the CHECK below runs it too

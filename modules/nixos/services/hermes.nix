@@ -84,6 +84,21 @@ in
             }
           ];
           provider_routing.data_collection = "deny";
+          # Web search: the ChatGPT subscription's own server-side search, the one chatgpt.com
+          # uses. It only exists while the model is openai-codex; on the fallbacks the call fails
+          # and the rescue retries it on the keyless ring (Exa, Parallel, Firecrawl, Keenable),
+          # which skips a vendor that rate-limits. Page reads have no subscription route, so
+          # extraction autodetects to that same ring.
+          web = {
+            search_backend = "openai-native";
+            keyless_fallback = true;
+            keyless_rescue = true;
+          };
+          # Pages come in through web_extract; driving a browser or the desktop is not its job.
+          agent.disabled_toolsets = [
+            "browser"
+            "computer_use"
+          ];
           # Its own memories and skills wait for my approval too, like the context repo's inbox.
           memory.write_approval = true;
           skills.write_approval = true;

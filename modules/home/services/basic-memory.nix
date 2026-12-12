@@ -101,6 +101,28 @@ in
       contextMcp
     ];
 
-    systemd.user.services = lib.mapAttrs' mkServer osConfig.my.memory.servers;
+    systemd.user.services =
+      lib.mapAttrs' mkServer osConfig.my.memory.servers
+      # The same server over HTTP for Hermes, who runs as another user and cannot spawn it. Inert
+      # until `sync-secrets` has put the token in the vault.
+      // lib.optionalAttrs (osConfig.sops.secrets ? context_mcp_token) {
+        context-mcp-http = {
+          Unit = {
+            Description = "context MCP over HTTP for Hermes (remote locality, bearer token)";
+            After = [ "default.target" ];
+          };
+          Service = {
+            ExecStart = lib.concatStringsSep " " [
+              (lib.getExe contextMcp)
+              "--agent hermes"
+              "--http 127.0.0.1:${toString osConfig.my.memory.contextHttp.port}"
+              "--token-file ${osConfig.sops.secrets.context_mcp_token.path}"
+            ];
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+          Install.WantedBy = [ "default.target" ];
+        };
+      };
   };
 }

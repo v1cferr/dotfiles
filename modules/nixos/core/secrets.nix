@@ -125,6 +125,12 @@ in
         mode = "0400";
       }; # user-readable: opencode reads it through `{file:}`, the claude wrapper for the OpenRouter MCP
     }
+    // lib.optionalAttrs (builtins.elem "context_mcp_token" sopsKeys) {
+      context_mcp_token = {
+        owner = "v1cferr";
+        mode = "0400";
+      }; # user-readable: the context-mcp-http user unit checks it; Hermes gets it through its env template
+    }
     // lib.optionalAttrs (builtins.elem "openrouter_management_key" sopsKeys) {
       openrouter_management_key = {
         owner = "v1cferr";

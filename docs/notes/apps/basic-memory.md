@@ -218,8 +218,12 @@ the repo never reaches the store, and `--locality remote` because every client o
 model. FAI is refused in its code whatever the arguments, and the two Claude accounts keep the
 split above: neither gets it.
 
-Hermes, when it comes, gets the same server over loopback HTTP with a token, as its own user;
-that spec is the context repo's `docs/nixos-integration.md`.
+Hermes runs as its own user and cannot spawn it, so it gets the same server over HTTP: the user
+unit `context-mcp-http` listens on `my.memory.contextHttp.port` (8770, loopback) with `--agent hermes`.
+It answers 401 to any request without the bearer token. The token is the sops secret
+`context_mcp_token` (Bitwarden item "Context MCP Token"), and the unit stays inert until
+`sync-secrets` has put it in the vault. Measured on 12/12/2026 with a throwaway token: 401 without
+the token, 200 on `initialize` with it.
 
 ## What is state, and where it lives
 

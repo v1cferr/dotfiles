@@ -23,6 +23,14 @@ let
   # server fails to parse, it just is not there.
   declared = builtins.toJSON {
     mcpServers.basic-memory.serverUrl = osConfig.my.memory.servers.general.url;
+    # context-mcp: modules/home/services/basic-memory.nix
+    mcpServers.context = {
+      command = "context-mcp";
+      args = [
+        "--agent"
+        "agy"
+      ];
+    };
   };
 in
 {

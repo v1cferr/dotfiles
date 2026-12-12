@@ -28,6 +28,15 @@ in
         type = "remote";
         url = osConfig.my.memory.servers.general.url;
       };
+      # context-mcp: modules/home/services/basic-memory.nix
+      context = {
+        type = "local";
+        command = [
+          "context-mcp"
+          "--agent"
+          "opencode"
+        ];
+      };
     };
     # opencode expands `{file:}` at startup, so only the PATH reaches the store (rule 12).
     # Inert until `sync-secrets` has put the key in the vault. V2 schema (`providers`, `settings`).

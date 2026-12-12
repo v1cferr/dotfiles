@@ -84,7 +84,7 @@ content side, is the context repo's ADR 0006.
 
 | Server                 | Port | Projects                        | Clients                  |
 | ---------------------- | ---- | ------------------------------- | ------------------------ |
-| `basic-memory-general` | 8765 | `personal`, `study`, `projects` | codex, agy               |
+| `basic-memory-general` | 8765 | `personal`, `study`, `projects` | codex, agy, opencode     |
 | `basic-memory-fai`     | 8766 | `fai`                           | Claude Code, FAI account |
 
 **Cesar's Claude account gets NO memory server**, which is a decision and not an omission
@@ -202,6 +202,24 @@ the moment it appears. So a note handwritten in Obsidian comes back with a perma
 written through MCP arrives with one. It touches the frontmatter and never the body. Those three
 fields are not the whole contract, so an MCP-written note still fails the repo's validator until it
 is completed, and that is the intended gate.
+
+## `context-mcp`, the repo's own server beside these two
+
+Basic Memory knows nothing of the repo's rules: `bm_write` saves a note without its ids or review,
+and a `restricted` fact goes to any model that asks. So the context repo ships its own MCP server
+(its ADR 0012), and codex, opencode and agy carry it next to `basic-memory` (12/12/2026). Six tools read, by id
+and never by path. The seventh, `context_propose`, only drops a proposal in
+`~/.local/state/context/inbox`, which I accept or reject with `just inbox review` in the repo.
+
+It is a stdio launcher on PATH (`context-mcp`, from `modules/home/services/basic-memory.nix`) and
+not a third HTTP service, because it holds no index: each client may spawn its own, they share
+the repo and the inbox, and writes take the repo's lock. It runs `uv run` in the working tree, so
+the repo never reaches the store, and `--locality remote` because every client of it is a cloud
+model. FAI is refused in its code whatever the arguments, and the two Claude accounts keep the
+split above: neither gets it.
+
+Hermes, when it comes, gets the same server over loopback HTTP with a token, as its own user;
+that spec is the context repo's `docs/nixos-integration.md`.
 
 ## What is state, and where it lives
 

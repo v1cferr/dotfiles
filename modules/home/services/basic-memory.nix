@@ -14,6 +14,9 @@ let
   inherit (pkgs)
     basic-memory
     coreutils
+    python314
+    uv
+    writeShellApplication
     ;
 
   cfg = config.my.memory;
@@ -61,6 +64,25 @@ let
       Install.WantedBy = [ "default.target" ];
     };
   };
+
+  # The context repo's own MCP server, beside Basic Memory: ids instead of paths, `restricted`
+  # facts hidden, and writes only as proposals I apply with `just inbox review` (its ADR 0012).
+  # Stdio from the working tree, so the repo never reaches the store. The clients are cloud models,
+  # hence `--locality remote`; each passes `--agent <name>`, recorded in its proposals.
+  contextMcp = writeShellApplication {
+    name = "context-mcp";
+    runtimeInputs = [
+      python314
+      uv
+    ];
+    text = ''
+      # 3.14 and not a store path: the repo's dev shell made .venv, and a different interpreter
+      # path would make uv rebuild it on every switch between the two.
+      export UV_PYTHON=3.14 UV_PYTHON_DOWNLOADS=never
+      exec uv --directory ${cfg.dir} run --frozen --quiet --extra mcp \
+        context mcp --root ${cfg.dir} --locality remote "$@"
+    '';
+  };
 in
 {
   # The path's SSOT (rule 11); the ports and projects are the system's: modules/nixos/services/basic-memory.nix
@@ -74,7 +96,10 @@ in
 
   config = lib.mkIf osConfig.my.services.basic-memory {
     # The CLI travels with the servers: `bm status`, `bm reindex` and `bm doctor` are the human side.
-    home.packages = [ basic-memory ];
+    home.packages = [
+      basic-memory
+      contextMcp
+    ];
 
     systemd.user.services = lib.mapAttrs' mkServer osConfig.my.memory.servers;
   };

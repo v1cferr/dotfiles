@@ -27,3 +27,9 @@ theme = "dracula"
 # is the one consumer that cannot read `my.memory.servers.general.url`, so the port is a literal.
 [mcp_servers.basic-memory]
 url = "http://127.0.0.1:8765/mcp"
+
+# The context repo's own server (context-mcp, from modules/home/services/basic-memory.nix): writes
+# only as proposals I review, `restricted` facts hidden. On PATH, so this literal file can name it.
+[mcp_servers.context]
+command = "context-mcp"
+args = ["--agent", "codex"]

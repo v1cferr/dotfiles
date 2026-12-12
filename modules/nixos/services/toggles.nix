@@ -28,5 +28,6 @@
     "cockpit"
     "beszel"
     "home-assistant"
+    "hub-fai-sync"
   ] (n: lib.mkEnableOption n);
 }

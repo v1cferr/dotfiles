@@ -28,5 +28,6 @@
     ./cockpit.nix # the web console to start/stop units from the browser (ops.<domain>, LAN only)
     ./beszel.nix # resource history per host and per container (stats.<domain>, LAN only)
     ./home-assistant.nix # the daily pull of the newest stable Home Assistant image (the stack is its own repo)
+    ./hub-fai-sync.nix # the weekly read-only drift check of the hub's FAI project cards (over the FAI VPN)
   ];
 }

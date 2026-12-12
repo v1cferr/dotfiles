@@ -206,6 +206,7 @@ export const navigation: NavItem[] = [
       { title: "Duo", doc: "notes/services/duo.md" },
       { title: "grad-radar", doc: "notes/services/grad-radar.md" },
       { title: "credit-radar", doc: "notes/services/credit-radar.md" },
+      { title: "Hub FAI sync", doc: "notes/services/hub-fai-sync.md" },
       { title: "SignalSift", doc: "notes/services/signalsift.md" },
       { title: "zap-bridge", doc: "notes/services/zap-bridge.md" },
       { title: "Docker prune", doc: "notes/services/docker-prune.md" },

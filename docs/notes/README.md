@@ -186,6 +186,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [beszel](services/beszel.md)                   | the resource history Cockpit cannot keep, and the pairing step           |
 | [zap-bridge](services/zap-bridge.md)           | the WhatsApp bridge for the Orca bot, its hand-made secrets, exit 3      |
 | [home-assistant](services/home-assistant.md)   | the daily update to the newest stable release, and why not Watchtower    |
+| [hub-fai-sync](services/hub-fai-sync.md)       | the weekly read-only drift check of the hub's FAI project cards          |
 
 ### repo
 

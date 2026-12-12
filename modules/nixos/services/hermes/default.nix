@@ -89,10 +89,12 @@ in
           # Web search: the ChatGPT subscription's own server-side search, the one chatgpt.com
           # uses. It only exists while the model is openai-codex; on the fallbacks the call fails
           # and the rescue retries it on the keyless ring (Exa, Parallel, Firecrawl, Keenable),
-          # which skips a vendor that rate-limits. Page reads have no subscription route, so
-          # extraction autodetects to that same ring.
+          # which skips a vendor that rate-limits. Page reads have no subscription route: left
+          # unset, extraction inherits openai-native and fails, so it starts the same ring at
+          # Parallel (no key, so its keyless tier).
           web = {
             search_backend = "openai-native";
+            extract_backend = "parallel";
             keyless_fallback = true;
             keyless_rescue = true;
           };

@@ -12,12 +12,14 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
+from mcp.server.mcpserver.exceptions import ToolError
 
 REDIRECT_HOST = "vertexaisearch.cloud.google.com"
 
 
-class SearchError(Exception):
-    """A failure the agent should read: it says what happened and what to do instead."""
+class SearchError(ToolError):
+    """A failure the agent should read: it says what happened and what to do instead. A ToolError,
+    because the MCP server hides the text of any other exception from the client."""
 
 
 class Models(Protocol):
@@ -61,11 +63,13 @@ def search(models: Models, http: httpx.Client, query: str, *, model: str, max_so
         )
     except Exception as exc:  # the SDK's errors carry an HTTP code; anything else is unexpected
         code = getattr(exc, "code", None)
+        # The SDK's message is Google's error text (status and reason), never the key or query.
+        detail = str(getattr(exc, "message", "") or "")[:300]
         if code == 429:
-            raise SearchError("Google's free quota is used up for now; use web_search instead") from exc
+            raise SearchError(f"Google's free quota is used up; use web_search instead ({detail})") from exc
         if code in (401, 403):
-            raise SearchError("the Gemini API key was refused; check GOOGLE_SEARCH_API_KEY") from exc
-        raise SearchError(f"Gemini failed ({code or type(exc).__name__})") from exc
+            raise SearchError(f"the Gemini API key was refused; check GOOGLE_SEARCH_API_KEY ({detail})") from exc
+        raise SearchError(f"Gemini failed ({code or type(exc).__name__}): {detail}") from exc
 
     candidate = (response.candidates or [None])[0]
     meta = getattr(candidate, "grounding_metadata", None)

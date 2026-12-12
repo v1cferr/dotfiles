@@ -8,13 +8,12 @@ from typing import Any
 import httpx
 from mcp.server.mcpserver import MCPServer
 
-from google_search_mcp.search import SearchError, search
+from google_search_mcp.search import SearchError, flash_models, search
 
-# Tried in order. The free tier's grounding quota per model is not published and changes; these
-# are the Flash models third-party pricing pages listed as free in December 2026, cheapest first.
-MODELS = os.environ.get(
-    "GOOGLE_SEARCH_MODELS", "gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-2.5-flash"
-).split(",")
+# Pinned with GOOGLE_SEARCH_MODELS (comma-separated), else discovered from the key's model list:
+# Google moves models in and out of the free tier and retires names without publishing it.
+PINNED = [m for m in os.environ.get("GOOGLE_SEARCH_MODELS", "").split(",") if m]
+_discovered: list[str] = []
 
 server = MCPServer(
     "google-search",
@@ -35,8 +34,18 @@ def google_search(query: str, max_sources: int = 8) -> dict[str, Any]:
     from google import genai
 
     client = genai.Client(api_key=key)
+    if not PINNED and not _discovered:
+        _discovered.extend(flash_models(client.models.list()))
+    candidates = PINNED or _discovered
+    if not candidates:
+        raise SearchError("the key lists no Flash model; set GOOGLE_SEARCH_MODELS")
     with httpx.Client(timeout=8.0) as http:
-        return search(client.models, http, query, model=MODELS, max_sources=max(1, min(max_sources, 20)))
+        result = search(client.models, http, query, model=candidates, max_sources=max(1, min(max_sources, 20)))
+    # The model that answered goes first next time, so later calls skip the ones without quota.
+    if not PINNED and result["model"] in _discovered:
+        _discovered.remove(result["model"])
+        _discovered.insert(0, result["model"])
+    return result
 
 
 def main() -> None:

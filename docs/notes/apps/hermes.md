@@ -82,11 +82,12 @@ several origins, and the model is told to cross them:
   MCP resolves each to the real URL so a citation still works next week.
 - **The free Gemini tier moves.** On 12/12/2026 `gemini-2.5-flash` answered 429 on the first
   call: no free grounding quota at all. Google publishes neither which models keep it nor how much
-  (third-party pages say about 500 a day on the Flash-Lite line), so the MCP walks a list
-  (`GOOGLE_SEARCH_MODELS`) and passes a query on at 429 or 404; each answer names the model that
-  served it. Under the unpaid-services
-  terms Google may use the queries, which are the search phrases Hermes writes, not the
-  conversation. The key is `google_search_api_key`, an AI Studio key on a project with no
+  (third-party pages say about 500 a day on the Flash-Lite line), and a name it lists can be gone
+  the next week (`gemini-2.5-flash-lite` answered 404 the same day). So the MCP asks the key for
+  its Flash models, Lite first, passes a query on at 429 or 404, keeps the one that answered at
+  the front, and names it in each answer. `GOOGLE_SEARCH_MODELS` pins a list instead. Under the
+  unpaid-services terms Google may use the queries, which are the search phrases Hermes writes,
+  not the conversation. The key is `google_search_api_key`, an AI Studio key on a project with no
   billing; without it Hermes runs with one origin less. It is not named `GEMINI_API_KEY`, which
   would also make Gemini a model provider.
 - **Behaviour:** `research-prompt.md` is appended to Hermes' system prompt (search before

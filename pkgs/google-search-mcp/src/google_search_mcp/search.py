@@ -51,6 +51,21 @@ def grounding_config() -> Any:
     return types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())])
 
 
+def flash_models(listed: Any, limit: int = 8) -> list[str]:
+    """The Flash models a key can call, Lite first, newest first: the ones a free tier keeps."""
+    names = []
+    for model in listed:
+        name = (model.name or "").removeprefix("models/")
+        actions = model.supported_actions or []
+        if "flash" in name and "generateContent" in actions and not any(
+            word in name for word in ("image", "tts", "audio", "live", "embedding", "thinking-exp")
+        ):
+            names.append(name)
+    # Lite before full Flash; within each, higher version strings first.
+    names.sort(key=lambda n: ("lite" not in n, [-ord(c) for c in n]))
+    return names[:limit]
+
+
 def search(models: Models, http: httpx.Client, query: str, *, model: str | list[str],
            max_sources: int, config: Any = None) -> dict[str, Any]:
     """Ask Gemini with Google Search on; return its answer, the queries and numbered sources.

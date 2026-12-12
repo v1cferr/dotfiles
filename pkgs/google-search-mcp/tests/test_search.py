@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 import httpx
 import pytest
 
-from google_search_mcp.search import SearchError, resolve, search
+from google_search_mcp.search import SearchError, flash_models, resolve, search
 
 REDIRECT = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/"
 
@@ -134,3 +134,15 @@ def test_server_lists_one_tool(monkeypatch):
     monkeypatch.delenv("GOOGLE_SEARCH_API_KEY", raising=False)
     with pytest.raises(SearchError, match="GOOGLE_SEARCH_API_KEY"):
         server.google_search("q")
+
+
+def test_flash_models_keeps_callable_flash_lite_first():
+    def m(name, actions=("generateContent",)):
+        return NS(name="models/" + name, supported_actions=list(actions))
+
+    listed = [m("gemini-3.6-flash"), m("gemini-3.5-flash-lite"), m("gemini-4-pro"),
+              m("gemini-3.8-flash"), m("gemini-3.6-flash-image"), m("text-embedding-004"),
+              m("gemini-3.1-flash-lite"), m("gemini-3.8-flash-live", ("bidiGenerateContent",))]
+    assert flash_models(listed) == [
+        "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash",
+    ]

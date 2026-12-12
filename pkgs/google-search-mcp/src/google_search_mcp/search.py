@@ -66,6 +66,21 @@ def flash_models(listed: Any, limit: int = 8) -> list[str]:
     return names[:limit]
 
 
+def quota_violations(exc: Exception) -> str:
+    """Name the quotas a 429 broke and their limits, from Google's QuotaFailure details.
+
+    The message alone says only "you exceeded your current quota"; a limit of 0 means the free
+    tier has no such quota at all, which no wait will fix."""
+    body = getattr(exc, "details", None)
+    error = body.get("error", body) if isinstance(body, dict) else {}
+    found = []
+    for item in error.get("details", []) if isinstance(error, dict) else []:
+        for v in item.get("violations", []) if isinstance(item, dict) else []:
+            metric = str(v.get("quotaMetric", "")).rsplit("/", 1)[-1]
+            found.append(f"{metric} ({v.get('quotaId', '?')}), limit {v.get('quotaValue', '?')}")
+    return "; ".join(found)
+
+
 def search(models: Models, http: httpx.Client, query: str, *, model: str | list[str],
            max_sources: int, config: Any = None) -> dict[str, Any]:
     """Ask Gemini with Google Search on; return its answer, the queries and numbered sources.
@@ -94,7 +109,7 @@ def search(models: Models, http: httpx.Client, query: str, *, model: str | list[
             if code in (404, 429):
                 skipped.append(f"{name}: {code}")
                 if code == 429 and not reason:
-                    reason = detail
+                    reason = quota_violations(exc) or detail
                 continue
             raise SearchError(f"Gemini failed on {name} ({code or type(exc).__name__}): {detail}") from exc
     if response is None:

@@ -154,3 +154,14 @@ def test_quota_error_carries_googles_reason():
     error.message = "Quota exceeded for metric: grounding, limit: 0"
     with pytest.raises(SearchError, match="Google said: Quota exceeded .* limit: 0"):
         search(Models(error=error), redirects({}), "q", model="m", max_sources=8, config=object())
+
+
+def test_quota_error_names_the_broken_quota():
+    error = Exception("boom")
+    error.code = 429
+    error.message = "You exceeded your current quota"
+    error.details = {"error": {"details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [{"quotaMetric": "generativelanguage.googleapis.com/search_grounding_requests",
+                        "quotaId": "SearchGroundingPerDay-FreeTier", "quotaValue": "0"}]}]}}
+    with pytest.raises(SearchError, match=r"search_grounding_requests \(SearchGroundingPerDay-FreeTier\), limit 0"):
+        search(Models(error=error), redirects({}), "q", model="m", max_sources=8, config=object())

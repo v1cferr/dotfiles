@@ -46,6 +46,14 @@ Pasting a video with Ctrl+V does not even try: egui only reads text from the cli
 longer side at most 1920 px (so a portrait DP-2 recording stays portrait), at most 30 fps, moov
 up front. That minute came out at 46 MB.
 
+## The file dialog needs libdbus
+
+"Send files" and every other picker go through `rfd` 0.17, whose portal backend dlopens
+`libdbus-1.so`. Without it on the wrapper's `LD_LIBRARY_PATH`, rfd falls back to `zenity`, which is
+not installed, and the click does nothing: no portal call, no error in the journal. Until
+12/12/2026 the wrapper carried only upstream's list, so no file could be picked. `dbus` is on that
+list now; it was measured with `dbus-monitor` (no `FileChooser` call before, one after).
+
 ## Updating
 
 `update`/`upgrade` does it: `zapfast-bump` (the package's `passthru.updateScript`, see

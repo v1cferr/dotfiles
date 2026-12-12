@@ -49,8 +49,7 @@ added:
   the same portal that was on Arch: wlroots' screencopy. See [`flameshot.md`](../apps/flameshot.md).
 - **portal-kde** draws the open/save dialog (FileChooser), the same widget as Dolphin with the
   same Places. It used to be gtk's. On 12/12/2026 portal-gtk hung after 16 h up: it still took
-  the request (it logged it), but no window ever opened, so "Send files" in ZapFast did nothing, and
-  the same went for every app that asks the portal. Nothing in the journal said why, and restarting
+  the request (it logged it), but no window ever opened, for every app that asks the portal. Nothing in the journal said why, and restarting
   it fixed it. Moving FileChooser off gtk takes the part that hung out of that path, and the KDE
   frameworks were already on the system for Dolphin.
 

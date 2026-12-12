@@ -15,6 +15,7 @@
   libxcursor,
   libxi,
   libxrandr,
+  dbus,
   callPackage,
 }:
 
@@ -22,8 +23,10 @@ let
   # version, url and hash: the ONLY file the bump writes. The hash is the one upstream publishes.
   source = lib.importJSON ./source.json;
 
-  # dlopened at run time, so autoPatchelf never sees them: the same list upstream's flake wraps.
+  # dlopened at run time, so autoPatchelf never sees them: upstream's flake list, plus libdbus,
+  # which rfd's portal backend loads for the file dialog (without it: a zenity fallback, absent here).
   runtimeLibs = lib.makeLibraryPath [
+    dbus
     libxkbcommon
     wayland
     libGL

@@ -37,23 +37,24 @@ is declared, so a host without it gets no dangling reference.
 Every OpenRouter request is billed to the account. Nothing here sends one by itself: no agent
 starts at login, and a model has to be picked first.
 
-## Local models: the Ollama already running
+## One provider, zero data retention (12/12/2026)
 
-The local endpoint is the existing [Ollama](../services/ollama.md), on the Arc B580 through Vulkan
-(ggml, the llama.cpp core), at `127.0.0.1:11434`. OpenCode V2 PROBES that address on its own and
-lists the completion models it finds, so no provider block is declared. MEASURED on 06/12/2026:
-`opencode models` listed `ollama/qwen3:4b`, `ollama/qwen3.5:latest` and `ollama/qwen3.5-32k:latest`
-(the embedding model `bge-m3` is correctly left out), with no inference run.
+OpenCode runs on OpenRouter only, and only on zero-data-retention (ZDR) endpoints:
 
-Rejected: a second runtime (`llama-server`) next to Ollama. It would compete for the same 12 GB of
-VRAM, and Ollama already serves an OpenAI-compatible `/v1` on the same backend. If a raw
-llama.cpp server is ever wanted, it goes in as a provider with
-`"package": "@opencode/ai/providers/openai-compatible"` and `settings.baseURL`, not by replacing
-Ollama's users (duo, Vicinae).
+- **Default model:** `model = "openrouter/moonshotai/kimi-k3.1-pro"`. The built-in `title` agent
+  uses `deepseek/deepseek-v4.1-flash`. Both have ZDR endpoints.
+- **Every request** carries `provider = { zdr = true; data_collection = "deny"; }` in the provider's
+  `body`. The account-wide switch at `openrouter.ai/settings/privacy` is the floor; a request flag
+  can tighten it, never loosen it.
+- **`policies`** deny `provider.use` on everything but `openrouter`. `opencode models` then lists
+  OpenRouter alone: no OpenCode Zen free models, no ChatGPT login, no local probe.
 
-Ollama is not started at boot (its note says why). When it is down, the local models simply do
-not appear; `sudo systemctl start ollama` brings them back. The weights live in VRAM, but Orca and
-Zed share the 16 GB of RAM with Ollama's own process: one model at a time.
+Why the default had to be pinned: with no `model`, OpenCode picks one by itself. MEASURED on
+12/12/2026, it picked `meta/muse-ember-1.1:free`, a free model, and sent it what the context MCP
+returned.
+
+The ChatGPT and Gemini subscriptions and the local llama-swap are Hermes' business, not this
+CLI's: [llama-swap](../services/llama-swap.md).
 
 ## Permissions
 
@@ -65,5 +66,5 @@ A session can still grant more on the spot; the default is what changed.
 
 OpenCode has no account split of its own: one config, one OpenRouter key, one memory server (the
 `general` basic-memory, not FAI's). So it is the PERSONAL runtime. FAI code opened in it with an
-OpenRouter model leaves for a third-party provider, which is the line not to cross; with an Ollama
-model nothing leaves the machine.
+OpenRouter model leaves for a third-party provider, which is the line not to cross. ZDR keeps it
+from being stored, but not from leaving: FAI work stays out of OpenCode.

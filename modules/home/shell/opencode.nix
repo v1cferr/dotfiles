@@ -1,5 +1,5 @@
-# OPENCODE: the multi-provider agent CLI (OpenRouter, the local Ollama), through home-manager's module.
-# Why a generated opencode.json is safe, and the local models: docs/notes/apps/opencode.md
+# OPENCODE: the agent CLI, on OpenRouter ONLY and only through zero-data-retention endpoints.
+# Why a generated opencode.json is safe, and why one provider: docs/notes/apps/opencode.md
 {
   lib,
   pkgs,
@@ -43,8 +43,33 @@ in
     # opencode expands `{file:}` at startup, so only the PATH reaches the store (rule 12).
     # Inert until `sync-secrets` has put the key in the vault. V2 schema (`providers`, `settings`).
     settings.providers = lib.mkIf (osConfig.sops.secrets ? openrouter_api_key) {
-      openrouter.settings.apiKey = "{file:${osConfig.sops.secrets.openrouter_api_key.path}}";
+      openrouter = {
+        settings.apiKey = "{file:${osConfig.sops.secrets.openrouter_api_key.path}}";
+        # Every request asks for ZDR endpoints only, on top of the account-wide switch
+        # (openrouter.ai/settings/privacy): a request flag can tighten the account, never loosen it.
+        body.provider = {
+          zdr = true;
+          data_collection = "deny";
+        };
+      };
     };
+    settings.model = "openrouter/moonshotai/kimi-k3.1-pro";
+    # Titles and summaries: OpenCode's built-in `title` agent, on a cheap ZDR model.
+    settings.agents.title.model = "openrouter/deepseek/deepseek-v4.1-flash";
+    # One provider: OpenRouter. The rest (OpenCode Zen's free models, the ChatGPT login, the local
+    # probe) are denied by policy, so nothing can pick a non-ZDR route by accident. Last match wins.
+    settings.policies = [
+      {
+        action = "provider.use";
+        resource = "*";
+        effect = "deny";
+      }
+      {
+        action = "provider.use";
+        resource = "openrouter";
+        effect = "allow";
+      }
+    ];
     # V2 allows everything by default; these ask first. Appended to the base policy, last match wins.
     settings.permissions =
       map

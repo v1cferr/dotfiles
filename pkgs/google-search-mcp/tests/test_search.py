@@ -146,3 +146,11 @@ def test_flash_models_keeps_callable_flash_lite_first():
     assert flash_models(listed) == [
         "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash",
     ]
+
+
+def test_quota_error_carries_googles_reason():
+    error = Exception("boom")
+    error.code = 429
+    error.message = "Quota exceeded for metric: grounding, limit: 0"
+    with pytest.raises(SearchError, match="Google said: Quota exceeded .* limit: 0"):
+        search(Models(error=error), redirects({}), "q", model="m", max_sources=8, config=object())

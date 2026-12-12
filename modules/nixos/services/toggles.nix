@@ -10,6 +10,7 @@
     "jellyfin"
     "immich"
     "ollama"
+    "llama-swap"
     "duo"
     "grad-radar"
     "credit-radar"

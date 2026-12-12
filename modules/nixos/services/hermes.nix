@@ -23,14 +23,20 @@ let
 
   # Every chat runs as `hermes`, so its tools carry that uid's limits (no /home, the firewall
   # below) and not mine. The sudo rule lets exactly this, without a password.
+  # The inner script starts in the service's workspace: sudo keeps the caller's cwd, which
+  # `hermes` cannot enter, and the agent then refuses to open the model connection.
   hermesBin = lib.getExe' cfg.package "hermes";
+  hermesAsUser = writeShellApplication {
+    name = "hermes-as-user";
+    text = ''
+      cd ${cfg.stateDir}/workspace
+      export HOME=${cfg.stateDir} HERMES_HOME=${cfg.stateDir}/.hermes
+      exec ${hermesBin} "$@"
+    '';
+  };
   hermesChat = writeShellApplication {
     name = "hermes";
-    text = ''
-      exec /run/wrappers/bin/sudo -u ${cfg.user} \
-        env HOME=${cfg.stateDir} HERMES_HOME=${cfg.stateDir}/.hermes \
-        ${hermesBin} "$@"
-    '';
+    text = ''exec /run/wrappers/bin/sudo -u ${cfg.user} ${lib.getExe hermesAsUser} "$@"'';
   };
 in
 {
@@ -103,6 +109,8 @@ in
       # The module leaves ProtectHome off; nothing of Hermes lives in /home.
       systemd.services.hermes-agent.serviceConfig.ProtectHome = lib.mkForce true;
       systemd.services.hermes-backend.serviceConfig.ProtectHome = lib.mkForce true;
+      # `hermes doctor` wants at least 70 s: the agent drains running turns before it exits.
+      systemd.services.hermes-agent.serviceConfig.TimeoutStopSec = lib.mkForce 75;
 
       # Session dumps and exports cross to me through one group directory.
       systemd.tmpfiles.rules = [ "d ${cfg.stateDir}/exports 2770 ${cfg.user} ${cfg.group} -" ];
@@ -115,7 +123,7 @@ in
           runAs = cfg.user;
           commands = [
             {
-              command = "${pkgs.coreutils}/bin/env HOME=${cfg.stateDir} HERMES_HOME=${cfg.stateDir}/.hermes ${hermesBin} *";
+              command = "${lib.getExe hermesAsUser} *";
               options = [ "NOPASSWD" ];
             }
           ];

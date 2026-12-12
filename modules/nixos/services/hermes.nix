@@ -10,7 +10,7 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) writeShellApplication;
+  inherit (pkgs) google-search-mcp writeShellApplication;
 
   cfg = config.services.hermes-agent;
   # One connmark bit, no other user on this host: rg connmark finds only this module.
@@ -18,6 +18,8 @@ let
   # Inert until both secrets are in the vault, like every other secret-backed service here.
   secretsReady = config.sops.secrets ? context_mcp_token && config.sops.secrets ? openrouter_api_key;
   on = config.my.services.hermes && secretsReady;
+  # Google Search is extra: without its key Hermes runs, only with one source less.
+  google = config.sops.secrets ? google_search_api_key;
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
 
@@ -110,14 +112,26 @@ in
           headers.Authorization = "Bearer \${CONTEXT_MCP_TOKEN}"; # expanded by Hermes at load
           tools.include = [ "context_*" ];
         };
+        # Google Search through Gemini's grounding, on the free API tier: a second source next to
+        # the ChatGPT search. The child gets only what `env` names: Hermes strips the rest.
+        mcpServers.google = lib.mkIf google {
+          command = lib.getExe google-search-mcp;
+          env.GOOGLE_SEARCH_API_KEY = "\${GOOGLE_SEARCH_API_KEY}";
+          tools.include = [ "google_search" ];
+        };
       };
 
-      # The secrets as Hermes' .env: the OpenRouter key and the context server's token.
+      # The secrets as Hermes' .env: the OpenRouter key, the context server's token and, once in the
+      # vault, the Google Search key.
       sops.templates."hermes.env" = {
         owner = cfg.user;
         content = ''
           OPENROUTER_API_KEY=${config.sops.placeholder.openrouter_api_key}
           CONTEXT_MCP_TOKEN=${config.sops.placeholder.context_mcp_token}
+        ''
+        # Not GEMINI_API_KEY: under that name Hermes would also offer Gemini as a model provider.
+        + lib.optionalString google ''
+          GOOGLE_SEARCH_API_KEY=${config.sops.placeholder.google_search_api_key}
         '';
       };
 

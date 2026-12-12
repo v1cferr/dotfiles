@@ -39,8 +39,8 @@ Item {
                         duration: Theme.motionHover
                     }
                 }
-                // Some SNIs (Dropbox) publish image://icon/<name>?path=<dir> in a theme the provider does not
-                // resolve, so we find the real file in <dir> and point at file://.
+                // Some SNIs (Dropbox, Spotifast) publish image://icon/<name>?path=<dir> in a theme the provider
+                // does not resolve, so we find the real file in <dir> (png or svg) and point at file://.
                 readonly property string rawIcon: "" + trayDel.modelData.icon
                 readonly property bool isPathIcon: /^image:\/\/icon\/[^?]+\?path=/.test(trayDel.rawIcon)
                 property string resolvedIcon: ""
@@ -48,7 +48,7 @@ Item {
                     trayDel.resolvedIcon = "";
                     const m = trayDel.rawIcon.match(/^image:\/\/icon\/([^?]+)\?path=(.+)$/);
                     if (m) {
-                        iconFinder.command = ["find", m[2], "-name", m[1] + ".png", "-print", "-quit"];
+                        iconFinder.command = ["find", m[2], "(", "-name", m[1] + ".png", "-o", "-name", m[1] + ".svg", ")", "-print", "-quit"];
                         iconFinder.running = true;
                     }
                 }

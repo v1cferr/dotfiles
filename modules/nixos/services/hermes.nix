@@ -13,6 +13,8 @@ let
   inherit (pkgs) writeShellApplication;
 
   cfg = config.services.hermes-agent;
+  # One connmark bit, no other user on this host: rg connmark finds only this module.
+  mark = "0x10000000";
   # Inert until both secrets are in the vault, like every other secret-backed service here.
   secretsReady = config.sops.secrets ? context_mcp_token && config.sops.secrets ? openrouter_api_key;
   on = config.my.services.hermes && secretsReady;
@@ -120,28 +122,46 @@ in
         }
       ];
 
-      # On loopback the `hermes` uid reaches three ports: the context server, llama-swap and its own
-      # backend. Basic Memory (both), Caddy, the FAI gateway and every other local service refuse it.
-      # Traffic to this machine's LAN address also leaves through `lo`, so the rule covers it too.
+      # On loopback the `hermes` uid reaches its OWN sockets, the context server and llama-swap.
+      # Basic Memory (both), Caddy, the FAI gateway, Orca's and OpenCode's servers and every other
+      # local service stay out of reach. Traffic to this machine's LAN address also leaves through
+      # `lo`, so the rule covers it too.
+      #
+      # Not a destination-port list: Hermes talks to itself on OS-assigned ports (the gateway's API,
+      # its watchdog, the login callback), and the ephemeral range is where Orca and OpenCode listen
+      # too, so opening it would hand Hermes agents that run commands as me. The match is on WHO
+      # ANSWERS instead: a connection the hermes uid opens is marked, and its SYN-ACK passes only
+      # from a hermes-owned listener or from the two allowed ports. Any other answer is dropped, so
+      # a blocked connect times out rather than being reset. Measured on 12/12/2026: with the port
+      # list, `hermes chat` could not reach its own gateway (ConnectionRefused on 127.0.0.1:59227).
       networking.firewall.extraCommands = ''
         for cmd in iptables ip6tables; do
+          # The previous design's jump, matched on the sender (a reload does not run the stop commands).
+          $cmd -D OUTPUT -o lo -m owner --uid-owner ${cfg.user} -j hermes-local 2>/dev/null || true
           $cmd -N hermes-local 2>/dev/null || true
           $cmd -F hermes-local
-          $cmd -A hermes-local -p tcp -m multiport --dports ${
+          $cmd -A hermes-local -m owner --uid-owner ${cfg.user} -j RETURN
+          $cmd -A hermes-local -p tcp -m multiport --sports ${
             lib.concatMapStringsSep "," toString [
               contextPort
               llama.port
-              cfg.backend.port
             ]
           } -j RETURN
-          $cmd -A hermes-local -p tcp -j REJECT --reject-with tcp-reset
-          $cmd -C OUTPUT -o lo -m owner --uid-owner ${cfg.user} -j hermes-local 2>/dev/null \
-            || $cmd -I OUTPUT -o lo -m owner --uid-owner ${cfg.user} -j hermes-local
+          $cmd -A hermes-local -j DROP
+          # Mark what hermes opens; police the answer.
+          $cmd -C OUTPUT -o lo -p tcp -m owner --uid-owner ${cfg.user} -m conntrack --ctstate NEW \
+              -j CONNMARK --set-xmark ${mark}/${mark} 2>/dev/null \
+            || $cmd -I OUTPUT -o lo -p tcp -m owner --uid-owner ${cfg.user} -m conntrack --ctstate NEW \
+              -j CONNMARK --set-xmark ${mark}/${mark}
+          $cmd -C OUTPUT -o lo -p tcp --tcp-flags SYN,ACK SYN,ACK -m connmark --mark ${mark}/${mark} -j hermes-local 2>/dev/null \
+            || $cmd -I OUTPUT -o lo -p tcp --tcp-flags SYN,ACK SYN,ACK -m connmark --mark ${mark}/${mark} -j hermes-local
         done
       '';
       networking.firewall.extraStopCommands = ''
         for cmd in iptables ip6tables; do
-          $cmd -D OUTPUT -o lo -m owner --uid-owner ${cfg.user} -j hermes-local 2>/dev/null || true
+          $cmd -D OUTPUT -o lo -p tcp -m owner --uid-owner ${cfg.user} -m conntrack --ctstate NEW \
+            -j CONNMARK --set-xmark ${mark}/${mark} 2>/dev/null || true
+          $cmd -D OUTPUT -o lo -p tcp --tcp-flags SYN,ACK SYN,ACK -m connmark --mark ${mark}/${mark} -j hermes-local 2>/dev/null || true
         done
       '';
 

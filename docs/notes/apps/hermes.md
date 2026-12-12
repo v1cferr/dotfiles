@@ -11,10 +11,15 @@ PATH is a wrapper that runs the real CLI through `sudo -u hermes`. A sudo rule a
 command without a password. So every tool the agent runs carries that uid's limits:
 
 - **No home:** `ProtectHome = true`, and `/home/v1cferr` is not readable by `hermes` anyway.
-- **Three loopback ports:** an iptables chain on `OUTPUT -o lo` for the `hermes` uid lets through the
-  context server (8770), llama-swap (9292) and its own backend (9119). Everything else local is
-  reset: Basic Memory (8765 and FAI's 8766), Caddy, the FAI gateway. Traffic to this machine's LAN
-  address also leaves through `lo`, so that is covered too.
+- **Loopback, by who answers:** on `lo`, a TCP connection the `hermes` uid opens gets a connmark,
+  and its SYN-ACK passes only from a listener owned by `hermes` or from the context server (8770)
+  and llama-swap (9292). Anything else is dropped, so the connect times out: Basic Memory (8765
+  and FAI's 8766), Caddy, the FAI gateway, Orca's and OpenCode's servers. Traffic to this
+  machine's LAN address also leaves through `lo`, so that is covered too.
+  A destination-port list was the first design, and it broke Hermes itself (12/12/2026): its
+  gateway, watchdog and login callback listen on OS-assigned ports, and the CLI got
+  ConnectionRefused from its own gateway. Opening the ephemeral range instead would have
+  reached Orca and OpenCode, which listen there and run commands as me.
 - **Internet:** open, because its providers live there.
 
 Files cross to me through `/var/lib/hermes/exports` (mode 2770, group `hermes`, which I am in).

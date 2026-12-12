@@ -73,15 +73,18 @@ several origins, and the model is told to cross them:
 | --------------------- | ---------------------------------------------------------------------------- | ---------------- |
 | `web_search`          | `openai-native`: the Responses API's server-side search, chatgpt.com's       | the subscription |
 | keyless ring (rescue) | Exa, Parallel, Firecrawl, Keenable, anonymous, skipping one that rate-limits | free             |
-| `google_search` (MCP) | Google through Gemini 2.5 Flash grounding, `pkgs/google-search-mcp`          | free API tier    |
+| `google_search` (MCP) | Google through Gemini Flash grounding, `pkgs/google-search-mcp`              | free API tier    |
 | `web_extract`         | full page text, through the same keyless ring                                | free             |
 
 - **`openai-native` exists only on the primary.** On the OpenRouter or local fallback the call
   fails, and `web.keyless_rescue` retries that one call on the keyless ring.
 - **Google's links expire.** Grounding returns `vertexaisearch.cloud.google.com` redirects; the
   MCP resolves each to the real URL so a citation still works next week.
-- **The free Gemini tier:** about 500 grounded requests a day on 2.5 Flash, per third-party
-  sources in December 2026 (Google no longer publishes the number). Under the unpaid-services
+- **The free Gemini tier moves.** On 12/12/2026 `gemini-2.5-flash` answered 429 on the first
+  call: no free grounding quota at all. Google publishes neither which models keep it nor how much
+  (third-party pages say about 500 a day on the Flash-Lite line), so the MCP walks a list
+  (`GOOGLE_SEARCH_MODELS`) and passes a query on at 429 or 404; each answer names the model that
+  served it. Under the unpaid-services
   terms Google may use the queries, which are the search phrases Hermes writes, not the
   conversation. The key is `google_search_api_key`, an AI Studio key on a project with no
   billing; without it Hermes runs with one origin less. It is not named `GEMINI_API_KEY`, which

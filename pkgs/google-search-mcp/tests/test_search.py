@@ -92,7 +92,25 @@ def test_search_caps_sources():
 def test_search_without_grounding():
     out = search(Models(NS(text="plain", candidates=[NS(grounding_metadata=None)])), redirects({}),
                  "q", model="m", max_sources=8, config=object())
-    assert out == {"answer": "plain", "queries": [], "sources": [], "supports": [], "grounded": False}
+    assert out == {"answer": "plain", "queries": [], "sources": [], "supports": [], "grounded": False,
+                   "model": "m"}
+
+
+def test_search_falls_over_models_without_quota():
+    class Picky(Models):
+        def generate_content(self, *, model, contents, config):
+            self.calls.append((model, contents))
+            if model != "third":
+                error = Exception("no")
+                error.code = 429 if model == "first" else 404
+                raise error
+            return response("ok")
+
+    models = Picky()
+    out = search(models, redirects({}), "q", model=["first", "second", "third"], max_sources=8,
+                 config=object())
+    assert [m for m, _ in models.calls] == ["first", "second", "third"]
+    assert out["model"] == "third"
 
 
 @pytest.mark.parametrize(("code", "words"), [(429, "quota"), (403, "key"), (500, "500")])

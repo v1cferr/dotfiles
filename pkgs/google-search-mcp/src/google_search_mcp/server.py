@@ -10,7 +10,11 @@ from mcp.server.mcpserver import MCPServer
 
 from google_search_mcp.search import SearchError, search
 
-MODEL = os.environ.get("GOOGLE_SEARCH_MODEL", "gemini-2.5-flash")
+# Tried in order. The free tier's grounding quota per model is not published and changes; these
+# are the Flash models third-party pricing pages listed as free in December 2026, cheapest first.
+MODELS = os.environ.get(
+    "GOOGLE_SEARCH_MODELS", "gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-2.5-flash"
+).split(",")
 
 server = MCPServer(
     "google-search",
@@ -32,7 +36,7 @@ def google_search(query: str, max_sources: int = 8) -> dict[str, Any]:
 
     client = genai.Client(api_key=key)
     with httpx.Client(timeout=8.0) as http:
-        return search(client.models, http, query, model=MODEL, max_sources=max(1, min(max_sources, 20)))
+        return search(client.models, http, query, model=MODELS, max_sources=max(1, min(max_sources, 20)))
 
 
 def main() -> None:

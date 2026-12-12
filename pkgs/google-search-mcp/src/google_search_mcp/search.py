@@ -51,25 +51,39 @@ def grounding_config() -> Any:
     return types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())])
 
 
-def search(models: Models, http: httpx.Client, query: str, *, model: str, max_sources: int,
-           config: Any = None) -> dict[str, Any]:
-    """Ask Gemini with Google Search on; return its answer, the queries and numbered sources."""
+def search(models: Models, http: httpx.Client, query: str, *, model: str | list[str],
+           max_sources: int, config: Any = None) -> dict[str, Any]:
+    """Ask Gemini with Google Search on; return its answer, the queries and numbered sources.
+
+    `model` may be a list: Google moves models in and out of the free tier without publishing it,
+    so a model that has no quota (429) or no longer exists (404) passes the query to the next.
+    """
     query = query.strip()
     if not query:
         raise SearchError("the query is empty")
-    try:
-        response = models.generate_content(
-            model=model, contents=query, config=config if config is not None else grounding_config()
+    candidates = [model] if isinstance(model, str) else list(model)
+    config = config if config is not None else grounding_config()
+    skipped: list[str] = []
+    response = None
+    for name in candidates:
+        try:
+            response = models.generate_content(model=name, contents=query, config=config)
+            break
+        except Exception as exc:  # the SDK's errors carry an HTTP code; anything else is unexpected
+            code = getattr(exc, "code", None)
+            # The SDK's message is Google's error text (status and reason), never the key or query.
+            detail = str(getattr(exc, "message", "") or "")[:300]
+            if code in (401, 403):
+                raise SearchError(f"the Gemini API key was refused; check GOOGLE_SEARCH_API_KEY ({detail})") from exc
+            if code in (404, 429):
+                skipped.append(f"{name}: {code}")
+                continue
+            raise SearchError(f"Gemini failed on {name} ({code or type(exc).__name__}): {detail}") from exc
+    if response is None:
+        raise SearchError(
+            f"no free Google quota on any model ({', '.join(skipped)}); use web_search instead"
         )
-    except Exception as exc:  # the SDK's errors carry an HTTP code; anything else is unexpected
-        code = getattr(exc, "code", None)
-        # The SDK's message is Google's error text (status and reason), never the key or query.
-        detail = str(getattr(exc, "message", "") or "")[:300]
-        if code == 429:
-            raise SearchError(f"Google's free quota is used up; use web_search instead ({detail})") from exc
-        if code in (401, 403):
-            raise SearchError(f"the Gemini API key was refused; check GOOGLE_SEARCH_API_KEY ({detail})") from exc
-        raise SearchError(f"Gemini failed ({code or type(exc).__name__}): {detail}") from exc
+    served_by = name
 
     candidate = (response.candidates or [None])[0]
     meta = getattr(candidate, "grounding_metadata", None)
@@ -104,4 +118,5 @@ def search(models: Models, http: httpx.Client, query: str, *, model: str, max_so
         "sources": [{"n": s.n, "url": s.url, "title": s.title} for s in sources],
         "supports": supports,
         "grounded": bool(sources),
+        "model": served_by,
     }

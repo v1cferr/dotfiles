@@ -39,7 +39,7 @@ locked right at boot, an `exec-once` of hyprlock in the autostart does it.
 
 ## The portals
 
-`programs.hyprland` already enables `xdg.portal` plus `portal-hyprland` (screencast). Two more are
+`programs.hyprland` already enables `xdg.portal` plus `portal-hyprland` (screencast). Three more are
 added:
 
 - **portal-gtk** serves `org.freedesktop.appearance` (color-scheme), which is how Electron and
@@ -47,9 +47,21 @@ added:
 - **portal-wlr** implements the Screenshot interface. portal-hyprland 1.3.12 only DECLARES it and
   then answers "Unknown method", which is why flameshot v14 gave "Unable to capture screen". It is
   the same portal that was on Arch: wlroots' screencopy. See [`flameshot.md`](../apps/flameshot.md).
+- **portal-kde** draws the open/save dialog (FileChooser), the same widget as Dolphin with the
+  same Places. It used to be gtk's. On 12/12/2026 portal-gtk hung after 16 h up: it still took
+  the request (it logged it), but no window ever opened, so "Send files" in ZapFast did nothing, and
+  the same went for every app that asks the portal. Nothing in the journal said why, and restarting
+  it fixed it. Moving FileChooser off gtk takes the part that hung out of that path, and the KDE
+  frameworks were already on the system for Dolphin.
 
-The routing is explicit: Screenshot goes to `wlr`, and the rest follows the default (hyprland for
-ScreenCast and GlobalShortcuts, gtk for appearance and FileChooser).
+The routing is explicit: Screenshot goes to `wlr`, FileChooser to `kde`, and the rest follows the
+default (hyprland for ScreenCast and GlobalShortcuts, gtk for appearance).
+
+If a dialog stops opening again, test the portal on its own, with no app in the way:
+`gdbus call --session --dest org.freedesktop.portal.Desktop --object-path
+/org/freedesktop/portal/desktop --method org.freedesktop.portal.FileChooser.OpenFile "" test "{}"`.
+If no window shows up, look at the backend's journal, then `systemctl --user restart` that backend
+(`xdg-desktop-portal-kde` or `-gtk`).
 
 ## The keyring, and the autologin interaction
 

@@ -11,6 +11,7 @@ let
     jq
     sops
     ;
+  inherit (pkgs.kdePackages) xdg-desktop-portal-kde;
   # The app vault's own password (NOT the login one): pam_exec hands the typed password on stdin,
   # NUL-terminated, and this compares it with the sops secret. No secret yet means no unlock.
   vaultCheck = writeShellApplication {
@@ -52,18 +53,21 @@ in
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   # THE PORTALS. gtk serves org.freedesktop.appearance (dark mode in Electron); wlr implements
-  # Screenshot, which portal-hyprland declares and then refuses. See docs/notes/desktop/desktop.md
+  # Screenshot, which portal-hyprland declares and then refuses; kde draws the open/save dialog
+  # (gtk's hung on 12/12/2026). See docs/notes/desktop/desktop.md
   xdg.portal.extraPortals = [
     pkgs.xdg-desktop-portal-gtk
     pkgs.xdg-desktop-portal-wlr
+    xdg-desktop-portal-kde
   ];
-  # Explicit routing: Screenshot to wlr, and the rest follows the default.
+  # Explicit routing: Screenshot to wlr, FileChooser to kde, and the rest follows the default.
   xdg.portal.config.common = {
     default = [
       "hyprland"
       "gtk"
     ];
     "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+    "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
   };
 
   # hyprlock's PAM. WITHOUT this it does not unlock and it LOCKS YOU OUT. The package and config

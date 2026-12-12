@@ -109,12 +109,13 @@ let
       [ -d "$dir/drive_c" ] || { echo "game: no prefix at $dir; create it with game-install $prefix <installer.exe>" >&2; exit 1; }
       [ -e "$exe" ] || { echo "game: $exe is missing (Windows disk unmounted?)" >&2; exit 1; }
 
-      # Orphans: clients of this prefix whose wineserver died. They hold a ghost tray icon and never
+      # Orphans: processes of this prefix whose wineserver died. They hold a ghost tray icon and never
       # recover, so they go before a new session starts. A LIVE wineserver means a healthy session.
+      # Proton hands Wine the prefix as <dir>/pfx/, so all three spellings count.
       server=0
       orphans=()
       for env in /proc/[0-9]*/environ; do
-        grep -qzx "WINEPREFIX=$dir" "$env" 2>/dev/null || continue
+        grep -qzxF -e "WINEPREFIX=$dir" -e "WINEPREFIX=$dir/pfx" -e "WINEPREFIX=$dir/pfx/" "$env" 2>/dev/null || continue
         pid=''${env#/proc/}
         pid=''${pid%/environ}
         if [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = wineserver ]; then server=1; else orphans+=("$pid"); fi
@@ -126,6 +127,9 @@ let
 
       ${baseEnv}
       export WINEPREFIX="$dir" GAMEID="umu-$prefix"
+      # One session per prefix: a launch into a running prefix joins its container, where the
+      # program's own single-instance guard can see the first one. Costs 5 s on a cold start.
+      export UMU_CONTAINER_NSENTER=1
       # Games read assets relative to their own folder, as Bottles (and Windows' shortcuts) start them.
       cd "$(dirname "$exe")"
       cmd=(umu-run "$exe" "''${args[@]}" "$@")

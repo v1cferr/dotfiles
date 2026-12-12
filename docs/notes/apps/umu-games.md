@@ -41,12 +41,29 @@ it stays generic until the next rebuild).
 
 ## How a launch runs
 
-1. The orphan sweep from Bottles' launcher: clients of the prefix whose wineserver died hold a ghost
-   tray icon, so they are killed when no wineserver is alive.
+1. The orphan sweep from Bottles' launcher: processes of the prefix whose wineserver died hold a
+   ghost tray icon, so they are killed when no wineserver is alive. Proton hands Wine the prefix as
+   `<dir>/pfx/`, so the sweep matches that spelling too.
 2. `WINEPREFIX`, `GAMEID=umu-<prefix>`, `PROTONPATH` (the GE link), quiet Wine/DXVK/vkd3d logs and a
    10 GiB Mesa shader cache, then the prefix's `env`.
-3. `cd` into the exe's folder (games load assets relative to it), then
+3. `UMU_CONTAINER_NSENTER=1`, so a prefix has ONE session (see below).
+4. `cd` into the exe's folder (games load assets relative to it), then
    `gamemoderun umu-run <exe> <arguments>`.
+
+### One session per prefix
+
+The umu wrapper gives every `umu-run` a private `/tmp`, and Wine keeps its server socket there, so a
+second launch into a running prefix used to start a second wineserver: Battle.net never saw the
+first client and opened another one (two tray icons, 12/12/2026). The sweep made it worse, because
+it only matched the `<dir>` spelling: it found no wineserver and killed the first session's
+supervisors.
+
+With `UMU_CONTAINER_NSENTER=1` the first launch starts the runtime's launcher service on the session
+bus (`com.steampowered.App<md5 of the prefix path>`) and a later one runs inside that container
+through `steam-runtime-launch-client`. Measured on 12/12/2026 with umu 1.4.4 in a throwaway prefix:
+the second launch re-entered in 0.7 s and the prefix kept one wineserver, so Battle.net's own
+single-instance guard raises the open window. The price is 5 s on a cold start, the five 1 s tries
+umu spends looking for a bus that is not there yet.
 
 The `GAMEID` is only a label: GE-Proton's protonfixes have no fix for the Battle.net client, so no
 umu-database id is needed.

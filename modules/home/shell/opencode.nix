@@ -23,7 +23,9 @@ in
     # Stylix still writes OpenCode 1's tui.json, which 2.x never reads. The theme pick lives in the
     # app-owned cli.json (state, rule 6; 2.x rewrites it from the TUI), so the dead file goes.
     tui = lib.mkForce { };
-    settings.mcp = lib.mkIf osConfig.my.services.basic-memory {
+    # 2.x reads servers under `mcp.servers`; at the top of `mcp` they parse as valid and are
+    # silently ignored (`opencode mcp list`: none, 12/12/2026), Basic Memory included.
+    settings.mcp.servers = lib.mkIf osConfig.my.services.basic-memory {
       basic-memory = {
         type = "remote";
         url = osConfig.my.memory.servers.general.url;

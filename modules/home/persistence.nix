@@ -124,6 +124,7 @@ in
         ".config/rclone" # Drive and FAI-workstation remotes, with their tokens
         ".config/gh" # the GitHub CLI token
         ".config/zap-bridge" # config.toml plus the webhook env file, both secret and hand-written
+        ".config/career-intel" # the optional hand-written config.toml (allowed careers hosts, boards)
         ".config/Bitwarden CLI"
         ".config/immich" # immich-go's server key
         ".local/share/rbw" # the Bitwarden CLI's device registration
@@ -218,6 +219,7 @@ in
         ".local/state/quickshell"
         ".local/state/signalsift"
         ".local/state/zap-bridge" # the linked WhatsApp session plus the message store
+        ".local/state/career-intel" # career.db (postings, extractions, history) plus the request inbox
         ".local/state/credit-radar"
         ".local/state/disk-insight" # the size trend log
         ".local/state/claude-checks"

@@ -162,6 +162,7 @@ export const navigation: NavItem[] = [
       { title: "Orca", doc: "notes/apps/orca.md" },
       { title: "Zed", doc: "notes/apps/zed.md" },
       { title: "OpenCode", doc: "notes/apps/opencode.md" },
+      { title: "Hermes", doc: "notes/apps/hermes.md" },
       { title: "Claude Code", doc: "notes/apps/claude-code.md" },
       { title: "Codex", doc: "notes/apps/codex.md" },
       { title: "ChatGPT", doc: "notes/apps/chatgpt.md" },

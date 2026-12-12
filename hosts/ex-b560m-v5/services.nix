@@ -10,6 +10,7 @@
     jellyfin = true; # the media server (/srv/media)
     immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
     ollama = true; # local AI (the Duolingo solver)
+    hermes = true; # Hermes Agent, the everyday agent (its own uid; needs context_mcp_token)
     llama-swap = true; # local models on demand (llama.cpp, Vulkan), Hermes' last fallback
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
     grad-radar = false; # GradRadar: the call-for-applications monitor (V1C-72); off 09/12/2026, archived: graduate school at USP from Q3 2027

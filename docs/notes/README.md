@@ -142,7 +142,8 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [dropbox](apps/dropbox.md)                           | the tray icon's cost, and 10 days of syncing nothing                                        |
 | [orca](apps/orca.md)                                 | the agentic development environment, and the one setting that matters                       |
 | [zed](apps/zed.md)                                   | the editor, its merged settings and the agents over ACP                                     |
-| [opencode](apps/opencode.md)                         | OpenRouter and the local models, with ask-first permissions                                 |
+| [opencode](apps/opencode.md)                         | OpenRouter only, zero data retention, with ask-first permissions                            |
+| [hermes](apps/hermes.md)                             | the everyday agent as its own user, the provider chain, and the firewall                    |
 | [claude-code](apps/claude-code.md)                   | two accounts, one archive, and the rules every project inherits                             |
 | [codex](apps/codex.md)                               | the declared config as the system layer, and why the settings option is left empty          |
 | [antigravity-cli](apps/antigravity-cli.md)           | why `agy` and not gemini-cli, and the symlink this one clobbers                             |

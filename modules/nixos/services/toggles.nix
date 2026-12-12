@@ -11,6 +11,7 @@
     "immich"
     "ollama"
     "llama-swap"
+    "hermes"
     "duo"
     "grad-radar"
     "credit-radar"

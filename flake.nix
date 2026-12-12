@@ -92,6 +92,17 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable"; # dedup: upstream supports following unstable only
     };
 
+    # Hermes Agent: the everyday personal agent, as its own OS user (modules/nixos/services/hermes.nix).
+    # Its own nixpkgs, pinned to the rev ITS flake.lock carries: its uv2nix and pnpm builds break on
+    # any other (measured on 12/12/2026, a patchelf patch that does not apply to ours). Without this
+    # input, Nix merges its `nixpkgs` into ours, same URL, and the build fails. Bump both together:
+    # the rev is `.nodes.nixpkgs.locked.rev` in hermes-agent's flake.lock. docs/notes/apps/hermes.md
+    hermes-nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/5562a1fda114d316c6583f0de0c1fb17a3dcf2f8";
+      inputs.nixpkgs.follows = "hermes-nixpkgs";
+    };
+
     # My Orca plugin Git Sync, published in its own repo; modules/home/apps/orca installs it from
     # here. flake = false: plain plugin files. Pinned to a release tag: a new one is a new approval.
     orca-git-sync = {

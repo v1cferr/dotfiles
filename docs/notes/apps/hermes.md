@@ -102,6 +102,22 @@ several origins, and the model is told to cross them:
 - **Left out:** paid search keys (Parallel, Exa, Tavily); paid Gemini grounding; a browser for
   the agent.
 
+## Interfaces
+
+- **Webapp** (the main one): the Desktop workspace in a browser, with the CLI's sessions, named
+  agents, Routines, the Memory Graph and the MCP servers. The gateway serves it as the `hermes`
+  uid on `127.0.0.1:9120`, from the bundle in the store. `hermes webapp --no-open` prints a
+  one-use link (60 s) for Firefox. Measured 13/12/2026 on a scratch gateway: the page loads, the
+  API answers 401 until the link is used.
+- **Why not Hermes Desktop:** the same workspace, plus a terminal pane and windows, but it runs as
+  my own uid, and when it cannot reach the gateway it starts its own backend outside the sandbox.
+  On Linux it is a Home Manager Electron build that the flake supports only best-effort.
+- **TUI:** `hermes --tui`, for the terminal.
+- **Phone, later:** off-loopback the Webapp demands a sign-in provider, and the browser needs
+  HTTPS for the microphone and notifications. The route is a Caddy subdomain reachable only over
+  WireGuard, `hermes webapp password`, and `HERMES_DASHBOARD_BASIC_AUTH_SECRET` so sign-ins
+  survive restarts. Whoever signs in runs commands as `hermes`.
+
 ## Turning it on
 
 The module stays inert, with a warning, until the sops secrets `context_mcp_token` and

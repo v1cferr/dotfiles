@@ -18,6 +18,7 @@ let
     curl
     jq
     nodejs
+    orca-skills
     writeShellApplication
     ;
 
@@ -67,6 +68,20 @@ let
   # The skills come from the PINNED input (rule 13), never from a marketplace fetched at runtime.
   # Which ones, and the 3 delivery paths that were rejected: docs/notes/apps/claude-code.md
   skills = "${inputs.mattpocock-skills}/skills/productivity";
+
+  # MANAGED skills, the one layer that reaches BOTH accounts and every repo at once. CC follows a
+  # symlink here, so an entry is the store path itself. STATELESS ones only: see the note.
+  # The Orca ones come from the installed Orca (pkgs/orca-skills): docs/notes/apps/orca.md
+  managedSkills =
+    lib.mapAttrs'
+      (name: source: lib.nameValuePair "claude-code/.claude/skills/${name}" { inherit source; })
+      (
+        {
+          grill-me = "${skills}/grill-me";
+          grilling = "${skills}/grilling";
+        }
+        // lib.genAttrs orca-skills.names (name: "${orca-skills}/${name}")
+      );
 in
 {
   # The managed settings as an OPTION, so a host adds keys (the t480s' cleanupPeriodDays) without
@@ -78,10 +93,6 @@ in
   };
 
   config = {
-    # The MANAGED memory, read unconditionally by CC and never written to. KEEP IT SHORT: this
-    # text enters EVERY conversation on this machine. One source for every agent: agent-rules.nix.
-    environment.etc."claude-code/CLAUDE.md".text = config.my.agents.rules;
-
     my.claude.managedSettings = {
       hooks = {
         SessionStart = [ syncHook ];
@@ -93,12 +104,12 @@ in
       };
     };
 
-    environment.etc."claude-code/managed-settings.json".text =
-      builtins.toJSON config.my.claude.managedSettings;
-
-    # MANAGED skills, the one layer that reaches BOTH accounts and every repo at once. CC follows a
-    # symlink here, so an entry is the store path itself. STATELESS ones only: see the note.
-    environment.etc."claude-code/.claude/skills/grill-me".source = "${skills}/grill-me";
-    environment.etc."claude-code/.claude/skills/grilling".source = "${skills}/grilling";
+    environment.etc = {
+      # The MANAGED memory, read unconditionally by CC and never written to. KEEP IT SHORT: this
+      # text enters EVERY conversation on this machine. One source for every agent: agent-rules.nix.
+      "claude-code/CLAUDE.md".text = config.my.agents.rules;
+      "claude-code/managed-settings.json".text = builtins.toJSON config.my.claude.managedSettings;
+    }
+    // managedSkills;
   };
 }

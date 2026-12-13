@@ -397,6 +397,20 @@ argument and it was wrong: the listing of names and descriptions gets a budget o
 window, so on a 1M model even the full set of 25 would fit with room to spare. What is expensive
 about a machine-wide skill is its blast radius, not its line in the prompt.
 
+## Claude in Chrome pairs per claude.ai account
+
+Measured on 13/12/2026: from a `claude-cesar` session, `list_connected_browsers` answered `[]`,
+while the FAI account drives Chrome. The machine side is the same for both: each account writes
+`chrome/chrome-native-host` into its own `CLAUDE_CONFIG_DIR`, and the two scripts are identical
+(`claude --chrome-native-host`). The one manifest per browser
+(`~/.config/google-chrome/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json`)
+is rewritten by whichever `claude` started last, which is harmless for the same reason.
+
+What decides is the claude.ai account the EXTENSION is signed into, and one extension instance
+holds one account. So the fix is a Chrome profile per account, each with the extension signed in
+to its own account, both open; it also keeps cookies and logins apart between the two
+subscriptions. That is app state, like the `/mcp` logins above, so nothing here declares it.
+
 ## What is NOT declared here
 
 - `.credentials.json` (each account's OAuth token), a secret AND state: never versioned, never

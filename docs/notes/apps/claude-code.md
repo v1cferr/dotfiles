@@ -49,6 +49,17 @@ account, because it reads the shared archive. The per-subscription view, the ser
 numbers for the FAI account, is on the glance band instead (glance-feed's `claude_usage`,
 docs/notes/desktop/glance-feed.md).
 
+A second price, seen on 13/12/2026: a session started in one account and resumed in the other
+shows "Claude can't use thinking from another organization". Thinking blocks are bound to the
+organization that produced them, so under the other one the API drops them without an error
+(`organization_binding_mismatch` in the preserved-thinking docs), the prompt cache breaks from that
+point, and the next turns spend more tokens. Nothing is lost: resumed in the original account, the
+thinking is usable again, and messages, memory and files never depended on it. The rule that
+follows: continue a session in the account it started in, and to switch accounts start a new one,
+since memory and the context repo carry the durable context across. The archive stays shared
+anyway, because resuming across accounts is its point, and splitting it would trade an occasional
+token cost for losing that.
+
 ## A wrapper, not an alias
 
 An alias only exists in an INTERACTIVE zsh, so `claude-fai` did not work over non-interactive SSH,

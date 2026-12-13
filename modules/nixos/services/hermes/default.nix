@@ -18,8 +18,11 @@ let
   # Inert until both secrets are in the vault, like every other secret-backed service here.
   secretsReady = config.sops.secrets ? context_mcp_token && config.sops.secrets ? openrouter_api_key;
   on = config.my.services.hermes && secretsReady;
-  # Google Search is extra: without its key Hermes runs, only with one source less.
-  google = config.sops.secrets ? google_search_api_key;
+  # Google Search through Gemini grounding: OFF. On 13/12/2026 Google's free tier had it on no model
+  # this key can use (Gemini 3+ "Not available", gemini-2.5-flash-lite closed to new users), so
+  # every call only spent seconds on refusals. The MCP and the key stay; flip this to try again.
+  googleSearch = false;
+  google = googleSearch && config.sops.secrets ? google_search_api_key;
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
 

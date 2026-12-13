@@ -173,6 +173,7 @@ export const navigation: NavItem[] = [
       { title: "Antigravity CLI", doc: "notes/apps/antigravity-cli.md" },
       { title: "Antigravity IDE", doc: "notes/apps/antigravity-ide.md" },
       { title: "basic-memory", doc: "notes/apps/basic-memory.md" },
+      { title: "context-sync", doc: "notes/apps/context-sync.md" },
       { title: "Azure MCP", doc: "notes/apps/azure-mcp.md" },
       { title: "Flameshot", doc: "notes/apps/flameshot.md" },
       { title: "Live Captions", doc: "notes/apps/livecaptions.md" },

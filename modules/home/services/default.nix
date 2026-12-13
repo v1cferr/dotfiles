@@ -11,6 +11,7 @@
     ./disk-insight.nix # the weekly size trend, the /proc usage sampler and the `disk-report` command
     ./home-subvolumes.nix # VM images and game libraries as nested subvolumes, out of the snapshots
     ./basic-memory.nix # the MCP memory server over ~/context, shared by Claude Code, codex and agy
+    ./context-sync.nix # exports that land are registered, imported and classified; a daily freshness report
     ./signalsift.nix # my feed, transcript and local LLM daemon (its web UI on 127.0.0.1:7878)
     ./power-profile.nix # the ppd profile's user-side effects: SignalSift's profile, idle local models
     ./dotfiles-sync.nix # every 15 min, fast-forward this repo's clone to GitHub when it is only behind

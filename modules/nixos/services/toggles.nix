@@ -11,6 +11,7 @@
     "immich"
     "llama-swap"
     "hermes"
+    "searxng"
     "duo"
     "grad-radar"
     "credit-radar"

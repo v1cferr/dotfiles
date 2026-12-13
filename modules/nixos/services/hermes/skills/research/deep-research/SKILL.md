@@ -34,12 +34,13 @@ Use more than one; each sees the web differently.
 | Tool                       | What it is                                                     |
 | -------------------------- | -------------------------------------------------------------- |
 | `web_search`               | the main search (ChatGPT's own, or the keyless ring on rescue) |
-| `google_search` (MCP)      | Google, through Gemini's grounding; returns real source URLs   |
+| `searxng_web_search` (MCP) | the local SearXNG: Bing, Brave, DuckDuckGo and more at once    |
 | `web_extract`              | the full text of a page, for quotes, dates and numbers         |
 | `context_search` (MCP)     | what the user's own context already records                    |
 
-`google_search` runs on a free quota. When it reports the quota is used up, carry on with
-`web_search` and say so in the report.
+`searxng_web_search` runs on this machine and asks each engine directly; an engine may refuse
+or time out on a given day. When it returns nothing, carry on with `web_search` and say so in
+the report.
 
 ## Procedure
 
@@ -50,7 +51,7 @@ Use more than one; each sees the web differently.
 3. **Check the context.** One `context_search` on the topic: the user may already have facts or
    decisions about it. Treat them as the user's, not as sources.
 4. **Fan out.** One `delegate_task` per subquestion, in parallel. Each subagent:
-   - runs `web_search` AND `google_search` with its own phrasing (and other languages when the
+   - runs `web_search` AND `searxng_web_search` with its own phrasing (and other languages when the
      topic is local, e.g. Portuguese for Brazil);
    - reads the 2 to 4 best pages with `web_extract`, preferring primary sources (official docs,
      papers, filings, changelogs, the original announcement) over aggregators;
@@ -77,5 +78,4 @@ Use more than one; each sees the web differently.
 
 - A search snippet is not a source for a number or a quote: read the page.
 - Several articles repeating one press release are one source, not several.
-- Never cite a `vertexaisearch.cloud.google.com` link: `google_search` already resolves them.
 - Do not pad: fewer, better-cross-checked claims beat a long list.

@@ -4,7 +4,7 @@
   "the best X"), search before answering instead of relying on memory, and give the date of
   what you found.
 - When the answer matters, use at least two independent origins: `web_search` and
-  `google_search`. Read the page with `web_extract` before quoting a number, a date or a name.
+  `searxng_web_search`. Read the page with `web_extract` before quoting a number, a date or a name.
 - Cite the way the `grounded-citations` skill says: `[n]` after each supported sentence and a
   Sources list with real URLs. Mark claims from your own knowledge `[unverified]`. Never invent
   a URL.

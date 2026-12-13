@@ -10,7 +10,7 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) google-search-mcp writeShellApplication;
+  inherit (pkgs) google-search-mcp mcp-searxng writeShellApplication;
 
   cfg = config.services.hermes-agent;
   # One connmark bit, no other user on this host: rg connmark finds only this module.
@@ -23,6 +23,8 @@ let
   # every call only spent seconds on refusals. The MCP and the key stay; flip this to try again.
   googleSearch = false;
   google = googleSearch && config.sops.secrets ? google_search_api_key;
+  # The second search origin: the local SearXNG, when this host runs it.
+  searx = config.my.services.searxng;
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
 
@@ -125,6 +127,13 @@ in
           headers.Authorization = "Bearer \${CONTEXT_MCP_TOKEN}"; # expanded by Hermes at load
           tools.include = [ "context_*" ];
         };
+        # The local SearXNG: Bing, Brave, DuckDuckGo and the rest, a second origin next to the
+        # ChatGPT search. Only the search tool: pages come in through web_extract.
+        mcpServers.searxng = lib.mkIf searx {
+          command = lib.getExe mcp-searxng;
+          env.SEARXNG_URL = config.my.searxng.url;
+          tools.include = [ "searxng_web_search" ];
+        };
         # Google Search through Gemini's grounding, on the free API tier: a second source next to
         # the ChatGPT search. The child gets only what `env` names: Hermes strips the rest.
         mcpServers.google = lib.mkIf google {
@@ -172,7 +181,8 @@ in
         }
       ];
 
-      # On loopback the `hermes` uid reaches its OWN sockets, the context server and llama-swap.
+      # On loopback the `hermes` uid reaches its OWN sockets, the context server, llama-swap and
+      # SearXNG.
       # Basic Memory (both), Caddy, the FAI gateway, Orca's and OpenCode's servers and every other
       # local service stay out of reach. Traffic to this machine's LAN address also leaves through
       # `lo`, so the rule covers it too.
@@ -181,7 +191,7 @@ in
       # its watchdog, the login callback), and the ephemeral range is where Orca and OpenCode listen
       # too, so opening it would hand Hermes agents that run commands as me. The match is on WHO
       # ANSWERS instead: a connection the hermes uid opens is marked, and its SYN-ACK passes only
-      # from a hermes-owned listener or from the two allowed ports. Any other answer is dropped, so
+      # from a hermes-owned listener or from the allowed ports. Any other answer is dropped, so
       # a blocked connect times out rather than being reset. Measured on 12/12/2026: with the port
       # list, `hermes chat` could not reach its own gateway (ConnectionRefused on 127.0.0.1:59227).
       networking.firewall.extraCommands = ''
@@ -192,10 +202,13 @@ in
           $cmd -F hermes-local
           $cmd -A hermes-local -m owner --uid-owner ${cfg.user} -j RETURN
           $cmd -A hermes-local -p tcp -m multiport --sports ${
-            lib.concatMapStringsSep "," toString [
-              contextPort
-              llama.port
-            ]
+            lib.concatMapStringsSep "," toString (
+              [
+                contextPort
+                llama.port
+              ]
+              ++ lib.optional searx config.services.searx.settings.server.port
+            )
           } -j RETURN
           $cmd -A hermes-local -j DROP
           # Mark what hermes opens; police the answer.

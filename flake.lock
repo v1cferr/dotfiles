@@ -163,11 +163,11 @@
     "duo-streak-daemon": {
       "flake": false,
       "locked": {
-        "lastModified": 1797072740,
-        "narHash": "sha256-JNY3OJg5TL5NvUMqXyc9GIN40PZ6YftKGONSJ91bPzA=",
+        "lastModified": 1797200464,
+        "narHash": "sha256-K0ob0W1cSynCtr/EcNoy85AWZf03IlKxeUiV7ai7iTA=",
         "ref": "refs/heads/main",
-        "rev": "2fc68d40b617da7f08b3825afed984e4ab330ec1",
-        "revCount": 48,
+        "rev": "61655a08529b9863589a219e3677683d2caa8c34",
+        "revCount": 53,
         "type": "git",
         "url": "ssh://git@github.com/v1cferr/duo-streak-daemon.git"
       },

@@ -94,7 +94,9 @@ def search(models: Models, http: httpx.Client, query: str, *, model: str | list[
     candidates = [model] if isinstance(model, str) else list(model)
     config = config if config is not None else grounding_config()
     skipped: list[str] = []
-    reason = ""  # Google's text for the first 429, which names the quota that ran out
+    # Google's text for the first error of each code: a 429 names the quota, a 404 says why a
+    # model the key lists still cannot take the call.
+    reasons: dict[int, str] = {}
     response = None
     for name in candidates:
         try:
@@ -108,14 +110,13 @@ def search(models: Models, http: httpx.Client, query: str, *, model: str | list[
                 raise SearchError(f"the Gemini API key was refused; check GOOGLE_SEARCH_API_KEY ({detail})") from exc
             if code in (404, 429):
                 skipped.append(f"{name}: {code}")
-                if code == 429 and not reason:
-                    reason = quota_violations(exc) or detail
+                reasons.setdefault(code, f"{name}: {quota_violations(exc) or detail}")
                 continue
             raise SearchError(f"Gemini failed on {name} ({code or type(exc).__name__}): {detail}") from exc
     if response is None:
         raise SearchError(
             f"no free Google quota on any model ({', '.join(skipped)}); use web_search instead"
-            + (f". Google said: {reason}" if reason else "")
+            + "".join(f". Google said ({c}) for {r}" for c, r in sorted(reasons.items()))
         )
     served_by = name
 

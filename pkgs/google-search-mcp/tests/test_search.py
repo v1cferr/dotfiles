@@ -152,7 +152,7 @@ def test_quota_error_carries_googles_reason():
     error = Exception("boom")
     error.code = 429
     error.message = "Quota exceeded for metric: grounding, limit: 0"
-    with pytest.raises(SearchError, match="Google said: Quota exceeded .* limit: 0"):
+    with pytest.raises(SearchError, match=r"Google said \(429\) for m: Quota exceeded .* limit: 0"):
         search(Models(error=error), redirects({}), "q", model="m", max_sources=8, config=object())
 
 

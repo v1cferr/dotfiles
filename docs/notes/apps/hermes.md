@@ -80,10 +80,11 @@ several origins, and the model is told to cross them:
   fails, and `web.keyless_rescue` retries that one call on the keyless ring.
 - **Google's links expire.** Grounding returns `vertexaisearch.cloud.google.com` redirects; the
   MCP resolves each to the real URL so a citation still works next week.
-- **The free Gemini tier moves.** On 12/12/2026 `gemini-2.5-flash` answered 429 on the first
-  call: no free grounding quota at all. Google publishes neither which models keep it nor how much
-  (third-party pages say about 500 a day on the Flash-Lite line), and a name it lists can be gone
-  the next week (`gemini-2.5-flash-lite` answered 404 the same day). So the MCP asks the key for
+- **The free Gemini tier moves.** Google's pricing page (read 13/12/2026) marks Search grounding
+  "Not available" on the free tier for every Gemini 3 and 4 model. Only the legacy
+  `gemini-2.5-flash-lite` keeps it, about 500 requests a day. On 12/12/2026 every Gemini 3 Flash
+  model the key lists answered 429, as the table says, and `gemini-2.5-flash-lite` answered 404,
+  so the error now carries Google's text for each code. The MCP asks the key for
   its Flash models, Lite first, passes a query on at 429 or 404, keeps the one that answered at
   the front, and names it in each answer. `GOOGLE_SEARCH_MODELS` pins a list instead. Under the
   unpaid-services terms Google may use the queries, which are the search phrases Hermes writes,

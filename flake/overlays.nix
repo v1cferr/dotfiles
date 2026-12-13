@@ -140,6 +140,10 @@ let
     };
     razer-dpi = final.callPackage ../pkgs/razer-dpi/package.nix { }; # the Razer mouse's live DPI, over hidraw
     notify = final.callPackage ../pkgs/notify/package.nix { }; # the ntfy push, shared by the shell and sshd's PAM
+    # Orca's agent skills, from the SAME Orca the desktop runs, so a bump moves both together.
+    orca-skills = final.callPackage ../pkgs/orca-skills/package.nix {
+      inherit (final.unstable.llm-agents) orca;
+    };
     wow-addons = final.callPackage ../pkgs/wow-addons/package.nix { }; # WoW Forever add-ons, each on its latest stable release
     boot-theme = final.callPackage ../pkgs/boot-theme/package.nix { }; # Limine wallpaper plus Plymouth theme, one palette
     # The Liquid Glass plugin, against unstable's Hyprland like the session; the module re-pins it to the session's.

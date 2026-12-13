@@ -79,9 +79,11 @@ several origins, and the model is told to cross them:
 - **`openai-native` exists only on the primary.** On the OpenRouter or local fallback the call
   fails, and `web.keyless_rescue` retries that one call on the keyless ring.
 - **SearXNG is local, its engines are not.** It runs on `127.0.0.1:8888` with its default engines
-  (Bing, Brave, DuckDuckGo, Wikipedia and more), and each query goes from this machine straight to
-  each engine, with no account. An engine can refuse or time out on a given day, and its Google
-  engine draws CAPTCHAs, so it is not a Google substitute. Hermes reaches it through
+  plus Bing, and each query goes from this machine straight to each engine, with no account.
+  Measured 13/12/2026: Google (its keyless "google cse" engine, 20 results a query) and Bing
+  answer; Brave answered with "http:///go/v1/..." links, useless as citations, so it is off;
+  DuckDuckGo, Qwant, Yahoo and the plain "google" engine refused (CAPTCHA, access denied). An
+  engine can start or stop answering on any day. Hermes reaches it through
   `mcp-searxng` (only `searxng_web_search`), and the loopback firewall lets the `hermes` uid
   reach its port. Its secret key is made once in `/var/lib/searx-secret`: it signs nothing that
   leaves the machine.

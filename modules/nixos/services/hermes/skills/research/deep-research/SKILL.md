@@ -34,7 +34,7 @@ Use more than one; each sees the web differently.
 | Tool                       | What it is                                                     |
 | -------------------------- | -------------------------------------------------------------- |
 | `web_search`               | the main search (ChatGPT's own, or the keyless ring on rescue) |
-| `searxng_web_search` (MCP) | the local SearXNG: Bing, Brave, DuckDuckGo and more at once    |
+| `searxng_web_search` (MCP) | the local SearXNG: Google, Bing and more at once               |
 | `web_extract`              | the full text of a page, for quotes, dates and numbers         |
 | `context_search` (MCP)     | what the user's own context already records                    |
 

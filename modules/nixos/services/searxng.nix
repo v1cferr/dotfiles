@@ -30,7 +30,7 @@ in
       enable = true;
       environmentFile = "${secretDir}/env";
       settings = {
-        use_default_settings = true; # the default engines: Bing, Brave, DuckDuckGo, Wikipedia, ...
+        use_default_settings = true; # the default engines, adjusted below
         server = {
           bind_address = "127.0.0.1"; # no Caddy entry, nothing on the LAN
           inherit port;
@@ -39,6 +39,19 @@ in
           public_instance = false;
           image_proxy = false;
         };
+        # Measured 13/12/2026 against this build: Google (the "google cse" engine) and Bing return
+        # real results; Brave's links come back as "http:///go/v1/..." (useless as citations);
+        # DuckDuckGo, Qwant, Yahoo and the "google" engine refuse with CAPTCHA or access denied.
+        engines = [
+          {
+            name = "bing";
+            disabled = false;
+          }
+          {
+            name = "brave";
+            disabled = true;
+          }
+        ];
         # JSON is what the MCP reads; HTML stays for a look from the browser.
         search.formats = [
           "html"

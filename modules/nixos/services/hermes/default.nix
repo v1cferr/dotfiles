@@ -127,7 +127,7 @@ in
           headers.Authorization = "Bearer \${CONTEXT_MCP_TOKEN}"; # expanded by Hermes at load
           tools.include = [ "context_*" ];
         };
-        # The local SearXNG: Bing, Brave, DuckDuckGo and the rest, a second origin next to the
+        # The local SearXNG: Google, Bing and the rest, a second origin next to the
         # ChatGPT search. Only the search tool: pages come in through web_extract.
         mcpServers.searxng = lib.mkIf searx {
           command = lib.getExe mcp-searxng;

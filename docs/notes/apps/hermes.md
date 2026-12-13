@@ -22,7 +22,11 @@ command without a password. So every tool the agent runs carries that uid's limi
   reached Orca and OpenCode, which listen there and run commands as me.
 - **Internet:** open, because its providers live there.
 
-Files cross to me through `/var/lib/hermes/exports` (mode 2770, group `hermes`, which I am in).
+Files cross to me through `/var/lib/hermes-exports` (mode 2770, group `hermes-exports`: Hermes
+and me). I am NOT in the `hermes` group: the module makes the Hermes home group-writable (2770),
+and Hermes refuses to reach its own gateway when that group has another member, who could swap
+its control socket. Found on 13/12/2026, when `hermes webapp` stopped at "writable by another
+user". The old `/var/lib/hermes/exports` was empty and stays behind, unused.
 
 ## The provider chain
 

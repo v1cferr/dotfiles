@@ -28,6 +28,8 @@ let
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
   webappPort = 9120;
+  # Files cross to me here, outside the state dir: see the group note below.
+  exportsDir = "/var/lib/hermes-exports";
 
   # Every chat runs as `hermes`, so its tools carry that uid's limits (no /home, the firewall
   # below) and not mine. The sudo rule lets exactly this, without a password.
@@ -171,10 +173,29 @@ in
       systemd.services.hermes-backend.serviceConfig.ProtectHome = lib.mkForce true;
       # `hermes doctor` wants at least 70 s: the agent drains running turns before it exits.
       systemd.services.hermes-agent.serviceConfig.TimeoutStopSec = lib.mkForce 75;
+      # The gateway reads parts of its config (the Webapp listener among them) only when it
+      # starts, and the module does not restart it when the config changes: on 13/12/2026 a
+      # rebuild turned the Webapp on and nothing listened on its port. A digest of what makes the
+      # config, not the file itself, which the module merges at activation.
+      systemd.services.hermes-agent.restartTriggers = [
+        (builtins.hashString "sha256" (
+          builtins.toJSON {
+            inherit (cfg) settings mcpServers;
+          }
+        ))
+      ];
 
-      # Session dumps and exports cross to me through one group directory.
-      systemd.tmpfiles.rules = [ "d ${cfg.stateDir}/exports 2770 ${cfg.user} ${cfg.group} -" ];
-      users.users.v1cferr.extraGroups = [ cfg.group ];
+      # Session dumps and exports cross to me through a directory of their own, in a group of
+      # their own. NOT the `hermes` group: the module makes the Hermes home group-writable (2770),
+      # and Hermes refuses to talk to its gateway when that group has another member, since that
+      # member could swap the control socket (13/12/2026: "writable by another user"). So
+      # `hermes` stays a private group, and I am not in it.
+      users.groups.hermes-exports.members = [
+        cfg.user
+        "v1cferr"
+      ];
+      systemd.tmpfiles.rules = [ "d ${exportsDir} 2770 ${cfg.user} hermes-exports -" ];
+      systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [ exportsDir ];
 
       environment.systemPackages = [ hermesChat ];
       security.sudo.extraRules = [

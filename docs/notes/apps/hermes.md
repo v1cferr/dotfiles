@@ -57,7 +57,7 @@ to update, take the new Hermes rev and the `.nodes.nixpkgs.locked.rev` from its 
 
 - **MCP:** the context repo's server, over HTTP with the bearer token (`context-mcp-http`, see
   [basic-memory](basic-memory.md)). It runs with remote locality, so `restricted` facts stay out
-  of every provider, even the local one. The only other server is `google`, below.
+  of every provider, even the local one. The only other server is `searxng`, below (`google` is off).
 - **No Basic Memory:** Hermes does not get it, because that server knows nothing about sensitivity.
 - **Approval:** `memory.write_approval` and `skills.write_approval` are on, so its own memories and
   skills wait for me.
@@ -69,34 +69,36 @@ to update, take the new Hermes rev and the `.nodes.nixpkgs.locked.rev` from its 
 Nothing here is paid beyond the ChatGPT subscription (decided 12/12/2026). Searches come from
 several origins, and the model is told to cross them:
 
-| Origin                | What it is                                                                   | Cost             |
-| --------------------- | ---------------------------------------------------------------------------- | ---------------- |
-| `web_search`          | `openai-native`: the Responses API's server-side search, chatgpt.com's       | the subscription |
-| keyless ring (rescue) | Exa, Parallel, Firecrawl, Keenable, anonymous, skipping one that rate-limits | free             |
-| `google_search` (MCP) | Google through Gemini Flash grounding, `pkgs/google-search-mcp`              | free API tier    |
-| `web_extract`         | full page text, through the same keyless ring                                | free             |
+| Origin                     | What it is                                                                   | Cost             |
+| -------------------------- | ---------------------------------------------------------------------------- | ---------------- |
+| `web_search`               | `openai-native`: the Responses API's server-side search, chatgpt.com's       | the subscription |
+| keyless ring (rescue)      | Exa, Parallel, Firecrawl, Keenable, anonymous, skipping one that rate-limits | free             |
+| `searxng_web_search` (MCP) | the local SearXNG (`modules/nixos/services/searxng.nix`), many engines       | free             |
+| `web_extract`              | full page text, through Parallel without a key                               | free             |
 
 - **`openai-native` exists only on the primary.** On the OpenRouter or local fallback the call
   fails, and `web.keyless_rescue` retries that one call on the keyless ring.
-- **Google's links expire.** Grounding returns `vertexaisearch.cloud.google.com` redirects; the
-  MCP resolves each to the real URL so a citation still works next week.
-- **The free Gemini tier moves.** Google's pricing page (read 13/12/2026) marks Search grounding
-  "Not available" on the free tier for every Gemini 3 and 4 model. Only the legacy
-  `gemini-2.5-flash-lite` keeps it, about 500 requests a day. On 12/12/2026 every Gemini 3 Flash
-  model the key lists answered 429, as the table says, and `gemini-2.5-flash-lite` answered 404,
-  so the error now carries Google's text for each code. The MCP asks the key for
-  its Flash models, Lite first, passes a query on at 429 or 404, keeps the one that answered at
-  the front, and names it in each answer. `GOOGLE_SEARCH_MODELS` pins a list instead. Under the
-  unpaid-services terms Google may use the queries, which are the search phrases Hermes writes,
-  not the conversation. The key is `google_search_api_key`, an AI Studio key on a project with no
-  billing; without it Hermes runs with one origin less. It is not named `GEMINI_API_KEY`, which
-  would also make Gemini a model provider.
+- **SearXNG is local, its engines are not.** It runs on `127.0.0.1:8888` with its default engines
+  (Bing, Brave, DuckDuckGo, Wikipedia and more), and each query goes from this machine straight to
+  each engine, with no account. An engine can refuse or time out on a given day, and its Google
+  engine draws CAPTCHAs, so it is not a Google substitute. Hermes reaches it through
+  `mcp-searxng` (only `searxng_web_search`), and the loopback firewall lets the `hermes` uid
+  reach its port. Its secret key is made once in `/var/lib/searx-secret`: it signs nothing that
+  leaves the machine.
+- **Google grounding is off.** `pkgs/google-search-mcp` gives Google results through Gemini's
+  grounding, resolving the `vertexaisearch` redirects to real URLs, but on 13/12/2026 Google's
+  free tier had it on no model a new key can use: the pricing page marks it "Not available" for
+  every Gemini 3 and 4 model, and `gemini-2.5-flash-lite`, the last free one (about 500 a day),
+  answers 404 "no longer available to new users". The MCP and the key (`google_search_api_key`,
+  an AI Studio key on a project with no billing; not `GEMINI_API_KEY`, which would make Gemini a
+  model provider) stay: `googleSearch = true` in `hermes/default.nix` turns it back on. It asks the
+  key for its Flash models, passes a query on at 429 or 404, and its errors carry Google's text.
 - **Behaviour:** `research-prompt.md` is appended to Hermes' system prompt (search before
   answering what changes, two origins, `grounded-citations`, context proposals only after a yes).
   `skills/research/deep-research` is a skill of ours, loaded through `skills.external_dirs`: plan
   subquestions, `delegate_task` per subquestion, cross-check, a verified cited report.
-- **Left out:** paid search keys (Parallel, Exa, Tavily); SearXNG, since its Google engine draws
-  CAPTCHAs and the other origins already cover it; a browser for the agent.
+- **Left out:** paid search keys (Parallel, Exa, Tavily); paid Gemini grounding; a browser for
+  the agent.
 
 ## Turning it on
 

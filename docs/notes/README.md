@@ -149,6 +149,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [antigravity-cli](apps/antigravity-cli.md)           | why `agy` and not gemini-cli, and the symlink this one clobbers                             |
 | [antigravity-ide](apps/antigravity-ide.md)           | unstable's recipe on Google's tarball, and the version hidden in the url                    |
 | [basic-memory](apps/basic-memory.md)                 | two memory servers split at the FAI boundary, uv2nix, and why HTTP and not stdio            |
+| [context-sync](apps/context-sync.md)                 | exports that land are imported and classified on their own; a daily freshness push          |
 | [azure-mcp](apps/azure-mcp.md)                       | the Azure MCP server, FAI only                                                              |
 | [flameshot](apps/flameshot.md)                       | the v14 keyboard flow, and the duplicated bar                                               |
 | [livecaptions](apps/livecaptions.md)                 | live English captions for any audio, and why not a browser add-on                           |

@@ -217,6 +217,28 @@ in
       systemd.tmpfiles.rules = [ "d ${exportsDir} 2770 ${cfg.user} hermes-exports -" ];
       systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [ exportsDir ];
 
+      # The context repo takes every session from there (my `context-sync` user unit). A whole
+      # dump each night: the repo reconciles it against the last one, so nothing is duplicated.
+      systemd.services.hermes-sessions-export = lib.mkIf config.my.services.context-sync {
+        description = "Hermes: dump every session for the context repository";
+        serviceConfig = {
+          Type = "oneshot";
+          User = cfg.user;
+          Group = "hermes-exports";
+          UMask = "0007";
+          ExecStart = "${lib.getExe hermesAsUser} sessions export ${exportsDir}/ --format jsonl";
+          ProtectHome = true;
+        };
+      };
+      systemd.timers.hermes-sessions-export = lib.mkIf config.my.services.context-sync {
+        description = "Nightly dump of the Hermes sessions";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "daily";
+          Persistent = true;
+        };
+      };
+
       # The Webapp's session-signing key, made once; systemd reads it as root before the start.
       systemd.services.hermes-webapp-secret = lib.mkIf webappPassword {
         description = "Make the Hermes Webapp's session-signing key once";

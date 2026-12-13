@@ -25,6 +25,7 @@
     "phone-sync"
     "discord-rpc"
     "basic-memory"
+    "context-sync"
     "libvirt"
     "cockpit"
     "beszel"

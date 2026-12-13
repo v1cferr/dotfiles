@@ -18,6 +18,7 @@ let
     libnotify
     openssh
     makeWrapper
+    orca-skills
     symlinkJoin
     writers
     writeShellApplication
@@ -281,6 +282,12 @@ in
     sync
     prune
   ];
+
+  # The Orca skills for Codex, OpenCode and agy, which read ~/.agents/skills; Claude reads the
+  # same package from /etc/claude-code. Read-only links: the app's "Update skills" skips them.
+  home.file = lib.genAttrs' orca-skills.names (
+    name: lib.nameValuePair ".agents/skills/${name}" { source = "${orca-skills}/${name}"; }
+  );
 
   # Every Orca start rewrites its runtime metadata: the runtime settings and plugins land then.
   systemd.user.paths.orca-settings = {

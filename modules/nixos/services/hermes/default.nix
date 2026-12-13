@@ -27,6 +27,7 @@ let
   searx = config.my.services.searxng;
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
+  webappPort = 9120;
 
   # Every chat runs as `hermes`, so its tools carry that uid's limits (no /home, the firewall
   # below) and not mine. The sudo rule lets exactly this, without a password.
@@ -111,6 +112,14 @@ in
             ];
             # Appended to Hermes' own system prompt, never in place of it.
             system_prompt = builtins.readFile ./research-prompt.md;
+          };
+          # The Webapp: the Desktop workspace in a browser, served by the gateway as the hermes uid.
+          # Loopback only, so sign-in is a one-use link (`hermes webapp --no-open`); a phone over
+          # WireGuard later needs HTTPS (Caddy) and a password provider.
+          webapp = {
+            enabled = true;
+            host = "127.0.0.1";
+            port = webappPort;
           };
           # Its own memories and skills wait for my approval too, like the context repo's inbox.
           memory.write_approval = true;

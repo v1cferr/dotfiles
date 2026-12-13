@@ -28,6 +28,12 @@ let
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
   webappPort = 9120;
+  # The Webapp's password sign-in, once its password is in the vault. Without it the Webapp only
+  # offers one-use links, which cannot work here: see the Webapp block below.
+  webappPassword = config.sops.secrets ? hermes_webapp_password;
+  # Its session-signing key, made once on this machine (no vault entry: it signs only cookies
+  # for this loopback page), so a gateway restart keeps me signed in.
+  webappSecretDir = "/var/lib/hermes-webapp-secret";
   # Files cross to me here, outside the state dir: see the group note below.
   exportsDir = "/var/lib/hermes-exports";
 
@@ -115,13 +121,24 @@ in
             # Appended to Hermes' own system prompt, never in place of it.
             system_prompt = builtins.readFile ./research-prompt.md;
           };
-          # The Webapp: the Desktop workspace in a browser, served by the gateway as the hermes uid.
-          # Loopback only, so sign-in is a one-use link (`hermes webapp --no-open`); a phone over
-          # WireGuard later needs HTTPS (Caddy) and a password provider.
+          # The Webapp: the Desktop workspace in a browser, served by the gateway as the hermes uid,
+          # on loopback. Its one-use links never work here: Hermes spends one only over a
+          # connection owned by its own uid, and my browser runs as me (13/12/2026: "already used
+          # or has expired" on a fresh link). So it signs in with a password instead, and the gate
+          # that asks for it engages only when `public_url` names a non-loopback host:
+          # `hermes.localhost`, which the browser resolves to 127.0.0.1 on its own, keeps it
+          # on this machine. A phone over WireGuard later needs HTTPS (Caddy) on top.
           webapp = {
             enabled = true;
             host = "127.0.0.1";
             port = webappPort;
+          }
+          // lib.optionalAttrs webappPassword {
+            public_url = "http://hermes.localhost:${toString webappPort}";
+          };
+          # The account; its password comes in through the env template.
+          dashboard = lib.optionalAttrs webappPassword {
+            basic_auth.username = "v1cferr";
           };
           # Its own memories and skills wait for my approval too, like the context repo's inbox.
           memory.write_approval = true;
@@ -165,6 +182,9 @@ in
         # Not GEMINI_API_KEY: under that name Hermes would also offer Gemini as a model provider.
         + lib.optionalString google ''
           GOOGLE_SEARCH_API_KEY=${config.sops.placeholder.google_search_api_key}
+        ''
+        + lib.optionalString webappPassword ''
+          HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder.hermes_webapp_password}
         '';
       };
 
@@ -196,6 +216,26 @@ in
       ];
       systemd.tmpfiles.rules = [ "d ${exportsDir} 2770 ${cfg.user} hermes-exports -" ];
       systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [ exportsDir ];
+
+      # The Webapp's session-signing key, made once; systemd reads it as root before the start.
+      systemd.services.hermes-webapp-secret = lib.mkIf webappPassword {
+        description = "Make the Hermes Webapp's session-signing key once";
+        requiredBy = [ "hermes-agent.service" ];
+        before = [ "hermes-agent.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          StateDirectory = "hermes-webapp-secret";
+          StateDirectoryMode = "0700";
+          UMask = "0077";
+        };
+        script = ''
+          [ -s ${webappSecretDir}/env ] \
+            || echo "HERMES_DASHBOARD_BASIC_AUTH_SECRET=$(${lib.getExe pkgs.openssl} rand -hex 32)" > ${webappSecretDir}/env
+        '';
+      };
+      systemd.services.hermes-agent.serviceConfig.EnvironmentFile = lib.mkIf webappPassword [
+        "${webappSecretDir}/env"
+      ];
 
       environment.systemPackages = [ hermesChat ];
       security.sudo.extraRules = [

@@ -110,17 +110,25 @@ several origins, and the model is told to cross them:
 
 - **Webapp** (the main one): the Desktop workspace in a browser, with the CLI's sessions, named
   agents, Routines, the Memory Graph and the MCP servers. The gateway serves it as the `hermes`
-  uid on `127.0.0.1:9120`, from the bundle in the store. `hermes webapp --no-open` prints a
-  one-use link (60 s) for Firefox. Measured 13/12/2026 on a scratch gateway: the page loads, the
-  API answers 401 until the link is used.
+  uid on `127.0.0.1:9120`, from the bundle in the store. Open `http://hermes.localhost:9120` and
+  sign in as `v1cferr` with the password in the Bitwarden item "Hermes Webapp".
+- **Why a password and not the one-use link:** Hermes spends a launch link only over a
+  connection owned by its own uid, and my browser runs as me, so every link answered "already
+  used or has expired" (13/12/2026). Its password gate engages only when `webapp.public_url`
+  names a non-loopback host; `hermes.localhost` is one by name, and the browser resolves every
+  `*.localhost` to 127.0.0.1 itself, so the page stays on this machine. The password reaches
+  Hermes through the sops env template (`hermes_webapp_password`); the session-signing key is
+  made once in `/var/lib/hermes-webapp-secret`, so a gateway restart keeps the session. Until the
+  password is in the vault the Webapp has no working way in. Tested on a scratch gateway with the
+  built config: 401 without sign-in and with a wrong password, 200 with the right one, and the
+  session survived a restart.
 - **Why not Hermes Desktop:** the same workspace, plus a terminal pane and windows, but it runs as
   my own uid, and when it cannot reach the gateway it starts its own backend outside the sandbox.
   On Linux it is a Home Manager Electron build that the flake supports only best-effort.
 - **TUI:** `hermes --tui`, for the terminal.
 - **Phone, later:** off-loopback the Webapp demands a sign-in provider, and the browser needs
   HTTPS for the microphone and notifications. The route is a Caddy subdomain reachable only over
-  WireGuard, `hermes webapp password`, and `HERMES_DASHBOARD_BASIC_AUTH_SECRET` so sign-ins
-  survive restarts. Whoever signs in runs commands as `hermes`.
+  WireGuard, reusing this password gate. Whoever signs in runs commands as `hermes`.
 
 ## Turning it on
 

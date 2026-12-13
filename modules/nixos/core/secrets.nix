@@ -134,6 +134,9 @@ in
     // lib.optionalAttrs (builtins.elem "google_search_api_key" sopsKeys) {
       google_search_api_key = { }; # root only: Hermes gets it through its env template
     }
+    // lib.optionalAttrs (builtins.elem "hermes_webapp_password" sopsKeys) {
+      hermes_webapp_password = { }; # root only: Hermes gets it through its env template
+    }
     // lib.optionalAttrs (builtins.elem "openrouter_management_key" sopsKeys) {
       openrouter_management_key = {
         owner = "v1cferr";

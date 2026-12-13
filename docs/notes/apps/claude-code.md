@@ -331,7 +331,9 @@ agy's path is read from its binary (1.5.26 names `~/.gemini/GEMINI.md` and `~/.g
 which a store link would break, the same reason Claude's user file stays undeclared.
 
 **The shared skills** (`/etc/claude-code/.claude/skills/`, 27/08/2026) are the third: `grill-me`
-and `grilling`, from the pinned `mattpocock-skills` input. The next section is the reasoning.
+and `grilling`, from the pinned `mattpocock-skills` input, plus six Orca skills since 13/12/2026,
+built from the installed Orca ([orca](orca.md#skills-from-the-installed-orca-for-every-agent)).
+The next section is the reasoning.
 
 ## The managed skills, and why not a plugin
 
@@ -386,6 +388,9 @@ up a second documentation system next to [`docs/`](../../README.md), which alrea
 function and keeps the tried-and-rejected in `notes/`: two owners of one subject (rule 14) becoming
 drift (rule 16) within weeks. Whatever writes into a repo belongs to THAT repo's `.claude/skills/`,
 where its conventions are the ones in force.
+
+**The Orca skills pass that test**: none writes into a repo. What they change is Orca's own state
+(worktrees, terminals, workers) and Jira, and only when the conversation asks for it.
 
 **And context is NOT the constraint here**, which is worth writing down because it was my first
 argument and it was wrong: the listing of names and descriptions gets a budget of 1% of the model's

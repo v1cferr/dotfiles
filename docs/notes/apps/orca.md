@@ -336,6 +336,48 @@ its tree was read and a `click` on its OK button closed it. The `orca-computer-u
 reads trees and element frames and does click, type, key, scroll and set-value. It has no
 screenshot, OCR, hotkey or drag, and it does not see menus or dialogs as surfaces.
 
+## Skills: from the installed Orca, for every agent
+
+Orca ships its agent skills inside the app (11 in 1.4.304) and installs them with
+`orca skills install`, which the app's "Update skills" also runs. Done that way they were per
+account: on 13/12/2026 the FAI account had `orca-cli` and `orchestration`, left on 07/12/2026 in
+`~/.agents/skills` and linked into `~/.claude-fai/skills`, and the Cesar account had none.
+
+[`pkgs/orca-skills`](../../../pkgs/orca-skills/package.nix) runs that same installer in the build,
+from the same `llm-agents` Orca the desktop runs. It reads its bundled registry offline, so it
+works in the sandbox, and the output was identical to the app's copy. Each `SKILL.md` is a stub
+that loads its guide from the binary (`orca skills get <name>`), so building the stubs from the
+installed Orca is what keeps the two in step; a pinned `stablyai/orca` input was the fallback,
+and it would have needed a tag bumped by hand with every Orca bump. The package's `names` list is
+the one source, read twice:
+
+| Reader                 | Where                                         | Declared in                              |
+| ---------------------- | --------------------------------------------- | ---------------------------------------- |
+| Claude, both accounts  | `/etc/claude-code/.claude/skills/` (managed)  | `modules/nixos/services/claude-code.nix` |
+| Codex, OpenCode, agy   | `~/.agents/skills/`                           | `modules/home/apps/orca/default.nix`     |
+
+Read-only store links are why the app's "Update skills" now SKIPS them instead of overwriting
+them; after an Orca bump, the rebuild is the update.
+
+| Skill                   | Why it is here                                                      |
+| ----------------------- | ------------------------------------------------------------------- |
+| `orca-cli`              | worktrees, terminals, and the embedded browser, the same everywhere |
+| `orchestration`         | Orca worker agents, Codex or Claude, that report back               |
+| `orca-computer-use`     | GUI apps over AT-SPI, with the limits in the section above          |
+| `orca-plugin-authoring` | my own Orca plugins, like Git Sync                                  |
+| `orca-emulator-android` | adb devices and emulators, next to android-iac                      |
+| `orca-jira`             | the Jira site above, which is where my history lives                |
+
+Left out on purpose: `orca-linear` and its legacy alias `linear-tickets` (I do not use Linear),
+`jira-tickets` (a compatibility stub that only says to load `orca-jira`), `orca-emulator` (the iOS
+Simulator, macOS only) and `orca-per-workspace-env` (no VM recipes here).
+
+**The cross-account browser is the EMBEDDED one, not computer use.** Claude in Chrome pairs per
+claude.ai account ([claude-code](claude-code.md)), so it is the one browser tool that differs
+between accounts. `orca-computer-use` does not fill that gap on Linux: it has no screenshot, and
+Chrome exposes page content to AT-SPI only with `--force-renderer-accessibility`. What both
+accounts share is Orca's own browser, driven through `orca-cli` (`orca tab ...`).
+
 ## Isolation
 
 Worktrees separate checkouts, not trust: an agent in one still reads anything its user can. What

@@ -14,7 +14,7 @@
     llama-swap = true; # local models on demand (llama.cpp, Vulkan), Hermes' last fallback
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
     grad-radar = false; # GradRadar: the call-for-applications monitor (V1C-72); off 09/12/2026, archived: graduate school at USP from Q3 2027
-    credit-radar = true; # CreditRadar: the daily collection, the stack up only around it, home only (V1C-76)
+    credit-radar = false; # CreditRadar (V1C-76); off 13/12/2026, paused: no development since 08/11/2026
     sunshine = true; # screen streaming for Moonlight
     qbittorrent = false; # the torrent client (off 30/11/2026, unused)
     tor = false; # a local SOCKS5 at 127.0.0.1:9050, ON DEMAND (client only; raised by `mega-dl --tor`) (off 30/11/2026, unused)
@@ -82,29 +82,6 @@
       expose = "tunnel";
       comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
     };
-
-    # Why `lan` and not `public`, and why `auth` would rot here:
-    # docs/notes/services/credit-radar.md
-    credit = {
-      upstream = 3007;
-      # FastAPI owns the WHOLE `/api` prefix, the interactive docs included, so one route
-      # covers the entire backend. `/health` is the only backend path living outside it.
-      routes = {
-        "/api/*" = 8007;
-        "/health" = 8007;
-      };
-      expose = "lan";
-      launcher.title = "CreditRadar";
-      launcher.glyph = "md-credit_card_outline";
-      # The SAME criterion as `ai`, and for a heavier reason: CreditRadar has NO auth of its
-      # own, and what it accumulates is a CPF, debts, credit scores and SCR exposure. It is
-      # the most sensitive service on this panel, so `lan` is the ONLY protection and
-      # `public` would publish a credit report. Do not change it without putting auth in
-      # front, and note that `auth` alone would NOT help here: the module applies both the
-      # 403 and the basic_auth to `@externo`, so under `lan` the gate answers first and the
-      # hashes would be dead config (rule 16).
-      comment = "CreditRadar (V1C-76), my credit position. NO auth of its own and it holds a CPF: `lan` is the only protection.";
-    };
   }
   # Only while the receiver exists, so the tunnel never maps a name to a closed port.
   // lib.optionalAttrs config.services.webhook.enable {
@@ -140,6 +117,31 @@
       launcher.title = "qBittorrent";
       launcher.glyph = "md-download_network_outline";
       comment = "qBittorrent: its own login, the same criterion as jellyfin.";
+    };
+  }
+  # Only while CreditRadar runs, so a paused radar is no 502 on the panel.
+  // lib.optionalAttrs config.my.services.credit-radar {
+    # Why `lan` and not `public`, and why `auth` would rot here:
+    # docs/notes/services/credit-radar.md
+    credit = {
+      upstream = 3007;
+      # FastAPI owns the WHOLE `/api` prefix, the interactive docs included, so one route
+      # covers the entire backend. `/health` is the only backend path living outside it.
+      routes = {
+        "/api/*" = 8007;
+        "/health" = 8007;
+      };
+      expose = "lan";
+      launcher.title = "CreditRadar";
+      launcher.glyph = "md-credit_card_outline";
+      # The SAME criterion as `ai`, and for a heavier reason: CreditRadar has NO auth of its
+      # own, and what it accumulates is a CPF, debts, credit scores and SCR exposure. It is
+      # the most sensitive service on this panel, so `lan` is the ONLY protection and
+      # `public` would publish a credit report. Do not change it without putting auth in
+      # front, and note that `auth` alone would NOT help here: the module applies both the
+      # 403 and the basic_auth to `@externo`, so under `lan` the gate answers first and the
+      # hashes would be dead config (rule 16).
+      comment = "CreditRadar (V1C-76), my credit position. NO auth of its own and it holds a CPF: `lan` is the only protection.";
     };
   }
   # Only while GradRadar runs, so an archived radar is no public 502.

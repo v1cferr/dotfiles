@@ -5,6 +5,11 @@ personal credit intelligence system (V1C-76): it consolidates what the credit bu
 Central and my creditors each know separately, and keeps the history so a change in the profile
 can be explained afterwards.
 
+> **Off since 13/12/2026** (`credit-radar = false` in `hosts/ex-b560m-v5/services.nix`): the
+> project is paused, with no commit since 08/11/2026. The module stays, and so does the last
+> database dump in `/var/backup/postgres`, which the daily backup keeps. `credit.v1cferr.dev`
+> leaves the ingress with the toggle. Turning it back on is that one line.
+>
 > **On demand since 30/11/2026.** The stack no longer comes up at boot: the collection timer
 > starts it, runs, refreshes the database dump (`my.backup.postgresDump`, since the 03:00 backup
 > finds no container) and stops it again, unless it was already up by hand. Outside a run the

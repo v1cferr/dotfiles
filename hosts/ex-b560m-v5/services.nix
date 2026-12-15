@@ -30,7 +30,7 @@
     cockpit = false; # start/stop services from the browser at ops.v1cferr.dev (socket-activated) (off 30/11/2026, unused)
     beszel = false; # resource history at stats.v1cferr.dev (the agent waits for my.beszel.hubKey) (off 30/11/2026, unopened for a month)
     home-assistant = true; # the daily update of the Home Assistant container (github.com/v1cferr/home-automation)
-    hub-fai-sync = true; # weekly read-only drift check of the hub's FAI project cards (skips when the VPN is down)
+    hub-fai-sync = true; # weekly read-only drift check of the hub's FAI project cards (brings the FAI VPN up if needed)
   };
 
   # EXPOSURE: `expose` is "lan" (home plus WireGuard), "public" (internet, subject to `auth`) or

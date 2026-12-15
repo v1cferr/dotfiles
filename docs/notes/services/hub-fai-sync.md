@@ -9,8 +9,14 @@ on them.
 
 ## What runs
 
-Every Monday at 10:00 (`Persistent`, plus up to 30 minutes of jitter), as me, a oneshot runs
-`docs/tmp/fai-sync/check.py` from the hub's working tree. The script and its server map are in
+Every day at 10:00 (`Persistent`, plus up to 30 minutes of jitter), as me, a oneshot wrapper
+decides whether to check: it skips when the last good check (`~/.local/state/hub-fai-sync/last-ok`)
+is under 6 days old, so the check runs weekly, and a day that misses is retried the next day.
+
+When it checks and the workstation does not answer, it brings the FAI VPN up itself
+(`vpn-fai.service`, which polkit lets me start), waits up to 3 minutes for the workstation, runs
+`docs/tmp/fai-sync/check.py` from the hub's working tree and stops the VPN again. It stops it only
+if it was the one that started it, so a tunnel I opened stays up. The script and its server map are in
 the hub's gitignored `docs/tmp`, so no server path reaches a public repo, this one included.
 
 Over one read-only `ssh workstation` it reads, per repo:
@@ -35,9 +41,10 @@ example.
 | ---- | ------------------------------------------------------------------------------------------ |
 | 0    | Nothing drifted.                                                                           |
 | 1    | Drift, with an ntfy notification ("N FAI card(s) drifted"), through the same topic as Duo. |
-| 2    | The workstation was unreachable (VPN down): it skips quietly and tries next week.          |
+| 2    | The workstation stayed unreachable, even with the VPN: it skips and tries the next day.    |
 
-The unit treats 1 and 2 as success, so neither shows as a failed unit.
+The unit treats 1 and 2 as success, so neither shows as a failed unit. Only 0 and 1 refresh the
+stamp.
 
 ## Acting on a report
 

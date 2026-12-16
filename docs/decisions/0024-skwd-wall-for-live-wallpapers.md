@@ -11,7 +11,7 @@ only by hand, as the fallback. The laptop keeps hyprpaper alone.
 
 hyprpaper draws still images and nothing else. I wanted video wallpapers, Wallpaper Engine scenes
 and a gallery to find new ones (Wallhaven, the Steam Workshop) without giving up the pools, the
-captions and the per-monitor draw that `wallpaper.nix` already does.
+captions (removed the same day) and the per-monitor draw that `wallpaper.nix` already does.
 
 Skwd-wall is MIT, Rust, and the most complete FOSS option measured on 16/12/2026: per-output
 wallpapers mixing stills and video, its own Vulkan renderer for scenes, Wallhaven and Workshop

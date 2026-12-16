@@ -56,20 +56,16 @@ folders, the fullscreen pause and the process pause. Held on every start: `theme
 ([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)), and the drawing transition
 wants a model that is not installed. The GUI's own colours can still be picked in its settings.
 
-**The pools and the captions keep working.** `wallpaper-shuffle 1`, `2` and `both` (`wp1`, `wp2`,
-`wp`, the Vicinae entry) send their draw to whichever daemon is up, through
-`skwd-helm apply --output <connector>`. The BOOT path and the activation never draw on Skwd-wall:
-the GUI's choice is state. The captions follow the screens through a second unit,
-`wallpaper-caption`, which runs `wallpaper-shuffle sync` on every `skwd.wall.applied` event from
-`skwd-helm watch`: it asks `skwd-helm current --json` what each connector shows and copies that
-file's `<name>.json` (or an empty caption) to `~/.cache/wallpaper/{wide,tall}.json`, which
-`Caption.qml` already watches. `wppin` only matters to hyprpaper; Skwd-wall restores its own choice.
+**The pools keep working.** `wallpaper-shuffle 1`, `2` and `both` (`wp1`, `wp2`, `wp`, the Vicinae
+entry) send their draw to whichever daemon is up, through `skwd-helm apply --output <connector>`.
+The BOOT path and the activation never draw on Skwd-wall: the GUI's choice is state. `wppin` only
+matters to hyprpaper; Skwd-wall restores its own choice.
 
 **A bare screen on the first start, and the fix.** Skwd-wall restores what it showed last, so on its
 very first start it had nothing and both panels went BLACK (16/12/2026), with hyprpaper stopped by
-the Conflicts. `wallpaper-caption` now runs `wallpaper-shuffle adopt` first: a connector that
+the Conflicts. The unit now runs `wallpaper-shuffle adopt` as its `ExecStartPost`: a connector that
 `skwd-helm current` reports EMPTY gets the boot pick (the pin, else a draw), and one it restored is
-left alone. The same day showed the draw could pick a caption: `pick` took every FILE in the pool,
+left alone. The same day showed the draw could pick a JSON: `pick` took every FILE in the pool,
 and each photo's `<name>.json` sits beside it, so half the draws were JSON (a black screen under
 hyprpaper too, and a renderer that never came up under Skwd-wall). It now takes images only.
 
@@ -106,13 +102,30 @@ For good, drop the import from the host and rebuild; for a bad release, roll the
 | Hardware decode            | Automatic: Vulkan Video, then VA-API, then software (`SKWD_VK_DECODE`)     |
 | Pause on lock or DPMS off  | Not in upstream; the lock covers the outputs, its effect still unmeasured  |
 
-Whether the lock really stops the render, and what each case costs against hyprpaper, is still to
-be measured on the live session; nothing above is a local number yet.
+**Measured on the desk** (16/12/2026, Arc B580 on `xe`): 20 s per case after 6 s of warm-up, every
+process of each backend summed. CPU from `/proc/<pid>/stat`, PSS from `smaps_rollup`, and the GPU
+from the DRM `fdinfo` (`drm-cycles-*`, `drm-resident-vram0`), since `intel_gpu_top` does not support
+`xe`. The videos are synthetic (`testsrc2` with noise, 30 fps, 10 to 25 Mb/s) on the main panel.
+
+| Case                               | CPU  | PSS     | VRAM    | Render | Video engine |
+| ---------------------------------- | ---- | ------- | ------- | ------ | ------------ |
+| hyprpaper, two stills              | 0.0% | 69 MiB  | 177 MiB | 0%     | 0%           |
+| Skwd-wall, two stills              | 0.2% | 7 MiB   | 0 MiB   | 0%     | 0%           |
+| Skwd-wall, H.264 1080p             | 1.7% | 107 MiB | 97 MiB  | 0.4%   | 3.1%         |
+| Skwd-wall, H.264 1440p             | 1.8% | 128 MiB | 122 MiB | 0.4%   | 5.1%         |
+| Skwd-wall, H.264 4K                | 1.6% | 163 MiB | 176 MiB | 0.4%   | 10.9%        |
+| Skwd-wall, HEVC 4K                 | 1.8% | 180 MiB | 194 MiB | 0.4%   | 8.3%         |
+| Skwd-wall, 4K main plus 1080p side | 2.9% | 175 MiB | 223 MiB | 0.7%   | 13.5%        |
+
+The decode is on the hardware (the video engine is the one that works, the CPU stays under 3%),
+and both screens share one `skwd-wall-vk`. Skwd-wall's stills draw from shared memory, hence no
+VRAM. Not measured yet: a Wallpaper Engine scene, the fullscreen and game pause, the lock, a
+suspend and resume, and frame times in a game.
 
 **Diagnostics.**
 
 ```sh
-systemctl --user status skwd-walld wallpaper-caption
+systemctl --user status skwd-walld
 journalctl --user -u skwd-walld -b
 skwd-helm outputs                   # per connector: type, mute, volume, what is shown
 skwd-helm hw-probe                  # the GPU report the renderer sees
@@ -167,20 +180,9 @@ Picture of the Week IDs are predictable enough to sweep a year from the 700 px t
 The keepers were picked by eye off a contact sheet, since luminance alone let lensing clusters and
 near-empty frames through: one galaxy carrying the frame, like the Megamaser that started it.
 
-**Each photo can carry a CAPTION**, drawn by the shell in the bottom-right corner of its screen
-(`quickshell/caption/Caption.qml`). The facts live next to the image as `<name>.json` (name of the
-object, the ESA title, distance, constellation, credit), and the shuffle copies the chosen photo's
-file to `~/.cache/wallpaper/{wide,tall}.json`, which the component watches. A photo with no sidecar
-writes an EMPTY caption rather than leaving the previous one on screen.
-
-It is NOT burnt into the image, for three reasons: hyprpaper covers, so a bottom-right corner is
-exactly what a crop can cut; the text would change size with every photo's resolution; and the
-originals would turn into edited copies. It sits on the BOTTOM layer, over the wallpaper and under
-every window, reserves nothing and takes no input, so it is visible exactly when the wallpaper is.
-The credit line is not decoration either: the ESA/Hubble frames are CC BY 4.0, which asks for it.
-
-A distance is left blank when the source has none, instead of filled from memory: ESA leaves some
-empty, and NGC 5765B (the Megamaser) had no reliable figure in any source checked.
+**The captions are gone** (16/12/2026, my call): the shell no longer draws one in the corner. Each
+photo's `<name>.json` stays beside it in the pool, as the record of its source and its credit, which
+the ESA/Hubble frames (CC BY 4.0) ask for.
 
 **Every branch in that script is an `if` and never `[ x ] && y`.** `writeShellApplication` turns on
 `set -e`, and a failing left side of `&&` takes the whole script down. The empty-pool path lands

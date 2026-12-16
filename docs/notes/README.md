@@ -130,7 +130,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [hyprsunset](desktop/hyprsunset.md)             | the blue light curve, and why 13 profiles                                               |
 | [backlight](desktop/backlight.md)               | DDC/CI on both panels, the 10000 K that faked a broken filter                           |
 | [desktop-plumbing](desktop/desktop-plumbing.md) | the polkit agent, XDG associations, the cheatsheet, clipboard-push                      |
-| [wallpaper](desktop/wallpaper.md)               | hyprpaper and Skwd-wall: the pools, the captions, live wallpapers and the fallback      |
+| [wallpaper](desktop/wallpaper.md)               | hyprpaper and Skwd-wall: the pools, live wallpapers, the state and the fallback         |
 | [vicinae](desktop/vicinae.md)                   | the launcher, the clipboard history, the command palette                                |
 | [spellcheck](desktop/spellcheck.md)             | English and pt-BR in every app: one list, one layer per app family                      |
 

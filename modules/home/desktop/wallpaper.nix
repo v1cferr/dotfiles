@@ -11,11 +11,9 @@
 let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
-    bash
     coreutils
     jq
     nixos-artwork
-    util-linux
     writeShellApplication
     ;
   # hyprctl from the RUNNING compositor (unstable), never the stable 0.55 a bare pkgs.hyprland is.
@@ -60,28 +58,17 @@ let
     ]
     ++ lib.optional skwdOn skwd;
     text = ''
-      # The CAPTION rides along: a photo's facts live next to it as `<name>.json`, and the screen's
-      # copy is `<link>.json`, which Quickshell watches. No sidecar means an empty caption, not a stale one.
-      caption() { # $1 = chosen image, $2 = link
-        if [ -f "''${1%.*}.json" ]; then
-          cp "''${1%.*}.json" "$2.json"
-        else
-          printf '%s' '{"name":"","title":"","distance":"","constellation":"","credit":""}' > "$2.json"
-        fi
-      }
-
       pick() { # $1 = pool, $2 = link, $3 = fallback, $4 = "boot" to honour the pin; prints the choice
         local files=() f chosen
         # The PIN is `.pinned` inside the pool: a dotfile, so the `*` below never draws it.
         if [ "''${4:-}" = boot ] && [ -f "$1/.pinned" ]; then
           chosen="$(readlink -f "$1/.pinned")"
           ln -sfn "$chosen" "$2"
-          caption "$chosen" "$2"
           printf '%s' "$chosen"
           return 0
         fi
         for f in "$1"/*; do
-          # Images only: each photo's `<name>.json` caption sits beside it in the pool.
+          # Images only: a pool can hold other files, and a non-image is a black screen.
           case "''${f,,}" in
             *.jpg | *.jpeg | *.png | *.webp) if [ -f "$f" ]; then files+=("$f"); fi ;;
           esac
@@ -89,7 +76,6 @@ let
         chosen="$3"
         if [ ''${#files[@]} -gt 0 ]; then chosen="''${files[RANDOM % ''${#files[@]}]}"; fi
         ln -sfn "$chosen" "$2"
-        caption "$chosen" "$2"
         printf '%s' "$chosen"
       }
 
@@ -112,19 +98,6 @@ let
       target="''${1:-boot}"
       case "$target" in
         boot | 1 | 2 | both) ;;
-        sync)
-          # Skwd-wall chose (the GUI, a playlist): each caption follows what its screen SHOWS. `watch
-          # --exec` passes the event as $2, and only an applied wallpaper changes a caption.
-          if ! command -v skwd-helm >/dev/null; then exit 0; fi
-          if [ -n "''${2:-}" ] && [ "$2" != skwd.wall.applied ]; then exit 0; fi
-          mkdir -p ${linkDir}
-          now=$(skwd-helm current --json 2>/dev/null) || exit 0
-          for pair in "${osConfig.my.monitors.primary}:${linkWide}" "${osConfig.my.monitors.secondary}:${linkTall}"; do
-            shown=$(shownOn "''${pair%%:*}")
-            if [ -n "$shown" ]; then caption "$shown" "''${pair#*:}"; fi
-          done
-          exit 0
-          ;;
         adopt)
           # A screen Skwd-wall left EMPTY (its first start) gets the boot pick, pin or draw; one it
           # restored is left alone. The pause lets its own restore, run as the socket opens, land.
@@ -153,7 +126,7 @@ let
           exit 0
           ;;
         *)
-          echo "usage: wallpaper-shuffle [1|2|both|pin|sync|adopt]  (1 = main, 2 = standing, none = boot)" >&2
+          echo "usage: wallpaper-shuffle [1|2|both|pin|adopt]  (1 = main, 2 = standing, none = boot)" >&2
           exit 2
           ;;
       esac
@@ -205,7 +178,7 @@ in
     wide = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/Pictures/wallpapers/wide";
-      description = "The landscape photos, with their `<name>.json` captions, for the main monitor.";
+      description = "The landscape photos for the main monitor.";
     };
     tall = lib.mkOption {
       type = lib.types.str;
@@ -237,32 +210,8 @@ in
       Install.WantedBy = lib.mkIf skwdOn (lib.mkForce [ ]);
     };
 
-    # Fills a screen Skwd-wall left empty, then keeps the captions in step, one sync per event.
-    systemd.user.services.wallpaper-caption = lib.mkIf skwdOn {
-      Unit = {
-        Description = "Wallpaper captions, kept in step with Skwd-wall";
-        PartOf = [ "skwd-walld.service" ];
-        After = [ "skwd-walld.service" ];
-      };
-      Service = {
-        # `watch --exec` runs the hook through `setsid -f sh -c`.
-        Environment = [
-          "PATH=${
-            lib.makeBinPath [
-              bash
-              util-linux
-            ]
-          }"
-        ];
-        ExecStartPre = [
-          "-${shuffle}/bin/wallpaper-shuffle adopt" # never a bare desk on the first start
-          "-${shuffle}/bin/wallpaper-shuffle sync"
-        ];
-        ExecStart = "${skwd}/bin/skwd-helm watch --exec '${shuffle}/bin/wallpaper-shuffle sync %%event%%'";
-        Restart = "always"; # the socket is not up yet on the first try, and a daemon restart drops it
-        RestartSec = 3;
-      };
-      Install.WantedBy = [ "skwd-walld.service" ];
-    };
+    # Skwd-wall's first start has nothing to restore: a screen it leaves empty gets the boot pick.
+    systemd.user.services.skwd-walld.Service.ExecStartPost =
+      lib.mkIf skwdOn "-${shuffle}/bin/wallpaper-shuffle adopt";
   };
 }

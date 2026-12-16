@@ -56,16 +56,23 @@ folders, the fullscreen pause and the process pause. Held on every start: `theme
 ([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)), and the drawing transition
 wants a model that is not installed. The GUI's own colours can still be picked in its settings.
 
-**The pools keep working.** `wallpaper-shuffle 1`, `2` and `both` (`wp1`, `wp2`, `wp`, the Vicinae
-entry) send their draw to whichever daemon is up, through `skwd-helm apply --output <connector>`.
-The BOOT path and the activation never draw on Skwd-wall: the GUI's choice is state. `wppin` only
-matters to hyprpaper; Skwd-wall restores its own choice.
+**Under Skwd-wall the draw is a VIDEO** (16/12/2026, my call: live wallpapers only).
+`wallpaper-shuffle 1`, `2` and `both` (`wp1`, `wp2`, `wp`, the Vicinae entry, SUPER+CTRL+I) pick a
+random clip from any `landscape/` folder under `my.wallpaper.animated` for the main panel and any
+`portrait/` one for the standing panel, and send it through `skwd-helm apply --output <connector>`.
+The photo pools are hyprpaper's alone, the fallback that cannot play a video; an orientation with
+no clip yet falls back to a photo rather than a black panel. The BOOT path and the activation
+never draw on Skwd-wall: the GUI's choice is state. `wppin` only matters to hyprpaper.
+
+**The binds.** SUPER+SHIFT+I opens the gallery and a second press closes it (a second
+`skwd-wall-v2` closes the running one, tested 16/12/2026); SUPER+CTRL+I is a new draw on both
+panels. The I family was the wallpaper's on Arch; SUPER+I alone is the tape's `consume`.
 
 **A bare screen on the first start, and the fix.** Skwd-wall restores what it showed last, so on its
 very first start it had nothing and both panels went BLACK (16/12/2026), with hyprpaper stopped by
 the Conflicts. The unit now runs `wallpaper-shuffle adopt` as its `ExecStartPost`: a connector that
-`skwd-helm current` reports EMPTY gets the boot pick (the pin, else a draw), and one it restored is
-left alone. The same day showed the draw could pick a JSON: `pick` took every FILE in the pool,
+`skwd-helm current` reports EMPTY gets a clip of its orientation (else the photo boot pick), and
+one it restored is left alone. The same day showed the draw could pick a JSON: `pick` took every FILE in the pool,
 and each photo's `<name>.json` sits beside it, so half the draws were JSON (a black screen under
 hyprpaper too, and a renderer that never came up under Skwd-wall). It now takes images only.
 

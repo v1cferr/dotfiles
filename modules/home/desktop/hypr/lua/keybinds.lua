@@ -48,6 +48,10 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("command -v session-lock >/dev/null &
 -- The app vault (vault.lua): hide every sensitive app now, or ask the password for the hidden ones.
 hl.bind(mainMod .. " + CTRL + L",  hl.dsp.exec_cmd("qs ipc call vault lock"))     -- vault: hide the sensitive apps
 hl.bind(mainMod .. " + CTRL + V",  hl.dsp.exec_cmd("qs ipc call vault hidden"))   -- vault: unlock the hidden apps
+-- Wallpaper, the I family it had on Arch (SUPER+I alone is the tape's consume). The gallery is
+-- Skwd-wall's (the desk only); a second press closes it. docs/notes/desktop/wallpaper.md
+hl.bind(mainMod .. " + SHIFT + I",  hl.dsp.exec_cmd("skwd-wall-v2"))              -- wallpaper gallery (toggle)
+hl.bind(mainMod .. " + CTRL + I",   hl.dsp.exec_cmd("wallpaper-shuffle both"))    -- new random wallpaper on both monitors
 
 -- The "/" key over remote access: Moonlight does not send the ABNT2 "/ ?", so ScrollLock is
 -- remapped. `code:97` and NOT `slash`, because of xkb modifier: docs/notes/desktop/keybinds.md

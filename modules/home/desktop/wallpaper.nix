@@ -12,6 +12,7 @@ let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
     coreutils
+    findutils
     jq
     nixos-artwork
     writeShellApplication
@@ -43,6 +44,9 @@ let
   poolWide = config.my.wallpaper.pools.wide;
   poolTall = config.my.wallpaper.pools.tall;
 
+  # The VIDEOS Skwd-wall draws from: any `landscape/` or `portrait/` folder under it, at any depth.
+  animated = config.my.wallpaper.animated;
+
   linkDir = "${config.xdg.cacheHome}/wallpaper";
   linkWide = "${linkDir}/wide";
   linkTall = "${linkDir}/tall";
@@ -53,6 +57,7 @@ let
     name = "wallpaper-shuffle";
     runtimeInputs = [
       coreutils
+      findutils
       hyprland
       jq
     ]
@@ -77,6 +82,13 @@ let
         if [ ''${#files[@]} -gt 0 ]; then chosen="''${files[RANDOM % ''${#files[@]}]}"; fi
         ln -sfn "$chosen" "$2"
         printf '%s' "$chosen"
+      }
+
+      clip() { # $1 = landscape | portrait; prints a random video of that orientation, or nothing
+        local clips=()
+        mapfile -d "" clips < <(find ${animated} -path "*/$1/*" -type f \
+          \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' \) -print0 2>/dev/null)
+        if [ ''${#clips[@]} -gt 0 ]; then printf '%s' "''${clips[RANDOM % ''${#clips[@]}]}"; fi
       }
 
       shownOn() { # $1 = connector; what Skwd-wall reports on it, out of $now
@@ -110,12 +122,14 @@ let
           now=$(skwd-helm current --json 2>/dev/null) || exit 0
           mkdir -p ${linkDir} ${poolWide} ${poolTall}
           if [ -z "$(shownOn "${osConfig.my.monitors.primary}")" ]; then
-            skwd-helm apply "$(pick ${poolWide} ${linkWide} ${fallbackWide} boot)" \
-              --output "${osConfig.my.monitors.primary}" >/dev/null 2>&1 || true
+            wide=$(clip landscape)
+            if [ -z "$wide" ]; then wide=$(pick ${poolWide} ${linkWide} ${fallbackWide} boot); fi
+            skwd-helm apply "$wide" --output "${osConfig.my.monitors.primary}" >/dev/null 2>&1 || true
           fi
           if [ -z "$(shownOn "${osConfig.my.monitors.secondary}")" ]; then
-            skwd-helm apply "$(pick ${poolTall} ${linkTall} ${fallbackTall} boot)" \
-              --output "${osConfig.my.monitors.secondary}" >/dev/null 2>&1 || true
+            tall=$(clip portrait)
+            if [ -z "$tall" ]; then tall=$(pick ${poolTall} ${linkTall} ${fallbackTall} boot); fi
+            skwd-helm apply "$tall" --output "${osConfig.my.monitors.secondary}" >/dev/null 2>&1 || true
           fi
           exit 0
           ;;
@@ -146,12 +160,20 @@ let
         backend=skwd
       fi
 
+      # Skwd-wall draws VIDEOS only; the photos are hyprpaper's, the fallback that cannot play one.
+      wide=""
+      tall=""
+      if [ "$backend" = skwd ]; then
+        wide=$(clip landscape)
+        tall=$(clip portrait)
+      fi
+
       if [ "$target" != 2 ]; then
-        wide=$(pick ${poolWide} ${linkWide} ${fallbackWide} "$mode")
+        if [ -z "$wide" ]; then wide=$(pick ${poolWide} ${linkWide} ${fallbackWide} "$mode"); fi
         if [ "$live" = yes ]; then apply "${osConfig.my.monitors.primary}" "$wide"; fi
       fi
       if [ "$target" != 1 ]; then
-        tall=$(pick ${poolTall} ${linkTall} ${fallbackTall} "$mode")
+        if [ -z "$tall" ]; then tall=$(pick ${poolTall} ${linkTall} ${fallbackTall} "$mode"); fi
         if [ "$live" = yes ]; then apply "${osConfig.my.monitors.secondary}" "$tall"; fi
       fi
       if [ "$backend" = hyprpaper ] && [ "$live" = yes ]; then hyprctl hyprpaper unload unused >/dev/null 2>&1 || true; fi
@@ -171,6 +193,12 @@ in
     type = lib.types.nullOr lib.types.package;
     default = null;
     description = "Skwd-wall's suite when it draws the wallpaper; null leaves hyprpaper as the only backend.";
+  };
+
+  options.my.wallpaper.animated = lib.mkOption {
+    type = lib.types.str;
+    default = "${config.home.homeDirectory}/Pictures/wallpapers/animated";
+    description = "The video collections Skwd-wall draws from, sorted into landscape/ and portrait/ folders.";
   };
 
   # The pools as options: the lock screen draws its main monitor's photo from the wide one too.

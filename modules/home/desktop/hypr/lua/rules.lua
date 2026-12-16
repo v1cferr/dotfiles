@@ -78,6 +78,9 @@ hl.window_rule({
   -- covers the range below 180/144 Hz. docs/notes/desktop/hypr.md
   immediate = true,
 })
+-- Cities: Skylines II (Hydra, prefix 949230) locks the pointer for its hold-to-orbit camera, and
+-- the confinement above made that lock lose: the camera froze. docs/notes/desktop/hypr.md
+hl.window_rule({ match = { class = "^(steam_app_949230)$" }, confine_pointer = false })
 
 -- The Gaming profile while ANY game window is open, gamemoderun or not: the same set as the rule
 -- above, as a Lua test, since window queries match a class exactly. docs/notes/hardware/power.md

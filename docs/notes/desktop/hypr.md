@@ -195,6 +195,16 @@ matching its class with `immediate = false`, or globally by setting `allow_teari
 `false`. The `content = "game"` tag from upstream's examples stays out: on Hyprland it
 oversaturates HDR games.
 
+**A game that locks the pointer opts out of `confine_pointer`.** Cities: Skylines II (Hydra,
+`steam_app_949230`) orbits its camera while a mouse button is held, by hiding the cursor and locking
+the pointer through Wine and XWayland. Fullscreen and alone on the monitor the camera did not move;
+with the Quickshell bar revealed on top, it did (16/12/2026). Tearing was not it: `allow_tearing =
+false` live changed nothing. A rule with `confine_pointer = false` for the class, added live through
+`hyprctl eval`, fixed it at once. The likely mechanism: a surface holds one pointer constraint at a
+time, so the compositor's confinement made the game's lock lose, and a pass over the bar released it
+long enough for the lock to win. Another game whose mouse-look freezes fullscreen gets the same line
+with its class.
+
 The animations (two beziers and one spring through `hl.curve`, the tree of `hl.animation` leaves,
 and the `my.theme.motion` switch that turns them off) have their own note,
 [motion.md](motion.md), shared with Quickshell's half of the same motion language.

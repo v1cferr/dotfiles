@@ -11,9 +11,11 @@
 let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
+    bash
     coreutils
     jq
     nixos-artwork
+    util-linux
     writeShellApplication
     ;
   # hyprctl from the RUNNING compositor (unstable), never the stable 0.55 a bare pkgs.hyprland is.
@@ -206,6 +208,31 @@ in
       Service.ExecStartPre = "-${shuffle}/bin/wallpaper-shuffle";
       # Under Skwd-wall hyprpaper is the FALLBACK: installed and configured, started only by hand.
       Install.WantedBy = lib.mkIf skwdOn (lib.mkForce [ ]);
+    };
+
+    # The captions follow Skwd-wall's screens: one sync now, then one per event it streams.
+    systemd.user.services.wallpaper-caption = lib.mkIf skwdOn {
+      Unit = {
+        Description = "Wallpaper captions, kept in step with Skwd-wall";
+        PartOf = [ "skwd-walld.service" ];
+        After = [ "skwd-walld.service" ];
+      };
+      Service = {
+        # `watch --exec` runs the hook through `setsid -f sh -c`.
+        Environment = [
+          "PATH=${
+            lib.makeBinPath [
+              bash
+              util-linux
+            ]
+          }"
+        ];
+        ExecStartPre = "-${shuffle}/bin/wallpaper-shuffle sync";
+        ExecStart = "${skwd}/bin/skwd-helm watch --exec '${shuffle}/bin/wallpaper-shuffle sync %%event%%'";
+        Restart = "always"; # the socket is not up yet on the first try, and a daemon restart drops it
+        RestartSec = 3;
+      };
+      Install.WantedBy = [ "skwd-walld.service" ];
     };
   };
 }

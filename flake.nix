@@ -44,6 +44,13 @@
       inputs.home-manager.follows = "home-manager"; # dedup: keeps home-manager_2 out of the lock
     };
 
+    # Skwd-wall: live wallpapers, not in nixpkgs. Upstream's prebuilt, hash-pinned binaries; its libs
+    # follow UNSTABLE like the GPU stack. Why prebuilt and no upstream module: docs/notes/desktop/wallpaper.md
+    skwd-wall = {
+      url = "github:liixini/skwd-wall/nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # duo-streak-daemon: the app lives in ITS OWN repo; here it is only DEPLOY, pinned in the lock.
     # flake = false, since it is a plain code repo exposing no Nix outputs.
     duo-streak-daemon = {

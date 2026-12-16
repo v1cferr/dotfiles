@@ -1,5 +1,5 @@
 # WALLPAPER (hyprpaper): one random DARK image per monitor, out of my own folders, one pool per
-# ORIENTATION. Why it stopped matching the lockscreen: docs/notes/desktop/desktop-plumbing.md
+# ORIENTATION. Why it stopped matching the lockscreen: docs/notes/desktop/wallpaper.md
 {
   config,
   lib,

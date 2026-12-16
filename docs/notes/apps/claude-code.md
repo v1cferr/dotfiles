@@ -199,6 +199,19 @@ only existed inside those two repos and were declared twice. They now enter thro
 Vercel: HTTP, OAuth inside the session, one `/mcp` login per account, no credential here (rule 12).
 Both repo files were deleted (rule 16).
 
+## The Stitch MCP is on BOTH accounts, since 16/12/2026
+
+`https://stitch.googleapis.com/mcp` is Google's UI generator. It started FAI-only, next to Azure,
+as the design tool of the work account. On 16/12/2026 it moved into `shared`, because the Orca bots
+and workers run under the cesar account and use it for the portfolio's home page design. That
+covers every cesar launch path: `claude-cesar`, Orca's route for its account id (which runs the
+same wrapper), and `claude-orca-managed`, which carries `shared` too.
+
+The key is the sops `stitch_api_key`. The JSON in the store carries `${STITCH_API_KEY}`, a
+REFERENCE, and every wrapper made by `mkLauncher` reads `/run/secrets/stitch_api_key` into that
+variable for the claude process only (rule 12). Without the secret Stitch falls back to OAuth and
+fails alone; the session starts anyway.
+
 ## The GitLab MCP registers ITSELF, so there is no application to create
 
 `https://gitlab.com/api/v4/mcp` is GitLab's official endpoint, HTTP, and it is declared next to

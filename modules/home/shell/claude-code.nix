@@ -159,6 +159,7 @@ let
 
   # What BOTH accounts carry, so a server that serves the two is declared ONCE (rule 11).
   shared = [
+    stitchMcp # both since 16/12/2026: Orca workers run as cesar and design with it
     vercelMcp
     gitlabMcp
     openrouterMcp
@@ -172,12 +173,7 @@ let
     fai = {
       dir = ".claude-fai";
       label = "FAI      (victor.ferreira@fai.ufscar.br)";
-      mcp = [
-        azureMcp
-        stitchMcp
-      ]
-      ++ shared
-      ++ faiMemory; # the work cloud, the design tool and the FAI memory belong to this account only
+      mcp = [ azureMcp ] ++ shared ++ faiMemory; # the work cloud and the FAI memory are this account's only
     };
     cesar = {
       dir = ".claude-cesar";

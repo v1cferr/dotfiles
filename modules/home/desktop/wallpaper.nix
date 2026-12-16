@@ -81,13 +81,20 @@ let
           return 0
         fi
         for f in "$1"/*; do
-          if [ -f "$f" ]; then files+=("$f"); fi
+          # Images only: each photo's `<name>.json` caption sits beside it in the pool.
+          case "''${f,,}" in
+            *.jpg | *.jpeg | *.png | *.webp) if [ -f "$f" ]; then files+=("$f"); fi ;;
+          esac
         done
         chosen="$3"
         if [ ''${#files[@]} -gt 0 ]; then chosen="''${files[RANDOM % ''${#files[@]}]}"; fi
         ln -sfn "$chosen" "$2"
         caption "$chosen" "$2"
         printf '%s' "$chosen"
+      }
+
+      shownOn() { # $1 = connector; what Skwd-wall reports on it, out of $now
+        jq -r --arg m "$1" 'first(.outputs[]? | select(.name == $m or .target == $m) | .path) // empty' <<<"$now"
       }
 
       apply() { # $1 = monitor, $2 = image
@@ -113,10 +120,30 @@ let
           mkdir -p ${linkDir}
           now=$(skwd-helm current --json 2>/dev/null) || exit 0
           for pair in "${osConfig.my.monitors.primary}:${linkWide}" "${osConfig.my.monitors.secondary}:${linkTall}"; do
-            shown=$(jq -r --arg m "''${pair%%:*}" \
-              'first(.outputs[]? | select(.name == $m or .target == $m) | .path) // empty' <<<"$now")
+            shown=$(shownOn "''${pair%%:*}")
             if [ -n "$shown" ]; then caption "$shown" "''${pair#*:}"; fi
           done
+          exit 0
+          ;;
+        adopt)
+          # A screen Skwd-wall left EMPTY (its first start) gets the boot pick, pin or draw; one it
+          # restored is left alone. The pause lets its own restore, run as the socket opens, land.
+          if ! command -v skwd-helm >/dev/null; then exit 0; fi
+          for _ in $(seq 30); do
+            if skwd-helm current >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          sleep 2
+          now=$(skwd-helm current --json 2>/dev/null) || exit 0
+          mkdir -p ${linkDir} ${poolWide} ${poolTall}
+          if [ -z "$(shownOn "${osConfig.my.monitors.primary}")" ]; then
+            skwd-helm apply "$(pick ${poolWide} ${linkWide} ${fallbackWide} boot)" \
+              --output "${osConfig.my.monitors.primary}" >/dev/null 2>&1 || true
+          fi
+          if [ -z "$(shownOn "${osConfig.my.monitors.secondary}")" ]; then
+            skwd-helm apply "$(pick ${poolTall} ${linkTall} ${fallbackTall} boot)" \
+              --output "${osConfig.my.monitors.secondary}" >/dev/null 2>&1 || true
+          fi
           exit 0
           ;;
         pin)
@@ -126,7 +153,7 @@ let
           exit 0
           ;;
         *)
-          echo "usage: wallpaper-shuffle [1|2|both|pin|sync]  (1 = main, 2 = standing, none = boot)" >&2
+          echo "usage: wallpaper-shuffle [1|2|both|pin|sync|adopt]  (1 = main, 2 = standing, none = boot)" >&2
           exit 2
           ;;
       esac
@@ -210,7 +237,7 @@ in
       Install.WantedBy = lib.mkIf skwdOn (lib.mkForce [ ]);
     };
 
-    # The captions follow Skwd-wall's screens: one sync now, then one per event it streams.
+    # Fills a screen Skwd-wall left empty, then keeps the captions in step, one sync per event.
     systemd.user.services.wallpaper-caption = lib.mkIf skwdOn {
       Unit = {
         Description = "Wallpaper captions, kept in step with Skwd-wall";
@@ -227,7 +254,10 @@ in
             ]
           }"
         ];
-        ExecStartPre = "-${shuffle}/bin/wallpaper-shuffle sync";
+        ExecStartPre = [
+          "-${shuffle}/bin/wallpaper-shuffle adopt" # never a bare desk on the first start
+          "-${shuffle}/bin/wallpaper-shuffle sync"
+        ];
         ExecStart = "${skwd}/bin/skwd-helm watch --exec '${shuffle}/bin/wallpaper-shuffle sync %%event%%'";
         Restart = "always"; # the socket is not up yet on the first try, and a daemon restart drops it
         RestartSec = 3;

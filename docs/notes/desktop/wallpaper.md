@@ -32,8 +32,9 @@ machine and always ships the model.
 | `skwd-wall-v2`              | The GUI, from Vicinae; it exits when closed                                  |
 | `skwd-helm`                 | The CLI over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock`                       |
 
-Per upstream's code the renderer gets its own process group but not its own cgroup, so stopping
-the unit or logging out should take it along (to confirm with `systemd-cgls` on the live session). Its stderr goes to `/dev/null` upstream, so only the daemon is in the
+The renderer gets its own process group but stays in the unit's cgroup, so a stop takes it along:
+measured 16/12/2026, `skwd-wall-still` sat in `skwd-walld.service` and none was left after a stop.
+A restart restored both screens in 278 ms. Its stderr goes to `/dev/null` upstream, so only the daemon is in the
 journal.
 
 **The state** is the GUI's, and a switch never writes over it:
@@ -63,6 +64,14 @@ the GUI's choice is state. The captions follow the screens through a second unit
 `skwd-helm watch`: it asks `skwd-helm current --json` what each connector shows and copies that
 file's `<name>.json` (or an empty caption) to `~/.cache/wallpaper/{wide,tall}.json`, which
 `Caption.qml` already watches. `wppin` only matters to hyprpaper; Skwd-wall restores its own choice.
+
+**A bare screen on the first start, and the fix.** Skwd-wall restores what it showed last, so on its
+very first start it had nothing and both panels went BLACK (16/12/2026), with hyprpaper stopped by
+the Conflicts. `wallpaper-caption` now runs `wallpaper-shuffle adopt` first: a connector that
+`skwd-helm current` reports EMPTY gets the boot pick (the pin, else a draw), and one it restored is
+left alone. The same day showed the draw could pick a caption: `pick` took every FILE in the pool,
+and each photo's `<name>.json` sits beside it, so half the draws were JSON (a black screen under
+hyprpaper too, and a renderer that never came up under Skwd-wall). It now takes images only.
 
 **The fallback is one command.** `skwd-walld` declares `Conflicts=hyprpaper.service`, and under
 Skwd-wall hyprpaper loses its `WantedBy` but keeps its config and its `ExecStartPre` draw:

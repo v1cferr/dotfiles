@@ -1,5 +1,5 @@
-# WALLPAPER (hyprpaper): one random DARK image per monitor, out of my own folders, one pool per
-# ORIENTATION. Why it stopped matching the lockscreen: docs/notes/desktop/wallpaper.md
+# WALLPAPER: one random DARK image per monitor, one pool per ORIENTATION, drawn by hyprpaper or, when
+# my.wallpaper.skwd is set, by Skwd-wall with hyprpaper as the fallback: docs/notes/desktop/wallpaper.md
 {
   config,
   lib,
@@ -12,11 +12,16 @@ let
   # Rule 19: everything this module reaches for, named once.
   inherit (pkgs)
     coreutils
+    jq
     nixos-artwork
     writeShellApplication
     ;
   # hyprctl from the RUNNING compositor (unstable), never the stable 0.55 a bare pkgs.hyprland is.
   hyprland = osConfig.programs.hyprland.package;
+
+  # Skwd-wall's suite when it is the live backend; null keeps hyprpaper alone (the laptop).
+  skwd = config.my.wallpaper.skwd;
+  skwdOn = skwd != null;
 
   art = nixos-artwork.wallpapers;
 
@@ -49,7 +54,9 @@ let
     runtimeInputs = [
       coreutils
       hyprland
-    ];
+      jq
+    ]
+    ++ lib.optional skwdOn skwd;
     text = ''
       # The CAPTION rides along: a photo's facts live next to it as `<name>.json`, and the screen's
       # copy is `<link>.json`, which Quickshell watches. No sidecar means an empty caption, not a stale one.
@@ -82,8 +89,12 @@ let
       }
 
       apply() { # $1 = monitor, $2 = image
-        hyprctl hyprpaper preload "$2" >/dev/null 2>&1 || true
-        hyprctl hyprpaper wallpaper "$1,$2" >/dev/null 2>&1 || true
+        if [ "$backend" = skwd ]; then
+          skwd-helm apply "$2" --output "$1" >/dev/null 2>&1 || true
+        else
+          hyprctl hyprpaper preload "$2" >/dev/null 2>&1 || true
+          hyprctl hyprpaper wallpaper "$1,$2" >/dev/null 2>&1 || true
+        fi
       }
 
       # 1 is the MAIN panel and 2 the standing one, the same numbering my.monitors uses.
@@ -92,6 +103,20 @@ let
       target="''${1:-boot}"
       case "$target" in
         boot | 1 | 2 | both) ;;
+        sync)
+          # Skwd-wall chose (the GUI, a playlist): each caption follows what its screen SHOWS. `watch
+          # --exec` passes the event as $2, and only an applied wallpaper changes a caption.
+          if ! command -v skwd-helm >/dev/null; then exit 0; fi
+          if [ -n "''${2:-}" ] && [ "$2" != skwd.wall.applied ]; then exit 0; fi
+          mkdir -p ${linkDir}
+          now=$(skwd-helm current --json 2>/dev/null) || exit 0
+          for pair in "${osConfig.my.monitors.primary}:${linkWide}" "${osConfig.my.monitors.secondary}:${linkTall}"; do
+            shown=$(jq -r --arg m "''${pair%%:*}" \
+              'first(.outputs[]? | select(.name == $m or .target == $m) | .path) // empty' <<<"$now")
+            if [ -n "$shown" ]; then caption "$shown" "''${pair#*:}"; fi
+          done
+          exit 0
+          ;;
         pin)
           ln -sfn "$(readlink -f ${linkWide})" ${poolWide}/.pinned
           ln -sfn "$(readlink -f ${linkTall})" ${poolTall}/.pinned
@@ -99,7 +124,7 @@ let
           exit 0
           ;;
         *)
-          echo "usage: wallpaper-shuffle [1|2|both|pin]  (1 = main, 2 = standing, none = boot)" >&2
+          echo "usage: wallpaper-shuffle [1|2|both|pin|sync]  (1 = main, 2 = standing, none = boot)" >&2
           exit 2
           ;;
       esac
@@ -108,10 +133,16 @@ let
 
       mkdir -p ${linkDir} ${poolWide} ${poolTall}
 
-      # Every branch below is an `if` and never `[ x ] && y`: under set -e a failing left side
-      # takes the whole script with it, and the empty-pool path lands exactly there.
+      # Every branch below is an `if` and never `[ x ] && y` (set -e). The BOOT path never draws
+      # on Skwd-wall: its choice, the GUI's, is state a switch must not overwrite.
       live=no
-      if hyprctl hyprpaper listactive >/dev/null 2>&1; then live=yes; fi
+      backend=hyprpaper
+      if hyprctl hyprpaper listactive >/dev/null 2>&1; then
+        live=yes
+      elif [ "$mode" = draw ] && command -v skwd-helm >/dev/null && skwd-helm current >/dev/null 2>&1; then
+        live=yes
+        backend=skwd
+      fi
 
       if [ "$target" != 2 ]; then
         wide=$(pick ${poolWide} ${linkWide} ${fallbackWide} "$mode")
@@ -121,7 +152,7 @@ let
         tall=$(pick ${poolTall} ${linkTall} ${fallbackTall} "$mode")
         if [ "$live" = yes ]; then apply "${osConfig.my.monitors.secondary}" "$tall"; fi
       fi
-      if [ "$live" = yes ]; then hyprctl hyprpaper unload unused >/dev/null 2>&1 || true; fi
+      if [ "$backend" = hyprpaper ] && [ "$live" = yes ]; then hyprctl hyprpaper unload unused >/dev/null 2>&1 || true; fi
     '';
   };
 
@@ -134,6 +165,12 @@ let
   '';
 in
 {
+  options.my.wallpaper.skwd = lib.mkOption {
+    type = lib.types.nullOr lib.types.package;
+    default = null;
+    description = "Skwd-wall's suite when it draws the wallpaper; null leaves hyprpaper as the only backend.";
+  };
+
   # The pools as options: the lock screen draws its main monitor's photo from the wide one too.
   options.my.wallpaper.pools = {
     wide = lib.mkOption {
@@ -160,9 +197,15 @@ in
     '';
 
     # The links have to exist BEFORE hyprpaper reads the config, both on a switch and on every start.
-    home.activation.wallpaperShuffle = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${shuffle}/bin/wallpaper-shuffle
-    '';
-    systemd.user.services.hyprpaper.Service.ExecStartPre = "-${shuffle}/bin/wallpaper-shuffle";
+    home.activation.wallpaperShuffle = lib.mkIf (!skwdOn) (
+      lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        run ${shuffle}/bin/wallpaper-shuffle
+      ''
+    );
+    systemd.user.services.hyprpaper = {
+      Service.ExecStartPre = "-${shuffle}/bin/wallpaper-shuffle";
+      # Under Skwd-wall hyprpaper is the FALLBACK: installed and configured, started only by hand.
+      Install.WantedBy = lib.mkIf skwdOn (lib.mkForce [ ]);
+    };
   };
 }

@@ -1101,11 +1101,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797369587,
-        "narHash": "sha256-qPkmIkskI7l6v2Rbva2ieBDHhGJKm6DjmdolicwKiCA=",
+        "lastModified": 1797443108,
+        "narHash": "sha256-WDK2GbUhnbFF0QLYuuJobShxWaNk7nqTY1WNjvTNgwo=",
         "owner": "v1cferr",
         "repo": "zap-bridge",
-        "rev": "a34d53d907e613001d3abd0dbd563e1e0362da9f",
+        "rev": "c6098dcca9016de6baae8ee6caa6e01ffecb72fb",
         "type": "github"
       },
       "original": {

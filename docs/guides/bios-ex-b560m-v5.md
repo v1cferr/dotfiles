@@ -134,6 +134,11 @@ installs `bios-aspm`:
   - An uncorrectable AER error, a `Link Down`, or the `xe` driver declaring the device wedged:
     it writes the newest checksummed backup back at once and raises a `my.alert`. Nothing
     changes until the next boot, which then runs without ASPM. To try again, `apply`.
+    The one exception: an uncorrectable record whose only bit is Unsupported Request and whose
+    TLP header is a config read of the audio `04:00.0`. The audio answers that while it wakes
+    from D3, 1 to 6 times a boot (seen in every boot since 12/11/2026, measured 16/12/2026), so
+    it is logged and forgiven. The record is held until its TLP header; one that never brings
+    it within 2 s rolls back as before.
   - Corrected AER errors on that path: an alert at most every 10 min with the count. The
     hardware recovered, but a steady stream means L1 is marginal on this link.
   - An `xe` GT reset or a timed-out job: an alert with the `restore` command. A single one can
@@ -143,6 +148,9 @@ installs `bios-aspm`:
   TESTED 18/10/2026 on copies with fed kernel lines: the second corrected error within 10 min
   stayed quiet, an error on the NVMe's port `00:06.0` was ignored, a fatal one on `00:01.0`
   restored the backup and cleared the marker, and a lost-bytes start raised the alert.
+  TESTED 16/12/2026 the same way: the `04:00.0` read was ignored; the same record aimed at
+  `03:00.0`, with another status bit, or without its header rolled back; replaying the kernel
+  logs of 4 real boots raised no alarm.
 
 It does NOT cover a board that fails to POST, since Linux never runs. Before that jumper: the
 logo screen's `Del` then `F5` (Load Optimized Defaults) resets every setup variable, hidden ones

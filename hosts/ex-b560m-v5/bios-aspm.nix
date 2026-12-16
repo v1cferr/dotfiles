@@ -218,8 +218,45 @@ let
         bad='(AER: Uncorrected|severity=(Uncorrectable|Fatal)|Link Down|link down)'
         last=-600
         corrected=0
-        while IFS= read -r line; do
-          if { [[ $line =~ $gpu ]] && [[ $line =~ $bad ]]; } || [[ $line =~ xe\ 0000:03:00\.0.*wedged ]]; then
+        # An uncorrectable record is held until its TLP header: the only one forgiven is a lone
+        # Unsupported Request to a config read of the HDMI audio 04:00.0, which it answers while
+        # waking from D3 (1-6 a boot since 12/11/2026, 16/12/2026). Anything else rolls back.
+        held=""
+        lone_ur=0
+        judge() {
+          [ -n "$held" ] || return 0
+          fatal "$held"
+          held=""
+        }
+        while :; do
+          rc=0
+          IFS= read -r -t 2 line || rc=$?
+          if ((rc > 128)); then
+            judge
+            continue
+          elif ((rc)); then
+            judge
+            break
+          fi
+          if [ -n "$held" ] && [[ $line =~ $gpu ]] && [[ $line =~ status/mask= ]]; then
+            [[ $line =~ status/mask=00100000/ ]] && lone_ur=1 || lone_ur=0
+            continue
+          elif [ -n "$held" ] && [[ $line =~ $gpu ]] && [[ $line =~ TLP\ Header: ]]; then
+            if ((lone_ur)) && [[ $line =~ TLP\ Header:\ 0x0[45]000001\ 0x[0-9a-f]{8}\ 0x0400[0-9a-f]{4} ]]; then
+              echo "ignored: config read of 04:00.0 refused while it woke: $held | $line"
+              held=""
+            else
+              judge
+            fi
+            continue
+          elif [ -n "$held" ] && [[ $line =~ $gpu ]] && ! [[ $line =~ [Ll]ink\ [Dd]own ]]; then
+            continue
+          fi
+          judge
+          if [[ $line =~ $gpu ]] && [[ $line =~ $bad ]] && ! [[ $line =~ [Ll]ink\ [Dd]own ]]; then
+            held="$line"
+            lone_ur=0
+          elif { [[ $line =~ $gpu ]] && [[ $line =~ $bad ]]; } || [[ $line =~ xe\ 0000:03:00\.0.*wedged ]]; then
             fatal "$line"
           elif [[ $line =~ $gpu ]] && [[ $line =~ (AER: Corrected|severity=Corrected) ]]; then
             corrected=$((corrected + 1))

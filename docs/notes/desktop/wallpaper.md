@@ -100,13 +100,19 @@ For good, drop the import from the host and rebuild; for a bad release, roll the
   a heap and time budget, and the renderer has a seccomp denylist, but nothing blocks its network
   or file access: Workshop content is untrusted.
 
-**Where the animated ones came from** (16/12/2026): ten 4K clips in `animated/`, all dark sky or
-black-hole renders, from ESO, NOIRLab and ESA/Webb (CC BY 4.0) and NASA's SVS, with every credit
-line in `animated/CREDITS.txt`. No source had a clean native 9:16 sky video (the vertical ones
-carry labels), so the standing panel takes a 4K clip whose subject sits in the middle: a 9:16
-crop of 2160 rows is 1215 x 2160, still above the panel. The real pair is NASA's black-hole
-accretion disk (3840 x 3840, a seamless loop) on the main panel and the Milky Way turning over the
-WIYN dome on the side; the ESO and NOIRLab time-lapses snap back at the end of each loop.
+**The collection, Cosmic Dark** (16/12/2026): 27 clips, 15 for the main panel and 12 for the
+standing one, under `animated/cosmic-dark/{landscape,portrait}/<category>/`: black holes, deep
+space, planetary, night sky and one dark-nature clip. Sources are NASA's SVS (public domain), ESO,
+ESA/Hubble, ESA/Webb and NOIRLab (CC BY 4.0, music excluded, so every audio track is dropped) and
+one Wikimedia Commons clip (CC BY-SA 4.0). Each file is a derived re-encode (H.264 CRF 18, 30 fps
+at most, 2560 x 1440 or 1080 x 1920, no audio), and its `<name>.json` beside it holds the source
+page, the exact credit, the license, every transformation and the measurements. The pans over
+Hubble and Webb photographs are marked as pans, not as observed motion. A loop that did not
+close got a crossfade of its end into its start, or a ping-pong for the two slow zooms; the
+check is SSIM(last frame, first frame) against SSIM(frame 0, frame 1), and every clip now wraps
+within a few hundredths of an ordinary frame step. A subject too wide for a 9:16 crop (the
+globes, the binary black holes) sits whole on black instead, which is invisible on those
+backgrounds. The library is state like the photos, so none of it is in the tree.
 
 **Performance.** What upstream does natively, and what is set here:
 
@@ -133,7 +139,8 @@ from the DRM `fdinfo` (`drm-cycles-*`, `drm-resident-vram0`), since `intel_gpu_t
 | Skwd-wall, H.264 4K                | 1.6% | 163 MiB | 176 MiB | 0.4%   | 10.9%        |
 | Skwd-wall, HEVC 4K                 | 1.8% | 180 MiB | 194 MiB | 0.4%   | 8.3%         |
 | Skwd-wall, 4K main plus 1080p side | 2.9% | 175 MiB | 223 MiB | 0.7%   | 13.5%        |
-| Skwd-wall, the real pair (below)   | 3.5% | 174 MiB | 326 MiB | 0.4%   | 31.7%        |
+| Skwd-wall, the first pair, 4K      | 3.5% | 174 MiB | 326 MiB | 0.4%   | 31.7%        |
+| Skwd-wall, the Cosmic pair, 1440p  | 3.6% | 103 MiB | 180 MiB | 0.7%   | 8.5%         |
 
 The decode is on the hardware (the video engine is the one that works, the CPU stays under 3%),
 and both screens share one `skwd-wall-vk`. Skwd-wall's stills draw from shared memory, hence no

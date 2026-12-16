@@ -35,6 +35,20 @@ let
     };
   };
 
+  # TeamSpeak 6 beta5.3: TEMPORARY. Upstream deleted beta5.2's tarball (404), which failed every
+  # nightly since 11/12/2026. REMOVE when nixpkgs#601375 reaches the channel: docs/notes/repo/flake.md
+  overlayTeamspeak6 = _: prev: {
+    unstable = prev.unstable // {
+      teamspeak6-client = prev.unstable.teamspeak6-client.overrideAttrs (_: rec {
+        version = "6.0.0-beta5.3";
+        src = prev.fetchurl {
+          url = "https://files.teamspeak-services.com/pre_releases/client/${version}/teamspeak-client.tar.xz";
+          hash = "sha256-huSjPe8suSKbhvvaNLsRKYVfu76YcM6oIUGZFL83jTU=";
+        };
+      });
+    };
+  };
+
   # btop with Intel Xe: TEMPORARY. nixpkgs' btop has GPU on, but its Intel backend is i915-ONLY and
   # the B580 is xe. REMOVE when PR #1457 lands in the channel: docs/notes/repo/flake.md
   overlayBtopXe = _: prev: {
@@ -222,6 +236,7 @@ in
 [
   overlayUnstable
   overlayAntigravityIde # AFTER overlayUnstable: it patches that `unstable.antigravity-ide`
+  overlayTeamspeak6 # temporary: beta5.2's tarball is gone, until nixpkgs#601375 lands
   overlayBtopXe # temporary: Intel Xe GPU (Arc B580) until PR #1457 merges
   overlayOpenrgbArc # temporary: the Arc B580's RGB, until the merge requests land
   overlayLocalPkgs

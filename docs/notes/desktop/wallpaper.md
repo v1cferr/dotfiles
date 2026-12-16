@@ -87,9 +87,19 @@ For good, drop the import from the host and rebuild; for a bad release, roll the
   up (16/12/2026). Upstream reads that key only as plain text from `config.json`, so a key would
   come from Bitwarden through sops and be merged in at start, never put in the tree.
 - What Steam already downloaded under `steamapps/workshop/content/431960` is found by the library.
+- Skwd-wall's own Pexels and Unsplash sources are PHOTOS only and need a key; its YouTube source
+  is its only video one and wants `yt-dlp` on its PATH (none of them is set up, 16/12/2026).
 - Scene types `web` and `application` are refused by the renderer. Scene scripts run in QuickJS with
   a heap and time budget, and the renderer has a seccomp denylist, but nothing blocks its network
   or file access: Workshop content is untrusted.
+
+**Where the animated ones came from** (16/12/2026): ten 4K clips in `animated/`, all dark sky or
+black-hole renders, from ESO, NOIRLab and ESA/Webb (CC BY 4.0) and NASA's SVS, with every credit
+line in `animated/CREDITS.txt`. No source had a clean native 9:16 sky video (the vertical ones
+carry labels), so the standing panel takes a 4K clip whose subject sits in the middle: a 9:16
+crop of 2160 rows is 1215 x 2160, still above the panel. The real pair is NASA's black-hole
+accretion disk (3840 x 3840, a seamless loop) on the main panel and the Milky Way turning over the
+WIYN dome on the side; the ESO and NOIRLab time-lapses snap back at the end of each loop.
 
 **Performance.** What upstream does natively, and what is set here:
 
@@ -116,6 +126,7 @@ from the DRM `fdinfo` (`drm-cycles-*`, `drm-resident-vram0`), since `intel_gpu_t
 | Skwd-wall, H.264 4K                | 1.6% | 163 MiB | 176 MiB | 0.4%   | 10.9%        |
 | Skwd-wall, HEVC 4K                 | 1.8% | 180 MiB | 194 MiB | 0.4%   | 8.3%         |
 | Skwd-wall, 4K main plus 1080p side | 2.9% | 175 MiB | 223 MiB | 0.7%   | 13.5%        |
+| Skwd-wall, the real pair (below)   | 3.5% | 174 MiB | 326 MiB | 0.4%   | 31.7%        |
 
 The decode is on the hardware (the video engine is the one that works, the CPU stays under 3%),
 and both screens share one `skwd-wall-vk`. Skwd-wall's stills draw from shared memory, hence no

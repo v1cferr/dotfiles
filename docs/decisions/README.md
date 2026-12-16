@@ -35,3 +35,4 @@ Each record follows the same short shape, after [Michael Nygard's ADR](https://a
 | [0021](0021-wine-games-through-umu.md)                 | Wine games run through umu, declared, and Bottles leaves             | accepted                                                                     |
 | [0022](0022-preservation-for-impermanence.md)          | Impermanence goes through preservation, not the impermanence module  | accepted                                                                     |
 | [0023](0023-greetd-instead-of-lightdm.md)              | The desk logs in through greetd, not LightDM                         | accepted                                                                     |
+| [0024](0024-skwd-wall-for-live-wallpapers.md)          | Live wallpapers come from Skwd-wall's prebuilt beta                  | accepted, to review by 2027-06-30                                            |

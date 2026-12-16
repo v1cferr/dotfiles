@@ -6,8 +6,118 @@ gallery, with hyprpaper kept as its fallback.
 
 ## Skwd-wall
 
-Installed from upstream's own flake (`github:liixini/skwd-wall/nix`), pinned in the lock, version
-1.0.0-beta.29 (16/12/2026). It is not in nixpkgs, stable or unstable (checked 16/12/2026).
+Video wallpapers, Wallpaper Engine scenes and a gallery that browses Wallhaven and the Workshop.
+Why it and not the alternatives, and the trust it takes: [decision 0024](../../decisions/0024-skwd-wall-for-live-wallpapers.md).
+
+**Where it comes from.** Upstream's own flake (`github:liixini/skwd-wall/nix`), pinned in the lock,
+version 1.0.0-beta.29 (16/12/2026); not in nixpkgs, stable or unstable (checked 16/12/2026). Its
+nixpkgs follows unstable. The packages are prebuilt tarballs with fetchurl hashes in
+`nix/release.json`, so a bump is `nix flake update skwd-wall` plus a look at that file's diff.
+The suite is 756 MiB in the store, most of it the SigLIP 2 model behind the semantic search.
+
+**Only the desk has it.** `modules/home/desktop/skwd-wall.nix` is imported by
+`hosts/ex-b560m-v5/home.nix`, and setting `my.wallpaper.skwd` is what switches `wallpaper.nix`
+over. The laptop's toplevel was byte-identical before and after the install (16/12/2026).
+Upstream's NixOS module is not used: it installs the suite and the unit for every user of the
+machine and always ships the model.
+
+**The processes.**
+
+| Process                     | Lifetime                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `skwd-walld`                | The user unit, the only resident piece; bound to `graphical-session.target`  |
+| `skwd-paper-v2 serve`       | The renderer, started by the daemon on demand, in the daemon's cgroup        |
+| `skwd-wall-vk`, `-still`    | Its workers: one shared Vulkan process for video and scenes, one for stills  |
+| `skwd-lens`                 | The semantic search, started on demand by the GUI or for indexing            |
+| `skwd-wall-v2`              | The GUI, from Vicinae; it exits when closed                                  |
+| `skwd-helm`                 | The CLI over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock`                       |
+
+Per upstream's code the renderer gets its own process group but not its own cgroup, so stopping
+the unit or logging out should take it along (to confirm with `systemd-cgls` on the live session). Its stderr goes to `/dev/null` upstream, so only the daemon is in the
+journal.
+
+**The state** is the GUI's, and a switch never writes over it:
+
+| Path                                  | What                                                          |
+| ------------------------------------- | ------------------------------------------------------------- |
+| `~/.config/skwd-wall-v2/config.json`  | Every setting; the GUI rewrites it on each change             |
+| `~/.local/share/skwd-wall-v2/`        | `wall.sqlite`: favourites, history, playlists                 |
+| `~/.cache/skwd-wall-v2/`              | Thumbnails and blocks, rebuilt on demand, outside the backup  |
+| `~/Pictures/wallpapers/downloads/`    | What Wallhaven and the Workshop download                      |
+| `~/Pictures/wallpapers/animated/`     | Videos dropped in by hand (MoeWalls, DesktopHut, Pexels)      |
+
+A link from the store would break the saves, since the GUI writes beside the file and renames it
+(upstream issues #62 and #115). So `skwd-wall-prefs` MERGES before each start, while the daemon is
+down: a seed under the file, the file, and the held keys on top. Seeded, then the GUI's: the
+library (`~/Pictures/wallpapers`, so wide/, tall/ and the two folders above), the download
+folders, the fullscreen pause and the process pause. Held on every start: `theme.policy = "off"`,
+`features.matugen = false`, `drawing.enabled = false`. The palette is Stylix's
+([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)), and the drawing transition
+wants a model that is not installed. The GUI's own colours can still be picked in its settings.
+
+**The pools and the captions keep working.** `wallpaper-shuffle 1`, `2` and `both` (`wp1`, `wp2`,
+`wp`, the Vicinae entry) send their draw to whichever daemon is up, through
+`skwd-helm apply --output <connector>`. The BOOT path and the activation never draw on Skwd-wall:
+the GUI's choice is state. The captions follow the screens through a second unit,
+`wallpaper-caption`, which runs `wallpaper-shuffle sync` on every `skwd.wall.applied` event from
+`skwd-helm watch`: it asks `skwd-helm current --json` what each connector shows and copies that
+file's `<name>.json` (or an empty caption) to `~/.cache/wallpaper/{wide,tall}.json`, which
+`Caption.qml` already watches. `wppin` only matters to hyprpaper; Skwd-wall restores its own choice.
+
+**The fallback is one command.** `skwd-walld` declares `Conflicts=hyprpaper.service`, and under
+Skwd-wall hyprpaper loses its `WantedBy` but keeps its config and its `ExecStartPre` draw:
+
+```sh
+systemctl --user start hyprpaper    # stops skwd-walld and its renderer, draws from the pools
+systemctl --user start skwd-walld   # and back
+```
+
+For good, drop the import from the host and rebuild; for a bad release, roll the lock back.
+
+**Catalogs.**
+
+- Wallhaven is native and needs no key for SFW browsing; the default filters are already SFW only.
+- The Workshop has two backends upstream: the Steam client one needs the proprietary
+  `skwd-deck-steamworks` and a running Steam, the steamcmd one a Steam Web API key. Neither is set
+  up (16/12/2026). Upstream reads that key only as plain text from `config.json`, so a key would
+  come from Bitwarden through sops and be merged in at start, never put in the tree.
+- What Steam already downloaded under `steamapps/workshop/content/431960` is found by the library.
+- Scene types `web` and `application` are refused by the renderer. Scene scripts run in QuickJS with
+  a heap and time budget, and the renderer has a seccomp denylist, but nothing blocks its network
+  or file access: Workshop content is untrusted.
+
+**Performance.** What upstream does natively, and what is set here:
+
+| Policy                     | How                                                                        |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Pause under fullscreen     | `playback.fullscreen`, seeded on; read through `zwlr_foreign_toplevel`     |
+| Pause while a game runs    | `playback.processes`, seeded with `Wow.exe,gamescope`                      |
+| Scene frame rate           | `weRender.fps`, 30 by default                                              |
+| Audio                      | Muted by default, per output                                               |
+| Hardware decode            | Automatic: Vulkan Video, then VA-API, then software (`SKWD_VK_DECODE`)     |
+| Pause on lock or DPMS off  | Not in upstream; the lock covers the outputs, its effect still unmeasured  |
+
+Whether the lock really stops the render, and what each case costs against hyprpaper, is still to
+be measured on the live session; nothing above is a local number yet.
+
+**Diagnostics.**
+
+```sh
+systemctl --user status skwd-walld wallpaper-caption
+journalctl --user -u skwd-walld -b
+skwd-helm outputs                   # per connector: type, mute, volume, what is shown
+skwd-helm hw-probe                  # the GPU report the renderer sees
+hyprctl layers | grep -i skwd       # skwd-paper (stills), skwd-wall-vk (video, scenes)
+```
+
+**Known upstream issues** (16/12/2026): #169 the daemon can deadlock on its config lock and the
+picker sticks on "loading" (restart the unit); #166 a 4K H.264 video can freeze through VA-API; #174
+the GUI can crash when an arrow key is held; and the drawing transition misbehaves on NixOS with
+symlinks (it fingerprints the model by inode), which is why it is held off.
+
+**Later, the shell.** `skwd-helm` already covers what a Quickshell panel would need: `ui toggle`
+for the gallery, `current --json` and `outputs --json` for what is shown, `pause` and `resume`,
+`next` and `random --output`, `favourite`, and `watch` as the event stream. No QML for it yet.
 
 ## hyprpaper and the pools
 

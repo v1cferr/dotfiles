@@ -1,6 +1,6 @@
 # BlueZ plus blueman (the tray applet, since Hyprland has no DE); BT audio goes through PipeWire.
 # No note: nothing here needs more than this.
-{ ... }:
+{ lib, ... }:
 
 {
   hardware.enableRedistributableFirmware = true; # it includes the GPU's firmware (Intel Arc)
@@ -16,7 +16,8 @@
 
   # BlueZ plus blueman (the tray applet, since Hyprland has no DE). BT audio goes through PipeWire.
   hardware.bluetooth.enable = true;
-  hardware.bluetooth.powerOnBoot = true; # the adapter turns on at boot (always ready)
+  # The adapter turns on at boot (always ready); a default, since a laptop on battery may say no.
+  hardware.bluetooth.powerOnBoot = lib.mkDefault true;
   # Experimental: the headset's BATTERY reporting (%) plus extra BlueZ features.
   hardware.bluetooth.settings.General.Experimental = true;
   services.blueman.enable = true;

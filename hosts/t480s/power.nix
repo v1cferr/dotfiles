@@ -1,4 +1,4 @@
-# What THIS laptop does about power: the charge kept at 75-80%, and the keys that suspend it.
+# What THIS laptop does about power: the charge kept at 75-80%, the keys that suspend, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
 { ... }:
 
@@ -15,4 +15,8 @@
     HandlePowerKey = "suspend";
     HandleSuspendKey = "suspend";
   };
+
+  # Bluetooth stays off until asked for (the bar's toggle or blueman): on battery, an adapter
+  # searching for nothing all day is a cost with no use.
+  hardware.bluetooth.powerOnBoot = false;
 }

@@ -28,6 +28,9 @@ writeShellApplication {
     why[secret:home_assistant_token]="read by the home-automation repo, not by Nix" by[secret:home_assistant_token]=2027-04-30
     # The same: the owner's OpenRouter tooling (portfolio-weblog's `pnpm now:models`) cats it at run time.
     why[secret:openrouter_management_key]="read by the owner's OpenRouter tooling, not by Nix" by[secret:openrouter_management_key]=2027-06-09
+    # The context project reads it at run time for its Claude fact-extraction tier; not synced yet.
+    why[secret:anthropic_api_key]="read by the context project, not by Nix" by[secret:anthropic_api_key]=2027-06-16
+    why[secret-index:anthropic_api_key]="indexed so sync-secrets can fetch it once the Bitwarden item exists" by[secret-index:anthropic_api_key]=2027-01-31
     why[secret-index:context_mcp_token]="indexed so sync-secrets can fetch it; the value lands with the Hermes rollout" by[secret-index:context_mcp_token]=2026-12-31
     # A policy no module implements: the README's License section is its only way in.
     why[note:docs/notes/repo/license.md]="the why of LICENSE, reached from the README" by[note:docs/notes/repo/license.md]=2027-09-29

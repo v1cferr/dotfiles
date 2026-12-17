@@ -13,8 +13,8 @@ procedure below.
 
 | Piece                                     | Version                        | Where it comes from                                  |
 | ----------------------------------------- | ------------------------------ | ---------------------------------------------------- |
-| Hyprland (the session)                    | 0.56.2, commit `efb50993`      | `programs.hyprland.package = pkgs.unstable.hyprland` |
-| HyprGlass                                 | 0.10.0, commit `84c1a5ab`      | `fetchFromGitHub`, the commit pinned with its hash   |
+| Hyprland (the session)                    | 0.57.2, commit `11cbc6c5`      | `programs.hyprland.package = pkgs.unstable.hyprland` |
+| HyprGlass                                 | 1.1.1, commit `03a57c44`       | `fetchFromGitHub`, the commit pinned with its hash   |
 | hyprutils / hyprlang / aquamarine / glibc | 0.14.2 / 0.6.8 / 0.15.1 / 2.44 | the same store paths in both closures                |
 
 **v0.10.0 is the release upstream pins to this exact Hyprland.** Upstream's `hyprpm.toml` on `main`
@@ -118,6 +118,30 @@ through a focus change, a float toggle and a reload, so the window would lose it
 `glass.lua` listens to `window.fullscreen` and adds the static `hyprglass_disabled` tag at state 2,
 removing it otherwise. Removing the static tag leaves a game rule's dynamic one (`hyprglass_disabled*`)
 in place: measured on a window holding both.
+
+### The liquid profile (17/12/2026)
+
+Under `my.theme.glass = "liquid"` ([theme.md](theme.md)) two more presets carry the shell, and every
+shell layer switches to `mask_mode = "contour"` with `mask_threshold = 0.1`. With contour, each
+shape the shell draws gets its own glass and edge: the band's cards, the bar's capsules, a panel.
+The gaps get none, and clear glass at 0.3 alpha stays in.
+
+| Preset        | Used by                                           | What it changes from `window`                                                    |
+| ------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `liquid-ui`   | `qs-bar`, `qs-dash`                               | the `ui` blur, refraction 0.3 at the rim, specular and fresnel 0.3, a light tint |
+| `liquid-read` | `qs-panel`, `qs-island`, `vicinae` (the launcher) | the `panel` blur, half the refraction (0.15), the profile's tint                 |
+
+Vicinae 0.31 has a `liquid_glass` material of its own, but nothing in the binary speaks HyprGlass's
+`hyprglass_item_v1`. So under liquid its window draws only the tint (`opacity = 0.75`,
+`material = "none"`, `rounding = 24`), and the glass is this layer rule
+([vicinae.md](vicinae.md)).
+
+**A rebuild can pause it until the next login** (17/12/2026). A switch that moves Hyprland's own
+dependencies leaves the running compositor on the old ones. The next plugin load then reports
+`Paused (dependencies): built with hyprgraphics 0.8 -> 0.6` in `hyprctl plugin list`: the session
+started at 07:43 still had `hyprgraphics-0.6.0` mapped, while the new HyprGlass was built against
+0.8.0. Nothing crashes; the glass is just gone. Logging out and back in fixes it. Check
+`hyprctl plugin list` before judging a capture.
 
 ## How it was verified without touching the session
 

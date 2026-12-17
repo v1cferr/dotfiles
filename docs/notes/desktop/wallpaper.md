@@ -114,6 +114,13 @@ within a few hundredths of an ordinary frame step. A subject too wide for a 9:16
 globes, the binary black holes) sits whole on black instead, which is invisible on those
 backgrounds. The library is state like the photos, so none of it is in the tree.
 
+**The second collection, Azeroth** (16/12/2026): 8 World of Warcraft clips in `animated/azeroth/`,
+fan-uploaded animations of Blizzard art (Night Elves, the Dark Portal, the Lich King) from
+desktophut, for this desk only and never redistributed. The calm in-game zone recordings
+(Teldrassil, Moonglade, Ironforge) exist almost only on the Workshop, which needs Wallpaper Engine
+owned; moewalls hides its full files behind an ad redirect, so its 720p previews were not used.
+A 1080p source stays 1080p: nothing is upscaled.
+
 **Performance.** What upstream does natively, and what is set here:
 
 | Policy                     | How                                                                        |

@@ -96,6 +96,10 @@ hg.layer("qs-bar", layer("ui"))
 hg.layer("qs-dash", layer("ui"))
 hg.layer("qs-panel", layer("panel"))
 hg.layer("qs-island", layer("panel")) -- the open island, the NixOS Center: one sheet of glass
+-- The launcher is a shell panel too under liquid; its window draws only the tint (desktop/vicinae).
+if liquid then
+  hg.layer("vicinae", layer("panel"))
+end
 
 -- Where glass never goes: the games, Picture-in-Picture and Flameshot's frozen overlay (rules.lua
 -- keeps their other rules). The tag wins over the global switch.

@@ -64,6 +64,13 @@ let
           width = 1000;
           height = 620;
         };
+      }
+      // lib.optionalAttrs (config.my.theme.glass == "liquid") {
+        # liquid: a shell panel over the desktop, the 24 px radius and the panels' density; its glass
+        # is HyprGlass's (glass.lua), so Vicinae draws no blur of its own under it.
+        opacity = 0.75;
+        rounding = 24;
+        material = "none";
       };
       favorites = [
         "clipboard:history"

@@ -190,6 +190,12 @@ draw the eye.
 | `accents.*`                                         | the palette's named colors |
 | `text.danger`, `text.success`                       | `red`, `green`, solid      |
 
+Under the `liquid` glass profile (17/12/2026, [theme.md](theme.md)) the launcher becomes a shell
+panel. `launcher_window` gets `opacity = 0.75` (the panels' density, since a list is read the
+longest), `rounding = 24` (the shell's radius) and `material = "none"`. The glass is HyprGlass's
+`liquid-read` on the `vicinae` layer ([hyprglass.md](hyprglass.md)); Vicinae's own
+`liquid_glass` material does not reach Hyprland in 0.31.
+
 ## Shortcuts
 
 | Keys          | What                                                                            |

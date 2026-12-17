@@ -101,8 +101,10 @@ For good, drop the import from the host and rebuild; for a bad release, roll the
   a heap and time budget, and the renderer has a seccomp denylist, but nothing blocks its network
   or file access: Workshop content is untrusted.
 
-**The collection, Cosmic Dark** (16/12/2026): 27 clips, 15 for the main panel and 12 for the
-standing one, under `animated/cosmic-dark/{landscape,portrait}/<category>/`: black holes, deep
+**Archived since 17/12/2026: Cosmic Dark** (built 16/12/2026; my call the next day: World of
+Warcraft only, on the desktop and the lock). 27 clips, 15 for the main panel and 12 for the
+standing one, now in `~/Pictures/wallpapers/archive/cosmic-dark/`, outside the gallery and the
+draw; a `mv` back into `animated/` returns them. Built as `{landscape,portrait}/<category>/`: black holes, deep
 space, planetary, night sky and one dark-nature clip. Sources are NASA's SVS (public domain), ESO,
 ESA/Hubble, ESA/Webb and NOIRLab (CC BY 4.0, music excluded, so every audio track is dropped) and
 one Wikimedia Commons clip (CC BY-SA 4.0). Each file is a derived re-encode (H.264 CRF 18, 30 fps
@@ -115,12 +117,18 @@ within a few hundredths of an ordinary frame step. A subject too wide for a 9:16
 globes, the binary black holes) sits whole on black instead, which is invisible on those
 backgrounds. The library is state like the photos, so none of it is in the tree.
 
-**The second collection, Azeroth** (16/12/2026): 8 World of Warcraft clips in `animated/azeroth/`,
+**The collection, Azeroth** (16/12/2026, the only one since 17/12/2026): 8 World of Warcraft
+clips in `animated/azeroth/`, also what the lock plays ([lockscreen.md](lockscreen.md)),
 fan-uploaded animations of Blizzard art (Night Elves, the Dark Portal, the Lich King) from
 desktophut, for this desk only and never redistributed. The calm in-game zone recordings
 (Teldrassil, Moonglade, Ironforge) exist almost only on the Workshop, which needs Wallpaper Engine
 owned; moewalls hides its full files behind an ad redirect, so its 720p previews were not used.
-A 1080p source stays 1080p: nothing is upscaled.
+A 1080p source stays 1080p: nothing is upscaled. Minorou's 150 Classic zone recordings
+(Workshop collection 1675430395) have no direct download: Steam's public API lists each item's
+size but no file URL (checked 17/12/2026), so the files come only through the Workshop depot, to
+an account that owns Wallpaper Engine. Buying it and subscribing lands them in
+`steamapps/workshop/content/431960/`, which the gallery already reads; third-party Workshop
+downloaders sidestep that ownership and are not used.
 
 **Performance.** What upstream does natively, and what is set here:
 

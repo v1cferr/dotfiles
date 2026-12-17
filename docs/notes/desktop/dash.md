@@ -572,3 +572,35 @@ does the same per hour: a hairline, a dot on the curve, and `HHh · temperature 
 moves and nothing needs a click; it is the same readout as the lock's charts
 ([lockscreen.md](lockscreen.md)), in the band's own type. Unlike a `Tip`, it shows at once: a
 chart is read by sweeping the pointer along it, and a delay would break the sweep.
+
+## Charts written without the pointer (17/12/2026)
+
+The readout above stays, but the user does not want to hover to learn what a chart says: the band
+is glanced at, not explored. Each chart now writes its point in text, following Tufte's sparkline
+rule (the value in words beside the line, only the marks that matter) and Apple's widget guidance
+(the purpose readable in one look). The bake-off is the "Band · ícones + gráficos escritos" board on
+the Liquid Glass canvas.
+
+- **`Sparkline.qml`** gains opt-in marks, off by default so the bar's popovers keep their look:
+  `markPeak` (value and time over the highest sample, skipped when the peak is the newest one),
+  `markNow` (the newest value in a right gutter), a `label` on a `refLines` entry (at its left
+  end) and `ticks` (times under the axis). Labels on the plot sit on a pill of `colSurfaceTip`.
+- **Energy**: peak and its time, now, the 30 min mean as a line, Eco at rest as a green line when
+  `Energy.baseline` is measured, and −30 min, −15 min, now under the axis.
+- **CPU tile**: the trend against the 2 min mean (↗ → ↘) and the peak over its sparkline, the mean
+  in its hint.
+- **Service cards**: under 0.5% CPU for the whole 2 minutes a card writes `idle` (a stopped one
+  `stopped`) instead of a flat sparkline; an active one keeps it with its peak beside. RAM is a bar
+  against the heaviest service on the strip (`Services.maxMem`).
+- **Weather**: a headline with the first rain window at 40% or more and the high and low with their
+  hours, and both extremes marked on the curve.
+- **Claude**: a forecast line, the average pace since the renewal carried to the next (the share
+  the week ends at, or the hour it reaches 100%), and the pace line on.
+- **Network**: the main link's down and up now, their 2 min peaks, and a mirrored log-scale graph
+  of the same minutes.
+- **Disk**: a headline with the NVMe's free space and the growth since the weekly snapshot.
+
+Every label also carries a Material Symbol (`widgets/SymbolIcon.qml`, outlined, centered by its
+ink): `memory`, `memory_alt`, `hard_drive`, `developer_board`, `device_thermostat`, `swap_vert`,
+`bolt`, `dns`, and one per page title (`pages.icons` in `Dashboard.qml`, by the same stable id as
+`titles`).

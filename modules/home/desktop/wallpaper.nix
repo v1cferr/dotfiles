@@ -239,7 +239,8 @@ in
     };
 
     # Skwd-wall's first start has nothing to restore: a screen it leaves empty gets the boot pick.
-    systemd.user.services.skwd-walld.Service.ExecStartPost =
-      lib.mkIf skwdOn "-${shuffle}/bin/wallpaper-shuffle adopt";
+    systemd.user.services.skwd-walld = lib.mkIf skwdOn {
+      Service.ExecStartPost = "-${shuffle}/bin/wallpaper-shuffle adopt";
+    };
   };
 }

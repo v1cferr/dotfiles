@@ -36,7 +36,7 @@ flowchart LR
     U["nixpkgs-unstable, ONE hoisted instance<br>pkgs.unstable.name, picked per package"]
     F["upstream flakes<br>zen-browser · quickshell · browser-previews · ..."]
     V["./pkgs, vendored<br>in neither nixpkgs nor a flake, bumped by vendored-bump"]
-    P["patched builds<br>antigravity-ide · btop · claude-desktop · teamspeak6"]
+    P["patched builds<br>antigravity-ide · btop · claude-desktop"]
     SYS["one system<br>NixOS and home-manager, from one drvPath"]
 
     S --> SYS
@@ -138,17 +138,6 @@ arguments ([antigravity-ide](../apps/antigravity-ide.md)).
 host's overlay list, so its packages build against unstable (the only nixpkgs upstream supports
 following) and appear as `pkgs.unstable.llm-agents.<name>`. The input follows `nixpkgs-unstable`, so
 the lock gains no nixpkgs of its own ([orca](../apps/orca.md)).
-
-### TeamSpeak 6 beta5.3: TEMPORARY, with an expiry date
-
-TeamSpeak deletes a beta's tarball from its download server soon after the next one ships. On
-16/12/2026 `6.0.0-beta5.2`, the version nixpkgs-unstable carries, answered 404 and `5.3` answered
-200, so every nightly since 11/12/2026 failed fetching it and the lock stopped moving (Orca stayed
-on 1.4.304 while upstream shipped 1.4.312). `overlayTeamspeak6` keeps unstable's recipe and swaps
-only `version` and `src` to beta5.3.
-
-**REMOVE once nixpkgs#601375 (beta5.3) reaches nixpkgs-unstable**: delete the overlay and its line
-in the overlay list. Rule 16.
 
 ### btop with Intel Xe support: TEMPORARY, with an expiry date
 

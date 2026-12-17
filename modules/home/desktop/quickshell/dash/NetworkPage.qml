@@ -5,9 +5,23 @@
 import QtQuick
 import QtQuick.Layouts
 import "root:/"
+import "root:/widgets"
 
 ColumnLayout {
     id: net
+
+    property var host // the bar: the main link's throughput and its last 2 minutes
+    readonly property var rxHist: net.host ? net.host.netRxHist : []
+    readonly property var txHist: net.host ? net.host.netTxHist : []
+    readonly property real rxPeak: Math.max.apply(null, net.rxHist.concat([0]))
+    readonly property real txPeak: Math.max.apply(null, net.txHist.concat([0]))
+    function rate(b) {
+        if (b >= 1048576)
+            return (b / 1048576).toFixed(1) + " MB/s";
+        if (b >= 1024)
+            return Math.round(b / 1024) + " KB/s";
+        return Math.round(b || 0) + " B/s";
+    }
 
     readonly property var doc: feed.data || ({})
     readonly property var devices: net.doc.devices || []
@@ -55,6 +69,61 @@ ColumnLayout {
                 "dns-doh": "DoH bypass",
                 "ip-out": "banIP " + h.feed
             })[h.kind] + " · " + net.ago(h.last);
+    }
+
+    // ── 0. The link's throughput, written: now and the 2 min peaks, over a mirrored graph (down up,
+    // up down) on a log scale, so an idle trickle and a burst both have a shape ──
+    ColumnLayout {
+        visible: !!net.host
+        Layout.fillWidth: true
+        spacing: 4
+        Text {
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: "↓ " + net.rate(net.host ? net.host.netMainRx : 0) + "  ·  ↑ " + net.rate(net.host ? net.host.netMainTx : 0)
+            color: Theme.colText
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
+            font.family: Theme.uiFont
+            font.pixelSize: 18
+            font.weight: Theme.weightStrong
+        }
+        Text {
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: "2 min peak  ↓ " + net.rate(net.rxPeak) + "  ·  ↑ " + net.rate(net.txPeak)
+            color: Theme.colSecondaryGlass
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+        Sparkline {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 64
+            Layout.minimumHeight: 64 // a full page squeezes the column; the graph keeps its height
+            series: net.rxHist
+            series2: net.txHist
+            fill: Theme.colSky
+            fill2: Theme.colMauve
+            scale: "log"
+            logFloor: 1024
+            scaleTop: Math.max(1048576, Math.max(net.rxPeak, net.txPeak) * 1.5)
+            restAlpha: Theme.glassLiquid ? 0.55 : 1
+            stepS: 2
+            format: (v, v2) => "↓ " + net.rate(v) + "  ↑ " + net.rate(v2)
+            ticks: [
+                {
+                    i: 0,
+                    label: "−2 min"
+                },
+                {
+                    i: Math.max(0, net.rxHist.length - 1),
+                    label: "now"
+                }
+            ]
+            placeholder: ""
+        }
     }
 
     // ── 1. The four numbers as glyph chips: who is home, who is new, who is in from outside, how busy ──

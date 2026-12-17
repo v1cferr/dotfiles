@@ -419,6 +419,7 @@ PanelWindow {
 
                     // The network page (NetworkPage.qml): devices, remote access, attacks on the exposed ports.
                     NetworkPage {
+                        host: dash.host
                         anchors.fill: parent
                         anchors.topMargin: 6
                         opacity: pages.page === 4 ? 1 : 0

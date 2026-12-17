@@ -1,4 +1,4 @@
-# What THIS laptop does about its battery: the charge kept between 75% and 80%.
+# What THIS laptop does about power: the charge kept at 75-80%, and the keys that suspend it.
 # The measurements behind it: docs/notes/hardware/power.md
 { ... }:
 
@@ -8,4 +8,11 @@
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT0", ATTR{charge_control_start_threshold}="75", ATTR{charge_control_end_threshold}="80"
   '';
+
+  # The desk ignores its case buttons (modules/nixos/core/shutdown.nix); a laptop suspends on a
+  # short press, as the lid already does. A long press stays ignored: the firmware's 4 s forces off.
+  services.logind.settings.Login = {
+    HandlePowerKey = "suspend";
+    HandleSuspendKey = "suspend";
+  };
 }

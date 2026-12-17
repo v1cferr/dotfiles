@@ -38,6 +38,9 @@ let
     theme.policy = "off";
     features.matugen = false;
     drawing.enabled = false;
+    # The BACKGROUND layer, under the shell's bottom one: the glance band sits there now, between the
+    # photo and the windows, and two surfaces on one layer stack by map order (docs/notes/desktop/dash.md).
+    paper.wallpaperLayer = "background";
   };
 
   prefs = writeShellApplication {

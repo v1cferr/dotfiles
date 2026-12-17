@@ -8,7 +8,8 @@ GlassSurface {
     id: card
     default property alias content: col.data
     property alias hovered: hover.hovered
-    property int pad: 14
+    // Under liquid 16: the card's 24 px corner minus the pad is a control's 8, so the corners nest.
+    property int pad: Theme.glassLiquid ? 16 : 14
     property int gap: 10
     property bool shown: false // bind it to the window's visible: the entrance replays on each show
 

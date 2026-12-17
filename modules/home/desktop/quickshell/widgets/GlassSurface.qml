@@ -8,12 +8,15 @@ Rectangle {
     property string level: "card" // "bar" | "card" | "pop" | "island" | "clear" | "read", the opacities in Theme
     // The two Liquid Glass materials; outside the liquid profile both are the bar's frost.
     readonly property bool liquid: glass.level === "clear" || glass.level === "read"
+    // Under the liquid profile a panel ("pop") and the island keep their own, denser tint (menus and
+    // dense text over windows) but take the shell's form: its radius and the rim light.
+    readonly property bool shellForm: glass.liquid || (Theme.glassLiquid && (glass.level === "pop" || glass.level === "island"))
 
-    radius: glass.liquid ? Theme.radiusShell : Theme.radiusSurface
+    radius: glass.shellForm ? Theme.radiusShell : Theme.radiusSurface
     // Top to foot: the same color in the perceptible profile, a faint bg-to-surface ease in clear-gradient.
     readonly property color shadeTop: glass.level === "clear" ? Theme.colSurfaceClear : (glass.level === "read" ? Theme.colSurfaceRead : (glass.level === "bar" ? Theme.colSurfaceBar : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCard))))
     readonly property color shadeFoot: glass.liquid ? glass.shadeTop : (glass.level === "bar" ? Theme.colSurfaceBarFoot : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCardFoot)))
-    readonly property bool rim: glass.liquid && Theme.glassLiquid // the rim light, only where the glass is near-clear
+    readonly property bool rim: glass.shellForm && Theme.glassLiquid // the rim light, on the shell's glass
     gradient: Gradient {
         GradientStop {
             position: 0

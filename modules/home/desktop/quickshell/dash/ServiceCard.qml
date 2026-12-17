@@ -13,6 +13,8 @@ Rectangle {
     readonly property bool up: card.s.state === "up"
     readonly property color stateColor: card.s.state === "down" ? Theme.colRed : (card.s.state === "degraded" ? Theme.colPeach : Theme.colGreen)
     // The sparkline's ceiling follows the service's own peak: an idle daemon at 0.03% still has a shape.
+    // Under liquid only trouble is colored: a whole service is a quiet pane, a broken one is tinted by its state.
+    readonly property bool lean: Theme.glassLiquid
     readonly property real cpuTop: Math.max(0.2, Math.max.apply(null, (card.s.hist || []).concat([0])) * 1.25)
 
     function fmtBytes(b) {
@@ -35,9 +37,9 @@ Rectangle {
         return Math.floor(m / 1440) + "d " + Math.floor((m % 1440) / 60) + "h";
     }
 
-    radius: 10
-    color: area.containsMouse ? Theme.colHoverBgAccent : Theme.colGroupBg
-    border.width: 1
+    radius: card.lean ? Theme.radiusShellInner : 10
+    color: area.containsMouse ? Theme.colHoverBgAccent : (!card.lean ? Theme.colGroupBg : (card.up ? Theme.colHoverFill : Qt.rgba(card.stateColor.r, card.stateColor.g, card.stateColor.b, 0.18)))
+    border.width: card.lean && card.up ? 0 : 1
     border.color: card.up ? Theme.colGroupBorder : Qt.rgba(card.stateColor.r, card.stateColor.g, card.stateColor.b, 0.6)
 
     ColumnLayout {
@@ -114,7 +116,7 @@ Rectangle {
                 Layout.minimumWidth: 52
                 // Two decimals under 1%: "idle" and "almost idle" are different readings.
                 text: (card.s.cpu || 0).toFixed((card.s.cpu || 0) < 1 ? 2 : ((card.s.cpu || 0) < 10 ? 1 : 0)) + "%"
-                color: Theme.colBlue
+                color: card.lean ? Theme.colText : Theme.colBlue
                 font.family: Theme.uiFont
                 font.pixelSize: 16
                 font.weight: Theme.weightStrong
@@ -124,13 +126,13 @@ Rectangle {
                 Layout.preferredHeight: 20
                 series: card.s.hist || []
                 scaleTop: card.cpuTop
-                fill: Theme.colBlue
+                fill: card.lean ? Theme.colAccent : Theme.colBlue
                 placeholder: ""
             }
             Text {
                 Layout.leftMargin: 8
                 text: card.fmtBytes(card.s.mem || 0)
-                color: Theme.colMauve
+                color: card.lean ? Theme.colSubtext : Theme.colMauve
                 font.family: Theme.uiFont
                 font.pixelSize: 16
                 font.weight: Theme.weightStrong

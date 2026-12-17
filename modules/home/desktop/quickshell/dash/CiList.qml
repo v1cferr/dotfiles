@@ -59,7 +59,10 @@ ColumnLayout {
         }
         return out;
     }
-    readonly property int rowH: 52
+    // Under liquid a row is the repo alone, its workflows only when one is not green (the refs live in
+    // CiDetail), so rows are shorter and more of them fit; other profiles keep the two-line row.
+    readonly property bool lean: Theme.glassLiquid
+    readonly property int rowH: list.lean ? 44 : 52
     readonly property int fits: Math.max(1, Math.floor((list.height - 34) / list.rowH))
 
     spacing: 0
@@ -135,8 +138,8 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.topMargin: 2
                 anchors.bottomMargin: 2
-                radius: 8
-                color: rowArea.containsMouse ? Theme.colHoverBgAccent : "transparent"
+                radius: list.lean ? Theme.radiusShellInner : 8
+                color: rowArea.containsMouse ? Theme.colHoverBgAccent : (list.lean && row.modelData.state === "failure" ? Theme.colHoverBgDanger : "transparent")
             }
 
             RowLayout {
@@ -185,10 +188,11 @@ ColumnLayout {
                         Layout.fillWidth: true
                         implicitHeight: 16
                         clip: true
+                        visible: !list.lean || row.modelData.state !== "success"
                         Row {
                             spacing: 12
                             Repeater {
-                                model: row.modelData.runs
+                                model: list.lean ? row.modelData.runs.filter(r => r.state !== "success") : row.modelData.runs
                                 delegate: Text {
                                     required property var modelData
                                     text: modelData.name + (modelData.ref && modelData.ref !== modelData.name && ["main", "master", "nixos"].indexOf(modelData.ref) < 0 ? " @" + modelData.ref : "")

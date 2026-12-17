@@ -28,6 +28,9 @@ RowLayout {
     readonly property bool volHere: Audio.muted
 
     spacing: Theme.barGap
+    // The groups the bar draws a capsule behind under liquid (BarStrip): the status with the tray
+    // (the standing screen's alerts there), and the clock on its own.
+    readonly property var groups: [[opsInd, idlePill, cpuPill, diskPill, netPill, vpnPill, volPill, batPill, tray], [clockPill]]
 
     TextMetrics {
         id: tmClock
@@ -52,6 +55,7 @@ RowLayout {
 
     // ── The standing screen: the operational alerts, nothing the band already shows ──
     OpsIndicator {
+        id: opsInd
         visible: right.bar.compact
         host: right.host
         barContent: right.barContent
@@ -183,7 +187,7 @@ RowLayout {
         id: clockPill
         visible: !right.bar.compact
         Layout.preferredWidth: right.clockW
-        Layout.leftMargin: right.clockGap
+        Layout.leftMargin: Theme.glassLiquid ? Theme.barGroupGap : right.clockGap
         label: Theme.barClear ? right.host.dateStr : right.host.dateStr + "  " + right.host.barTimeStr
         labelColor: Theme.colBarQuiet
         badge: Theme.barClear ? right.host.barTimeStr : ""

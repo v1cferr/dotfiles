@@ -46,7 +46,7 @@ Item {
     // The highlight. At rest it is the hover fill at zero alpha, so the fade never passes through black.
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radiusControl
+        radius: Theme.glassLiquid ? height / 2 : Theme.radiusControl // a capsule inside the bar's capsule
         color: area.pressed ? Theme.colCellPressFill : pill.selected ? Theme.colCellOpenFill : pill.tinted ? Qt.alpha(pill.tint, area.containsMouse ? 0.24 : 0.16) : area.containsMouse ? Theme.colCellHoverFill : Qt.alpha(Theme.colCellHoverFill, 0)
         Behavior on color {
             ColorAnimation {

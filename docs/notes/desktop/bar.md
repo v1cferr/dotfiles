@@ -915,3 +915,23 @@ duplicates nothing. See [`lockscreen.md`](lockscreen.md).
 **Darken left on 22/11/2026**, unused: it was gamma 0 through hyprsunset, never dpms (the same
 prohibition as in [`sunshine.md`](../network/sunshine.md)). It had nothing of its own behind it:
 the brightness keys or the Center's slider bring a dark screen back, as they always did.
+
+## Liquid Glass capsules (17/12/2026)
+
+Under the `liquid` glass profile the clear bar groups its items by function, following Apple's
+Landmarks sample (controls grouped by function, the content running under the glass): one capsule
+of glass behind the workspaces, one behind the focused app and the media, one behind the status and
+the tray (the alerts, on the standing screen), and the clock in its own. Between them is the
+wallpaper. Hyprland's HyprGlass runs `qs-bar` with `mask_mode = "contour"`, so its refraction
+lands only where a capsule is.
+
+- **Where**: `BarLeft.groups` and `BarRight.groups` name the items. `BarStrip` draws a
+  `GlassSurface` (level `clear`, radius half its height) over the visible ones' span, so a pill that
+  hides shrinks its capsule and an empty group draws nothing.
+- **Geometry**: `Theme.barCapPad` (3 px) all round an item's 24 px highlight, so the capsule is
+  30 px tall in the 34 px bar. `Theme.barGroupGap` (12 px) separates two groups. The capsule's
+  outer edge, not the first item's content, sits on the windows' column (`barEdge`).
+- **No glass on glass**: inside a capsule the active workspace and a pill's highlight are plain
+  fills, rounded as capsules, concentric with the glass around them.
+
+Outside `liquid` nothing changes: the items sit bare on the clear bar, as chosen on 21/11/2026.

@@ -193,6 +193,10 @@ Singleton {
     readonly property int barCell: 24 // an item's highlight height, at barCellY: (34 - 24) / 2
     readonly property int barCellY: (barHeight - barCell) / 2
     readonly property int barGap: sp1 // between two items' highlights
+    // Liquid: the bar's groups are capsules of glass, an item's highlight inset by barCapPad all
+    // round (concentric: the capsule's radius is the highlight's plus the pad), groups barGroupGap apart.
+    readonly property int barCapPad: 3
+    readonly property int barGroupGap: sp3
     readonly property int barPad: sp2 // an item's content to its highlight's edges
     readonly property int barEdge: screenInset // the first and last item: the band's and the windows' column
     readonly property int barCenterWidth: 40 // the logo's slot, on the screen's exact center

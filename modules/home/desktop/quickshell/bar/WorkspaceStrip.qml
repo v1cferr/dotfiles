@@ -37,8 +37,10 @@ Item {
         width: strip.act ? strip.act.width : 0
         height: Theme.barCell
         radius: strip.numbered ? Theme.radiusControl : height / 2
-        color: strip.numbered ? Theme.colCellOpenFill : Theme.colBarGlass
-        border.width: strip.numbered ? 0 : Theme.hairline
+        // Under liquid the strip already sits in a capsule of glass: the active one is a fill in it,
+        // never glass on glass.
+        color: strip.numbered ? Theme.colCellOpenFill : (Theme.glassLiquid ? Theme.colCellOpenFill : Theme.colBarGlass)
+        border.width: strip.numbered || Theme.glassLiquid ? 0 : Theme.hairline
         border.color: Theme.colBarGlassEdge
         onVisibleChanged: if (visible)
             Qt.callLater(() => strip.placed = true)

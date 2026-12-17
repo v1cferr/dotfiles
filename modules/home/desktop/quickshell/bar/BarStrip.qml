@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "root:/"
+import "root:/widgets"
 
 PanelWindow {
     id: bar
@@ -39,8 +40,9 @@ PanelWindow {
     readonly property int centerHalf: bar.islandHere ? Theme.islandHalf : Theme.barCenterWidth / 2
     readonly property int centerLeft: bar.centerX - bar.centerHalf
     readonly property int centerRight: bar.centerX + bar.centerHalf
-    // An item's content, not its highlight, sits on the windows' column.
-    readonly property int edge: Math.max(0, Theme.barEdge - Theme.barPad)
+    // An item's content, not its highlight, sits on the windows' column; under liquid the capsule's
+    // outer edge does.
+    readonly property int edge: Theme.glassLiquid ? Theme.barEdge + Theme.barCapPad : Math.max(0, Theme.barEdge - Theme.barPad)
     readonly property int leftRoom: bar.centerLeft - bar.edge - Theme.sp4
     readonly property int rightRoom: bar.width - bar.centerRight - bar.edge - Theme.sp4
     // The clock's center, for a panel of its own opened without a pointer (IPC); the logo's otherwise.
@@ -95,7 +97,44 @@ PanelWindow {
             color: Theme.colEdge
         }
 
+        // ── Liquid: one capsule of glass behind each group (BarLeft/BarRight `groups`), the wallpaper
+        // between them. HyprGlass's contour mask puts its refraction only where a capsule is. ──
+        Repeater {
+            model: Theme.glassLiquid ? leftRegion.groups.map(g => ({
+                        r: leftRegion,
+                        items: g
+                    })).concat(right.groups.map(g => ({
+                        r: right,
+                        items: g
+                    }))) : []
+            delegate: GlassSurface {
+                id: cap
+                required property var modelData
+                // The group's span: its visible items, left edge to right edge, in the region.
+                readonly property var box: {
+                    let a = Infinity, b = -Infinity;
+                    for (const it of cap.modelData.items)
+                        if (it && it.visible && it.width > 0) {
+                            a = Math.min(a, it.x);
+                            b = Math.max(b, it.x + it.width);
+                        }
+                    return a < b ? {
+                        x: a,
+                        w: b - a
+                    } : null;
+                }
+                level: "clear"
+                visible: cap.box !== null && cap.modelData.r.visible
+                x: cap.modelData.r.x + (cap.box ? cap.box.x : 0) - Theme.barCapPad
+                width: (cap.box ? cap.box.w : 0) + 2 * Theme.barCapPad
+                height: Theme.barCell + 2 * Theme.barCapPad
+                y: Math.round((Theme.barHeight - cap.height) / 2)
+                radius: cap.height / 2
+            }
+        }
+
         BarLeft {
+            id: leftRegion
             anchors.left: parent.left
             anchors.leftMargin: bar.edge
             height: parent.height

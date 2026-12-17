@@ -26,6 +26,8 @@ RowLayout {
     readonly property int titleMax: Math.min(520, left.avail - left.mediaUsed)
 
     spacing: Theme.barGap
+    // The groups the bar draws a capsule behind under liquid (BarStrip): the workspaces, the app and media.
+    readonly property var groups: [[wsStrip], [winPill, spPill]]
 
     TextMetrics {
         id: tmMediaIcon
@@ -43,6 +45,7 @@ RowLayout {
     Pill {
         // The focused app's NAME; the window's full title is one hover away, in the hint.
         id: winPill
+        Layout.leftMargin: Theme.glassLiquid ? Theme.barGroupGap : 0
         visible: left.monitor === left.host.focusedMon && left.host.appName !== "" && left.titleMax >= 120
         label: left.host.appName
         labelColor: Theme.colText
@@ -52,6 +55,7 @@ RowLayout {
     }
     Pill {
         id: spPill
+        Layout.leftMargin: Theme.glassLiquid && !winPill.visible ? Theme.barGroupGap : 0
         visible: left.mediaHere
         icon: "music_note"
         label: left.mediaIconOnly ? "" : Media.line

@@ -30,6 +30,19 @@ Item {
     // An optional history drawn beside the value (the CPU's last 2 minutes).
     property var series: null
     property real seriesTop: 100
+    // The history read without the pointer: its peak and mean, and where now sits against the mean.
+    readonly property var seriesStats: {
+        const v = (tile.series || []).filter(x => x !== null && x !== undefined && !isNaN(x));
+        if (v.length < 2)
+            return null;
+        const avg = v.reduce((a, b) => a + b, 0) / v.length;
+        const now = v[v.length - 1];
+        return {
+            peak: Math.max.apply(null, v),
+            avg: avg,
+            arrow: now > avg + 5 ? "↗" : (now < avg - 5 ? "↘" : "→")
+        };
+    }
     // The value's size: NET's preformatted reading is the widest, and gets a step down to stay whole.
     property int valueSize: 36
 
@@ -100,16 +113,32 @@ Item {
                 font.letterSpacing: -1
                 elide: Text.ElideRight
             }
-            Sparkline {
+            ColumnLayout {
                 visible: !!tile.series
                 Layout.fillWidth: true
-                Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 6
-                series: tile.series || []
-                scaleTop: tile.seriesTop
-                fill: tile.fillColor
-                placeholder: ""
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    text: tile.seriesStats ? tile.seriesStats.arrow + "  peak " + Math.round(tile.seriesStats.peak) + tile.unit : ""
+                    color: Theme.colHintGlass
+                    style: Theme.liquidTextStyle
+                    styleColor: Theme.colBarShade
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.features: Theme.fontTabular
+                }
+                Sparkline {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 22
+                    series: tile.series || []
+                    scaleTop: tile.seriesTop
+                    fill: tile.fillColor
+                    restAlpha: Theme.glassLiquid ? 0.5 : 1
+                    placeholder: ""
+                }
             }
         }
         Rectangle {

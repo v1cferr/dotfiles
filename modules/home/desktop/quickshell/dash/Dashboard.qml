@@ -565,7 +565,7 @@ PanelWindow {
                     const peak = v.length ? Math.max.apply(null, v) : 0;
                     return Math.min(100, Math.max(20, Math.ceil(peak * 1.25 / 10) * 10));
                 }
-                hint: dash.host.cpuMhz > 0 ? (dash.host.cpuMhz / 1000).toFixed(1) + " GHz" : ""
+                hint: (dash.host.cpuMhz > 0 ? (dash.host.cpuMhz / 1000).toFixed(1) + " GHz" : "") + (seriesStats ? "  ·  avg " + Math.round(seriesStats.avg) + "% / 2 min" : "")
                 frac: dash.host.cpuPct / 100
                 barColor: Theme.colBlue
                 tipTitle: dash.host.cpuModel

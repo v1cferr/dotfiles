@@ -294,6 +294,36 @@ component never holds a size, an opacity or a duration of its own (rule 11).
 | Semantics            | `colOk` `colWarn` `colAlert` `colCrit` `colUnknown`                                                      | green, yellow, orange, red, dim: the states below                                                |
 | Icons, tips          | `iconBar`, `tipDelay`, `colSurfaceTip`                                                                   | 16 px; 300 ms; bg at 95% for a tip drawn inside a panel                                          |
 
+## The liquid profile: Apple's Liquid Glass on the shell (17/12/2026)
+
+`my.theme.glass = "liquid"` (the desk since 17/12/2026, the rest `clear-gradient`) follows Apple's
+Liquid Glass guidance. Glass is for the navigation layer, not the content, so the apps stay nearly
+opaque and the shell goes clear. There is no glass on glass, color is used sparingly, and the
+shapes are concentric. `my.theme.liquidTint` (0 to 1, default 0.3) is iOS 27's slider from Ultra
+Clear to Fully Tinted.
+
+| Token                                                | Value under liquid               | Where                                                   |
+| ---------------------------------------------------- | -------------------------------- | ------------------------------------------------------- |
+| `colSurfaceClear`                                    | the bg at `liquidTint`           | the band's cards, the bar's capsules (`level: "clear"`) |
+| `colSurfaceRead`                                     | the bg at max(`liquidTint`, 0.6) | the band's rotating page (`level: "read"`)              |
+| `colSurfacePop`                                      | unchanged, the bg at 70%         | panels, menus, the OSD, toasts: dense text over windows |
+| `radiusShell`, `radiusShellInner`                    | 24, and 24 − `sp3` = 12          | every shell surface; windows keep 12                    |
+| `colEdgeLiquid` `colSheenLiquid` `colSpecularLiquid` | text at 15%, 25%, 8%             | the rim light `GlassSurface` draws on the shell's glass |
+| `colSecondaryGlass`, `colHintGlass`                  | the text color                   | secondary text on the clear glass, chosen for contrast  |
+| `barCapPad`, `barGroupGap`                           | 3, 12                            | the bar's capsules ([bar.md](bar.md))                   |
+
+The compositor side is HyprGlass ([hyprglass.md](hyprglass.md)): the `liquid-ui` preset on
+`qs-bar` and `qs-dash`, and `liquid-read` on `qs-panel` and `qs-island`. Each layer uses
+`mask_mode = "contour"`, so the refraction lands only where a surface is drawn.
+
+- **Surfaces**: `GlassSurface` with a liquid level (`clear`, `read`), and under liquid also `pop`
+  and `island`, takes `radiusShell` and the rim. Only the two liquid levels change the tint.
+- **Padding**: a `PopCard` pads 16 px (24 − 16 = 8, a control's corner) and a toast 12 px, so
+  their corners nest.
+- **Contrast**, measured on 17/12/2026 over grim captures of the LG: the palette's subtext reached
+  only 3.9:1 on the bright spots of the clear glass. Secondary text therefore takes the text color
+  there, at 6.1 to 6.8:1.
+
 ## States (18/10/2026)
 
 One catalog for every surface: the bar, the rail, the tips, the panels, the chips, the Center and the

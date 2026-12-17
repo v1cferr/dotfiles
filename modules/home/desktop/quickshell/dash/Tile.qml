@@ -21,6 +21,11 @@ Item {
     property string unit: ""
     // Past its limit the value breathes until it is back, so a hot tile is seen from the corner of an eye.
     property bool alert: false
+    // Under liquid, color means state only: the value is text, the bar the accent, and alertColor
+    // (attention by default, a sensor may pass critical) takes both past the limit.
+    property color alertColor: Theme.colWarn
+    readonly property color ink: Theme.glassLiquid ? (tile.alert ? tile.alertColor : Theme.colText) : tile.barColor
+    readonly property color fillColor: Theme.glassLiquid ? (tile.alert ? tile.alertColor : Theme.colAccent) : tile.barColor
     // An optional history drawn beside the value (the CPU's last 2 minutes).
     property var series: null
     property real seriesTop: 100
@@ -46,6 +51,8 @@ Item {
         Text {
             text: tile.label
             color: Theme.colSubtext
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Theme.weightStrong
@@ -57,7 +64,9 @@ Item {
             Text {
                 Layout.fillWidth: !tile.series
                 text: isNaN(tile.number) ? tile.value : Math.round(tile.number) + tile.unit
-                color: tile.barColor
+                color: tile.ink
+                style: Theme.liquidTextStyle
+                styleColor: Theme.colBarShade
                 SequentialAnimation on opacity {
                     running: tile.alert
                     loops: Animation.Infinite
@@ -87,7 +96,7 @@ Item {
                 Layout.bottomMargin: 6
                 series: tile.series || []
                 scaleTop: tile.seriesTop
-                fill: tile.barColor
+                fill: tile.fillColor
                 placeholder: ""
             }
         }
@@ -96,12 +105,12 @@ Item {
             Layout.topMargin: 2
             implicitHeight: 6
             radius: 3
-            color: Theme.colTrack
+            color: Theme.colTrackGlass
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, tile.frac))
                 height: parent.height
                 radius: parent.radius
-                color: tile.barColor
+                color: tile.fillColor
                 Behavior on width {
                     NumberAnimation {
                         duration: Theme.motionSlow
@@ -114,7 +123,9 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: 2
             text: tile.hint
-            color: Theme.colDim
+            color: Theme.colHintGlass
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
             font.family: Theme.uiFont
             font.pixelSize: 14
             elide: Text.ElideRight

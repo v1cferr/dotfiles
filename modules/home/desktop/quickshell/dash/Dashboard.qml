@@ -642,6 +642,7 @@ PanelWindow {
                 hint: dash.host.tempQuality ? dash.host.tempQuality.label : ""
                 frac: dash.host.tempMax / 100
                 barColor: dash.host.tempQuality ? dash.host.tempQuality.color : Theme.colGreen
+                alertColor: Theme.colCrit // only a critical sensor raises the alert: that is a failure
                 tipTitle: "Temperatures"
                 tipLines: (dash.host.tempList || []).map(s => s.name + "  " + s.temp + "°C")
             }

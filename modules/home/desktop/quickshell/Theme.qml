@@ -265,6 +265,11 @@ Singleton {
     readonly property color colSheenLiquid: aa(pal.text, "40")
     readonly property color colEdgeLiquid: aa(pal.text, "26")
     readonly property color colSpecularLiquid: aa(pal.text, "14") // the top of the light pooled under the rim
+    // Text and fills ON liquid glass: a 1 px shade under the text (like the clear bar's), a track
+    // that is light instead of a slab, and hints a step brighter than dim, which fails 4.5:1 there.
+    readonly property int liquidTextStyle: glassLiquid ? Text.Raised : Text.Normal
+    readonly property color colTrackGlass: glassLiquid ? aa(pal.text, "1f") : colTrack
+    readonly property color colHintGlass: glassLiquid ? colSubtext : colDim
     readonly property color colEdge: aa(pal.border, "8c") // a surface's hairline
     readonly property color colSheen: aa(pal.text, "0f") // the 1 px light along a surface's top edge
     // A bar item's states: nothing at rest, a neutral fill on hover, the accent only when its panel is open.

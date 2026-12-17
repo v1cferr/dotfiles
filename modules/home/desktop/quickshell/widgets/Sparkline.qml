@@ -33,6 +33,30 @@ Item {
     property int decimals: 0
     property var format: null
     property int hover: -1
+    // Written ON the chart, so it reads without the pointer (all off by default, the bar's popovers
+    // keep their plain look): markPeak writes the highest sample's value and time over it, markNow the
+    // newest value in a gutter at the right, a refLine's `label` sits at its left end, and ticks
+    // [{i, label}] write a time under the sample i. markFormat(v) replaces the number plus `unit`.
+    property bool markPeak: false
+    property bool markNow: false
+    property var ticks: []
+    property var markFormat: null
+    property int markSize: Theme.fontSmall
+
+    function markText(v) {
+        return spark.dead(v) ? "–" : (spark.markFormat ? spark.markFormat(v) : Number(v).toFixed(spark.decimals) + spark.unit);
+    }
+    readonly property var lastValue: spark.count > 0 ? spark.series[spark.count - 1] : NaN
+    readonly property real nowGutter: spark.markNow && spark.count >= 2 ? Math.ceil(nowMetrics.advanceWidth) + 8 : 0
+    readonly property real footH: (spark.ticks || []).length > 0 ? spark.markSize + 5 : 0
+    readonly property real plotW: Math.max(1, spark.width - spark.nowGutter)
+    TextMetrics {
+        id: nowMetrics
+        font.family: Theme.uiFont
+        font.pixelSize: spark.markSize
+        font.weight: Theme.weightStrong
+        text: spark.markText(spark.lastValue)
+    }
 
     readonly property int count: spark.series ? spark.series.length : 0
     readonly property bool mirrored: spark.series2 !== null && spark.series2 !== undefined
@@ -74,7 +98,7 @@ Item {
             const n = s.length;
             if (n < 2)
                 return;
-            const w = cv.width, h = cv.height;
+            const w = spark.plotW, h = cv.height - spark.footH;
             const axis = spark.mirrored ? Math.round(h / 2) : (spark.downward ? 0 : h);
             const room = spark.mirrored ? axis : h;
 
@@ -167,6 +191,63 @@ Item {
                 ctx.fillStyle = Theme.colEdge;
                 ctx.fillRect(0, axis, w, 1);
             }
+
+            // The written marks, last so nothing covers them. A label on the chart sits on a pill of
+            // the tip surface: over a bar or the glass alike it keeps its contrast.
+            const fs = spark.markSize, ph = fs + 6;
+            const font = weight => weight + " " + fs + "px '" + Theme.uiFont + "'";
+            ctx.textBaseline = "middle";
+            const pill = (text, cx, cy, ink, weight) => {
+                ctx.font = font(weight);
+                const tw = ctx.measureText(text).width, pw = tw + 10;
+                const x = Math.max(0, Math.min(w - pw, cx - pw / 2));
+                const y = Math.max(0, Math.min(h - ph, cy - ph / 2));
+                ctx.globalAlpha = 0.78;
+                ctx.fillStyle = Theme.colSurfaceTip;
+                ctx.beginPath();
+                ctx.roundedRect(x, y, pw, ph, ph / 2, ph / 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = ink;
+                ctx.fillText(text, x + 5, y + ph / 2);
+            };
+            const cx = i => spark.style === "area" ? i * w / (n - 1) : (i + 0.5) * w / n;
+            const yOf = v => spark.mirrored ? axis - spark.frac(v) * room : (spark.downward ? spark.frac(v) * h : h - spark.frac(v) * h);
+            for (const r of spark.refLines || []) {
+                if (!r.label || spark.frac(r.v) <= 0)
+                    continue;
+                ctx.font = font(400);
+                const lw = ctx.measureText(r.label).width + 10;
+                const y = spark.mirrored && r.lower ? axis + spark.frac(r.v) * room : yOf(r.v);
+                pill(r.label, lw / 2, y, r.color, 400); // at the oldest end: the peak and now live right
+            }
+            if (spark.markPeak) {
+                let pk = -1;
+                for (let i = 0; i < n; i++)
+                    if (!spark.dead(s[i]) && (pk < 0 || s[i] > s[pk]))
+                        pk = i;
+                // A peak that IS the newest sample is already written by markNow.
+                if (pk >= 0 && s[pk] > 0 && !(spark.markNow && pk === n - 1)) {
+                    const when = spark.stepS > 0 ? "  ·  " + Qt.formatTime(new Date(Date.now() - (n - 1 - pk) * spark.stepS * 1000), spark.stepS >= 60 ? "HH:mm" : "HH:mm:ss") : "";
+                    pill("peak " + spark.markText(s[pk]) + when, cx(pk), yOf(s[pk]) - ph / 2 - 3, Theme.colText, 400);
+                }
+            }
+            if (spark.markNow && !spark.dead(s[n - 1])) {
+                ctx.font = font(Theme.weightStrong);
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = spark.fill;
+                ctx.fillText(spark.markText(s[n - 1]), w + 6, Math.max(fs / 2, Math.min(h - fs / 2, yOf(s[n - 1]))));
+            }
+            if (spark.footH > 0) {
+                ctx.font = font(400);
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = Theme.colHintGlass;
+                for (const t of spark.ticks) {
+                    const tw = ctx.measureText(t.label).width;
+                    ctx.fillText(t.label, Math.max(0, Math.min(w - tw, cx(t.i) - tw / 2)), h + spark.footH / 2 + 2);
+                }
+            }
+            ctx.textBaseline = "alphabetic";
         }
     }
     onSeriesChanged: cv.requestPaint()
@@ -174,6 +255,10 @@ Item {
     onHoverChanged: cv.requestPaint()
     onScaleTopChanged: cv.requestPaint()
     onRefLinesChanged: cv.requestPaint()
+    onGridValuesChanged: cv.requestPaint()
+    onTicksChanged: cv.requestPaint()
+    onMarkPeakChanged: cv.requestPaint()
+    onMarkNowChanged: cv.requestPaint()
     onFillChanged: cv.requestPaint()
     onWidthChanged: cv.requestPaint()
     onHeightChanged: cv.requestPaint()
@@ -183,14 +268,14 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
         enabled: spark.count >= 2
-        onPositionChanged: mouse => spark.hover = spark.style === "area" ? Math.max(0, Math.min(spark.count - 1, Math.round(mouse.x / (spark.width / (spark.count - 1))))) : Math.max(0, Math.min(spark.count - 1, Math.floor(mouse.x / (spark.width / spark.count))))
+        onPositionChanged: mouse => spark.hover = spark.style === "area" ? Math.max(0, Math.min(spark.count - 1, Math.round(mouse.x / (spark.plotW / (spark.count - 1))))) : Math.max(0, Math.min(spark.count - 1, Math.floor(mouse.x / (spark.plotW / spark.count))))
         onExited: spark.hover = -1
     }
     Rectangle {
         id: tip
         readonly property var v: spark.hover >= 0 ? spark.series[spark.hover] : NaN
         readonly property var v2: spark.hover >= 0 && spark.mirrored ? spark.series2[spark.hover] : NaN
-        readonly property real cx: spark.style === "area" ? spark.hover * spark.width / Math.max(1, spark.count - 1) : (spark.hover + 0.5) * spark.width / Math.max(1, spark.count)
+        readonly property real cx: spark.style === "area" ? spark.hover * spark.plotW / Math.max(1, spark.count - 1) : (spark.hover + 0.5) * spark.plotW / Math.max(1, spark.count)
         visible: spark.hover >= 0
         z: 2
         radius: Theme.radiusControl

@@ -17,6 +17,7 @@ in
     ./games.nix # WoW through umu (Proton), with the games folder in my home
     ./services.nix # the optional services this laptop turns on (btrbk)
     ./secrets.nix # its own sops file, holding only the R2 cache's read key
+    ./power.nix # the battery: charge thresholds
   ];
 
   networking.hostName = "t480s";

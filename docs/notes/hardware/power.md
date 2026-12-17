@@ -272,6 +272,16 @@ terminal, which wakes the GPU at the monitor's refresh rate. MEASURED 19/10/2026
 and 50 W on the board while an agent ran its commands, 50% and 43 W a few minutes later. Idle
 readings belong to this log, taken while nobody is at the keyboard.
 
+## The t480s: the battery (`hosts/t480s/power.nix`)
+
+The laptop's BAT0 is 254 cycles old and holds 49.6 of its 57.0 Wh design, 87% (MEASURED
+16/12/2026, `/sys/class/power_supply/BAT0`). It shipped charging to 100% (`charge_control_*`
+at 0/100), and it lives on the desk plugged in. A udev rule sets thinkpad_acpi's thresholds to
+75/80 each time BAT0 appears: it charges only below 75% and stops at 80%, the usual Li-ion
+trade of a fifth of the range for a slower wear (reasoned, not measured here). For a trip, a
+full charge is `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`,
+undone by the next boot.
+
 ## RGB
 
 Not part of any profile. The LEDs are already driven by OpenRGB (the GPU's colour and the peripherals' declared look), and

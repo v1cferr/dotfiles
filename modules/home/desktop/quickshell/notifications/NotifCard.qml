@@ -94,8 +94,14 @@ Rectangle {
             easing.type: Easing.OutCubic
         }
     }
-    implicitHeight: cardRow.implicitHeight + 2 * (card.compact ? Theme.sp2 : Theme.sp3)
-    radius: Theme.radiusSurface
+    // Under liquid a toast is a piece of the shell's glass: its 24 px radius and rim, padded 12 px
+    // so its 8 px image corners nest in it.
+    readonly property bool liquidToast: card.isPopup && Theme.glassLiquid
+    readonly property int pad: card.compact && !card.liquidToast ? Theme.sp2 : Theme.sp3
+    implicitHeight: cardRow.implicitHeight + 2 * card.pad
+    radius: card.liquidToast ? Theme.radiusShell : Theme.radiusSurface
+    border.width: card.liquidToast ? Theme.hairline : 0
+    border.color: Theme.colEdgeLiquid
     // A toast is glass of its own; inside the Center a card is a faint inset on the panel's glass.
     color: card.inIsland ? "transparent" : (card.isPopup ? Theme.colSurfacePop : (cardHover.hovered ? Theme.colHoverFill : Qt.alpha(Theme.colText, 0.04)))
     Behavior on color {
@@ -152,8 +158,8 @@ Rectangle {
     RowLayout {
         id: cardRow
         anchors.fill: parent
-        anchors.margins: card.compact ? Theme.sp2 : Theme.sp3
-        anchors.leftMargin: (card.compact ? Theme.sp2 : Theme.sp3) + (card.critical ? Theme.sp1 : 0)
+        anchors.margins: card.pad
+        anchors.leftMargin: card.pad + (card.critical ? Theme.sp1 : 0)
         spacing: Theme.sp3
 
         Item {

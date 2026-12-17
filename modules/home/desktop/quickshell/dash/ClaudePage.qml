@@ -84,7 +84,7 @@ ColumnLayout {
             }
             Text {
                 text: m.win.resets ? page.renews(m.win.resets) : "idle: no window open"
-                color: Theme.colSubtext
+                color: Theme.colSecondaryGlass
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
@@ -124,15 +124,32 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: 6
+        // Where the week is heading, in words: the average pace since the renewal, carried to the next.
         Text {
-            text: "THIS WEEK · FROM ONE RENEWAL TO THE NEXT"
-            color: Theme.colDim
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: {
+                const w = ClaudeUsage.weekly, now = ClaudeUsage.now;
+                if (!(w.resets > now))
+                    return "No week open: the next use starts one";
+                const t0 = w.resets - 7 * 86400, gone = now - t0;
+                if (gone < 3600 || !(w.pct > 0))
+                    return "Week just started: " + Math.round(w.pct || 0) + "% used";
+                const end = w.pct * 7 * 86400 / gone;
+                if (end < 100)
+                    return "At this pace the week ends at " + Math.round(end) + "%, " + Math.round(100 - end) + "% left";
+                const full = t0 + 100 * gone / w.pct;
+                return "At this pace 100% by " + new Date(full * 1000).toLocaleString(Qt.locale("en_US"), "ddd HH") + "h, " + Math.round((w.resets - full) / 3600) + " h before the renewal";
+            }
+            color: Theme.colText
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
             font.family: Theme.uiFont
-            font.pixelSize: 12
+            font.pixelSize: 15
             font.weight: Theme.weightStrong
-            font.letterSpacing: 3
         }
         ClaudeWeek {
+            pace: true // the even-spending line the step line is read against
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 90

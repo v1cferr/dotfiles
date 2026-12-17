@@ -15,7 +15,14 @@ Rectangle {
     // The sparkline's ceiling follows the service's own peak: an idle daemon at 0.03% still has a shape.
     // Under liquid only trouble is colored: a whole service is a quiet pane, a broken one is tinted by its state.
     readonly property bool lean: Theme.glassLiquid
-    readonly property real cpuTop: Math.max(0.2, Math.max.apply(null, (card.s.hist || []).concat([0])) * 1.25)
+    readonly property real cpuPeak: Math.max.apply(null, (card.s.hist || []).concat([0]))
+    readonly property real cpuTop: Math.max(0.2, card.cpuPeak * 1.25)
+    // Under half a percent over the whole 2 minutes the graph is a flat line that says nothing: the
+    // card writes "idle" instead, and a stopped service "stopped".
+    readonly property bool quiet: card.s.state === "down" || ((card.s.hist || []).length > 0 && card.cpuPeak < 0.5)
+    function fmtPct(v) {
+        return v.toFixed(v < 1 ? 2 : (v < 10 ? 1 : 0)) + "%";
+    }
 
     function fmtBytes(b) {
         if (b >= 1073741824)
@@ -115,13 +122,14 @@ Rectangle {
             Text {
                 Layout.minimumWidth: 52
                 // Two decimals under 1%: "idle" and "almost idle" are different readings.
-                text: (card.s.cpu || 0).toFixed((card.s.cpu || 0) < 1 ? 2 : ((card.s.cpu || 0) < 10 ? 1 : 0)) + "%"
-                color: card.lean ? Theme.colText : Theme.colBlue
+                text: card.quiet ? (card.s.state === "down" ? "stopped" : "idle") : card.fmtPct(card.s.cpu || 0)
+                color: card.quiet ? Theme.colSecondaryGlass : (card.lean ? Theme.colText : Theme.colBlue)
                 font.family: Theme.uiFont
                 font.pixelSize: 16
-                font.weight: Theme.weightStrong
+                font.weight: card.quiet ? 400 : Theme.weightStrong
             }
             Sparkline {
+                visible: !card.quiet
                 Layout.fillWidth: true
                 Layout.preferredHeight: 20
                 series: card.s.hist || []
@@ -130,7 +138,34 @@ Rectangle {
                 placeholder: ""
             }
             Text {
-                Layout.leftMargin: 8
+                visible: !card.quiet
+                text: "peak " + card.fmtPct(card.cpuPeak)
+                color: Theme.colSecondaryGlass
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+            }
+            Item {
+                visible: card.quiet
+                Layout.fillWidth: true
+            }
+            // RAM against the heaviest service on the strip: who weighs what, at a glance.
+            Rectangle {
+                Layout.preferredWidth: 56
+                Layout.leftMargin: 6
+                implicitHeight: 5
+                radius: 2.5
+                color: Theme.colTrackGlass
+                Rectangle {
+                    width: parent.width * Math.min(1, (card.s.mem || 0) / Services.maxMem)
+                    height: parent.height
+                    radius: parent.radius
+                    color: card.lean ? Theme.colText : Theme.colMauve
+                    opacity: 0.75
+                }
+            }
+            Text {
+                Layout.minimumWidth: 58
+                horizontalAlignment: Text.AlignRight
                 text: card.fmtBytes(card.s.mem || 0)
                 color: card.lean ? Theme.colSecondaryGlass : Theme.colMauve
                 font.family: Theme.uiFont

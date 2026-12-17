@@ -66,6 +66,8 @@ Singleton {
             }));
     }
     readonly property int upCount: root.meta.filter(s => s.state === "up").length
+    // The heaviest service's memory: each card's RAM bar is read against it.
+    readonly property real maxMem: Math.max.apply(null, root.list.map(s => s.mem || 0).concat([1]))
 
     function cgroupFiles() {
         const files = [];

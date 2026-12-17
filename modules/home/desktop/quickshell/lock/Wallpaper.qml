@@ -1,5 +1,5 @@
-// One monitor's print: picked from its pools (not one of the last few shown), scaled to COVER the
-// screen around the sidecar's focus, never past the image's edge. No print means the palette.
+// One monitor's art, a still or a looping video: the desktop's clip when `forced`, else picked from
+// its pools (not one of the last few shown), cropped to COVER the screen. None means the palette.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -8,13 +8,18 @@ import "root:/"
 Item {
     id: wall
 
-    property var pools: [] // directories, searched one level deep
+    property var pools: [] // directories, searched one level deep unless `match` is set
+    property string match: "" // a `find -path` pattern (e.g. "*/landscape/*"): then searched at any depth
+    property string forced: "" // a file to show instead of a draw: what the desktop plays now
     property string historyFile: "" // this role's recently shown, so two monitors never race
     property int avoid: 5 // how many recent prints to skip while the pool is larger than that
     property string path: ""
     property var meta: ({}) // the sidecar `<name>.json`: artist, title, focus…
-    readonly property bool ready: img.status === Image.Ready
-    readonly property bool failed: img.status === Image.Error || (wall.listed && wall.path === "")
+    readonly property bool isVideo: /\.(mp4|webm|mkv)$/i.test(wall.path)
+    property bool videoShown: false
+    property bool videoFailed: false
+    readonly property bool ready: wall.isVideo ? wall.videoShown : img.status === Image.Ready
+    readonly property bool failed: (wall.isVideo ? wall.videoFailed : img.status === Image.Error) || (wall.listed && wall.path === "")
     property bool listed: false
     property real dim: 0.55 // the user's pick from four levels (21/10/2026): night, the type leaps
     readonly property var focal: {
@@ -41,7 +46,7 @@ Item {
 
     Image {
         id: img
-        source: wall.path ? "file://" + wall.path : ""
+        source: wall.path && !wall.isVideo ? "file://" + wall.path : ""
         // Decoded straight to cover the screen: a 100 Mpx print never lands in memory at full size.
         sourceSize: Qt.size(wall.width, wall.height)
         fillMode: Image.PreserveAspectCrop
@@ -62,6 +67,36 @@ Item {
         }
         onStatusChanged: if (status === Image.Ready)
             wall.shown()
+    }
+    // A clip, in its own file (VideoArt.qml); a failure leaves the palette, never a blocked lock.
+    Loader {
+        id: vid
+        anchors.fill: parent
+        active: wall.isVideo
+        source: "VideoArt.qml"
+        opacity: wall.videoShown ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.ms(450)
+                easing.type: Easing.OutCubic
+            }
+        }
+        onLoaded: item.source = "file://" + wall.path
+        onStatusChanged: if (status === Loader.Error)
+            wall.videoFailed = true
+    }
+    Connections {
+        target: vid.item
+        ignoreUnknownSignals: true
+        function onFirstFrame() {
+            if (!wall.videoShown) {
+                wall.videoShown = true;
+                wall.shown();
+            }
+        }
+        function onFailed() {
+            wall.videoFailed = true;
+        }
     }
     // The print, dimmed for the type and the night. Inside the Wallpaper on purpose: the ink and the
     // glass measure what is SHOWN, so their contrast already counts the dimming.
@@ -90,9 +125,14 @@ Item {
         }
     }
 
+    Component.onCompleted: if (wall.forced) {
+        wall.path = wall.forced;
+        wall.listed = true;
+    }
+
     Process {
-        running: wall.pools.length > 0
-        command: ["find", "-L"].concat(wall.pools).concat(["-maxdepth", "1", "-type", "f", "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.png", "-o", "-iname", "*.webp", ")"])
+        running: wall.pools.length > 0 && !wall.forced
+        command: ["find", "-L"].concat(wall.pools).concat(wall.match ? ["-path", wall.match] : ["-maxdepth", "1"]).concat(["-type", "f", "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.png", "-o", "-iname", "*.webp", "-o", "-iname", "*.mp4", "-o", "-iname", "*.webm", "-o", "-iname", "*.mkv", ")"])
         stdout: StdioCollector {
             onStreamFinished: {
                 const files = text.split("\n").filter(f => f);

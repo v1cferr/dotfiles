@@ -84,6 +84,23 @@ expect "a CLEAN exit without an unlock still hands over" "0 yes" \
 expect "a lock that never locks is replaced in time" "0 yes" "$(lockrun 'sleep 30')"
 expect "a lock that cannot even start is replaced" "0 yes" "$(lockrun 'exit 1')"
 
+# ── The art: the clip the desktop plays, from Skwd-wall; never a wait, never a failed lock ──
+# A fake skwd-helm on the PATH: $1 is what `current --json` does.
+artrun() { # fake skwd-helm body; prints "<exit code> <primary>|<secondary> <seconds>"
+  mkdir -p "$run/bin"
+  printf '#!/bin/sh\n%s\n' "$1" > "$run/bin/skwd-helm"
+  chmod +x "$run/bin/skwd-helm"
+  local rc=0 t0=$SECONDS
+  PATH="$run/bin:$PATH" LOCK_OUTPUT_PRIMARY=DP-1 LOCK_OUTPUT_SECONDARY=DP-2 lockrun \
+    'printf "%s|%s" "${LOCK_ART_PRIMARY:-}" "${LOCK_ART_SECONDARY:-}" > "$LOCK_STATE/art"; echo secure > "$LOCK_SECURE_FILE"; echo unlocked > "$LOCK_SECURE_FILE"' > /dev/null || rc=$?
+  printf '%s %s %s' "$rc" "$(cat "$run/state/art" 2> /dev/null)" "$((SECONDS - t0 < 3 ? 0 : SECONDS - t0))"
+}
+expect "the desktop's clips reach the lock" "0 /w/a.mp4|/w/b.mp4 0" \
+  "$(artrun 'echo "{\"outputs\":[{\"name\":\"DP-1\",\"path\":\"/w/a.mp4\"},{\"name\":\"DP-2\",\"path\":\"/w/b.mp4\"}]}"')"
+expect "a hung skwd-helm costs one second, not the lock" "0 | 0" "$(artrun 'sleep 30')"
+expect "an unreachable daemon leaves the pools" "0 | 0" "$(artrun 'exit 3')"
+expect "garbage from skwd-helm leaves the pools" "0 | 0" "$(artrun 'echo not json')"
+
 # ── The idle gate: only fullscreen video that is PLAYING holds the lock ──
 decide() { # fullscreen pids, players ("<pid> <status>" lines)
   mkdir -p "$run/gate"

@@ -67,6 +67,8 @@ Item {
         anchors.fill: parent
         pools: (Quickshell.env("LOCK_POOL_SECONDARY") || (Quickshell.env("HOME") + "/Pictures/lockscreen")).split(":")
         historyFile: Quickshell.env("LOCK_STATE") ? Quickshell.env("LOCK_STATE") + "/seen-secondary.json" : ""
+        match: Quickshell.env("LOCK_POOL_MATCH_SECONDARY") || ""
+        forced: Quickshell.env("LOCK_ART_SECONDARY") || ""
         onShown: measureLater.start()
     }
     Timer {

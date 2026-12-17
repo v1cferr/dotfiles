@@ -41,7 +41,7 @@ lock has no Python left. See [languages.md](../repo/languages.md).
 | Auth         | `quickshell/lock/Auth.qml`                                                        | the ONE password buffer and the PAM conversation, shared by every output        |
 | Faces        | `quickshell/lock/AsusFace.qml`, `LgFace.qml`                                      | chosen by connector in `Face.qml`; keys from any output go to the buffer        |
 | The logo     | `quickshell/lock/Logo.qml`, `my.lockscreen.logo`                                  | the logo in the type's ink, beside the signature                                |
-| The print    | `quickshell/lock/Wallpaper.qml`                                                   | picks from the pools, decodes to cover the screen, crops at the sidecar's focus |
+| The art      | `quickshell/lock/Wallpaper.qml`, `VideoArt.qml`                                   | the desktop's clip or a pick from the pools, cropped to cover the screen        |
 | The ink      | `quickshell/lock/Ink.qml`, `InkMath.qml`                                          | the side, the ink and the shade, measured on the shown print                    |
 | The quote    | `quickshell/lock/Quotes.qml`, `QuoteMath.qml`                                     | the curated collection, no repeats, haiku beside prints                         |
 | The glass    | `quickshell/widgets/LiquidGlass.qml`                                              | a live blur of the print under each card                                        |
@@ -275,10 +275,32 @@ in Noto Sans, which has it (Geist does not).
 
 ## The wallpapers
 
-| Monitor | Pool (`LOCK_POOL_*` in `default.nix`)                                      | No usable file         |
-| ------- | -------------------------------------------------------------------------- | ---------------------- |
-| ASUS    | `~/Pictures/lockscreen/wide/`: Japanese landscape prints                   | the palette's gradient |
-| LG      | `~/Pictures/lockscreen/tall/`: Hiroshige's One Hundred Famous Views of Edo | the palette's gradient |
+**On the desk the lock plays the desktop's own clip (17/12/2026, my call).** Locking should change
+nothing but the clock and the field, so the art is the World of Warcraft video Skwd-wall is playing
+on that monitor, looping and muted. The launcher asks `skwd-helm current --json` for each
+connector (`LOCK_OUTPUT_*`, from `my.monitors`) with a one-second cap and exports the paths as
+`LOCK_ART_PRIMARY` and `LOCK_ART_SECONDARY`; a daemon that is down, hung or answers garbage leaves
+them empty and costs at most that second (`test.sh` covers the four cases). Empty, each face draws
+from its pool instead.
+
+| Monitor | Art, in order                                             | Pool (`LOCK_POOL_*`, `LOCK_POOL_MATCH_*`)     | Nothing usable         |
+| ------- | --------------------------------------------------------- | --------------------------------------------- | ---------------------- |
+| ASUS    | the desktop's clip, else a random one from the pool       | `my.wallpaper.animated`, any `*/landscape/*`  | the palette's gradient |
+| LG      | the desktop's clip, else a random one from the pool       | `my.wallpaper.animated`, any `*/portrait/*`   | the palette's gradient |
+
+**The video is Qt Multimedia, and only the lock gets it.** Quickshell is built without it, so
+`default.nix` points the lock's `QML_IMPORT_PATH` and `QT_PLUGIN_PATH` at nixpkgs' `qt6.qtmultimedia`,
+the same Qt 6.12.1 as Quickshell's (checked 17/12/2026); the FFmpeg backend decodes on the Arc
+through VA-API (the iHD driver, seen in its log). The `Video` lives in its own `VideoArt.qml`,
+loaded by a `Loader` only for a video path: a shell without the module loses that Loader and
+shows the palette, never a broken lock. Tested in a window the same day: the forced clip, the
+pool draw, a missing file (the palette) and no Qt Multimedia at all (the palette); the ink's grab
+sees the video's frame, so the measure on the first frame works as it did on a print. Laptop:
+no Skwd-wall, so none of this applies and it keeps the stills below.
+
+**The prints rest (17/12/2026).** The Japanese prints below were moved, sidecars and all, to
+`~/Pictures/lockscreen/archive/prints-2026-12/`; nothing was deleted, and the history that
+follows is theirs. A `mv` back and a pool pointed at them returns them.
 
 **Two collections, on purpose (20/10/2026).** The lock is Japanese and contemplative, the desktop
 is real galaxies. The lock's landscape pool started with 16 prints from The Met's Open Access

@@ -21,6 +21,7 @@ let
     jq
     notify
     procps
+    qt6
     systemd
     writeShellApplication
     ;
@@ -30,9 +31,13 @@ let
   # Colors from my.theme (palette.nix), for the fallback hyprlock.
   p = config.my.theme.palette;
 
-  # MY OWN art, as STATE and not config (rule 6): Japanese prints, landscape for the main monitor in
-  # `wide/`, portrait for the standing one in `tall/` (old art in `archive/`). Never the astronomy.
+  # The art, as STATE and not config (rule 6). With Skwd-wall (the desk) it is the desktop's own
+  # looping clip; elsewhere my stills, `wide/` for the main monitor and `tall/` for the standing one.
   wallDir = "${config.home.homeDirectory}/Pictures/lockscreen";
+  skwd = config.my.wallpaper.skwd;
+  live = skwd != null;
+  animated = config.my.wallpaper.animated;
+  qtMedia = "${qt6.qtmultimedia}/lib/qt-6"; # the Video element and its FFmpeg (VA-API) backend
 
   # The Quickshell tree as a STORE snapshot: the lock never hot-reloads from the repo mid-lock, and
   # a change to it takes a rebuild. The live shell keeps the mutable link (quickshell.nix).
@@ -56,12 +61,13 @@ let
       findutils
       gnugrep
       config.my.glance.feed
-    ];
+    ]
+    ++ lib.optional live skwd; # skwd-helm: which clip the desktop plays on each monitor
     runtimeEnv = {
       LOCK_QML = "${qsTree}/lock.qml";
       LOCK_PAM_CONFIG = "quickshell-lock"; # modules/nixos/desktop/desktop.nix
-      LOCK_POOL_PRIMARY = "${wallDir}/wide";
-      LOCK_POOL_SECONDARY = "${wallDir}/tall";
+      LOCK_POOL_PRIMARY = if live then animated else "${wallDir}/wide";
+      LOCK_POOL_SECONDARY = if live then animated else "${wallDir}/tall";
       # The quotes are CONTENT in the repo (curated, sourced); what was shown is STATE.
       LOCK_QUOTES = builtins.path {
         path = ./quotes.json;
@@ -72,6 +78,14 @@ let
       LOCK_NAME = config.programs.git.settings.user.name;
       LOCK_USER = config.home.username;
       LOCK_LOGO = config.my.lockscreen.logo;
+    }
+    // lib.optionalAttrs live {
+      LOCK_POOL_MATCH_PRIMARY = "*/landscape/*";
+      LOCK_POOL_MATCH_SECONDARY = "*/portrait/*";
+      LOCK_OUTPUT_PRIMARY = osConfig.my.monitors.primary;
+      LOCK_OUTPUT_SECONDARY = osConfig.my.monitors.secondary;
+      QML_IMPORT_PATH = "${qtMedia}/qml"; # Qt 6.12.1, Quickshell's own (checked 17/12/2026)
+      QT_PLUGIN_PATH = "${qtMedia}/plugins";
     };
     text = builtins.readFile ./scripts/lock-launch.sh;
   };

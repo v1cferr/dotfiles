@@ -25,6 +25,8 @@ Item {
         anchors.fill: parent
         pools: (Quickshell.env("LOCK_POOL_PRIMARY") || (Quickshell.env("HOME") + "/Pictures/lockscreen/wide")).split(":")
         historyFile: Quickshell.env("LOCK_STATE") ? Quickshell.env("LOCK_STATE") + "/seen-primary.json" : ""
+        match: Quickshell.env("LOCK_POOL_MATCH_PRIMARY") || ""
+        forced: Quickshell.env("LOCK_ART_PRIMARY") || ""
         onShown: measureLater.start()
         onFailedChanged: if (wall.failed)
             quotes.armed = true

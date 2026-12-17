@@ -45,6 +45,19 @@ fallback() {
   exec hyprlock
 }
 
+# The art is what the desktop plays now (Skwd-wall), so locking only adds the clock and the field.
+# One second at most; nothing found leaves the QML to draw from its pools.
+art() { # $1 = connector
+  jq -r --arg m "$1" 'first(.outputs[]? | select(.name == $m or .target == $m) | .path) // empty' <<< "$now"
+}
+if [ -n "${LOCK_OUTPUT_PRIMARY:-}" ] && command -v skwd-helm > /dev/null; then
+  if now=$(timeout 1 skwd-helm current --json 2> /dev/null); then
+    LOCK_ART_PRIMARY=$(art "$LOCK_OUTPUT_PRIMARY") || LOCK_ART_PRIMARY=""
+    LOCK_ART_SECONDARY=$(art "${LOCK_OUTPUT_SECONDARY:-}") || LOCK_ART_SECONDARY=""
+    export LOCK_ART_PRIMARY LOCK_ART_SECONDARY
+  fi
+fi
+
 # The QML lock writes "secure" here once every output is covered, and "unlocked" after PAM says yes.
 export LOCK_SECURE_FILE="$runtime/lockscreen/secure"
 mkdir -p "${LOCK_SECURE_FILE%/*}" "${LOCK_STATE:?}"

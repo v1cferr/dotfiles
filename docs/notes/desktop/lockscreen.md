@@ -157,6 +157,11 @@ the same tone sits on the type itself.
 
 ## The LG: one hero number per glass card
 
+Under the `liquid` glass profile (17/12/2026, [theme.md](theme.md)) the cards' glass
+(`widgets/LiquidGlass.qml`) takes the shell's 24 px radius instead of 28, and its rim and top light
+use the profile's `colEdgeLiquid` and `colSpecularLiquid`, so the lock's cards and the band's share
+one form on the LG. The blur, tint and contrast measured for the lock stay as they were.
+
 | Card                         | Hero                                              | Chart                                              | Context                    |
 | ---------------------------- | ------------------------------------------------- | -------------------------------------------------- | -------------------------- |
 | Energia                      | measured CPU + GPU watts                          | the last 30 min, a line                            | CPU, GPU, the peak         |

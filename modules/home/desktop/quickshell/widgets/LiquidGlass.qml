@@ -10,7 +10,8 @@ Item {
     id: glass
 
     required property Item backdrop
-    property real radius: 28
+    // Under the liquid profile the shell's radius, so the lock's cards match the band's on the LG.
+    property real radius: Theme.glassLiquid ? Theme.radiusShell : 28
     property real blur: 1.0 // MultiEffect's 0..1, against blurMax below
     property int blurMax: 64
     property real saturation: 0.35 // vibrancy: the print's color carried through the frost
@@ -82,7 +83,7 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0
-                    color: Qt.rgba(1, 1, 1, 0.10)
+                    color: Theme.glassLiquid ? Theme.colSpecularLiquid : Qt.rgba(1, 1, 1, 0.10)
                 }
                 GradientStop {
                     position: 0.35
@@ -98,7 +99,7 @@ Item {
         radius: glass.radius
         color: "transparent"
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.16)
+        border.color: Theme.glassLiquid ? Theme.colEdgeLiquid : Qt.rgba(1, 1, 1, 0.16)
     }
 
     Item {

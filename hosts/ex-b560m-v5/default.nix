@@ -20,9 +20,9 @@
   # Perceptible Glass on this desk: the plugin is built for this host's Hyprland. How to turn it
   # back off, including from a TTY: docs/notes/desktop/hyprglass.md
   home-manager.users.v1cferr.my.hypr.hyprglass.enable = true;
-  # The glass profile on this desk: clear-gradient over the perceptible default. Delete the line to
-  # go back; every value it changes: docs/notes/desktop/theme.md
-  home-manager.users.v1cferr.my.theme.glass = "clear-gradient";
+  # The glass profile on this desk: liquid (Liquid Glass on the shell) over the perceptible default.
+  # "clear-gradient" was the one before; every value it changes: docs/notes/desktop/theme.md
+  home-manager.users.v1cferr.my.theme.glass = "liquid";
 
   # The Windows ESP on the SanDisk, by GPT PARTUUID (stable across ports, unlike /dev/sdX). Read
   # with `lsblk -o NAME,PARTUUID`; Limine chainloads its bootmgfw.efi from there.

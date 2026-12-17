@@ -41,6 +41,7 @@ Singleton {
             property string shadow: "#0f0f0f"
             property string motion: "subtle" // it comes from my.theme.motion
             property string glass: "perceptible" // it comes from my.theme.glass
+            property real liquidTint: 0.3 // it comes from my.theme.liquidTint
             property int gapsOut: 12 // it comes from my.theme.gaps.outer
         }
     }
@@ -250,6 +251,20 @@ Singleton {
     readonly property color colSurfaceCard: theme.glassBg(theme.glassClear ? "b3" : "eb")
     readonly property color colSurfaceCardFoot: theme.glassClear ? theme.glassFoot("b3") : theme.colSurfaceCard
     readonly property color colSurfacePop: theme.glassBg(theme.glassClear ? "b3" : "f5") // dense text: never a gradient
+    // Liquid Glass (my.theme.glass = "liquid"): two materials, tinted by ONE number, the iOS 27 slider.
+    // clear: big type over the photo; read: fine print, never under 60%. docs/notes/desktop/theme.md
+    readonly property bool glassLiquid: pal.glass === "liquid"
+    function alphaHex(x) { return ("0" + Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16)).slice(-2); }
+    readonly property real liquidTint: Math.max(0, Math.min(1, pal.liquidTint))
+    readonly property color colSurfaceClear: theme.glassLiquid ? theme.glassBg(theme.alphaHex(theme.liquidTint)) : theme.colSurfaceBar
+    readonly property color colSurfaceRead: theme.glassLiquid ? theme.glassBg(theme.alphaHex(Math.max(theme.liquidTint, 0.6))) : theme.colSurfaceBar
+    // Under liquid the shell's surfaces are rounder and their controls capsules; the windows keep my.theme.rounding.
+    readonly property int radiusShell: theme.glassLiquid ? 24 : theme.radiusSurface
+    readonly property int radiusShellInner: theme.radiusShell - theme.sp3 // a surface's content inset by sp3: concentric
+    // The rim light: a stronger top sheen on liquid glass, where the surface itself is near-clear.
+    readonly property color colSheenLiquid: aa(pal.text, "40")
+    readonly property color colEdgeLiquid: aa(pal.text, "26")
+    readonly property color colSpecularLiquid: aa(pal.text, "14") // the top of the light pooled under the rim
     readonly property color colEdge: aa(pal.border, "8c") // a surface's hairline
     readonly property color colSheen: aa(pal.text, "0f") // the 1 px light along a surface's top edge
     // A bar item's states: nothing at rest, a neutral fill on hover, the accent only when its panel is open.

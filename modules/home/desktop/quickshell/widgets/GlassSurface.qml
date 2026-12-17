@@ -5,12 +5,15 @@ import "root:/"
 
 Rectangle {
     id: glass
-    property string level: "card" // "bar" | "card" | "pop" | "island", the opacities in Theme
+    property string level: "card" // "bar" | "card" | "pop" | "island" | "clear" | "read", the opacities in Theme
+    // The two Liquid Glass materials; outside the liquid profile both are the bar's frost.
+    readonly property bool liquid: glass.level === "clear" || glass.level === "read"
 
-    radius: Theme.radiusSurface
+    radius: glass.liquid ? Theme.radiusShell : Theme.radiusSurface
     // Top to foot: the same color in the perceptible profile, a faint bg-to-surface ease in clear-gradient.
-    readonly property color shadeTop: glass.level === "bar" ? Theme.colSurfaceBar : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCard))
-    readonly property color shadeFoot: glass.level === "bar" ? Theme.colSurfaceBarFoot : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCardFoot))
+    readonly property color shadeTop: glass.level === "clear" ? Theme.colSurfaceClear : (glass.level === "read" ? Theme.colSurfaceRead : (glass.level === "bar" ? Theme.colSurfaceBar : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCard))))
+    readonly property color shadeFoot: glass.liquid ? glass.shadeTop : (glass.level === "bar" ? Theme.colSurfaceBarFoot : (glass.level === "pop" ? Theme.colSurfacePop : (glass.level === "island" ? Theme.colSurfaceIsland : Theme.colSurfaceCardFoot)))
+    readonly property bool rim: glass.liquid && Theme.glassLiquid // the rim light, only where the glass is near-clear
     gradient: Gradient {
         GradientStop {
             position: 0
@@ -22,7 +25,7 @@ Rectangle {
         }
     }
     border.width: Theme.hairline
-    border.color: Theme.colEdge
+    border.color: glass.rim ? Theme.colEdgeLiquid : Theme.colEdge
 
     // Light on the top edge, inset past the corners: the surface reads as a pane over the photo.
     Rectangle {
@@ -30,6 +33,22 @@ Rectangle {
         y: Theme.hairline
         width: Math.max(0, glass.width - 2 * glass.radius)
         height: Theme.hairline
-        color: Theme.colSheen
+        color: glass.rim ? Theme.colSheenLiquid : Theme.colSheen
+    }
+    // Liquid: light pooling under the top edge, the specular the compositor's glass adds at the rim.
+    Rectangle {
+        visible: glass.rim
+        anchors.fill: parent
+        radius: glass.radius
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Theme.colSpecularLiquid
+            }
+            GradientStop {
+                position: 0.35
+                color: "transparent"
+            }
+        }
     }
 }

@@ -64,7 +64,9 @@ hl.config({
 -- The shell's glass (my.theme.glass): blur under Quickshell's named surfaces, ignore_alpha keeping it
 -- off their gaps. Not when HyprGlass took those layers (glass.lua): two blurs never stack.
 if (C.glass or "perceptible") ~= "solid" and not hl.plugin.hyprglass then
-  hl.layer_rule({ match = { namespace = "^qs-(bar|dash|panel|island)$" }, blur = true, ignore_alpha = 0.5 })
+  -- liquid's clear glass sits well under 50%: a lower cutoff, still above the gaps' zero.
+  local cutoff = C.glass == "liquid" and 0.05 or 0.5
+  hl.layer_rule({ match = { namespace = "^qs-(bar|dash|panel|island)$" }, blur = true, ignore_alpha = cutoff })
 end
 
 -- ── Animations ──────────────────────────────────────────────────────────────

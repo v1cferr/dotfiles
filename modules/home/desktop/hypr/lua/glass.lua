@@ -63,13 +63,39 @@ hg.preset("panel", {
   tint_color = tint(V.tintPanel),
 })
 
+-- liquid: the shell's clear glass is the material itself, so the lens shows at the rim and the
+-- light catches the edge; the tint stays light, the surface's own alpha (liquidTint) does the rest.
+hg.preset("liquid-ui", {
+  inherits = "window",
+  blur_strength = V.blurUi,
+  refraction_strength = 0.3,
+  refraction_spread = 0.2, -- still a rim: text sits on the flat center
+  specular_strength = 0.3,
+  fresnel_strength = 0.3,
+  tint_color = tint("22"),
+})
+-- Fine print (CI, panels, notifications): more frost, less bend.
+hg.preset("liquid-read", {
+  inherits = "liquid-ui",
+  blur_strength = V.blurPanel,
+  refraction_strength = 0.15,
+  tint_color = tint(V.tint),
+})
+
 -- clear-gradient puts every shell surface on the windows' own glass, so the whole desktop is one
--- material; perceptible keeps the denser ui and panel presets.
-local layer = function(p) return C.glass == "clear-gradient" and "window" or p end
-hg.layer("qs-bar", { preset = layer("ui") })
-hg.layer("qs-dash", { preset = layer("ui") })
-hg.layer("qs-panel", { preset = layer("panel") })
-hg.layer("qs-island", { preset = layer("panel") }) -- the open island, the NixOS Center: one sheet of glass
+-- material; perceptible keeps the denser ui and panel presets; liquid gives every card its own edge.
+local liquid = C.glass == "liquid"
+local layer = function(p)
+  if liquid then
+    -- contour: each shape the shell draws gets its own edge and highlights; 0.1 keeps a clear card in.
+    return { preset = p == "ui" and "liquid-ui" or "liquid-read", mask_mode = "contour", mask_threshold = 0.1 }
+  end
+  return { preset = C.glass == "clear-gradient" and "window" or p }
+end
+hg.layer("qs-bar", layer("ui"))
+hg.layer("qs-dash", layer("ui"))
+hg.layer("qs-panel", layer("panel"))
+hg.layer("qs-island", layer("panel")) -- the open island, the NixOS Center: one sheet of glass
 
 -- Where glass never goes: the games, Picture-in-Picture and Flameshot's frozen overlay (rules.lua
 -- keeps their other rules). The tag wins over the global switch.

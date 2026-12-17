@@ -135,9 +135,16 @@ in
         "perceptible"
         "clear-gradient"
         "solid"
+        "liquid"
       ];
       default = "perceptible";
-      description = "The glass profile, for the shell, HyprGlass and kitty at once: `perceptible` (the baseline, near-opaque), `clear-gradient` (more see-through, a faint Tokyo Night gradient), `solid` (opaque, no blur: the fallback). docs/notes/desktop/theme.md";
+      description = "The glass profile, for the shell, HyprGlass and kitty at once: `perceptible` (the baseline, near-opaque), `clear-gradient` (more see-through, a faint Tokyo Night gradient), `solid` (opaque, no blur: the fallback), `liquid` (Liquid Glass on the shell, tinted by `liquidTint`; windows stay content). docs/notes/desktop/theme.md";
+    };
+    # The iOS 27 slider, Ultra Clear (0) to Fully Tinted (1): one number for every shell surface under `liquid`.
+    liquidTint = lib.mkOption {
+      type = lib.types.numbers.between 0 1;
+      default = 0.3;
+      description = "Under `glass = \"liquid\"`, how tinted the shell's clear glass is; surfaces with fine print never go below 0.6. docs/notes/desktop/theme.md";
     };
   };
   # The fonts are `my.fonts.*`, in modules/nixos/desktop/fonts.nix, next to their packages (rule 4).
@@ -154,6 +161,7 @@ in
         iconFont = osConfig.my.fonts.icons;
         inherit (cfg) motion glass;
         gapsOut = cfg.gaps.outer;
+        inherit (cfg) liquidTint;
       }
     );
 
@@ -170,6 +178,7 @@ in
       + "  qtStyle = \"${config.home.sessionVariables.QT_STYLE_OVERRIDE}\",\n"
       + "  motion = \"${cfg.motion}\",\n"
       + "  glass = \"${cfg.glass}\",\n"
+      + "  liquidTint = ${toString cfg.liquidTint},\n"
       + "  gapsIn = ${toString cfg.gaps.inner},\n"
       + "  gapsOut = ${toString cfg.gaps.outer},\n"
       + "  rounding = ${toString cfg.rounding},\n"

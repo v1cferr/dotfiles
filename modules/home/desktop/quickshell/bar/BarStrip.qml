@@ -21,8 +21,8 @@ PanelWindow {
     implicitHeight: Theme.barHeight
     visible: !bar.host.hidden
     // On a band screen the BAR reserves the whole top share and the band draws inside it,
-    // so the order the two layers map in can never stack the bar under the band.
-    exclusiveZone: bar.compact && bar.screen ? Theme.bandReserve(bar.screen.height) : Theme.barHeight
+    // so the order the two layers map in can never stack the bar under the band. Freed, only the bar.
+    exclusiveZone: bar.compact && bar.screen && !bar.host.bandFree ? Theme.bandReserve(bar.screen.height) : Theme.barHeight
 
     // COMPACT: a screen too narrow for the full set (the standing LG) keeps the workspaces and
     // its context on the left and the operational alerts on the right; the band has the rest.

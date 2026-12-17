@@ -15,6 +15,8 @@ PanelWindow {
 
     screen: modelData
     WlrLayershell.namespace: "qs-dash" // the glass blur rule matches it (appearance.lua)
+    // The BOTTOM layer: a floating window may cover the band, and SUPER+U (Bar.bandFree) lets the tiled ones rise over it.
+    WlrLayershell.layer: WlrLayer.Bottom
     // A click on the band hands it the keyboard (until a click elsewhere), for the carousel keys below;
     // without one, every key stays with the focused window.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand

@@ -16,6 +16,9 @@ Scope {
     // It hides the bar on demand (IPC), because a normal window never covers a `top` layer and
     // Flameshot's frozen overlay would show a DUPLICATED bar. `visible:false` also frees the clicks.
     property bool hidden: false
+    // The band's top share handed to the windows (SUPER+U): tiled windows rise over the band, which
+    // stays behind them on the bottom layer. Never persisted, so a reload is back to reserved.
+    property bool bandFree: false
     // A screen wide enough for the full bar is up. Without one (the main monitor unplugged), the band
     // screen's bar takes the tray, so it never disappears with the monitor that held it.
     readonly property bool wideUp: Quickshell.screens.some(x => x.width >= Theme.compactWidth)
@@ -41,6 +44,11 @@ Scope {
 
         function unhide(): void {
             root.hidden = false;
+        }
+
+        // Free the standing screen's band for the windows, or reserve it again (docs/notes/desktop/dash.md).
+        function toggleBand(): void {
+            root.bandFree = !root.bandFree;
         }
 
         // Open a panel PINNED, by its coordinator key, so a check needs no mouse: the operational

@@ -14,6 +14,8 @@ Item {
     // A second series MIRRORED below a center axis, on the SAME scale: series grows up, series2 down.
     property var series2: null
     property color fill2: Theme.colPeach
+    // At rest, every bar but the newest at this alpha: the past recedes and "now" stands out (bars only).
+    property real restAlpha: 1
     // "log" spreads idle and burst over the same height; the floor is the axis (a sample at or below
     // it draws nothing). "area" is a filled curve with a stroke on top instead of bars.
     property string scale: "linear"
@@ -145,7 +147,7 @@ Item {
                     const v = ser[i];
                     const isDead = spark.dead(v);
                     const bh = isDead ? room : Math.max(2, Math.round(room * spark.frac(v)));
-                    ctx.globalAlpha = isDead ? 0.45 : (spark.hover < 0 || i === spark.hover ? 1 : 0.45);
+                    ctx.globalAlpha = isDead ? 0.45 : (spark.hover >= 0 ? (i === spark.hover ? 1 : 0.45) : (i === m - 1 ? 1 : spark.restAlpha));
                     ctx.fillStyle = isDead ? Theme.colRed : color;
                     ctx.fillRect(x0, dir < 0 ? axis - bh : axis, x1 - x0, bh);
                 }

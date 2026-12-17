@@ -11,6 +11,8 @@ ColumnLayout {
     spacing: 8
 
     readonly property real scaleMax: Math.max(10, Math.ceil(Energy.peak / 10) * 10)
+    // Under liquid the panel speaks in the accent, like the rest of the band; peach is the other profiles'.
+    readonly property color hue: Theme.glassLiquid ? Theme.colAccent : Theme.colPeach
     function w(v, d) {
         return isNaN(v) ? "–" : v.toFixed(d) + " W";
     }
@@ -42,19 +44,21 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: 5
             radius: 2.5
-            color: Theme.colTrack
+            color: Theme.colTrackGlass
             Rectangle {
                 width: parent.width * (Energy.ok && Energy.measured > 0 && !isNaN(sh.watts) ? Math.min(1, sh.watts / Energy.measured) : 0)
                 height: parent.height
                 radius: parent.radius
-                color: Theme.colPeach
+                color: panel.hue
             }
         }
     }
 
     Text {
         text: "󱐋  ENERGY"
-        color: Theme.colPeach
+        color: Theme.glassLiquid ? Theme.colSubtext : Theme.colPeach
+        style: Theme.liquidTextStyle
+        styleColor: Theme.colBarShade
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Theme.weightStrong
@@ -72,6 +76,8 @@ ColumnLayout {
                 }
                 text: Energy.ok ? Math.round(Energy.measured) : "–"
                 color: Energy.stale ? Theme.colDim : Theme.colText
+                style: Theme.liquidTextStyle
+                styleColor: Theme.colBarShade
                 font.family: Theme.uiFont
                 font.pixelSize: 52
                 font.weight: Theme.weightStrong
@@ -98,7 +104,7 @@ ColumnLayout {
             }
             Text {
                 text: (Energy.profile || "–") + "  ·  render idle " + (isNaN(Energy.renderIdle) ? "–" : Math.round(Energy.renderIdle) + "%")
-                color: Theme.colDim
+                color: Theme.colHintGlass
                 font.family: Theme.uiFont
                 font.pixelSize: 12
             }
@@ -112,14 +118,15 @@ ColumnLayout {
         scaleTop: panel.scaleMax
         stepS: 60
         unit: " W"
-        fill: Theme.colPeach
+        fill: panel.hue
+        restAlpha: Theme.glassLiquid ? 0.38 : 1 // the past in the accent's shadow, now in full
         placeholder: Energy.ok ? "collecting…" : "no power-log samples"
     }
     Text {
         Layout.fillWidth: true
         elide: Text.ElideRight
         text: "CPU + GPU measured  ·  30 min, 0 to " + panel.scaleMax + " W" + (isNaN(Energy.baseline) ? "" : "  ·  Eco at rest " + Math.round(Energy.baseline) + " W") + (Energy.stale ? "  ·  STALE" : "")
-        color: Energy.stale ? Theme.colWarn : Theme.colDim
+        color: Energy.stale ? Theme.colWarn : Theme.colHintGlass
         font.family: Theme.uiFont
         font.pixelSize: 12
     }

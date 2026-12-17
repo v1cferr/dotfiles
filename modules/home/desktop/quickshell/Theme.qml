@@ -267,10 +267,13 @@ Singleton {
     readonly property color colEdgeLiquid: aa(pal.text, "26")
     readonly property color colSpecularLiquid: aa(pal.text, "14") // the top of the light pooled under the rim
     // Text and fills ON liquid glass: a 1 px shade under the text (like the clear bar's), a track
-    // that is light instead of a slab, and hints a step brighter than dim, which fails 4.5:1 there.
+    // that is light instead of a slab, and hints brighter than dim, which fails 4.5:1 there.
     readonly property int liquidTextStyle: glassLiquid ? Text.Raised : Text.Normal
     readonly property color colTrackGlass: glassLiquid ? aa(pal.text, "1f") : colTrack
-    readonly property color colHintGlass: glassLiquid ? colSubtext : colDim
+    // Secondary text on liquid glass is the text color itself: subtext measured 3.9:1 over a bright
+    // patch of the photo (17/12/2026), text 5.2:1. The hierarchy is size and weight there, not tone.
+    readonly property color colSecondaryGlass: glassLiquid ? colText : colSubtext
+    readonly property color colHintGlass: glassLiquid ? colText : colDim
     readonly property color colEdge: aa(pal.border, "8c") // a surface's hairline
     readonly property color colSheen: aa(pal.text, "0f") // the 1 px light along a surface's top edge
     // A bar item's states: nothing at rest, a neutral fill on hover, the accent only when its panel is open.

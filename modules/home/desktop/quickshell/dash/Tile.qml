@@ -50,7 +50,7 @@ Item {
 
         Text {
             text: tile.label
-            color: Theme.colSubtext
+            color: Theme.colSecondaryGlass
             style: Theme.liquidTextStyle
             styleColor: Theme.colBarShade
             font.family: Theme.uiFont

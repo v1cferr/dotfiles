@@ -27,7 +27,7 @@ ColumnLayout {
         Text {
             Layout.preferredWidth: 36
             text: sh.label
-            color: Theme.colSubtext
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Theme.weightStrong
@@ -56,7 +56,7 @@ ColumnLayout {
 
     Text {
         text: "󱐋  ENERGY"
-        color: Theme.glassLiquid ? Theme.colSubtext : Theme.colPeach
+        color: Theme.glassLiquid ? Theme.colSecondaryGlass : Theme.colPeach
         style: Theme.liquidTextStyle
         styleColor: Theme.colBarShade
         font.family: Theme.uiFont
@@ -86,7 +86,7 @@ ColumnLayout {
             Text {
                 anchors.baseline: bigWatts.baseline
                 text: " W"
-                color: Theme.colSubtext
+                color: Theme.colSecondaryGlass
                 font.family: Theme.uiFont
                 font.pixelSize: 22
             }

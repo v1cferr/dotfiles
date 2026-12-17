@@ -42,7 +42,7 @@ ColumnLayout {
         Text {
             id: stripTitle
             text: "SERVICES"
-            color: Theme.colSubtext
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: 2
@@ -50,7 +50,7 @@ ColumnLayout {
         Text {
             readonly property int bad: strip.all.length - Services.upCount
             text: strip.all.length === 0 ? "no data yet: dash-services-meta has not answered" : (bad === 0 ? "all " + strip.all.length + " up" : bad + " of " + strip.all.length + " need a look")
-            color: strip.all.length === 0 ? Theme.colDim : (bad === 0 ? Theme.colGreen : Theme.colPeach)
+            color: strip.all.length === 0 ? Theme.colHintGlass : (bad === 0 ? Theme.colGreen : Theme.colPeach)
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Theme.weightStrong
@@ -58,7 +58,7 @@ ColumnLayout {
         // What the order means, and a click to switch it.
         Text {
             text: "· by " + (Services.sortBy === "ram" ? "RAM" : "CPU, 2 min avg") + "  ⇅"
-            color: sortArea.containsMouse ? Theme.colAccent : Theme.colDim
+            color: sortArea.containsMouse ? Theme.colAccent : Theme.colHintGlass
             font.family: Theme.uiFont
             font.pixelSize: 13
             MouseArea {

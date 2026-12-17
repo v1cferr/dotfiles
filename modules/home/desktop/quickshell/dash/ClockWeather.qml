@@ -24,7 +24,7 @@ RowLayout {
         Text {
             readonly property string month: cw.host ? (cw.host.monthNames[cw.host.calTodayM - 1] || "") : ""
             text: cw.host ? (cw.host.dowNames[cw.host.calTodayW] || "") + ", " + cw.host.calTodayD + " de " + month.toLowerCase() : ""
-            color: Theme.colSubtext
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: 18
         }
@@ -56,7 +56,7 @@ RowLayout {
         Text {
             Layout.alignment: Qt.AlignRight
             text: cw.sky ? [cw.host.wConf.place, cw.host.wText].filter(x => x).join("  ·  ") : ""
-            color: Theme.colSubtext
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: 15
         }

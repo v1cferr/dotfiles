@@ -93,7 +93,7 @@ Rectangle {
             }
             Text {
                 text: card.s.state === "down" ? "down" : "up " + card.fmtUp(card.s.since)
-                color: card.up ? Theme.colSubtext : card.stateColor
+                color: card.up ? Theme.colSecondaryGlass : card.stateColor
                 font.family: Theme.uiFont
                 font.pixelSize: 12
             }
@@ -132,7 +132,7 @@ Rectangle {
             Text {
                 Layout.leftMargin: 8
                 text: card.fmtBytes(card.s.mem || 0)
-                color: card.lean ? Theme.colSubtext : Theme.colMauve
+                color: card.lean ? Theme.colSecondaryGlass : Theme.colMauve
                 font.family: Theme.uiFont
                 font.pixelSize: 16
                 font.weight: Theme.weightStrong

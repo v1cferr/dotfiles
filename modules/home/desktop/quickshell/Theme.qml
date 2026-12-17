@@ -242,7 +242,8 @@ Singleton {
     // palette's surface on the bar and the cards, so every surface reads as one glass with the windows.
     // solid: opaque. The contrast: docs/notes/desktop/theme.md
     readonly property bool glassSolid: pal.glass === "solid"
-    readonly property bool glassClear: pal.glass === "clear-gradient"
+    // liquid keeps clear-gradient's card and pop levels for the surfaces not yet on its own materials.
+    readonly property bool glassClear: pal.glass === "clear-gradient" || pal.glass === "liquid"
     function glassBg(a) { return theme.aa(pal.bg, theme.glassSolid ? "ff" : a); }
     function glassFoot(a) { return theme.aa(pal.surface, theme.glassSolid ? "ff" : a); }
     // The bar and the band's cards: ONE frost, the surface at 72% over the blur.

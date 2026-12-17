@@ -200,6 +200,8 @@ PanelWindow {
                 // Page ids are stable (3 = weather, 4 = network, 5 = Claude, 6 = disk, in the order they were added); `order` is the rotation.
                 readonly property var order: Ci.gitlabShown ? [0, 3, 4, 6, 5, 1, 2] : [0, 3, 4, 6, 5, 1]
                 readonly property var titles: [(dash.host.monthNames[dash.host.calTodayM - 1] || "").toUpperCase() + "  " + dash.host.calYear, "GITHUB  ACTIONS", "FAI  ·  GITLAB", "WEATHER  ·  24 H", "NETWORK  ·  LAN", "CLAUDE  ·  FAI", "DISK  ·  USAGE"]
+                // Each page's Material Symbol, by the same stable id as `titles`.
+                readonly property var icons: ["calendar_month", "deployed_code", "deployed_code", "partly_cloudy_day", "lan", "auto_awesome", "hard_drive"]
                 property int page: 0
                 function step(d) {
                     const n = pages.order.length;
@@ -238,6 +240,11 @@ PanelWindow {
                     Layout.fillWidth: true
                     spacing: 10
 
+                    SymbolIcon {
+                        name: pages.icons[pages.page] || ""
+                        size: 22
+                        color: Theme.colText
+                    }
                     Text {
                         id: pageTitle
                         text: pages.titles[pages.page]
@@ -547,6 +554,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top // every label on one line across the row
                 label: "CPU"
+                icon: "memory"
                 number: dash.host.cpuPct
                 unit: "%"
                 alert: dash.host.cpuPct >= 90
@@ -575,6 +583,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top // every label on one line across the row
                 label: "RAM"
+                icon: "memory_alt"
                 number: dash.host.memPct
                 unit: "%"
                 alert: dash.host.memPct >= 90
@@ -596,6 +605,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top // every label on one line across the row
                 label: "DISK"
+                icon: "hard_drive"
                 number: dash.host.diskPct
                 unit: "%"
                 alert: dash.host.diskPct >= 90
@@ -617,6 +627,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top // every label on one line across the row
                 label: "GPU"
+                icon: "developer_board"
                 number: dash.host.gpuWatts
                 unit: " W"
                 alert: dash.host.gpuWattsCap > 0 && dash.host.gpuWatts >= 0.9 * dash.host.gpuWattsCap
@@ -638,6 +649,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top // every label on one line across the row
                 label: "TEMP"
+                icon: "device_thermostat"
                 number: dash.host.tempMax
                 unit: "°C"
                 alert: !!dash.host.tempQuality && dash.host.tempQuality.label === "critical"
@@ -662,6 +674,7 @@ PanelWindow {
                 valueSize: 28
                 readonly property real linkBps: Number((dash.host.netLink[dash.host.netMain] || {}).speed || 0) * 125000
                 label: "NET"
+                icon: "swap_vert"
                 value: "↓ " + dash.host.fmtBytes(dash.host.netMainRx) + "/s"
                 hint: "↑ " + dash.host.fmtBytes(dash.host.netMainTx) + "/s"
                 frac: linkBps > 0 ? dash.host.netMainRx / linkBps : 0

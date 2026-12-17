@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "root:/"
+import "root:/widgets"
 
 ColumnLayout {
     id: strip
@@ -39,6 +40,12 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 12
 
+        SymbolIcon {
+            name: "dns"
+            size: 20
+            color: Theme.colSecondaryGlass
+            Layout.alignment: Qt.AlignVCenter
+        }
         Text {
             id: stripTitle
             text: "SERVICES"

@@ -54,15 +54,25 @@ ColumnLayout {
         }
     }
 
-    Text {
-        text: "󱐋  ENERGY"
-        color: Theme.glassLiquid ? Theme.colSecondaryGlass : Theme.colPeach
-        style: Theme.liquidTextStyle
-        styleColor: Theme.colBarShade
-        font.family: Theme.uiFont
-        font.pixelSize: 13
-        font.weight: Theme.weightStrong
-        font.letterSpacing: 3
+    Row {
+        spacing: 6
+        SymbolIcon {
+            name: "bolt"
+            size: 20
+            color: Theme.glassLiquid ? Theme.colSecondaryGlass : Theme.colPeach
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Text {
+            text: "ENERGY"
+            color: Theme.glassLiquid ? Theme.colSecondaryGlass : Theme.colPeach
+            style: Theme.liquidTextStyle
+            styleColor: Theme.colBarShade
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Theme.weightStrong
+            font.letterSpacing: 3
+            anchors.verticalCenter: parent.verticalCenter
+        }
     }
     RowLayout {
         Layout.fillWidth: true

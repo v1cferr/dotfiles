@@ -11,6 +11,7 @@ Item {
     property string tipTitle: ""
     property var tipLines: []
     property string label: ""
+    property string icon: "" // a Material Symbol beside the label (SymbolIcon)
     property string value: ""
     property string hint: ""
     property real frac: 0
@@ -48,15 +49,26 @@ Item {
         anchors.right: parent.right
         spacing: 4
 
-        Text {
-            text: tile.label
-            color: Theme.colSecondaryGlass
-            style: Theme.liquidTextStyle
-            styleColor: Theme.colBarShade
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.weight: Theme.weightStrong
-            font.letterSpacing: 3
+        Row {
+            spacing: 6
+            SymbolIcon {
+                visible: tile.icon !== ""
+                name: tile.icon
+                size: 20
+                color: Theme.colSecondaryGlass
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                text: tile.label
+                color: Theme.colSecondaryGlass
+                style: Theme.liquidTextStyle
+                styleColor: Theme.colBarShade
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Theme.weightStrong
+                font.letterSpacing: 3
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
         RowLayout {
             Layout.fillWidth: true

@@ -139,6 +139,30 @@ quota is per scope, so two heavy apps can together pass it, still idle under the
 To check it during a game: `cat $XDG_RUNTIME_DIR/game-fence.units`, then
 `systemctl --user show <scope> -p CPUQuotaPerSecUSec -p CPUWeight` on one of them.
 
+## The CPU cap: background work never past 70%
+
+MEASURED 16/12/2026: the desk sat at 100% with a load average of 39. The top consumer was an
+`ffmpeg` SSIM pass an agent had left behind in an Orca terminal: 73 minutes at ~340%, and it
+would never end, since a looped still image never reaches EOF. A `next build` in the nix-daemon
+took ~230% more. Idle priority and the game fence only act on WHO gets the CPU, or only during a
+game, so outside a game nothing put a ceiling on work like this. `my.cpuCap` (asked for: 70%,
+always) does, in `modules/nixos/hardware/cpu-cap.nix`:
+
+- **`system-capped.slice`**, under `system.slice` so the fence still idles it during a game,
+  with `CPUQuota = percent x threads` (840% here). The nix-daemon and every Docker container
+  (`cgroup-parent`) run in it and share that one ceiling.
+- **The Orca terminal slices** (`orca_ptys_<daemon id>.slice`, where agents run their commands)
+  each get the same `CPUQuota`. The name changes with every Orca daemon start and uses
+  underscores, so no prefix drop-in matches it: the user path unit `cpu-cap-orca` watches
+  `$XDG_RUNTIME_DIR/systemd/transient` and caps each new one once.
+
+The session stays uncapped on purpose: Hyprland, the shell, apps and games keep every thread,
+so a job inside the ceiling can never freeze the desktop. A hard cap is a fixed cost: a build
+takes up to 30% longer even on an idle machine.
+
+To check it: `systemctl show system-capped.slice -p CPUQuotaPerSecUSec` (8.4 s) and
+`systemctl --user show 'orca_ptys_*.slice' -p CPUQuotaPerSecUSec`.
+
 ## The user-side effects: `power-profile-sync`
 
 A user unit (`default.target`, so it works over SSH too) runs `gdbus monitor` on ppd's object and

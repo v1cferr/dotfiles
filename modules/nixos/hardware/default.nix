@@ -11,5 +11,6 @@
     ./oom.nix # earlyoom: it kills the biggest process before the out-of-RAM freeze (zram's companion)
     ./audio.nix # PipeWire plus rtkit
     ./power.nix # power-profiles-daemon: the CPU profile behind Balanced/Gaming/Eco
+    ./cpu-cap.nix # `my.cpuCap`: a fixed CPU ceiling for nix builds, Docker and the Orca terminals (off by default)
   ];
 }

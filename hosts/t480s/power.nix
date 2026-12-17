@@ -1,8 +1,11 @@
-# What THIS laptop does about power: the charge kept at 75-80%, the keys that suspend, Bluetooth off.
+# What THIS laptop does about power: Eco on battery, the charge at 75-80%, the keys, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
 { ... }:
 
 {
+  # Eco while on battery, Balanced back on AC (modules/nixos/hardware/power.nix).
+  my.power.ecoOnBattery = true;
+
   # thinkpad_acpi's thresholds, set whenever BAT0 appears (boot, or the battery put back).
   # Start before end, so end > start holds at every step from the firmware's 0/100.
   services.udev.extraRules = ''

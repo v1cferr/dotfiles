@@ -1,6 +1,11 @@
 # STEAM: the client plus the Proton runtime, system level since programs.steam FHS-wraps it.
 # Games and prefixes are STATE (rule 6). GameMode's power hold: docs/notes/hardware/power.md
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   inherit (pkgs) coreutils power-profiles-daemon;
@@ -37,8 +42,11 @@ in
     bindsTo = [ "gamemoded.service" ]; # a dead gamemoded never leaves the CPU boosted
     after = [ "gamemoded.service" ];
     serviceConfig = {
-      # A game ends the idle Eco hold: ppd would let power-saver win over performance.
-      ExecStartPre = "-${systemctl} --user stop power-idle-eco.service";
+      # A game ends the Eco holds (idle, battery): ppd would let power-saver win over performance.
+      ExecStartPre = [
+        "-${systemctl} --user stop power-idle-eco.service"
+      ]
+      ++ lib.optional config.my.power.ecoOnBattery "-${systemctl} --user stop power-battery-eco.service";
       ExecStart = "${power-profiles-daemon}/bin/powerprofilesctl launch --profile performance --reason GameMode --appid gamemode ${coreutils}/bin/sleep infinity";
     };
   };

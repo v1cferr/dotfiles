@@ -272,7 +272,17 @@ terminal, which wakes the GPU at the monitor's refresh rate. MEASURED 19/10/2026
 and 50 W on the board while an agent ran its commands, 50% and 43 W a few minutes later. Idle
 readings belong to this log, taken while nobody is at the keyboard.
 
-## The t480s: the battery (`hosts/t480s/power.nix`)
+## The t480s: Eco on battery, and the battery (`hosts/t480s/power.nix`)
+
+**On battery → Eco** (`my.power.ecoOnBattery`, 16/12/2026). A third automatic hold, offered by
+`power.nix` and turned on only by the laptop: the user unit `power-battery-watch` reads UPower's
+`OnBattery` at start and on every change (`gdbus monitor`, the GPU watcher's pattern), and starts
+`power-battery-eco` (`--reason Battery --appid battery`) off AC and stops it on AC. It obeys the
+same game rule as the idle hold: an `ExecCondition` skips it under a performance hold, and both
+game units stop it before holding. Known gap (reasoned, not measured): a game started on battery
+leaves the profile on Balanced after it closes, until the next plug or unplug re-applies.
+
+### The charge thresholds
 
 The laptop's BAT0 is 254 cycles old and holds 49.6 of its 57.0 Wh design, 87% (MEASURED
 16/12/2026, `/sys/class/power_supply/BAT0`). It shipped charging to 100% (`charge_control_*`
@@ -321,5 +331,5 @@ systemctl --user status gamemode-performance
   `echo base | sudo tee /sys/class/drm/card0/device/tile0/gt*/freq0/power_profile` and write the
   floors saved in `/var/lib/power-profile-gpu/` back to `min_freq` (or reboot).
 - Stuck on `performance` or `power-saver` (should not happen): `powerprofilesctl list-holds`
-  names the unit; `systemctl --user stop gamemode-performance game-performance power-idle-eco`,
+  names the unit; `systemctl --user stop gamemode-performance game-performance power-idle-eco power-battery-eco`,
   or pick a profile by hand, which drops every hold.

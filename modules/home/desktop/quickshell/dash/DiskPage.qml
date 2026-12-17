@@ -30,6 +30,22 @@ ColumnLayout {
         return frac >= 0.9 ? Theme.colRed : frac >= 0.75 ? Theme.colPeach : Theme.colGreen;
     }
 
+    // ── 0. The headline: room left on the NVMe and how fast it is going, in one line ──
+    Text {
+        readonly property var root: disk.filesystems.find(f => f.mount === "/") || null
+        readonly property real grown: disk.grew.reduce((t, g) => t + Math.max(0, g.gib || 0), 0)
+        visible: !!root
+        Layout.fillWidth: true
+        elide: Text.ElideRight
+        text: root ? disk.gib(root.avail) + " GiB free on the NVMe" + (grown > 0 ? "  ·  +" + grown.toFixed(grown < 10 ? 1 : 0) + " GiB since " + disk.since : "  ·  nothing grew since " + disk.since) : ""
+        color: Theme.colText
+        style: Theme.liquidTextStyle
+        styleColor: Theme.colBarShade
+        font.family: Theme.uiFont
+        font.pixelSize: 18
+        font.weight: Theme.weightStrong
+    }
+
     // ── 1. One bar per disk, the free space in GiB because what matters is whether the next thing fits ──
     Repeater {
         model: disk.filesystems

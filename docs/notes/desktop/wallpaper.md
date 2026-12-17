@@ -130,6 +130,13 @@ an account that owns Wallpaper Engine. Buying it and subscribing lands them in
 `steamapps/workshop/content/431960/`, which the gallery already reads; third-party Workshop
 downloaders sidestep that ownership and are not used.
 
+**A portrait clip is framed for the space under the band.** On the standing LG the glance band
+([dash.md](dash.md)) covers the top 672 px of 1920, so a plain 9:16 crop put the huntress's face
+behind the cards (seen 17/12/2026). The portrait cut now fits the subject into the free 1080 x 1248
+under the band, cropped from the landscape clip, and fills the band's strip with a blurred, dimmed
+extension of the same frame, which the glass blurs again anyway. The full-frame cut rests in
+`archive/portrait-full-frame/`.
+
 **Performance.** What upstream does natively, and what is set here:
 
 | Policy                     | How                                                                        |

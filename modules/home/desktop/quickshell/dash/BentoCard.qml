@@ -10,7 +10,9 @@ GlassSurface {
     property real k: 1 // design units to pixels, the band's one scale
     property int pad: Theme.sp3 // in pixels, like the frame
 
-    level: "bar" // the bar's own frost: the band reads as the bar's continuation
+    // clear: big type over the photo; the rotating column takes "read", its fine print never under 60%.
+    // Outside the liquid profile both are the bar's own frost, so the band reads as the bar's continuation.
+    level: "clear"
 
     // The content's box in design units: whatever is inside lays out as it always did.
     Item {

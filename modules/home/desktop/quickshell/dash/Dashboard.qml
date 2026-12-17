@@ -187,6 +187,7 @@ PanelWindow {
             width: dash.colR
             height: dash.topH
             pad: Theme.sp4
+            level: "read" // the pages carry fine print: CI rows, the month, the network
 
             ColumnLayout {
                 id: pages

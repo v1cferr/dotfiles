@@ -16,15 +16,14 @@ let
     ;
   skwd = inputs.skwd-wall.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # The library is the folder above the pools, so the GUI sees wide/, tall/ and what it downloads.
+  # The folder above the pools; the GALLERY only sees the videos under animated/ (held below).
   library = dirOf config.my.wallpaper.pools.wide;
 
   # SEEDED once, then the GUI's (rule 6): it rewrites config.json on every change.
   seed = {
-    library.folders = [ library ];
     paths = {
-      wallpaper = "${library}/downloads"; # where Wallhaven and Workshop downloads land
-      videoWallpaper = "${library}/animated"; # the videos I drop in by hand
+      wallpaper = "${library}/downloads"; # Wallhaven's stills land here, outside the gallery
+      videoWallpaper = config.my.wallpaper.animated; # the videos I drop in by hand
     };
     playback = {
       fullscreen = true; # a fullscreen window freezes the wallpaper under it
@@ -32,8 +31,10 @@ let
       processes = "Wow.exe,gamescope"; # games that are not always fullscreen
     };
   };
-  # HELD on every start: the palette is Stylix's (decision 0012), and drawing wants a model I skip.
+  # HELD on every start: animated wallpapers only (the photos are hyprpaper's), the palette is
+  # Stylix's (decision 0012), and drawing wants a model I skip.
   held = {
+    library.folders = [ config.my.wallpaper.animated ];
     theme.policy = "off";
     features.matugen = false;
     drawing.enabled = false;
@@ -47,7 +48,7 @@ let
     ];
     text = ''
       cfg="''${XDG_CONFIG_HOME:-$HOME/.config}/skwd-wall-v2/config.json"
-      mkdir -p "$(dirname "$cfg")" ${library}/downloads ${library}/animated
+      mkdir -p "$(dirname "$cfg")" ${library}/downloads ${config.my.wallpaper.animated}
       if [ ! -s "$cfg" ]; then printf '{}' >"$cfg"; fi
       # Seed under, mine over, held on top: a key I changed in the GUI survives, theming never does.
       if merged=$(jq --argjson seed ${lib.escapeShellArg (builtins.toJSON seed)} \

@@ -50,9 +50,10 @@ journal.
 A link from the store would break the saves, since the GUI writes beside the file and renames it
 (upstream issues #62 and #115). So `skwd-wall-prefs` MERGES before each start, while the daemon is
 down: a seed under the file, the file, and the held keys on top. Seeded, then the GUI's: the
-library (`~/Pictures/wallpapers`, so wide/, tall/ and the two folders above), the download
-folders, the fullscreen pause and the process pause. Held on every start: `theme.policy = "off"`,
-`features.matugen = false`, `drawing.enabled = false`. The palette is Stylix's
+download folders, the fullscreen pause and the process pause. Held on every start: the library,
+`animated/` alone (16/12/2026, my call: the gallery shows videos only, the photos are
+hyprpaper's), `theme.policy = "off"`, `features.matugen = false`, `drawing.enabled = false`.
+Wallhaven's stills still land in `downloads/`, outside the gallery. The palette is Stylix's
 ([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)), and the drawing transition
 wants a model that is not installed. The GUI's own colours can still be picked in its settings.
 

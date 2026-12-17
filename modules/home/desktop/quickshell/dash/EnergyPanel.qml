@@ -13,6 +13,16 @@ ColumnLayout {
     readonly property real scaleMax: Math.max(10, Math.ceil(Energy.peak / 10) * 10)
     // Under liquid the panel speaks in the accent, like the rest of the band; peach is the other profiles'.
     readonly property color hue: Theme.glassLiquid ? Theme.colAccent : Theme.colPeach
+    // The 30 min mean, holes left out: the line the bars are read against.
+    readonly property real avg: {
+        let t = 0, k = 0;
+        for (const v of Energy.history || [])
+            if (!isNaN(v)) {
+                t += v;
+                k++;
+            }
+        return k > 0 ? t / k : NaN;
+    }
     function w(v, d) {
         return isNaN(v) ? "–" : v.toFixed(d) + " W";
     }
@@ -131,11 +141,46 @@ ColumnLayout {
         fill: panel.hue
         restAlpha: Theme.glassLiquid ? 0.38 : 1 // the past in the accent's shadow, now in full
         placeholder: Energy.ok ? "collecting…" : "no power-log samples"
+        // Read at a glance: the peak and its time, the mean and Eco at rest as lines, now at the end.
+        markPeak: true
+        markNow: true
+        markSize: 15
+        markFormat: v => Math.round(v) + " W"
+        refLines: {
+            const out = [];
+            if (!isNaN(panel.avg))
+                out.push({
+                    v: panel.avg,
+                    color: Theme.colText,
+                    label: "avg " + Math.round(panel.avg) + " W"
+                });
+            if (!isNaN(Energy.baseline))
+                out.push({
+                    v: Energy.baseline,
+                    color: Theme.colGreen,
+                    label: "eco " + Math.round(Energy.baseline) + " W"
+                });
+            return out;
+        }
+        ticks: [
+            {
+                i: 0,
+                label: "−30 min"
+            },
+            {
+                i: 15,
+                label: "−15 min"
+            },
+            {
+                i: 29,
+                label: "now"
+            }
+        ]
     }
     Text {
         Layout.fillWidth: true
         elide: Text.ElideRight
-        text: "CPU + GPU measured  ·  30 min, 0 to " + panel.scaleMax + " W" + (isNaN(Energy.baseline) ? "" : "  ·  Eco at rest " + Math.round(Energy.baseline) + " W") + (Energy.stale ? "  ·  STALE" : "")
+        text: "CPU + GPU measured, scale 0 to " + panel.scaleMax + " W" + (Energy.stale ? "  ·  STALE" : "")
         color: Energy.stale ? Theme.colWarn : Theme.colHintGlass
         font.family: Theme.uiFont
         font.pixelSize: 12

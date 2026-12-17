@@ -3,7 +3,9 @@
 import QtQml
 
 QtObject {
-    readonly property var kinds: ["stoic", "literature", "haiku", "computing"]
+    readonly property var kinds: ["stoic", "literature", "haiku", "computing", "warcraft"]
+    // Kinds that need their picture: a haiku beside an artist's print, Warcraft lore beside a WoW clip.
+    readonly property var paired: ["haiku", "warcraft"]
     readonly property var langs: ["pt", "la", "grc", "ja", "en"]
 
     // Columns as the eye counts them: East Asian wide and full-width characters take two.
@@ -71,11 +73,13 @@ QtObject {
         return { id: q.id, lines: body, verse: verse, original: original, lang: q.lang, credit: parts.join(" · ") };
     }
 
-    // An entry not shown yet: haiku only beside a print (haikuOk), about one draw in `share` then;
+    // An entry not shown yet: a paired kind only beside its picture (`companion`: "haiku", "warcraft"
+    // or "" for none; true and false still mean haiku or none), about one draw in `share` then;
     // the history resets once everything was seen, never repeating the last one. random() is
     // injected so a test can fix it. Returns {quote, seen} (the history to store), or the fallback.
-    function choose(pool, seen, haikuOk, share, m, fallback, random) {
-        const ok = pool.filter(q => valid(q) && (haikuOk || q.kind !== "haiku"));
+    function choose(pool, seen, companion, share, m, fallback, random) {
+        const pair = companion === true ? "haiku" : (typeof companion === "string" ? companion : "");
+        const ok = pool.filter(q => valid(q) && (paired.indexOf(q.kind) < 0 || q.kind === pair));
         let hist = (seen || []).filter(i => typeof i === "string");
         let fresh = ok.filter(q => hist.indexOf(q.id) < 0);
         if (!fresh.length) {
@@ -89,8 +93,8 @@ QtObject {
             }
             return a;
         };
-        const haiku = shuffle(fresh.filter(q => q.kind === "haiku"));
-        const rest = shuffle(fresh.filter(q => q.kind !== "haiku"));
+        const haiku = shuffle(fresh.filter(q => pair && q.kind === pair));
+        const rest = shuffle(fresh.filter(q => !(pair && q.kind === pair)));
         const first = haiku.length && (!rest.length || random() < share) ? haiku : rest;
         const order = first.concat(haiku.concat(rest).filter(q => first.indexOf(q) < 0));
         for (const q of order) {

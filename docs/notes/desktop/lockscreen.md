@@ -242,7 +242,7 @@ Nothing here touches the network: glance-feed owns every fetch
 ## The quote, one per lock
 
 The quotes are a CURATED collection in the repo, `modules/home/desktop/lockscreen/quotes.json`.
-Four kinds, mixed:
+Five kinds, mixed:
 
 | Kind         | What                                                 | Shown as                                                  |
 | ------------ | ---------------------------------------------------- | --------------------------------------------------------- |
@@ -250,6 +250,7 @@ Four kinds, mixed:
 | `literature` | Machado de Assis, Fernando Pessoa and his heteronyms | the original Portuguese, once                             |
 | `haiku`      | Bashō, Buson, Issa                                   | a pt-BR translation in its 3 lines, the Japanese under it |
 | `computing`  | Kay, Dijkstra, Knuth, Hopper, Brooks, Perlis…        | a pt-BR translation, the English under it                 |
+| `warcraft`   | Malfurion, Tyrande, Ysera, Magni, Thrall, Anduin…    | a pt-BR translation, the English under it                 |
 
 **The sources policy.** An entry goes in only with a precise source (a work and its section, an
 EWD number, a paper or talk with its year), checked against a primary text (Perseus, Wikisource,
@@ -264,9 +265,12 @@ this collection. Each entry:
 
 **Choosing** (`QuoteMath.qml`, ported rule for rule from the old renderer): the lock picks one not
 shown yet; the ids go to `~/.local/state/lockscreen/quotes-seen.json` (state, not cache), and the
-history resets only when everything was seen, never repeating the last one. **Haiku sit beside the
-prints**: they are eligible only when the ASUS print has a sidecar with an `artist`, and then about
-one draw in three is a haiku. An entry that does not fit the measure (64 columns, 3 lines; the
+history resets only when everything was seen, never repeating the last one. **Two kinds sit beside
+their picture**: a haiku only beside a print whose sidecar has an `artist`, Warcraft lore only
+beside a World of Warcraft clip (sidecar `collection` "Azeroth…"), and then about one draw in three
+is that kind. The 32 Warcraft entries (17/12/2026, 15 of them Night Elves and druids) were each
+checked against the character's page on warcraft.wiki.gg, whose URL the entry keeps in `url`; a
+line the wiki gives two ways, or with no speaker, was left out. An entry that does not fit the measure (64 columns, 3 lines; the
 original 90 columns, 2 lines) is skipped; the credit drops the year, then the source, before it
 would overflow. With no usable collection it is the built-in Alan Kay quote. Polytonic Greek is set
 in Noto Sans, which has it (Geist does not).

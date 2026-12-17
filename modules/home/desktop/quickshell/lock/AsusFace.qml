@@ -69,7 +69,7 @@ Item {
     }
     Quotes {
         id: quotes
-        haikuOk: !!wall.meta.artist
+        haikuOk: /^Azeroth/.test(wall.meta.collection || "") ? "warcraft" : (wall.meta.artist ? "haiku" : "")
     }
 
     SystemClock {

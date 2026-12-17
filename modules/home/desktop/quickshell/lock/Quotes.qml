@@ -9,7 +9,7 @@ Scope {
 
     property string file: Quickshell.env("LOCK_QUOTES") || ""
     property string historyFile: Quickshell.env("LOCK_STATE") ? Quickshell.env("LOCK_STATE") + "/quotes-seen.json" : ""
-    property bool haikuOk: false // only beside a print with an artist: a haiku needs its picture
+    property var haikuOk: false // the paired kind its picture allows: "haiku", "warcraft" or none
     property bool armed: false // set once the print is known, so the haiku rule sees it
     property var measure: ({
             columns: 64,

@@ -72,6 +72,17 @@ TestCase {
         compare(yes.quote.id, "h");
         compare(yes.quote.verse, true);
     }
+    function test_warcraft_only_beside_a_wow_clip() {
+        const pool = [entry("w", "warcraft"), entry("h", "haiku", "a\nb\nc"), entry("s", "stoic")];
+        const beside = m.choose(pool, [], "warcraft", 1, measure, entry("fb", "computing"), seq([0]));
+        compare(beside.quote.id, "w", "beside a WoW clip the lore leads");
+        const haiku = m.choose(pool, ["s"], "haiku", 1, measure, entry("fb", "computing"), seq([0]));
+        compare(haiku.quote.id, "h", "beside a print the haiku, never the lore");
+        const none = m.choose(pool, [], "", 1, measure, entry("fb", "computing"), seq([0]));
+        compare(none.quote.id, "s", "no picture: neither paired kind");
+        const onlyPaired = m.choose([entry("w", "warcraft")], [], "haiku", 1, measure, entry("fb", "computing"), seq([0]));
+        compare(onlyPaired.quote.id, "fb", "lore never beside a print");
+    }
     function test_too_long_is_skipped() {
         const pool = [entry("long", "stoic", "palavra ".repeat(60)), entry("ok", "stoic")];
         compare(m.choose(pool, [], false, 0, measure, entry("fb", "computing"), seq([0])).quote.id, "ok");

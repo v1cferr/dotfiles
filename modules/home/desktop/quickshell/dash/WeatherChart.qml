@@ -20,6 +20,31 @@ Item {
     readonly property var temps: chart.hours.map(h => h.temp)
     readonly property real tMin: chart.n ? Math.min.apply(null, chart.temps) - 2 : 0
     readonly property real tMax: chart.n ? Math.max.apply(null, chart.temps) + 2 : 1
+    // The day's two extremes, written on the curve: the first hour of each wins a tie.
+    readonly property int iMax: chart.n ? chart.temps.indexOf(Math.max.apply(null, chart.temps)) : -1
+    readonly property int iMin: chart.n ? chart.temps.indexOf(Math.min.apply(null, chart.temps)) : -1
+    function hh(i) {
+        // A delegate can outlive its forecast for a frame while the hours are replaced.
+        return chart.hours[i] ? ("0" + chart.hours[i].hour).slice(-2) + "h" : "";
+    }
+    // The 24 hours in one line, for the page's headline: the rain window (hours at 40% or more, the
+    // first run of them) and the high with its hour; no rain is said too.
+    readonly property string summary: {
+        if (chart.n < 2)
+            return "";
+        let a = -1, b = -1, top = 0;
+        for (let i = 0; i < chart.n; i++) {
+            const p = chart.hours[i].precip || 0;
+            top = Math.max(top, p);
+            if (p >= 40 && (a < 0 || b === i - 1)) {
+                if (a < 0)
+                    a = i;
+                b = i;
+            }
+        }
+        const rain = a >= 0 ? "Rain " + chart.hh(a) + "–" + chart.hh(Math.min(chart.n - 1, b + 1)) + ", up to " + Math.round(top) + "%" : (top >= 10 ? "Rain unlikely, " + Math.round(top) + "% at most" : "No rain in 24 h");
+        return rain + "  ·  high " + Math.round(chart.temps[chart.iMax]) + "° at " + chart.hh(chart.iMax) + ", low " + Math.round(chart.temps[chart.iMin]) + "° at " + chart.hh(chart.iMin);
+    }
 
     function xAt(i) {
         return chart.pad + i * chart.step;
@@ -231,6 +256,59 @@ Item {
         height: chart.plotH + 6
         color: Theme.colAccent
         opacity: 0.7
+    }
+
+    // The high and the low, a dot on the curve and their value and hour beside it: the high's label
+    // hangs under its peak (above it is the hour ruler), the low's sits over its trough.
+    Repeater {
+        model: chart.n >= 2 ? [
+            {
+                i: chart.iMax,
+                high: true
+            },
+            {
+                i: chart.iMin,
+                high: false
+            }
+        ] : []
+        delegate: Item {
+            id: ex
+            required property var modelData
+            readonly property int i: ex.modelData.i
+            readonly property bool high: ex.modelData.high
+            x: chart.xAt(ex.i)
+            y: chart.yAt(chart.temps[ex.i])
+            Rectangle {
+                x: -4
+                y: -4
+                width: 8
+                height: 8
+                radius: 4
+                color: WeatherSky.temp(chart.temps[ex.i])
+                border.width: 2
+                border.color: Theme.colText
+            }
+            Rectangle {
+                id: exPill
+                x: Math.max(-ex.x, Math.min(chart.width - ex.x - width, -width / 2))
+                y: ex.high ? 9 : -height - 9
+                width: exText.implicitWidth + 12
+                height: exText.implicitHeight + 4
+                radius: height / 2
+                color: Theme.colSurfaceTip
+                opacity: 0.85
+            }
+            Text {
+                id: exText
+                x: exPill.x + 6
+                y: exPill.y + 2
+                text: (ex.high ? "high " : "low ") + Math.round(chart.temps[ex.i]) + "°  " + chart.hh(ex.i)
+                color: Theme.colText
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                font.weight: Theme.weightStrong
+            }
+        }
     }
 
     // ── 4. The rain ribbon: 3-hour blocks, blue with the chance where it matters ──

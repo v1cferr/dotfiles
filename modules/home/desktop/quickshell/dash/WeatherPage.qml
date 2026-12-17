@@ -84,7 +84,22 @@ ColumnLayout {
         host: page.host
     }
 
+    // The 24 hours said in words, so the chart below is a confirmation and not a puzzle.
+    Text {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        text: dayChart.summary
+        visible: text !== ""
+        elide: Text.ElideRight
+        color: Theme.colText
+        style: Theme.liquidTextStyle
+        styleColor: Theme.colBarShade
+        font.family: Theme.uiFont
+        font.pixelSize: 16
+        font.weight: Theme.weightStrong
+    }
     WeatherChart {
+        id: dayChart
         Layout.fillWidth: true
         Layout.fillHeight: true
         host: page.host

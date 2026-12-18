@@ -102,6 +102,11 @@ list now; it was measured with `dbus-monitor` (no `FileChooser` call before, one
 [docs/notes/repo/version-bumps.md](../repo/version-bumps.md)) reads the tag from a HEAD on
 `/releases/latest` and the sha256 from the release's `checksums.txt`, so a no-op costs no download.
 
+The nightly update in CI (`.github/workflows/cache.yml`) runs the same bump on `main`, so a release
+reaches the repo within a day with no hand on it (0.22.0 on 10/12/2026, 0.22.1 on 17/12/2026, both
+`github-actions[bot]`). Reaching the running app still takes a `rebuild`, and then a new login or
+a quit and reopen: the autostart unit is `keep-old`, so a switch never restarts a live ZapFast.
+
 ## Why the release binary and not the flake
 
 It was the upstream flake (input `zapfast`, following `nixpkgs-unstable`) until 24/10/2026. That

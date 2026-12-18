@@ -33,6 +33,48 @@ Low, not zero. Accepted for the RAM and the startup time.
   Log out) and go back to WhatsApp Web in Zen. To uninstall, drop the import and the
   `pkgs/zapfast` package.
 
+## Always up on the desk, for the Orca bot
+
+The Orca bot reads ZapFast's encrypted archive (`~/.local/state/zapfast/accounts/1/archive.db`) as
+context, so the archive is only as fresh as the app is open. On 16/12/2026 the session ended at
+22:44 with ZapFast in it, nobody opened it on 17/12, and the archive went a day stale.
+
+`modules/home/services/zapfast-watch.nix`, imported only by the desk, turns on the autostart panel's
+unit (`autostart-zapfast`, see [`autostart.md`](../desktop/autostart.md)). It opens with
+`--start-hidden`, so login shows only the tray icon, and `ExecCondition` skips the launch when a
+copy started from the launcher is already up, so there is never a second instance.
+
+`Restart=on-failure`, not `always`: a crash (a panic exits 101) or a kill comes back in 5 s, but a
+deliberate Quit from the tray or `zapfast quit` stays quit until the next login. Closing the window
+does not quit it, it only hides it in the tray. `RemainAfterExit` does not get in the way of the
+restart (measured on 18/12/2026 with a transient unit). The panel's brake still holds: 3 starts in
+5 min and the unit stays failed, visible in `systemctl --user --failed`.
+
+### The watch: a push when the archive goes stale
+
+The restart covers a crash, not a deliberate quit, nor a copy opened from the launcher after one
+(that copy lives in its own scope, outside the unit). The `zapfast-watch` timer covers the rest:
+every 30 min from 08:00 to 23:00 it pushes through `notify` (ntfy) when ZapFast is not running, or
+when the newer of `archive.db` and `archive.db-wal` was not written in 3 h. One push per problem:
+`~/.local/state/zapfast-watch/<down|stale>` marks a push already sent, and the file goes away when
+the problem clears. A down app does not also report a stale archive. A failed push leaves no mark,
+so the next run tries again.
+
+A quiet night can trip the 3 h at 08:00 with nothing wrong; if that gets noisy, the first check
+moves later instead of the threshold growing.
+
+### What tells you the sync is healthy
+
+ZapFast has no status command, so the signals are its files (read on 18/12/2026, 0.22.1):
+
+- `~/.local/state/zapfast/zapfast.log` (the previous run in `zapfast.previous.log`): `link:
+  connecting` then `link: connected` on every (re)connection, `offline resume armed: N item(s)`
+  when it catches up after a gap, and `history reload: archived added=N` as history lands in the
+  archive. A `link: connecting` with no `connected` after it is a dead link.
+- `~/.local/state/zapfast/panic.log`: one line per panic, with the version.
+- The archive's own mtimes, which is what the watch reads. The many `WARN whatsapp_rust::download`
+  and sticker `MediaFailure` lines are media fetches, not the link.
+
 ## Sending a video: `wa-video`
 
 ZapFast sends a file exactly as it is, and WhatsApp only takes H.264 video within a size limit.
@@ -59,6 +101,11 @@ list now; it was measured with `dbus-monitor` (no `FileChooser` call before, one
 `update`/`upgrade` does it: `zapfast-bump` (the package's `passthru.updateScript`, see
 [docs/notes/repo/version-bumps.md](../repo/version-bumps.md)) reads the tag from a HEAD on
 `/releases/latest` and the sha256 from the release's `checksums.txt`, so a no-op costs no download.
+
+The nightly update in CI (`.github/workflows/cache.yml`) runs the same bump on `main`, so a release
+reaches the repo within a day with no hand on it (0.22.0 on 10/12/2026, 0.22.1 on 17/12/2026, both
+`github-actions[bot]`). Reaching the running app still takes a `rebuild`, and then a new login or
+a quit and reopen: the autostart unit is `keep-old`, so a switch never restarts a live ZapFast.
 
 ## Why the release binary and not the flake
 

@@ -77,7 +77,9 @@ in
       localsend = false; # the LAN file receiver, hidden in the tray
       orca = true; # the agent IDE, on workspace 2 without focus (on 09/12/2026)
       spotifast = false; # music
-      zapfast = false; # WhatsApp (off 30/11/2026: opened by hand)
+      # WhatsApp: a default, so a host can turn it on. The desk does, since the Orca bot reads its
+      # archive (hosts/ex-b560m-v5/home.nix).
+      zapfast = lib.mkDefault false;
     };
 
     # One --user service per enabled app, tied to the session, so nothing survives a logout.

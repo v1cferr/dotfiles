@@ -42,6 +42,26 @@ let
     decoration, decoration:backdrop { box-shadow: none; margin: 0; }
   '';
 
+  # liquid: the window paints the palette's bg at the gtk alpha and every view inside it is clear,
+  # so HyprGlass blurs what shows through. Selected rows and popovers keep the theme's own colors.
+  gtkAlpha = toString config.my.theme.appAlpha.gtk;
+  gtkGlass = lib.optionalString (config.my.theme.glass == "liquid") ''
+    window.background, window.background:backdrop {
+      background-color: alpha(#${p.bg}, ${gtkAlpha});
+    }
+    headerbar, headerbar:backdrop, .titlebar, .titlebar:backdrop {
+      background-color: transparent; background-image: none; box-shadow: none;
+    }
+    .sidebar, .navigation-sidebar, placessidebar, .sidebar-pane {
+      background-color: alpha(#${p.surface}, 0.35);
+    }
+    .view, textview > text, treeview.view, iconview, scrolledwindow > viewport,
+    list, listview, columnview, gridview, notebook > stack, .content-view {
+      background-color: transparent;
+    }
+  '';
+  gtkCss = noCsdShadow + gtkGlass;
+
   # The theme is the Win11OS GEOMETRY recolored by the palette, so the name carries both.
   kvantumTheme = "Win11OS-${config.my.theme.slug}";
 
@@ -254,14 +274,14 @@ in
     theme = gtkTheme;
     # libadwaita ignores gtk-theme; home-manager @imports this theme's gtk-4.0 CSS into gtk.css.
     gtk4.theme = gtkTheme;
-    gtk3.extraCss = noCsdShadow;
-    gtk4.extraCss = noCsdShadow;
+    gtk3.extraCss = gtkCss;
+    gtk4.extraCss = gtkCss;
   };
 
   # Stylix's GTK target would set the theme too, so it steps aside when the preset brings its own.
   stylix.targets.gtk = {
     enable = gtkTheme == null;
-    extraCss = noCsdShadow;
+    extraCss = gtkCss;
   };
 
   # Qt: qt6ct as the platform theme and Kvantum as the style, the pairing Kvantum documents. With

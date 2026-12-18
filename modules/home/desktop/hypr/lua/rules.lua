@@ -2,10 +2,25 @@
 -- The Flameshot v14 rule is the subtle one: docs/notes/desktop/hypr.md
 
 local C = dofile(os.getenv("HOME") .. "/.config/theme/hypr-colors.lua")
--- liquid: every app paints its own translucent background (my.theme.appAlpha), so no window opacity
--- dims its text; an app that cannot (Electron) stays opaque. docs/notes/desktop/theme.md
 if C.glass ~= "liquid" then
   hl.window_rule({ match = { class = ".*" }, opacity = "0.98 0.96" })
+else
+  -- liquid: EVERY app is glass. The ones that cannot paint their own background (Electron and the
+  -- rest) take the window opacity `appOther`, back to opaque in fullscreen; the ones that do
+  -- (my.theme.appAlpha), and video, are exempt below. docs/notes/desktop/theme.md
+  if C.appOther then -- absent from a hypr-colors.lua older than the token
+    local o = tostring(C.appOther)
+    hl.window_rule({ match = { class = ".*" }, opacity = o .. " " .. o .. " 1.0" })
+  end
+  hl.window_rule({
+    match = {
+      class = "^(kitty|zen-beta|dev\\.zed\\.Zed|org\\.kde\\..*|dolphin|ark|filelight|partitionmanager"
+        .. "|qbittorrent|kvantummanager|qt[56]ct|recoll|org\\.pulseaudio\\.pavucontrol|\\.virt-manager-wrapped"
+        .. "|net\\.sapples\\.LiveCaptions|blueman-.*|xdg-desktop-portal-.*|mpv|umpv"
+        .. "|com\\.moonlight_stream\\.Moonlight|scrcpy|steam_app_.*)$",
+    },
+    opacity = "1.0 override 1.0 override 1.0 override",
+  })
 end
 -- clear-gradient: kitty's background_opacity (kitty.nix) is its ONLY reduction, so its text stays at
 -- 100% instead of being dimmed again by the 0.98 above. The composite: docs/notes/desktop/theme.md

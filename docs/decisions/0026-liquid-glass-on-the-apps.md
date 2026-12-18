@@ -34,7 +34,9 @@ Hyprland's opacity, which dims the text along with the background.
 
 ## Decision
 
-The whole window, on every app family, at the alphas the bake-off settled. Electron apps stay opaque.
+The whole window, on every app, at the alphas the bake-off settled. Electron and every other app
+that cannot paint its own background take the window at 0.88 (the "fade" option), so literally
+every window is glass; video, games and fullscreen stay out.
 
 | Family   | Alpha | How the app paints it                                                      |
 | -------- | ----- | -------------------------------------------------------------------------- |
@@ -43,9 +45,10 @@ The whole window, on every app family, at the alphas the bake-off settled. Elect
 | editor   | 0.75  | Zed's `theme_overrides`, with `background.appearance = "transparent"`      |
 | gtk      | 0.75  | the window's background in the extra CSS that GTK 3 and GTK 4 load         |
 | qt       | 0.80  | Kvantum's `translucent_windows`, with the window element at that alpha     |
+| other    | 0.88  | Hyprland's window opacity, text included; 1.0 in fullscreen                |
 
-The global 0.98 window opacity goes away under liquid. Each app's text stays at 100%, and only its
-background is translucent.
+The global 0.98 window opacity goes away under liquid. In the five families the text stays at
+100% and only the background is translucent; in the rest the text fades to 0.88 with the window.
 
 ## Consequences
 
@@ -54,6 +57,9 @@ background is translucent.
   ([theme.md](../notes/desktop/theme.md)).
 - Web pages stay the sites' own. Zen's `allow_transparent_browser` would make pages with no
   background clear too, and break light sites.
-- Electron apps look different from the rest: solid, with no glass.
+- Electron apps get the weaker glass: their text fades with the window, and Orca's own translucent
+  material was not enough (it clears only its terminals).
+- An exempt list in `rules.lua` must name every app that paints its own glass, or it is dimmed
+  twice.
 - Every other profile is unchanged. Switching back to `clear-gradient` or `perceptible` restores
   the opaque apps and the 0.98 rule.

@@ -332,19 +332,24 @@ whole window, and HyprGlass's `window` preset blurs what shows through. The deci
 goes against Apple's guidance: [0026](../../decisions/0026-liquid-glass-on-the-apps.md). The alphas
 came from a bake-off over three frames of the real wallpapers, the worst a bright Pandaria valley.
 
-| Family   | Alpha | Lever                                                                                         | Where                             |
-| -------- | ----- | --------------------------------------------------------------------------------------------- | --------------------------------- |
-| terminal | 0.70  | kitty's `background_opacity`                                                                  | `modules/home/shell/kitty.nix`    |
-| browser  | 0.75  | Zen's `--zen-main-browser-background*` and `zen.widget.linux.transparency`                    | `modules/home/apps/zen/theme.nix` |
-| editor   | 0.75  | `theme_overrides` on Stylix's `Base16 <scheme>`, `background.appearance = "transparent"`      | `modules/home/apps/zed.nix`       |
-| gtk      | 0.75  | `window.background` in GTK 3 and GTK 4's extra CSS; views, lists and the header bar clear     | `modules/home/desktop/theme.nix`  |
-| qt       | 0.80  | Kvantum's `translucent_windows`, the `window-normal` element at the alpha, Kvantum's blur off | `modules/home/desktop/theme.nix`  |
+| Family   | Alpha | Lever                                                                                         | Where                                     |
+| -------- | ----- | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| terminal | 0.70  | kitty's `background_opacity`                                                                  | `modules/home/shell/kitty.nix`            |
+| browser  | 0.75  | Zen's `--zen-main-browser-background*` and `zen.widget.linux.transparency`                    | `modules/home/apps/zen/theme.nix`         |
+| editor   | 0.75  | `theme_overrides` on Stylix's `Base16 <scheme>`, `background.appearance = "transparent"`      | `modules/home/apps/zed.nix`               |
+| gtk      | 0.75  | `window.background` in GTK 3 and GTK 4's extra CSS; views, lists and the header bar clear     | `modules/home/desktop/theme.nix`          |
+| qt       | 0.80  | Kvantum's `translucent_windows`, the `window-normal` element at the alpha, Kvantum's blur off | `modules/home/desktop/theme.nix`          |
+| other    | 0.88  | Hyprland's window opacity, 1.0 in fullscreen: Electron (Orca, Chrome, Obsidian) and the rest  | `modules/home/desktop/hypr/lua/rules.lua` |
 
-- **No window opacity.** The global 0.98/0.96 rule is skipped under `liquid` (`rules.lua`), so no
-  app has its text dimmed: only the background is translucent.
+- **Two kinds of glass.** The five families paint their own background, so their text stays at
+  100%. Every other app takes `other` as Hyprland's window opacity (`rules.lua`), text included,
+  since it cannot paint a translucent background: Orca's own "Translucent" material only clears
+  its terminals, not its sidebar and tabs (read from Orca 1.4.312's CSS on 18/12/2026). An exempt
+  list in `rules.lua` keeps the five families, video (mpv, Moonlight, scrcpy) and games at 1.0;
+  an app of the five families missing there is dimmed twice, so a new Qt or GTK app goes on it.
 - **What stays opaque:** web pages (the site paints them; `allow_transparent_browser` stays off),
-  popovers, menus and tooltips (Zed's `surface`, Kvantum's menu elements, GTK's `popover`), and the
-  Electron apps (Orca, Chrome, Obsidian), which cannot paint a translucent background at all.
+  popovers, menus and tooltips (Zed's `surface`, Kvantum's menu elements, GTK's `popover`), video,
+  and any window in fullscreen (the rule's third value).
 - **Games and true fullscreen** stay out through `glass.lua`'s tag, as before.
 - **Contrast** is the price, and it depends on the wallpaper. The bake-off computed it per family
   against each frame's mean and brightest 5%; the measurement on the desk is a grim capture of each

@@ -155,8 +155,9 @@ in
         editor = 0.75;
         gtk = 0.75;
         qt = 0.80;
+        other = 0.88; # through Hyprland's window opacity: apps that cannot paint their own (Electron)
       };
-      description = "Under `glass = \"liquid\"`, the window background's alpha per family of apps (terminal, browser, editor, gtk, qt), drawn by the app itself so its text stays at 100%; HyprGlass blurs what shows through. docs/notes/desktop/theme.md";
+      description = "Under `glass = \"liquid\"`, the window background's alpha per family of apps (terminal, browser, editor, gtk, qt), drawn by the app itself so its text stays at 100%, and `other` for every remaining app, through Hyprland's window opacity (its text fades with it); HyprGlass blurs what shows through. docs/notes/desktop/theme.md";
     };
   };
   # The fonts are `my.fonts.*`, in modules/nixos/desktop/fonts.nix, next to their packages (rule 4).
@@ -191,6 +192,7 @@ in
       + "  motion = \"${cfg.motion}\",\n"
       + "  glass = \"${cfg.glass}\",\n"
       + "  liquidTint = ${toString cfg.liquidTint},\n"
+      + "  appOther = ${toString cfg.appAlpha.other},\n"
       + "  gapsIn = ${toString cfg.gaps.inner},\n"
       + "  gapsOut = ${toString cfg.gaps.outer},\n"
       + "  rounding = ${toString cfg.rounding},\n"

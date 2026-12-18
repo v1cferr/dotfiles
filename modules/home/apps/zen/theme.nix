@@ -18,6 +18,15 @@ let
 
   p = config.my.theme.palette; # the single source (modules/home/desktop/palette.nix)
   c = name: "#${p.${name}}";
+  # Under liquid the window paints the palette's bg at the browser's alpha and HyprGlass blurs what
+  # shows through; the pages stay the sites' own (allow_transparent_browser stays off).
+  liquid = config.my.theme.glass == "liquid";
+  alphaHex = lib.toLower (
+    lib.fixedWidthString 2 "0" (
+      lib.toHexString (builtins.floor (config.my.theme.appAlpha.browser * 255 + 0.5))
+    )
+  );
+  frame = if liquid then "${c "bg"}${alphaHex}" else c "bg";
 
   # EVERY line `!important`: userChrome is a USER sheet, which loses to Zen's author sheet and to
   # the inline styles the gradient generator writes on <html> (ZenGradientGenerator.mjs) unless
@@ -31,10 +40,10 @@ let
       :root,
       #zen-browser-background,
       #zen-toolbar-background {
-        --zen-main-browser-background: ${c "bg"} !important;
-        --zen-main-browser-background-toolbar: ${c "bg"} !important;
-        --zen-main-browser-background-old: ${c "bg"} !important;
-        --zen-main-browser-background-toolbar-old: ${c "bg"} !important;
+        --zen-main-browser-background: ${frame} !important;
+        --zen-main-browser-background-toolbar: ${frame} !important;
+        --zen-main-browser-background-old: ${frame} !important;
+        --zen-main-browser-background-toolbar-old: ${frame} !important;
       }
       /* Each space (zen-workspace) redefines these, inline or in its own rule, so the tab list
          ignored :root until the space was listed too. */
@@ -54,8 +63,8 @@ let
         --arrowpanel-background: ${c "surface"} !important; /* menus and panels */
         --arrowpanel-color: ${c "text"} !important;
         --arrowpanel-border-color: ${c "border"} !important;
-        --zen-branding-dark: ${c "bg"} !important;
-        --zen-themed-toolbar-bg-transparent: ${c "bg"} !important;
+        --zen-branding-dark: ${frame} !important;
+        --zen-themed-toolbar-bg-transparent: ${frame} !important;
         --zen-dialog-background: ${c "surface"} !important;
         --zen-urlbar-background: ${c "surface"} !important;
         --zen-colors-border: ${c "border"} !important;
@@ -202,6 +211,8 @@ let
     // SuperPins (a Zen mod installed in the profile) boxes every pin and pinned group for "pins",
     // "essentials" or "both"; any other value matches none of its rules, so no boxes.
     user_pref("uc.superpins.border", "none");
+    // liquid: the window may be translucent at all; false keeps Zen opaque whatever the sheet says.
+    user_pref("zen.widget.linux.transparency", ${lib.boolToString liquid});
   '';
 
   # THE LAB: a SECOND Zen on a throwaway profile, with Marionette on, so the theme can be measured,

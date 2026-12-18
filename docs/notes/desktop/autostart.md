@@ -108,7 +108,9 @@ stays Off in the app. It is a plain process, so it needs no `successExit`.
 **ZapFast**: `--start-hidden`, the tray only. Its in-app "start with system" wrote
 `~/.config/autostart/zapfast.desktop` with an `Exec` pinned to one store path and pointing at
 `.zapfast-wrapped`, which skips the wrapper's `LD_LIBRARY_PATH` and dies on the next GC. Removed
-on 08/11/2026 when it moved here; keep that toggle Off.
+on 08/11/2026 when it moved here; keep that toggle Off. On only on the desk since 18/12/2026, where the Orca bot reads its
+archive: the panel's value is a `mkDefault`, and `modules/home/services/zapfast-watch.nix` turns
+it on ([its note](../apps/zapfast.md)).
 
 ## Where the packages come from
 

@@ -13,6 +13,7 @@
       ../../modules/home/services/fai-workstation-mount.nix # ~/FAI-workstation = SFTP to the FAI workstation (rclone plus cache), under the VPN
       ../../modules/home/services/razer-dpi.nix # the OSD for the Razer mouse's onboard DPI button (it polls hidraw)
       ../../modules/home/services/zap-bridge.nix # the WhatsApp group bridge for my Orca bot, 24/7 thanks to linger
+      ../../modules/home/services/zapfast-watch.nix # ZapFast open at login, and a push when its archive goes stale
       ../../modules/home/services/vm-boot-drill.nix # the weekly drill: it rebuilds the VM boot test and only speaks on failure
     ];
   };

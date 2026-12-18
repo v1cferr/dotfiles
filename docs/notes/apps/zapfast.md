@@ -33,6 +33,23 @@ Low, not zero. Accepted for the RAM and the startup time.
   Log out) and go back to WhatsApp Web in Zen. To uninstall, drop the import and the
   `pkgs/zapfast` package.
 
+## Always up on the desk, for the Orca bot
+
+The Orca bot reads ZapFast's encrypted archive (`~/.local/state/zapfast/accounts/1/archive.db`) as
+context, so the archive is only as fresh as the app is open. On 16/12/2026 the session ended at
+22:44 with ZapFast in it, nobody opened it on 17/12, and the archive went a day stale.
+
+`modules/home/services/zapfast-watch.nix`, imported only by the desk, turns on the autostart panel's
+unit (`autostart-zapfast`, see [`autostart.md`](../desktop/autostart.md)). It opens with
+`--start-hidden`, so login shows only the tray icon, and `ExecCondition` skips the launch when a
+copy started from the launcher is already up, so there is never a second instance.
+
+`Restart=on-failure`, not `always`: a crash (a panic exits 101) or a kill comes back in 5 s, but a
+deliberate Quit from the tray or `zapfast quit` stays quit until the next login. Closing the window
+does not quit it, it only hides it in the tray. `RemainAfterExit` does not get in the way of the
+restart (measured on 18/12/2026 with a transient unit). The panel's brake still holds: 3 starts in
+5 min and the unit stays failed, visible in `systemctl --user --failed`.
+
 ## Sending a video: `wa-video`
 
 ZapFast sends a file exactly as it is, and WhatsApp only takes H.264 video within a size limit.

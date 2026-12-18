@@ -21,6 +21,7 @@ let
   inherit (pkgs.kdePackages) kconfig; # kwriteconfig6, which the activation writes with
 
   p = config.my.theme.palette; # SSOT: modules/home/desktop/palette.nix (rule 11, decision 0001)
+  liquid = config.my.theme.glass == "liquid"; # the apps paint their own glass (my.theme.appAlpha)
 
   # A preset's OWN GTK theme beats Stylix's recolored adw-gtk3, like kitty/bat/btop (decision 0012).
   # A preset missing here (and every base16 scheme) falls back to Stylix. Adding one is one entry.
@@ -45,7 +46,7 @@ let
   # liquid: the window paints the palette's bg at the gtk alpha and every view inside it is clear,
   # so HyprGlass blurs what shows through. Selected rows and popovers keep the theme's own colors.
   gtkAlpha = toString config.my.theme.appAlpha.gtk;
-  gtkGlass = lib.optionalString (config.my.theme.glass == "liquid") ''
+  gtkGlass = lib.optionalString liquid ''
     window.background, window.background:backdrop {
       background-color: alpha(#${p.bg}, ${gtkAlpha});
     }
@@ -181,12 +182,18 @@ let
         } \
         "$dir/${kvantumTheme}.kvconfig" "$dir/${kvantumTheme}.svg"
 
-      # OPAQUE, like every GTK app here: Win11OS draws the window translucent, which put the
-      # wallpaper behind Dolphin's file names (measured on screen, 13/10/2026).
+      # OPAQUE outside liquid: Win11OS draws the window translucent, which put the wallpaper behind
+      # Dolphin's file names (measured on screen, 13/10/2026). Under liquid that IS the point: the
+      # window element at the qt alpha, and the blur left to HyprGlass, not to Kvantum.
       sed -i \
-        -e 's/^translucent_windows=true$/translucent_windows=false/' \
+        -e 's/^translucent_windows=true$/translucent_windows=${lib.boolToString liquid}/' \
         -e 's/^blurring=true$/blurring=false/' \
         "$dir/${kvantumTheme}.kvconfig"
+      ${lib.optionalString liquid ''
+        sed -i \
+          -e '/id="window-normal\(-inactive\)\?"/,/\/>/s/opacity:[0-9.]*;/opacity:${toString config.my.theme.appAlpha.qt};/' \
+          "$dir/${kvantumTheme}.svg"
+      ''}
       # Menus and tooltips OPAQUE too: Win11OS fills them at 0.6 for KWin to blur behind, Hyprland
       # blurs no popup, so a submenu showed the parent menu's text through it (measured 05/12/2026).
       sed -i \

@@ -16,16 +16,16 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10287790",
-    "url": "https://edge.forgecdn.net/files/10287/790/LayerSwap-1.14.84.zip",
-    "hash": "sha256-MydiNgWywsf+1pA960OGo5IeARAygLrjqvOYKUF1NJc="
+    "version": "10395814",
+    "url": "https://edge.forgecdn.net/files/10395/814/LayerSwap-1.14.85.zip",
+    "hash": "sha256-IJkcTn3bg7qRztXyhAZfO0GakQHymr/fqhR6S1g02gk="
   },
   "leatrix-plus": {
     "source": "curseforge",
     "projectId": 94855,
-    "version": "10315641",
-    "url": "https://edge.forgecdn.net/files/10315/641/Leatrix_Plus-1.60.43-forever.zip",
-    "hash": "sha256-KPFyuIIwmHSPZ4sLo5oaIgvHZ6gMjbot9CbE4tsOCUw="
+    "version": "10396919",
+    "url": "https://edge.forgecdn.net/files/10396/919/Leatrix_Plus-1.60.44-forever.zip",
+    "hash": "sha256-FMsOrQ3I/Qdo6XEt+iVFQ7tt2iQhWf/nNHKSoQWIDBo="
   },
   "auctionator": {
     "source": "curseforge",
@@ -79,9 +79,9 @@
   "prettytooltip": {
     "source": "curseforge",
     "projectId": 1720719,
-    "version": "10343322",
-    "url": "https://edge.forgecdn.net/files/10343/322/PrettyTooltip-v1.5.6.zip",
-    "hash": "sha256-VGzeN45KLapV7+cESnfOWVnT00BmQJAQ0RnDq95hQ7Q="
+    "version": "10392162",
+    "url": "https://edge.forgecdn.net/files/10392/162/PrettyTooltip-v1.5.7.zip",
+    "hash": "sha256-BTXTpo/+5m0UFGYpcRIPfmsEVSi1CBqBlJWK+U4uEHU="
   },
   "keep-or-toss": {
     "source": "curseforge",
@@ -107,9 +107,9 @@
   "dbm-vanilla": {
     "source": "github",
     "repo": "DeadlyBossMods/DBM-Vanilla",
-    "version": "r844",
-    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r844/DBM-Vanilla_Forever-r844.zip",
-    "hash": "sha256-Gw4bqO0ZkTv26LxJFZH/XZG3uafHSj5ZEyYdd0+ZPAQ="
+    "version": "r845",
+    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r845/DBM-Vanilla_Forever-r845.zip",
+    "hash": "sha256-X2xip24TR0Rp3W25ROpOn/IEyi8cNyIqUHQuVEQxl6A="
   },
   "simple-addon-manager": {
     "source": "curseforge",
@@ -135,9 +135,9 @@
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10145641",
-    "url": "https://edge.forgecdn.net/files/10145/641/Spoken-3.14.0.zip",
-    "hash": "sha256-tAUlUippznFDpDG2FDINSr8WSEH5/pG1IcXfAKsQDOw="
+    "version": "10385197",
+    "url": "https://edge.forgecdn.net/files/10385/197/Spoken-3.15.0.zip",
+    "hash": "sha256-ZVoM61VqpoM7d0BFqzmcdHLGEunTERC2r2VRTslIcdI="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
@@ -233,9 +233,9 @@
   "baganator": {
     "source": "curseforge",
     "projectId": 914482,
-    "version": "10258733",
-    "url": "https://edge.forgecdn.net/files/10258/733/Baganator-874.zip",
-    "hash": "sha256-pWT2DP23hl3BH7cv+j00iLrFZRs1lIqXpyGTv7hp9Vk="
+    "version": "10393956",
+    "url": "https://edge.forgecdn.net/files/10393/956/Baganator-875.zip",
+    "hash": "sha256-bPhgFsDzugzQIQdj62WyiqHBebuGj0ltMeRZKD0P8NI="
   },
   "syndicator": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10365431",
-    "url": "https://edge.forgecdn.net/files/10365/431/LFGForever.zip",
-    "hash": "sha256-Edvnw6IskF9pN65siWPlyzV9CryoDciMzzf59lQHx/s="
+    "version": "10399490",
+    "url": "https://edge.forgecdn.net/files/10399/490/LFGForever.zip",
+    "hash": "sha256-+sbtpIFYOR1ms8dZ6KPKkTW4AmTuR42Oa8RJYBLkGeA="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -275,9 +275,9 @@
   "mastercraft": {
     "source": "curseforge",
     "projectId": 1711528,
-    "version": "10353486",
-    "url": "https://edge.forgecdn.net/files/10353/486/Mastercraft-v2.4.4.zip",
-    "hash": "sha256-Ff7UeOJ+eIro9yvtQoxxTFU/pE0c5oRm0F1xJf+jeyc="
+    "version": "10389582",
+    "url": "https://edge.forgecdn.net/files/10389/582/Mastercraft-v2.4.5.zip",
+    "hash": "sha256-Am9UPuW/XIRAfD/CL5t3+T83JLS1nLxYPVXw+mSZzlU="
   },
   "polestar": {
     "source": "curseforge",
@@ -289,9 +289,9 @@
   "oneforall": {
     "source": "curseforge",
     "projectId": 1714201,
-    "version": "10339483",
-    "url": "https://edge.forgecdn.net/files/10339/483/OneForAll-6.17.0.zip",
-    "hash": "sha256-a7SUBGzE5Ei7Rmh9W2hpWEEbEHJeV5hL4ow9LXQm+Ic="
+    "version": "10405994",
+    "url": "https://edge.forgecdn.net/files/10405/994/OneForAll-6.18.0.zip",
+    "hash": "sha256-XwMwIrVmFzevWVAyqJX4zltiUy62GkHn7JN3N5u5HSQ="
   },
   "simple-item-levels": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10367899",
-    "url": "https://edge.forgecdn.net/files/10367/899/TacoTip.zip",
-    "hash": "sha256-wD6q5sVhaVxLYCCB8jtTkG8tGnQ5rY7/OWLYV8Q/Nq4="
+    "version": "10395546",
+    "url": "https://edge.forgecdn.net/files/10395/546/TacoTip.zip",
+    "hash": "sha256-rvfvGiw4ZZNPO2CoCg54W+hfyAg3T4yckd1WCgekvws="
   },
   "skald": {
     "source": "curseforge",
@@ -331,9 +331,9 @@
   "panorama-forever": {
     "source": "curseforge",
     "projectId": 1706544,
-    "version": "10087277",
-    "url": "https://edge.forgecdn.net/files/10087/277/Panorama-1.10.1-forever.zip",
-    "hash": "sha256-2JWYQ+6tx/ys+rKKBae0f/wYIteIAXSguPboLbgKgfo="
+    "version": "10392826",
+    "url": "https://edge.forgecdn.net/files/10392/826/Panorama-1.11.0-forever.zip",
+    "hash": "sha256-MKPMHx9qb9ikDKJUsan8j99bZMK4ufrwsKv0Gju5cBE="
   },
   "remove-questie": {
     "source": "curseforge",
@@ -380,8 +380,8 @@
   "posty-forever": {
     "source": "curseforge",
     "projectId": 1715921,
-    "version": "10320286",
-    "url": "https://edge.forgecdn.net/files/10320/286/Posty_Foreverv1.1.5.zip",
-    "hash": "sha256-mgshZffvLOOMclvAMPqqUjmDPtubdafXhhs1Z0qttBM="
+    "version": "10400069",
+    "url": "https://edge.forgecdn.net/files/10400/69/Posty_Foreverv1.1.6.zip",
+    "hash": "sha256-eJWUvKwCinFSRMllm0IIgJF6wW9AfUUnX8+giON50hc="
   }
 }

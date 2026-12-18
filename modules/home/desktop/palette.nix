@@ -138,13 +138,25 @@ in
         "liquid"
       ];
       default = "perceptible";
-      description = "The glass profile, for the shell, HyprGlass and kitty at once: `perceptible` (the baseline, near-opaque), `clear-gradient` (more see-through, a faint Tokyo Night gradient), `solid` (opaque, no blur: the fallback), `liquid` (Liquid Glass on the shell, tinted by `liquidTint`; windows stay content). docs/notes/desktop/theme.md";
+      description = "The glass profile, for the shell, HyprGlass and kitty at once: `perceptible` (the baseline, near-opaque), `clear-gradient` (more see-through, a faint Tokyo Night gradient), `solid` (opaque, no blur: the fallback), `liquid` (Liquid Glass on the shell, tinted by `liquidTint`, and on the apps at `appAlpha`). docs/notes/desktop/theme.md";
     };
     # The iOS 27 slider, Ultra Clear (0) to Fully Tinted (1): one number for every shell surface under `liquid`.
     liquidTint = lib.mkOption {
       type = lib.types.numbers.between 0 1;
       default = 0.3;
       description = "Under `glass = \"liquid\"`, how tinted the shell's clear glass is; surfaces with fine print never go below 0.6. docs/notes/desktop/theme.md";
+    };
+    # Under `liquid`, the alpha each family of apps paints its own background at (bake-off 18/12/2026).
+    appAlpha = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.numbers.between 0 1);
+      default = {
+        terminal = 0.70;
+        browser = 0.75;
+        editor = 0.75;
+        gtk = 0.75;
+        qt = 0.80;
+      };
+      description = "Under `glass = \"liquid\"`, the window background's alpha per family of apps (terminal, browser, editor, gtk, qt), drawn by the app itself so its text stays at 100%; HyprGlass blurs what shows through. docs/notes/desktop/theme.md";
     };
   };
   # The fonts are `my.fonts.*`, in modules/nixos/desktop/fonts.nix, next to their packages (rule 4).

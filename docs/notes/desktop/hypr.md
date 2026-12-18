@@ -276,7 +276,8 @@ It does four things:
 ### Window rules
 
 Ported from the Arch `window-rules.conf`. A subtle global transparency (0.98 active / 0.96
-inactive), maximize requests suppressed since that behaves better under tiling, and an XWayland
+inactive; none under the `liquid` glass profile, where each app paints its own translucent background
+since 18/12/2026, [theme.md](theme.md)), maximize requests suppressed since that behaves better under tiling, and an XWayland
 drag fix for classless floating windows that steal focus. Picture-in-Picture stays fully opaque.
 
 **Hearthstone and the workspace that is off screen.** Leaving the game's workspace made its render

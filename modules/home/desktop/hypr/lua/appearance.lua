@@ -20,7 +20,7 @@ hl.config({
     allow_tearing = true,
     layout = "scrolling",     -- an infinite tape on ALL the workspaces (native in 0.55); the binds are in keybinds.lua
   },
-  -- decoration. The windows' opacity is the global window_rule in rules.lua (0.98/0.96).
+  -- decoration. The windows' opacity is the global window_rule in rules.lua (0.98/0.96, none under liquid).
   decoration = {
     rounding = C.rounding or 12, -- my.theme.rounding, the shell's surfaces' 12
     shadow = {

@@ -80,6 +80,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)             |
 | App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light                   |
 | Icon theme                     | app     | the plugin's Material Icons                                    |
+| Terminal font                  | app     | `my.fonts.ui`, then Noto Sans Symbols 2 (no color emoji)       |
 | Open in                        | app     | Zed (`zeditor`)                                                |
 | Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)                 |
 | Compare against upstream       | app     | ahead/behind against origin                                    |

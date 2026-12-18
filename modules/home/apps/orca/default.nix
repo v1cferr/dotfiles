@@ -208,6 +208,9 @@ let
       pluginAppThemeDark = tokyoNight "tokyo-night";
       pluginAppThemeLight = tokyoNight "tokyo-night-light";
       pluginIconTheme = "plugin:stablyai.orca-material-icons/material"; # one for both appearances
+      # A glyph the UI font lacks (nom's ⏸ ⏵ ✔) falls back to monochrome symbols, as in kitty,
+      # not to Chromium's color emoji. Orca splits the list on commas and quotes each family.
+      terminalFontFamily = "${osConfig.my.fonts.ui}, Noto Sans Symbols 2";
       # Agent sleep (experimental): a finished background agent idle 30 min (Orca's own default)
       # has its terminal stopped and resumes on open. A running or focused agent never sleeps.
       experimentalAgentHibernation = true;

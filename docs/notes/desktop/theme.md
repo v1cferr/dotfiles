@@ -89,7 +89,8 @@ button to the font height, and Win11OS' frame (5+6 px) plus its 4 px text margin
 half; the build zeroes the three in `[PanelButtonTool]`, measured as the smallest change that shows
 it whole.
 
-**The Kvantum theme is OPAQUE.** Win11OS ships `translucent_windows` and `blurring` on, which put the
+**The Kvantum theme is OPAQUE** outside the `liquid` profile (under it, see
+[Liquid Glass on the apps](#liquid-glass-on-the-apps-18122026)). Win11OS ships `translucent_windows` and `blurring` on, which put the
 wallpaper behind Dolphin's file names on screen; the build turns both off, so Qt windows are as solid
 as the GTK ones. Menus and tooltips too: Win11OS fills their SVG background at 0.6 for KWin to blur
 behind, and Hyprland blurs no popup, so a submenu showed the parent menu's text through it
@@ -297,8 +298,8 @@ component never holds a size, an opacity or a duration of its own (rule 11).
 ## The liquid profile: Apple's Liquid Glass on the shell (17/12/2026)
 
 `my.theme.glass = "liquid"` (the desk since 17/12/2026, the rest `clear-gradient`) follows Apple's
-Liquid Glass guidance. Glass is for the navigation layer, not the content, so the apps stay nearly
-opaque and the shell goes clear. There is no glass on glass, color is used sparingly, and the
+Liquid Glass guidance. Glass is for the navigation layer, not the content, so the shell goes
+clear; the apps followed on 18/12/2026, against that guidance (below). There is no glass on glass, color is used sparingly, and the
 shapes are concentric. `my.theme.liquidTint` (0 to 1, default 0.3) is iOS 27's slider from Ultra
 Clear to Fully Tinted.
 
@@ -323,6 +324,31 @@ The compositor side is HyprGlass ([hyprglass.md](hyprglass.md)): the `liquid-ui`
 - **Contrast**, measured on 17/12/2026 over grim captures of the LG: the palette's subtext reached
   only 3.9:1 on the bright spots of the clear glass. Secondary text therefore takes the text color
   there, at 6.1 to 6.8:1.
+
+## Liquid Glass on the apps (18/12/2026)
+
+Under `liquid`, each app paints its own background at an alpha from `my.theme.appAlpha`, over the
+whole window, and HyprGlass's `window` preset blurs what shows through. The decision, and why it
+goes against Apple's guidance: [0026](../../decisions/0026-liquid-glass-on-the-apps.md). The alphas
+came from a bake-off over three frames of the real wallpapers, the worst a bright Pandaria valley.
+
+| Family   | Alpha | Lever                                                                                         | Where                             |
+| -------- | ----- | --------------------------------------------------------------------------------------------- | --------------------------------- |
+| terminal | 0.70  | kitty's `background_opacity`                                                                  | `modules/home/shell/kitty.nix`    |
+| browser  | 0.75  | Zen's `--zen-main-browser-background*` and `zen.widget.linux.transparency`                    | `modules/home/apps/zen/theme.nix` |
+| editor   | 0.75  | `theme_overrides` on Stylix's `Base16 <scheme>`, `background.appearance = "transparent"`      | `modules/home/apps/zed.nix`       |
+| gtk      | 0.75  | `window.background` in GTK 3 and GTK 4's extra CSS; views, lists and the header bar clear     | `modules/home/desktop/theme.nix`  |
+| qt       | 0.80  | Kvantum's `translucent_windows`, the `window-normal` element at the alpha, Kvantum's blur off | `modules/home/desktop/theme.nix`  |
+
+- **No window opacity.** The global 0.98/0.96 rule is skipped under `liquid` (`rules.lua`), so no
+  app has its text dimmed: only the background is translucent.
+- **What stays opaque:** web pages (the site paints them; `allow_transparent_browser` stays off),
+  popovers, menus and tooltips (Zed's `surface`, Kvantum's menu elements, GTK's `popover`), and the
+  Electron apps (Orca, Chrome, Obsidian), which cannot paint a translucent background at all.
+- **Games and true fullscreen** stay out through `glass.lua`'s tag, as before.
+- **Contrast** is the price, and it depends on the wallpaper. The bake-off computed it per family
+  against each frame's mean and brightest 5%; the measurement on the desk is a grim capture of each
+  app over the bright frame, with a family under 4.5:1 there getting a higher alpha.
 
 ## States (18/10/2026)
 

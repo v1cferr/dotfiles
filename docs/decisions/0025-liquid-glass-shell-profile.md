@@ -5,7 +5,7 @@ cards) follows Apple's Liquid Glass guidance. It is a fourth value of `my.theme.
 next to `perceptible`, `clear-gradient` and `solid`, with a tint slider of its own
 (`my.theme.liquidTint`). The laptop keeps `clear-gradient`.
 
-- **Status**: accepted
+- **Status**: accepted; the apps part amended by [0026](0026-liquid-glass-on-the-apps.md)
 - **Date**: 17/12/2026
 
 ## Context

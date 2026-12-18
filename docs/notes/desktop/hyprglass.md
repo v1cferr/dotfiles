@@ -103,7 +103,10 @@ windows had it, by tag). The global switch is on and the plugin skips what is op
 (`skip_opaque_windows`): Dolphin and the other Kvantum apps are opaque by design
 ([theme.md](theme.md)). A browser or an editor sits at the global 0.98 opacity, so its glass is there
 but barely shows: Hyprland's window opacity fades the text along with the background, and only an
-app that draws its own translucent background (kitty) can show more without losing contrast. Tagged
+app that draws its own translucent background (kitty) can show more without losing contrast. Under
+the `liquid` profile that is every app that can (18/12/2026): the 0.98 rule is gone and kitty, Zen,
+Zed, GTK and Qt paint their own background at `my.theme.appAlpha`
+([theme.md](theme.md#liquid-glass-on-the-apps-18122026)). Tagged
 off: Hearthstone, Steam games, Picture-in-Picture and Flameshot's overlay. Layer glass
 covers `qs-bar`, `qs-dash` (the LG's band) and `qs-panel` (panels, toasts, the OSD, the band's
 tooltips) at a 0.5 alpha mask, so the shell's transparent gaps get no glass. The island and the

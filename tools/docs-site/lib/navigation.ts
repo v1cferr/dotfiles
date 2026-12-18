@@ -65,6 +65,7 @@ export const navigation: NavItem[] = [
       { title: "0023 greetd instead of LightDM", doc: "decisions/0023-greetd-instead-of-lightdm.md" },
       { title: "0024 Skwd-wall for live wallpapers", doc: "decisions/0024-skwd-wall-for-live-wallpapers.md" },
       { title: "0025 Liquid Glass shell profile", doc: "decisions/0025-liquid-glass-shell-profile.md" },
+      { title: "0026 Liquid Glass on the apps", doc: "decisions/0026-liquid-glass-on-the-apps.md" },
     ],
   },
   { title: "How the notes work", doc: "notes/README.md" },

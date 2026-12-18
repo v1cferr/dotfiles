@@ -37,3 +37,4 @@ Each record follows the same short shape, after [Michael Nygard's ADR](https://a
 | [0023](0023-greetd-instead-of-lightdm.md)              | The desk logs in through greetd, not LightDM                         | accepted                                                                     |
 | [0024](0024-skwd-wall-for-live-wallpapers.md)          | Live wallpapers come from Skwd-wall's prebuilt beta                  | accepted, to review by 2027-06-30                                            |
 | [0025](0025-liquid-glass-shell-profile.md)             | The shell takes Apple's Liquid Glass as a glass profile of its own   | accepted                                                                     |
+| [0026](0026-liquid-glass-on-the-apps.md)               | Under the liquid profile the apps are glass too, the whole window    | accepted                                                                     |

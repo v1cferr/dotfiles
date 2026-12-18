@@ -50,6 +50,31 @@ let
     }
   ];
 
+  # liquid: Stylix's theme ("Base16 <scheme>") with its window surfaces at the editor's alpha, so
+  # HyprGlass blurs what shows through; popovers (surface, elevated_surface) stay opaque, for reading.
+  pal = config.my.theme.palette;
+  alphaHex = lib.toLower (
+    lib.fixedWidthString 2 "0" (
+      lib.toHexString (builtins.floor (config.my.theme.appAlpha.editor * 255 + 0.5))
+    )
+  );
+  glass = name: "#${pal.${name}}${alphaHex}";
+  glassStyle = {
+    "background.appearance" = "transparent";
+    background = glass "bg";
+    "editor.background" = glass "bg";
+    "editor.gutter.background" = glass "bg";
+    "toolbar.background" = glass "bg";
+    "terminal.background" = glass "bg";
+    "tab.active_background" = glass "bg";
+    "title_bar.inactive_background" = glass "bg";
+    "panel.background" = glass "surface";
+    "tab_bar.background" = glass "surface";
+    "tab.inactive_background" = glass "surface";
+    "title_bar.background" = glass "surface";
+    "status_bar.background" = glass "surface";
+  };
+
   # Every declared top-level key, as Nix has it (Stylix's theme and fonts included).
   declared = pkgs.writeText "zed-declared-settings.json" (
     builtins.toJSON config.programs.zed-editor.userSettings
@@ -119,6 +144,9 @@ in
 
       # Zed forwards its own MCP servers to every agent, which would mix the two accounts' tools.
       context_servers = { };
+      theme_overrides = lib.mkIf (config.my.theme.glass == "liquid") {
+        "Base16 ${config.lib.stylix.colors.scheme}" = glassStyle;
+      };
       agent_servers = {
         "Claude Code (FAI)" = claudeAgent "fai";
         "Claude Code (Cesar)" = claudeAgent "cesar";

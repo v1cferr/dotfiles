@@ -50,6 +50,31 @@ does not quit it, it only hides it in the tray. `RemainAfterExit` does not get i
 restart (measured on 18/12/2026 with a transient unit). The panel's brake still holds: 3 starts in
 5 min and the unit stays failed, visible in `systemctl --user --failed`.
 
+### The watch: a push when the archive goes stale
+
+The restart covers a crash, not a deliberate quit, nor a copy opened from the launcher after one
+(that copy lives in its own scope, outside the unit). The `zapfast-watch` timer covers the rest:
+every 30 min from 08:00 to 23:00 it pushes through `notify` (ntfy) when ZapFast is not running, or
+when the newer of `archive.db` and `archive.db-wal` was not written in 3 h. One push per problem:
+`~/.local/state/zapfast-watch/<down|stale>` marks a push already sent, and the file goes away when
+the problem clears. A down app does not also report a stale archive. A failed push leaves no mark,
+so the next run tries again.
+
+A quiet night can trip the 3 h at 08:00 with nothing wrong; if that gets noisy, the first check
+moves later instead of the threshold growing.
+
+### What tells you the sync is healthy
+
+ZapFast has no status command, so the signals are its files (read on 18/12/2026, 0.22.1):
+
+- `~/.local/state/zapfast/zapfast.log` (the previous run in `zapfast.previous.log`): `link:
+  connecting` then `link: connected` on every (re)connection, `offline resume armed: N item(s)`
+  when it catches up after a gap, and `history reload: archived added=N` as history lands in the
+  archive. A `link: connecting` with no `connected` after it is a dead link.
+- `~/.local/state/zapfast/panic.log`: one line per panic, with the version.
+- The archive's own mtimes, which is what the watch reads. The many `WARN whatsapp_rust::download`
+  and sticker `MediaFailure` lines are media fetches, not the link.
+
 ## Sending a video: `wa-video`
 
 ZapFast sends a file exactly as it is, and WhatsApp only takes H.264 video within a size limit.

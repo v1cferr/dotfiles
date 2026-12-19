@@ -302,9 +302,9 @@ pool draw, a missing file (the palette) and no Qt Multimedia at all (the palette
 sees the video's frame, so the measure on the first frame works as it did on a print. Laptop:
 no Skwd-wall, so none of this applies and it keeps the stills below.
 
-**The prints rest (17/12/2026).** The Japanese prints below were moved, sidecars and all, to
-`~/Pictures/lockscreen/archive/prints-2026-12/`; nothing was deleted, and the history that
-follows is theirs. A `mv` back and a pool pointed at them returns them.
+**The prints are gone (19/12/2026).** The Japanese prints below were archived on 17/12/2026 and
+deleted two days later to free the space; the history that follows is theirs, and the sources it
+names are the way back.
 
 **Two collections, on purpose (20/10/2026).** The lock is Japanese and contemplative, the desktop
 is real galaxies. The lock's landscape pool started with 16 prints from The Met's Open Access
@@ -312,7 +312,7 @@ collection (Hiroshige's night rain, moon and snow views, Kyoto, Ōmi), public do
 carries a sidecar with title, artist, date, credit line, the Met URL and the license.
 
 **The LG's pool (21/10/2026).** The user swapped the standing monitor's old art (illustrations,
-photos and loose ukiyo-e, now in `~/Pictures/lockscreen/archive/`, nothing deleted) for 47
+photos and loose ukiyo-e, deleted on 19/12/2026) for 47
 prints of Hiroshige's One Hundred Famous Views of Edo (1856 to 1858): a vertical series by nature,
 and the same hand as the ASUS's landscapes. The Met's API blocked most lookups behind its bot wall
 that day, so they came from Wikimedia Commons: the Library of Congress and Brooklyn Museum scans,
@@ -385,6 +385,16 @@ returned without locking would leave the machine open until the next keystroke. 
 lock PENDING; it lands up to 30 s (the poll) after the video stops. Coming back to the keyboard
 cancels it through the listener's `on-resume`. `PartOf = hypridle.service`, because a pending lock
 belongs to the daemon that scheduled it: the Sunshine guard stops hypridle so a stream never locks.
+
+## Turning the idle off by hand
+
+The bar's Idle tile (Awake while off) stops hypridle AND leaves a mark,
+`~/.local/state/hypridle-off`; the unit carries `ConditionPathExists=!%S/hypridle-off`, and turning
+it back on removes the mark. A bare `systemctl --user stop` lived only in the user manager: on
+19/12/2026 the journal showed a rebuild's home-manager activation starting it again at 15:49, and a
+boot does the same. With the mark, every `start` (a rebuild, a boot, the Sunshine guard's `undo`
+or its watchdog) is skipped as a failed condition, so the off holds until the tile is clicked. The
+bar's warning pill is what keeps an off that outlives a reboot from being forgotten.
 
 ## Why `ignore_dbus_inhibit` stays true
 

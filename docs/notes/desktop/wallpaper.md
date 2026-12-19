@@ -101,10 +101,10 @@ For good, drop the import from the host and rebuild; for a bad release, roll the
   a heap and time budget, and the renderer has a seccomp denylist, but nothing blocks its network
   or file access: Workshop content is untrusted.
 
-**Archived since 17/12/2026: Cosmic Dark** (built 16/12/2026; my call the next day: World of
-Warcraft only, on the desktop and the lock). 27 clips, 15 for the main panel and 12 for the
-standing one, now in `~/Pictures/wallpapers/archive/cosmic-dark/`, outside the gallery and the
-draw; a `mv` back into `animated/` returns them. Built as `{landscape,portrait}/<category>/`: black holes, deep
+**Deleted on 19/12/2026: Cosmic Dark** (built 16/12/2026; my call the next day: World of
+Warcraft only, on the desktop and the lock; archived, then deleted to free the space). It was 27
+clips, 15 for the main panel and 12 for the standing one; rebuilding it means going back to the
+sources below. Built as `{landscape,portrait}/<category>/`: black holes, deep
 space, planetary, night sky and one dark-nature clip. Sources are NASA's SVS (public domain), ESO,
 ESA/Hubble, ESA/Webb and NOIRLab (CC BY 4.0, music excluded, so every audio track is dropped) and
 one Wikimedia Commons clip (CC BY-SA 4.0). Each file is a derived re-encode (H.264 CRF 18, 30 fps
@@ -141,15 +141,14 @@ under 10 s), checked the same way as Cosmic Dark. The 720p phone versions were n
 
 **Trimmed on 19/12/2026**: the six brightest clips (Booty Bay, Ragnaros, the Illidari, Pandaria,
 Shadowlands, Alexstrasza) clashed with a dark collection and the glass over it, and three of the
-seven Lich King and Arthas clips made the draw repeat itself. All nine rest in
-`archive/azeroth-trimmed-2026-12/`; a `mv` back returns any of them.
+seven Lich King and Arthas clips made the draw repeat itself. All nine were deleted the same day;
+their desktophut pages are the way back.
 
 **A portrait clip is framed for the space under the band.** On the standing LG the glance band
 ([dash.md](dash.md)) covers the top 672 px of 1920, so a plain 9:16 crop put the huntress's face
 behind the cards (seen 17/12/2026). The portrait cut now fits the subject into the free 1080 x 1248
 under the band, cropped from the landscape clip, and fills the band's strip with a blurred, dimmed
-extension of the same frame, which the glass blurs again anyway. The full-frame cut rests in
-`archive/portrait-full-frame/`.
+extension of the same frame, which the glass blurs again anyway.
 
 **Performance.** What upstream does natively, and what is set here:
 

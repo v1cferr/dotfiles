@@ -1129,7 +1129,7 @@ Scope {
         return (id < 10 ? "0" : "") + id;
     }
 
-    // ===== Hypridle (toggle-hypridle.sh) =====
+    // ===== Hypridle (the unit and its off mark: modules/home/desktop/lockscreen/default.nix) =====
     property string hypridleIcon: "󰒲"
     property bool hypridleOn: false
     function parseHypridle(text) {
@@ -1138,7 +1138,8 @@ Scope {
         root.hypridleIcon = on ? "󰒳" : "󰒲";
     }
     function toggleIdle() {
-        root.launch(["sh", "-c", "systemctl --user is-active --quiet hypridle.service && systemctl --user stop hypridle.service || systemctl --user start hypridle.service"]);
+        // The mark keeps an "off" through a rebuild and a boot; the unit will not start while it exists.
+        root.launch(["sh", "-c", "mark=\"${XDG_STATE_HOME:-$HOME/.local/state}/hypridle-off\"; if systemctl --user is-active --quiet hypridle.service; then touch \"$mark\"; systemctl --user stop hypridle.service; else rm -f \"$mark\"; systemctl --user start hypridle.service; fi"]);
     }
     Process {
         id: hypridleProc

@@ -231,6 +231,10 @@ in
       # NO Install: hypridle's listener is the only trigger, the same as the lock above.
     };
 
+    # The bar's Idle tile turns hypridle off with this mark, so neither a rebuild nor a boot brings
+    # it back behind my back. %S is ~/.local/state.
+    systemd.user.services.hypridle.Unit.ConditionPathExists = "!%S/hypridle-off";
+
     # hypridle: after 5 min it locks (not under fullscreen video) and holds Eco. NO dpms-off, which
     # broke moon/Sunshine (see the notes).
     services.hypridle = {

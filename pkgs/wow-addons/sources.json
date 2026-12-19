@@ -58,9 +58,9 @@
   "openmap": {
     "source": "curseforge",
     "projectId": 1735937,
-    "version": "10361680",
-    "url": "https://edge.forgecdn.net/files/10361/680/OpenMap-v0.8.19.1-forever.zip",
-    "hash": "sha256-V6jE8mcdbcH4i1SOVLyKwDLjqUoNmJyZAnxElZKrgpw="
+    "version": "10415838",
+    "url": "https://edge.forgecdn.net/files/10415/838/OpenMap-v0.8.19.2-forever.zip",
+    "hash": "sha256-yS5hSCgvXnh5TYoMOW8Z0MJzKIXogbaPli1QxPWm/hc="
   },
   "forever-loot-sparkles": {
     "source": "curseforge",
@@ -72,9 +72,9 @@
   "glowing-bars": {
     "source": "curseforge",
     "projectId": 1754997,
-    "version": "10366443",
-    "url": "https://edge.forgecdn.net/files/10366/443/GlowingBars-4.12.1.zip",
-    "hash": "sha256-k8CHWjJT0O4SHuuHtx19XXmM7+s4i7jqHE9Be//ZOk8="
+    "version": "10424560",
+    "url": "https://edge.forgecdn.net/files/10424/560/GlowingBars-4.12.2.zip",
+    "hash": "sha256-mEVIvU3SBTRvDxxbIXIONK2pFVrE5wC5uxhf2gfpG3I="
   },
   "prettytooltip": {
     "source": "curseforge",
@@ -219,9 +219,9 @@
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10373593",
-    "url": "https://edge.forgecdn.net/files/10373/593/BattleTextForever-v1.65.9-forever.zip",
-    "hash": "sha256-7ekxgXkMGu4RjrdAlfz6DaaEB7TyPkKM+r9REo5ICgU="
+    "version": "10423037",
+    "url": "https://edge.forgecdn.net/files/10423/37/BattleTextForever-v1.66.4-forever.zip",
+    "hash": "sha256-JiMcJ2EGeymMbVXyqrxvsBsUk9pcRcNW38jK97MmXWs="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10399490",
-    "url": "https://edge.forgecdn.net/files/10399/490/LFGForever.zip",
-    "hash": "sha256-+sbtpIFYOR1ms8dZ6KPKkTW4AmTuR42Oa8RJYBLkGeA="
+    "version": "10426660",
+    "url": "https://edge.forgecdn.net/files/10426/660/LFGForever.zip",
+    "hash": "sha256-0sFrLql3ZRzw7gM16JmbwonLC/o31Miq7rd5tPg1UNY="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10395546",
-    "url": "https://edge.forgecdn.net/files/10395/546/TacoTip.zip",
-    "hash": "sha256-rvfvGiw4ZZNPO2CoCg54W+hfyAg3T4yckd1WCgekvws="
+    "version": "10420558",
+    "url": "https://edge.forgecdn.net/files/10420/558/TacoTip.zip",
+    "hash": "sha256-yrm6BH1vQZDy6DvHfBAWlzr6jqTwYPWQh4n1seZfJ5U="
   },
   "skald": {
     "source": "curseforge",
@@ -373,9 +373,9 @@
   "forever-dungeon-routes": {
     "source": "curseforge",
     "projectId": 1735098,
-    "version": "10337204",
-    "url": "https://edge.forgecdn.net/files/10337/204/ForeverDungeonRoutes-1.7.2.zip",
-    "hash": "sha256-2EJn5WvKythXush94V6jmXWiTILzKr6vduMhF3ctQew="
+    "version": "10414785",
+    "url": "https://edge.forgecdn.net/files/10414/785/ForeverDungeonRoutes-1.7.3.zip",
+    "hash": "sha256-7yhWDr2QN3mbM8F69iGgdybgGjB8vbx6RODkcrAjfhM="
   },
   "posty-forever": {
     "source": "curseforge",

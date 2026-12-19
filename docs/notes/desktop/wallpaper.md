@@ -155,11 +155,29 @@ extension of the same frame, which the glass blurs again anyway.
 | Policy                     | How                                                                        |
 | -------------------------- | -------------------------------------------------------------------------- |
 | Pause under fullscreen     | `playback.fullscreen`, seeded on; read through `zwlr_foreign_toplevel`     |
-| Pause while a game runs    | `playback.processes`, seeded with `Wow.exe,gamescope`                      |
+| Plays while a game runs    | `playback.processEnabled`, seeded off since 19/12/2026 (measured below)    |
 | Scene frame rate           | `weRender.fps`, 30 by default                                              |
 | Audio                      | Muted by default, per output                                               |
 | Hardware decode            | Automatic: Vulkan Video, then VA-API, then software (`SKWD_VK_DECODE`)     |
 | Pause on lock or DPMS off  | Not in upstream; the lock covers the outputs, its effect still unmeasured  |
+
+**What the clips cost under a game** (19/12/2026, World of Warcraft open, both panels playing,
+three rounds of 40 s playing against 40 s paused, read from the xe driver's per-client fdinfo):
+
+| Measure                                 | Playing          | Paused   |
+| --------------------------------------- | ---------------- | -------- |
+| Skwd-wall CPU                           | 3.1% of one core | 0.1%     |
+| Skwd-wall video decoder (`vcs`, 1 of 2) | 8.6%             | 0        |
+| Skwd-wall render engine (`rcs`)         | 0.4%             | 0        |
+| Hyprland render engine (`rcs`)          | 7.4%             | 6.6%     |
+| Card power (hwmon `card`)               | 107.5 W          | 110.2 W  |
+
+The decode runs on the fixed-function video engine, which the game does not use, and the render
+side adds about 1.2 points (0.4 for the clips, 0.8 for Hyprland composing the moving frame under
+the glass) while WoW held its render engine near 43%, so the game was not GPU-bound. The card's
+power moved with the game's scene more than with the clips: the difference is inside the noise.
+So the per-process pause is off, and the clips play under a game; the fullscreen pause stays,
+since a fullscreen window hides the clip anyway.
 
 **Measured on the desk** (16/12/2026, Arc B580 on `xe`): 20 s per case after 6 s of warm-up, every
 process of each backend summed. CPU from `/proc/<pid>/stat`, PSS from `smaps_rollup`, and the GPU

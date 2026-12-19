@@ -27,8 +27,7 @@ let
     };
     playback = {
       fullscreen = true; # a fullscreen window freezes the wallpaper under it
-      processEnabled = true;
-      processes = "Wow.exe,gamescope"; # games that are not always fullscreen
+      processEnabled = false; # it plays under a game too: measured cheap (docs/notes/desktop/wallpaper.md)
     };
   };
   # HELD on every start: animated wallpapers only (the photos are hyprpaper's), the palette is

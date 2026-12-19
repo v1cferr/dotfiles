@@ -117,8 +117,8 @@ within a few hundredths of an ordinary frame step. A subject too wide for a 9:16
 globes, the binary black holes) sits whole on black instead, which is invisible on those
 backgrounds. The library is state like the photos, so none of it is in the tree.
 
-**The collection, Azeroth** (16/12/2026, the only one since 17/12/2026): 35 World of Warcraft
-clips in `animated/azeroth/` (28 landscape, 7 portrait, 18/12/2026), also what the lock plays ([lockscreen.md](lockscreen.md)),
+**The collection, Azeroth** (16/12/2026, the only one since 17/12/2026): 26 World of Warcraft
+clips in `animated/azeroth/` (19 landscape, 7 portrait, 19/12/2026), also what the lock plays ([lockscreen.md](lockscreen.md)),
 fan-uploaded animations of Blizzard art (Night Elves, the Dark Portal, the Lich King) from
 desktophut, for this desk only and never redistributed. The calm in-game zone recordings
 (Teldrassil, Moonglade, Ironforge) exist almost only on the Workshop, which needs Wallpaper Engine
@@ -138,6 +138,11 @@ art that looks generated. Three small site marks were removed with `delogo`; the
 signatures stay. Every loop got a crossfade of its last second into its first (half a second
 under 10 s), checked the same way as Cosmic Dark. The 720p phone versions were not used: the
 6 portrait cuts come from the 1440p and 4K clips, framed as below.
+
+**Trimmed on 19/12/2026**: the six brightest clips (Booty Bay, Ragnaros, the Illidari, Pandaria,
+Shadowlands, Alexstrasza) clashed with a dark collection and the glass over it, and three of the
+seven Lich King and Arthas clips made the draw repeat itself. All nine rest in
+`archive/azeroth-trimmed-2026-12/`; a `mv` back returns any of them.
 
 **A portrait clip is framed for the space under the band.** On the standing LG the glance band
 ([dash.md](dash.md)) covers the top 672 px of 1920, so a plain 9:16 crop put the huntress's face

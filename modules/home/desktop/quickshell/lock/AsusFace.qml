@@ -6,6 +6,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Effects
 import "root:/"
+import "root:/widgets"
 
 Item {
     id: face
@@ -272,7 +273,8 @@ Item {
             blurMax: 24
         }
 
-        // The field: no box, a hairline that the caret and a failure color in vermilion.
+        // The field: no box, a hairline that the caret and a failure color in vermilion. Under the
+        // liquid profile it is the one control on the screen, so it alone sits in a glass capsule.
         Item {
             id: field
             visible: Power.state.phase === "idle"
@@ -284,12 +286,24 @@ Item {
             transform: Translate {
                 x: field.shake
             }
+            // On the capsule the text reads on the glass, not on the print the foot ink was measured on.
+            readonly property color ink: Theme.glassLiquid ? Theme.colText : face.footCol
+
+            LiquidGlass {
+                visible: Theme.glassLiquid
+                backdrop: wall
+                anchors.centerIn: parent
+                width: parent.width + 100
+                height: 72
+                radius: height / 2 // a capsule: concentric with nothing but itself
+                tintAlpha: 0.35 // Apple's dimming layer for clear glass over bright media
+            }
 
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: -6
                 text: face.auth.buffer.length ? "•".repeat(Math.min(24, face.auth.buffer.length)) : (face.auth.busy ? "verificando…" : face.auth.fails > 0 ? "senha incorreta" : "senha")
-                color: face.auth.fails > 0 && !face.auth.buffer.length ? face.vermilion : face.footCol
+                color: face.auth.fails > 0 && !face.auth.buffer.length ? face.vermilion : field.ink
                 opacity: face.auth.buffer.length ? 1 : 0.8
                 font.family: "Geist"
                 font.weight: Font.Light
@@ -297,6 +311,7 @@ Item {
                 font.letterSpacing: face.auth.buffer.length ? 6 : 1
             }
             Rectangle {
+                visible: !Theme.glassLiquid // the capsule's rim is the field's edge
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width

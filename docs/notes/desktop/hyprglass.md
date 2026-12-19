@@ -139,6 +139,10 @@ Vicinae 0.31 has a `liquid_glass` material of its own, but nothing in the binary
 `material = "none"`, `rounding = 24`), and the glass is this layer rule
 ([vicinae.md](vicinae.md)).
 
+The session lock is the one surface this plugin cannot reach (it draws no glass over a lock
+surface), so the lock carries `liquid-ui`'s lens itself, ported to a Qt shader (19/12/2026,
+[lockscreen.md](lockscreen.md#the-lg-one-hero-number-per-glass-card)).
+
 **A rebuild can pause it until the next login** (17/12/2026). A switch that moves Hyprland's own
 dependencies leaves the running compositor on the old ones. The next plugin load then reports
 `Paused (dependencies): built with hyprgraphics 0.8 -> 0.6` in `hyprctl plugin list`: the session

@@ -16,9 +16,11 @@ let
     cava
     coreutils
     gawk
+    runCommand
     systemd
     writeShellApplication
     ;
+  inherit (pkgs.qt6) qtshadertools; # qsb, the shaders' compiler, of the Qt Quickshell runs on
   # hyprctl from the RUNNING compositor (unstable), never the stable 0.55 a bare pkgs.hyprland is.
   hyprland = osConfig.programs.hyprland.package;
   inherit (pkgs.kdePackages) plasma-workspace; # xembedsniproxy lives in this one
@@ -119,6 +121,14 @@ in
         || warnEcho "qs-restart failed: new apps show their icon after SUPER+ESCAPE"
     fi
   '';
+
+  # The shaders are compiled here (a .qsb is a build product, never in the repo) and read by the QML
+  # from ~/.config/theme, like the palette. Editing one takes a rebuild, not a hot-reload.
+  home.file.".config/theme/shaders/glass-lens.frag.qsb".source =
+    runCommand "glass-lens.frag.qsb" { nativeBuildInputs = [ qtshadertools ]; }
+      ''
+        qsb --qt6 -o $out ${./quickshell/widgets/shaders/glass-lens.frag}
+      '';
 
   # ~/.config/quickshell points at the real file in the repo (mutable), which is the hot-reload.
   xdg.configFile."quickshell".source =

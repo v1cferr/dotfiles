@@ -1,8 +1,9 @@
 // A pane of REAL glass over a backdrop the window draws itself (the lock's print): the region
-// under the pane, blurred and lifted, a tint that keeps text AA, a light rim and a soft shadow.
-// It samples an Item, not the compositor, so it only works over content in the same window.
+// under the pane, blurred, bent at the rim under the liquid profile, a tint that keeps text AA,
+// a light rim and a soft shadow. It samples an Item, not the compositor: same window only.
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import Quickshell.Widgets
 import "root:/"
 
@@ -18,6 +19,11 @@ Item {
     property real brightness: -0.08
     property color tint: Theme.colBgSolid
     property real tintAlpha: 0.38 // raise it until the content reads; the caller measures
+    // Under the liquid profile the lens of the shell's glass (HyprGlass's liquid-ui, ported in
+    // shaders/glass-lens.frag): the rim bends, the centre stays flat for the text. Until the
+    // compiled shader loads, the plain frost below stands in, so the pane is never empty.
+    property bool lens: Theme.glassLiquid
+    readonly property bool lensLive: glass.lens && lensFx.status === ShaderEffect.Compiled
     default property alias content: inner.data
     property real contentOpacity: 1 // what a caller fades (a card while its data loads), never the glass
     property bool contentHalo: false // a dark halo on the content, for a glass too thin to hold AA by its tint
@@ -64,16 +70,42 @@ Item {
             visible: false
         }
         MultiEffect {
+            id: frost
             anchors.fill: parent
             source: under
             blurEnabled: true
             blur: glass.blur
             blurMax: glass.blurMax
-            saturation: glass.saturation
-            brightness: glass.brightness
+            // the lens does its own tone mapping: it takes the blur alone
+            saturation: glass.lensLive ? 0 : glass.saturation
+            brightness: glass.lensLive ? 0 : glass.brightness
+        }
+        ShaderEffectSource {
+            id: frosted
+            anchors.fill: parent
+            sourceItem: frost
+            hideSource: glass.lensLive
+            live: true
+            visible: false
+        }
+        ShaderEffect {
+            id: lensFx
+            anchors.fill: parent
+            visible: glass.lensLive
+            fragmentShader: glass.lens ? "file://" + Quickshell.env("HOME") + "/.config/theme/shaders/glass-lens.frag.qsb" : ""
+            property var source: frosted
+            property vector2d size: Qt.vector2d(width, height)
+            property real radius: glass.radius
+            property real refraction: 0.3
+            property real spread: 0.2
+            property real edge: 0.06
+            property real fresnel: 0.3
+            property real specular: 0.3
+            property vector4d tint: Qt.vector4d(glass.tint.r, glass.tint.g, glass.tint.b, glass.tintAlpha)
         }
         Rectangle {
             anchors.fill: parent
+            visible: !glass.lensLive // the lens mixes the tint in itself
             color: glass.tint
             opacity: glass.tintAlpha
         }

@@ -44,7 +44,7 @@ lock has no Python left. See [languages.md](../repo/languages.md).
 | The art      | `quickshell/lock/Wallpaper.qml`, `VideoArt.qml`                                   | the desktop's clip or a pick from the pools, cropped to cover the screen        |
 | The ink      | `quickshell/lock/Ink.qml`, `InkMath.qml`                                          | the side, the ink and the shade, measured on the shown print                    |
 | The quote    | `quickshell/lock/Quotes.qml`, `QuoteMath.qml`                                     | the curated collection, no repeats, haiku beside prints                         |
-| The glass    | `quickshell/widgets/LiquidGlass.qml`                                              | a live blur of the print under each card                                        |
+| The glass    | `quickshell/widgets/LiquidGlass.qml`, `widgets/shaders/glass-lens.frag`           | a live blur of the print; under `liquid`, the shell's lens on it                |
 | The data     | `quickshell/data/Energy.qml`, `System.qml`, `Weather.qml`, `dash/ClaudeUsage.qml` | the same singletons the band reads                                              |
 | The fallback | `programs.hyprlock` in `default.nix`                                              | the palette, the time and a field on every output, nothing that can fail        |
 | PAM          | `modules/nixos/desktop/desktop.nix`                                               | `quickshell-lock`, and `hyprlock` for the fallback                              |
@@ -138,7 +138,9 @@ Only the ASUS face has them; with the ASUS unplugged, the LG still unlocks but c
   closed the gaps between its strokes.
 - **The field:** no box. A hairline, the dots, a vermilion caret; "verificando…" while PAM runs;
   a failure shakes it; Caps Lock shows in vermilion under it (read from the keyboard LEDs in
-  `/sys/class/leds`, polled only while locked).
+  `/sys/class/leds`, polled only while locked). Under the `liquid` profile (19/12/2026) it is the
+  one control on the screen, so it alone sits in a glass capsule (72 px, its radius half its height,
+  a 0.35 dark tint) with the dots in the palette's text, and the hairline gives way to the rim.
 - **The quote:** the text, the original smaller, `author · source · year`.
 
 **Two inks, measured apart.** `Ink.qml` grabs the shown print at 192 px wide and `InkMath.qml`
@@ -161,6 +163,28 @@ Under the `liquid` glass profile (17/12/2026, [theme.md](theme.md)) the cards' g
 (`widgets/LiquidGlass.qml`) takes the shell's 24 px radius instead of 28, and its rim and top light
 use the profile's `colEdgeLiquid` and `colSpecularLiquid`, so the lock's cards and the band's share
 one form on the LG. The blur, tint and contrast measured for the lock stay as they were.
+
+**The lens** (19/12/2026, `widgets/shaders/glass-lens.frag`). HyprGlass draws no glass over a
+session-lock surface: it glasses windows and layers, and a layer above the lock takes no keyboard.
+So the lock carries the shell's lens itself: HyprGlass 1.1.1's default refraction model, ported to a
+Qt `ShaderEffect` with the `liquid-ui` preset's numbers (refraction 0.3 on the rim, spread 0.2 so the
+centre stays flat for the text, edge 0.06, fresnel and specular 0.3, no chromatic aberration) and the
+dark theme's tone mapping (brightness 0.85, dim 0.4 on the bright areas, contrast 0.95, saturation
+0.8). It takes the blur from the `MultiEffect` and mixes the tint in itself. The user picked it in a
+bake-off of three (the frost of today, this lens, a strong lens with chromatic aberration), rendered
+with the same math over frames of the two clips the lock plays. The `.qsb` is compiled by
+`quickshell.nix` (`qsb`, the Qt Quickshell runs on) into `~/.config/theme/shaders/`, so an edit to
+the shader takes a rebuild; until it loads, `lensLive` is false and the plain frost stands in, so a
+pane is never empty. Checked on 19/12/2026 in a headless sway with both outputs and the two clips:
+the shader loads with no warning, the frost takes over when the file is missing, and the field's
+text on the capsule measures 11.2:1 at its brightest 5% (9.2:1 on the bake-off's brightest frame).
+
+**Against Apple's guidance** (the HIG's Materials and "Adopting Liquid Glass", read 19/12/2026):
+Liquid Glass belongs to the controls layer, "don't use Liquid Glass in the content layer", and the
+clear variant over bright media wants "a dark dimming layer of 35% opacity". The field follows both:
+it is the lock's one control, and its tint is that 0.35. The LG's cards are content, where Apple
+would use a standard material (the frost); the lens on them is the user's choice, the same one
+decision [0026](../../decisions/0026-liquid-glass-on-the-apps.md) made for the apps.
 
 | Card                         | Hero                                              | Chart                                              | Context                    |
 | ---------------------------- | ------------------------------------------------- | -------------------------------------------------- | -------------------------- |

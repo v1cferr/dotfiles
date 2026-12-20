@@ -147,8 +147,14 @@ their desktophut pages are the way back.
 **A portrait clip is framed for the space under the band.** On the standing LG the glance band
 ([dash.md](dash.md)) covers the top 672 px of 1920, so a plain 9:16 crop put the huntress's face
 behind the cards (seen 17/12/2026). The portrait cut now fits the subject into the free 1080 x 1248
-under the band, cropped from the landscape clip, and fills the band's strip with a blurred, dimmed
-extension of the same frame, which the glass blurs again anyway.
+under the band, cropped from the landscape clip. The strip above was first a blurred copy of the
+whole frame at its own scale, and it met the sharp part in a hard line at y = 672 that showed
+between the cards (19/12/2026). It is now built from the cut itself: its top row smeared upward
+(`fillborders=mode=smear`), blurred and dimmed toward the top, with the sharp part fading in over
+its first 200 px (a smoothstep alpha), so the colour runs on with no seam. Rejected on the way, in
+the bake-off: a blurred copy at another scale (a ghost of the subject above it), a mirrored top
+(it reflected the huntress's crescent into a second moon), and a 300 px zoom to hide the fade
+under the cards (it lifted her face behind them).
 
 **Performance.** What upstream does natively, and what is set here:
 

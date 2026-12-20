@@ -4,6 +4,7 @@
   config,
   inputs,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -40,6 +41,33 @@ let
     # The BACKGROUND layer, under the shell's bottom one: the glance band sits there now, between the
     # photo and the windows, and two surfaces on one layer stack by map order (docs/notes/desktop/dash.md).
     paper.wallpaperLayer = "background";
+    # A pick goes to the picker's monitor only: one panel is wide, the other tall.
+    general.applyOnPickerMonitor = true;
+  };
+
+  # SUPER+SHIFT+I: the gallery on the focused monitor, filtered to its shape; a second press closes it.
+  picker = writeShellApplication {
+    name = "wallpaper-picker";
+    runtimeInputs = [
+      coreutils
+      jq
+      osConfig.programs.hyprland.package # hyprctl of the running compositor
+      skwd
+    ];
+    text = ''
+      # an open picker takes the close; with none open the call fails, so open one
+      if skwd-helm ui close >/dev/null 2>&1; then exit 0; fi
+      # transform 1, 3, 5 and 7 turn the panel a quarter: the standing LG
+      shape=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | if .transform % 2 == 1 then "tall" else "wide" end')
+      setsid skwd-wall-v2 >/dev/null 2>&1 &
+      # the first call can land before its list loads, so it goes again once that is up
+      for _ in $(seq 30); do
+        if skwd-helm ui orient "''${shape:-any}" >/dev/null 2>&1; then break; fi
+        sleep 0.1
+      done
+      sleep 0.4
+      skwd-helm ui orient "''${shape:-any}" >/dev/null 2>&1 || true
+    '';
   };
 
   prefs = writeShellApplication {
@@ -66,7 +94,10 @@ let
   };
 in
 {
-  home.packages = [ skwd ]; # the GUI, skwd-helm, the daemon and its .desktop entry
+  home.packages = [
+    skwd # the GUI, skwd-helm, the daemon and its .desktop entry
+    picker
+  ];
   my.wallpaper.skwd = skwd; # wallpaper.nix hands the screens over and keeps hyprpaper as the fallback
 
   # The daemon is the only resident piece: it starts the renderer on demand, in its own cgroup, so a

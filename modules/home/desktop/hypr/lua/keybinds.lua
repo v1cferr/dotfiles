@@ -51,7 +51,7 @@ hl.bind(mainMod .. " + CTRL + L",  hl.dsp.exec_cmd("qs ipc call vault lock"))   
 hl.bind(mainMod .. " + CTRL + V",  hl.dsp.exec_cmd("qs ipc call vault hidden"))   -- vault: unlock the hidden apps
 -- Wallpaper, the I family it had on Arch (SUPER+I alone is the tape's consume). The gallery is
 -- Skwd-wall's (the desk only); a second press closes it. docs/notes/desktop/wallpaper.md
-hl.bind(mainMod .. " + SHIFT + I",  hl.dsp.exec_cmd("skwd-wall-v2"))              -- wallpaper gallery (toggle)
+hl.bind(mainMod .. " + SHIFT + I",  hl.dsp.exec_cmd("wallpaper-picker"))          -- gallery for the focused monitor (toggle)
 hl.bind(mainMod .. " + CTRL + I",   hl.dsp.exec_cmd("wallpaper-shuffle both"))    -- new random wallpaper on both monitors
 
 -- The "/" key over remote access: Moonlight does not send the ABNT2 "/ ?", so ScrollLock is

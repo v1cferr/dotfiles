@@ -67,7 +67,11 @@ never draw on Skwd-wall: the GUI's choice is state. `wppin` only matters to hypr
 
 **The binds.** SUPER+SHIFT+I opens the gallery and a second press closes it (a second
 `skwd-wall-v2` closes the running one, tested 16/12/2026); SUPER+CTRL+I is a new draw on both
-panels. The I family was the wallpaper's on Arch; SUPER+I alone is the tape's `consume`.
+panels. A pick in the gallery used to land on both panels, a landscape clip on the standing LG
+too. Since 20/12/2026 the bind runs `wallpaper-picker`: the gallery opens on the focused monitor,
+filtered to its shape (`skwd-helm ui orient wide|tall`, from the panel's Hyprland transform), and
+the held `general.applyOnPickerMonitor` (the GUI's "Apply only on the picker monitor") sends the
+pick there alone. Tested live: a pick on DP-1 changed DP-1 and left DP-2 as it was. The I family was the wallpaper's on Arch; SUPER+I alone is the tape's `consume`.
 
 **A bare screen on the first start, and the fix.** Skwd-wall restores what it showed last, so on its
 very first start it had nothing and both panels went BLACK (16/12/2026), with hyprpaper stopped by

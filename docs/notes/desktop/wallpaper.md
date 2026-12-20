@@ -117,8 +117,8 @@ within a few hundredths of an ordinary frame step. A subject too wide for a 9:16
 globes, the binary black holes) sits whole on black instead, which is invisible on those
 backgrounds. The library is state like the photos, so none of it is in the tree.
 
-**The collection, Azeroth** (16/12/2026, the only one since 17/12/2026): 26 World of Warcraft
-clips in `animated/azeroth/` (19 landscape, 7 portrait, 19/12/2026), also what the lock plays ([lockscreen.md](lockscreen.md)),
+**The collection, Azeroth** (16/12/2026, the only one since 17/12/2026): 30 World of Warcraft
+clips in `animated/azeroth/` (19 landscape, 11 portrait, 19/12/2026), also what the lock plays ([lockscreen.md](lockscreen.md)),
 fan-uploaded animations of Blizzard art (Night Elves, the Dark Portal, the Lich King) from
 desktophut, for this desk only and never redistributed. The calm in-game zone recordings
 (Teldrassil, Moonglade, Ironforge) exist almost only on the Workshop, which needs Wallpaper Engine
@@ -155,6 +155,16 @@ its first 200 px (a smoothstep alpha), so the colour runs on with no seam. Rejec
 the bake-off: a blurred copy at another scale (a ghost of the subject above it), a mirrored top
 (it reflected the huntress's crescent into a second moon), and a 300 px zoom to hide the fade
 under the cards (it lifted her face behind them).
+
+**Native verticals** (19/12/2026): four of desktophut's phone versions, composed upright, play
+full-bleed with no framing at all: Queen Azshara, a worgen and her wolf, Ardenweald and a synthwave
+Dark Portal. They are 720x1280 at the source, so each frame went through Real-ESRGAN
+(`realesrgan-ncnn-vulkan` from nixpkgs, model `realesr-animevideov3`, x2 on the Arc through Vulkan)
+and lanczos down to 1080x1920; against a plain lanczos upscale it removes the compression blocks
+and keeps the painted edges, at the cost of slightly flatter gradients. Ten were tried; the four
+kept are those whose subject sits below the band. Bolvar, Illidan, Tyrande and Sylvanas put their
+faces behind the cards, the Lich King and the huntress repeat art already here, and the second
+Ardenweald is 0.8 Mbit/s.
 
 **Performance.** What upstream does natively, and what is set here:
 

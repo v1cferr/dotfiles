@@ -17,6 +17,7 @@ in
     ./games.nix # WoW through umu (Proton), with the games folder in my home
     ./services.nix # the optional services this laptop turns on (btrbk)
     ./secrets.nix # its own sops file, holding only the R2 cache's read key
+    ./builds.nix # never compiles: the R2 cache, then the desk as its builder
     ./power.nix # Eco on battery, the charge thresholds, the keys that suspend, Bluetooth off
   ];
 

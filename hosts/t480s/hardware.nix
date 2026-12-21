@@ -11,10 +11,6 @@
 
   hardware.cpu.intel.updateMicrocode = true; # an i7-8650U
 
-  # 2 builds x 4 cores = the 8 threads, and 12 GiB of RAM does not carry a third compiler.
-  nix.settings.max-jobs = 2;
-  nix.settings.cores = 4;
-
   # MONITORS: the panel, and the HDMI port for whatever gets plugged in (it may stay empty).
   my.monitors = {
     primary = "eDP-1"; # the built-in 14" panel, 1920x1080

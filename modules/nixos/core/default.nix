@@ -14,5 +14,6 @@
     ./shutdown.nix # the ceiling on systemd's wait when stopping a unit (the end of the 90 s "stop job")
     ./users.nix # zsh as the login shell plus the v1cferr account
     ./nix-cache # the own binary cache on R2: what CI builds nightly, read with a read-only key
+    ./remote-builder.nix # `my.remoteBuilder`: the desk builds for the laptop over SSH
   ];
 }

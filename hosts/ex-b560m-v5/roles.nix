@@ -1,6 +1,6 @@
 # The ROLES the ex-b560m-v5 plays that another host would not: reached from outside, the house's
 # gateway into the FAI VPN, always on, the vault's holder: docs/decisions/0018-a-shared-laptop.md
-{ ... }:
+{ config, ... }:
 
 {
   imports = [
@@ -16,4 +16,17 @@
   # linger: the user's systemd --user comes up at BOOT with no login, so the user services run
   # 24/7 on this always-on machine even with no graphical or SSH session open.
   users.users.v1cferr.linger = true;
+
+  # The laptop's builder: it never compiles itself (docs/notes/repo/remote-builds.md). Its root
+  # dials in with its SSH host key, from its tunnel address or from the house LAN.
+  my.remoteBuilder.serve = {
+    enable = true;
+    clients.t480s = {
+      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEpAwP6Qe2AIbJd9qPjRbXkF/VjfEpuigZPDqAZavKaQ";
+      addresses = [
+        "10.10.10.7" # hosts/t480s/vpn.nix
+        config.my.net.lanSubnet
+      ];
+    };
+  };
 }

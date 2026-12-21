@@ -201,6 +201,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [secrets](repo/secrets.md)                     | sops-nix, Bitwarden, and the two recipients                                        |
 | [version-bumps](repo/version-bumps.md)         | the three-layer version strategy, and the four bump scripts                        |
 | [nix-cache](repo/nix-cache.md)                 | the private R2 cache CI fills nightly, so `upgrade` downloads instead of compiling |
+| [remote-builds](repo/remote-builds.md)         | the desk compiles for the t480s, which never does; the cache comes first           |
 | [outdated](repo/outdated.md)                   | every declared package, its layer, and why it is behind (the nightly report)       |
 | [release-lifecycle](repo/release-lifecycle.md) | the nightly lane, the release watch, the EOL, and how a release jump is done       |
 | [link-checker](repo/link-checker.md)           | what keeps these pointers from rotting                                             |

@@ -30,6 +30,10 @@ let
       rhost="''${PAM_RHOST:-}"
       [ -n "$rhost" ] || exit 0 # no remote host at all is the local console
 
+      # The laptop's builder account opens a session per build and cannot run a shell: it is
+      # pinned to the laptop's own addresses by AllowUsers (modules/nixos/core/remote-builder.nix).
+      [ "''${PAM_USER:-}" = nix-ssh ] && exit 0
+
       # The house is the ONLY silence: it is the one place where a login is not news.
       if printf '%s\n' "$rhost" | grepcidr '${config.my.net.lanSubnet}' >/dev/null 2>&1; then
         exit 0

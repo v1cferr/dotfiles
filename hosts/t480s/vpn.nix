@@ -8,12 +8,15 @@
 }:
 
 let
-  inherit (pkgs) writeShellApplication wireguard-tools;
+  inherit (pkgs) iproute2 writeShellApplication wireguard-tools;
 
   iface = "wg0";
   unit = "wg-quick-${iface}";
   # The router's wg0, public by definition (`sudo -n wg-status` on the router, 15/11/2026).
   routerKey = "umZC8s1j9Y7RcSF8UgeBFuQpSDrbc4zzPNqvAcqHKDA=";
+  # The desk's static lease (hosts/cudy-wr3000/uci/dhcp.conf). Its firewall admits Sunshine only
+  # from the tunnel, and at home the LAN's /24 would beat the tunnel's default route.
+  desk = "192.168.1.10/32";
 
   # A tunnel with no handshake for 3 minutes is DEAD (a new DDNS address, a network that changed
   # under it), and only a restart resolves the endpoint again. A stopped tunnel is left alone.
@@ -52,6 +55,9 @@ in
     privateKeyFile = "/var/lib/wireguard/${iface}.key";
     generatePrivateKeyFile = true;
     dns = [ "10.10.10.1" ]; # the router: split DNS and the ad block, through the tunnel
+    # The desk through the tunnel even on the home Wi-Fi, so Moonlight reaches it as 10.10.10.7.
+    postUp = "${iproute2}/bin/ip route replace ${desk} dev ${iface}";
+    preDown = "${iproute2}/bin/ip route del ${desk} dev ${iface} || true";
     peers = [
       {
         publicKey = routerKey;

@@ -37,6 +37,7 @@ flowchart TB
         PHONE["celular"]
         TRAMPO["pc-trampo · 10.10.10.4"]
         T480["T480 · 10.10.10.6<br>reached, reaches nothing"]
+        T480S["t480s · 10.10.10.7<br>full tunnel, desk via wg0 at home too"]
     end
 
     subgraph fai["FAI · another organization"]
@@ -50,6 +51,7 @@ flowchart TB
     PHONE -->|51820/udp| WG
     TRAMPO -->|51820/udp| WG
     T480 -->|51820/udp| WG
+    T480S -->|51820/udp| WG
     WG -->|"source 10.10.10.x is trusted"| PC
     WG -.-x|"REJECT from .6"| lan
     lan -.->|"every LAN query"| SD

@@ -17,6 +17,11 @@ let
   # The desk's static lease (hosts/cudy-wr3000/uci/dhcp.conf). Its firewall admits Sunshine only
   # from the tunnel, and at home the LAN's /24 would beat the tunnel's default route.
   desk = "192.168.1.10/32";
+  port = 51820;
+  # At home the laptop dials the router's PUBLIC address and the router answers from its LAN one,
+  # which conntrack does not match (tcpdump, 21/12/2026). Once one reply gets in, WireGuard roams to
+  # that address and the hairpin is over; the rule admits nothing but the router's WireGuard port.
+  hairpin = "-s ${config.my.router.address} -p udp --sport 51820 --dport ${toString port} -j nixos-fw-accept";
 
   # A tunnel with no handshake for 3 minutes is DEAD (a new DDNS address, a network that changed
   # under it), and only a restart resolves the endpoint again. A stopped tunnel is left alone.
@@ -54,6 +59,7 @@ in
     # half goes to the router. A reinstall makes a new one, and the router's peer must follow.
     privateKeyFile = "/var/lib/wireguard/${iface}.key";
     generatePrivateKeyFile = true;
+    listenPort = port; # fixed, so the firewall below can name it
     dns = [ "10.10.10.1" ]; # the router: split DNS and the ad block, through the tunnel
     # The desk through the tunnel even on the home Wi-Fi, so Moonlight reaches it as 10.10.10.7.
     postUp = "${iproute2}/bin/ip route replace ${desk} dev ${iface}";
@@ -83,9 +89,12 @@ in
     unitConfig.StartLimitIntervalSec = 0;
   };
 
-  # Over the base's "strict": it drops the router's handshake replies, which arrive on the Wi-Fi
-  # while the tunnel's table routes everything back through wg0 (rx_bytes stayed 0, 21/12/2026).
+  # Over the base's "strict", as wg-quick's full tunnel needs: the endpoint's replies arrive on the
+  # Wi-Fi while the tunnel's table routes everything else back through wg0.
   networking.firewall.checkReversePath = lib.mkForce "loose";
+  networking.firewall.extraCommands = "iptables -I nixos-fw 1 ${hairpin}";
+  # Without this, a firewall `reload` stacks duplicates of the rule above.
+  networking.firewall.extraStopCommands = "iptables -D nixos-fw ${hairpin} 2>/dev/null || true";
 
   systemd.services.wg-watchdog = {
     description = "Restarts the WireGuard tunnel when it has stopped handshaking";

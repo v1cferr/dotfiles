@@ -19,7 +19,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      HOST: ex-b560m-v5
+      HOST: ex-b560m-v5 # the host the outdated report describes
+      CACHE_HOSTS: ex-b560m-v5 t480s # every host whose closure goes into R2
     steps:
       # The runner leaves ~14 GB free and the compiles' build closures need more: these SDKs are
       # ~30 GB this job never uses.
@@ -147,7 +148,13 @@ jobs:
         run: |
           key="$RUNNER_TEMP/nix-cache.key"
           (umask 077; printf '%s' "$SIGNING_KEY" >"$key")
-          tools/ci/cache-push.sh ".#nixosConfigurations.$HOST.config.system.build.toplevel" "$key" --override-input duo-streak-daemon path:./tools/ci/stub-duo
+          # The desk first, then the laptop: R2 already holds what they share by the second push,
+          # so the t480s only builds what is its own. Both run even when one fails.
+          status=0
+          for host in $CACHE_HOSTS; do
+            tools/ci/cache-push.sh ".#nixosConfigurations.$host.config.system.build.toplevel" "$key" --override-input duo-streak-daemon path:./tools/ci/stub-duo || status=1
+          done
+          exit "$status"
 
       # Only after the gate AND every build passed: one commit per bumped package, then the lock,
       # the same history `update` leaves at home. The run takes over an hour and main moves under

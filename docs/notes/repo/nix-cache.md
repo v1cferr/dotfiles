@@ -46,11 +46,13 @@ Dropping the papers override and capping the build parallelism
    committed `flake.lock`, not the stubbed copy's. The step is `continue-on-error`: it is advisory
    and a crash in it never skips the push. The signing key is removed once the archive step ends,
    and the push step writes it again.
-5. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of the host's toplevel what
+5. [`cache-push.sh`](../../../tools/ci/cache-push.sh) asks a dry run of each host's toplevel what
    no substituter has, keeps only the derivations a cache would ever serve, builds them and
    pushes the outputs, signed. The runner reads R2 itself as a substituter (the read-write key in
    the daemon's environment, like the read key at home), so a night only builds what changed
-   since the last one.
+   since the last one. The hosts are `CACHE_HOSTS` in the workflow: the desk first, then the
+   t480s (since 21/12/2026), which then only builds what the desk does not share with it. A host
+   that fails does not stop the other one's push.
 6. Only when all of that passed: one commit per bumped package plus one for the lock, straight
    to `main`.
 

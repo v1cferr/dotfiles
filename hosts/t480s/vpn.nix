@@ -83,9 +83,9 @@ in
     unitConfig.StartLimitIntervalSec = 0;
   };
 
-  # Strict reverse-path checks drop the router's handshake replies: they arrive on the Wi-Fi, while
-  # the tunnel's table routes everything back through wg0 (rx_bytes stayed 0, 21/12/2026).
-  networking.firewall.checkReversePath = "loose";
+  # Over the base's "strict": it drops the router's handshake replies, which arrive on the Wi-Fi
+  # while the tunnel's table routes everything back through wg0 (rx_bytes stayed 0, 21/12/2026).
+  networking.firewall.checkReversePath = lib.mkForce "loose";
 
   systemd.services.wg-watchdog = {
     description = "Restarts the WireGuard tunnel when it has stopped handshaking";

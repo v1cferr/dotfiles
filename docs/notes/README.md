@@ -101,6 +101,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [exposure](network/exposure.md)               | the house seen from outside: open ports and the sshd, weekly                         |
 | [router-log](network/router-log.md)           | the router's syslog kept here 30 days: who may send it, and why the order matters    |
 | [vpn](network/vpn.md)                         | FAI (nxBender) and UFSCar (openconnect), always split-tunnel                         |
+| [laptop-tunnel](network/laptop-tunnel.md)     | the t480s's WireGuard on the road: network changes, login pages                      |
 | [ssh](network/ssh.md)                         | the exposed SSH, the hosts, and reaching the FAI workstation                         |
 | [sunshine](network/sunshine.md)               | remote access, the black screen, and why dpms is forbidden                           |
 | [caddy](network/caddy.md)                     | the reverse proxy, the auto-gate, `client_ip` vs `remote_ip`                         |

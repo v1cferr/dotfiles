@@ -1,5 +1,5 @@
 # The t480s's WireGuard tunnel to the house router, up from boot and carrying ALL traffic, so a
-# public Wi-Fi only ever sees encrypted UDP: docs/decisions/0018-a-shared-laptop.md
+# public Wi-Fi only ever sees encrypted UDP: docs/notes/network/laptop-tunnel.md
 {
   config,
   lib,
@@ -12,6 +12,7 @@ let
     coreutils
     gawk
     iproute2
+    iputils
     systemd
     writeShellApplication
     wireguard-tools
@@ -28,6 +29,7 @@ let
   # At home the laptop dials the router's PUBLIC address and the router answers from its LAN one,
   # which conntrack does not match (tcpdump, 21/12/2026). Once one reply gets in, WireGuard roams to
   # that address and the hairpin is over; the rule admits nothing but the router's WireGuard port.
+  routerTunnel = "10.10.10.1"; # the router inside the tunnel, which answers ping
   hairpin = "-s ${config.my.router.address} -p udp --sport 51820 --dport ${toString port} -j nixos-fw-accept";
 
   # A tunnel with no handshake for 3 minutes is DEAD (a new DDNS address, a network that changed
@@ -48,6 +50,31 @@ let
         echo "no handshake for over 3 min, restarting ${unit}"
         systemctl restart ${unit}
       fi
+    '';
+  };
+
+  # A new network (the Wi-Fi changed, a hotspot came up): test the tunnel at once instead of waiting
+  # out the watchdog's 3 min. A roam that already works is left alone; a tunnel that does not come
+  # back even restarted is a login page or a UDP block, and only a person can fix either.
+  reconnect = writeShellApplication {
+    name = "wg-reconnect";
+    runtimeInputs = [
+      coreutils
+      iputils
+      systemd
+    ];
+    text = ''
+      systemctl is-active --quiet ${unit} || exit 0 # `vpn off` stays off
+      up() { ping -c 2 -W 3 -I ${iface} ${routerTunnel} >/dev/null 2>&1; }
+      sleep 5 # DHCP and DNS settle first
+      up && exit 0
+      echo "no answer through the tunnel on the new network, restarting ${unit}"
+      systemctl restart ${unit}
+      sleep 8
+      up && { echo "tunnel back after the restart"; exit 0; }
+      echo "the tunnel does not come up on this network: a login page or blocked UDP"
+      ${lib.getExe config.my.alert} wg-reconnect network-vpn-disconnected "VPN cannot connect on this network" \
+        "A login page (bus, hotel)? Run 'vpn off', open http://neverssl.com, log in, then 'vpn on'. If the network blocks UDP, use the phone's 5G."
     '';
   };
 
@@ -120,6 +147,26 @@ in
     wantedBy = [ "timers.target" ];
     timerConfig.OnUnitActiveSec = "1min";
     timerConfig.OnBootSec = "2min";
+  };
+
+  # NetworkManager calls this on every connection that comes up; the work runs in a unit, since a
+  # dispatcher script that takes long blocks the next event.
+  networking.networkmanager.dispatcherScripts = [
+    {
+      type = "basic";
+      source = pkgs.writeText "wg-reconnect-dispatch" ''
+        case "$2" in up) ;; *) exit 0 ;; esac
+        case "$1" in ${iface} | lo | "") exit 0 ;; esac
+        exec ${systemd}/bin/systemctl start --no-block wg-reconnect.service
+      '';
+    }
+  ];
+  systemd.services.wg-reconnect = {
+    description = "Tests the WireGuard tunnel on a new network and restarts it if it is stuck";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe reconnect;
+    };
   };
 
   environment.systemPackages = [

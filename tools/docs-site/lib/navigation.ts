@@ -119,6 +119,7 @@ export const navigation: NavItem[] = [
       { title: "Exposure", doc: "notes/network/exposure.md" },
       { title: "Router log", doc: "notes/network/router-log.md" },
       { title: "VPN", doc: "notes/network/vpn.md" },
+      { title: "Laptop tunnel", doc: "notes/network/laptop-tunnel.md" },
       { title: "SSH", doc: "notes/network/ssh.md" },
       { title: "Sunshine", doc: "notes/network/sunshine.md" },
       { title: "Caddy", doc: "notes/network/caddy.md" },

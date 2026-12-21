@@ -65,7 +65,7 @@ nh os switch . -- --option max-jobs 4
 
 ```sh
 sudo ssh desk-builder -i /etc/ssh/ssh_host_ed25519_key -l nix-ssh   # "nix-daemon --stdio" waits: Ctrl+C
-sudo nix store ping --store 'ssh-ng://nix-ssh@desk-builder?ssh-key=/etc/ssh/ssh_host_ed25519_key'
+sudo nix store info --store 'ssh-ng://nix-ssh@desk-builder?ssh-key=/etc/ssh/ssh_host_ed25519_key'
 nix build --rebuild nixpkgs#hello -L                                # the log shows "building on desk-builder"
 ```
 

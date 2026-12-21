@@ -16,9 +16,10 @@
       screenOffAfter = 330;
     };
 
-    # Hotspots and public Wi-Fi on the road: the tray icon lists and joins networks, and brings
-    # nm-connection-editor, which the bar's network pill opens on a right click.
+    # Hotspots and public Wi-Fi on the road: the tray icon lists and joins networks. The bar's tray
+    # shows StatusNotifierItems only, and Home Manager passes nm-applet `--indicator` only with this.
     services.network-manager-applet.enable = true;
+    xsession.preferStatusNotifierItems = true;
 
     # On battery, nothing runs that the laptop does not need (docs/notes/hardware/power.md).
     my.autostart.orca = lib.mkForce false; # opened by hand; it idled at ~40% CPU after login

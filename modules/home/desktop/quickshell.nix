@@ -16,6 +16,7 @@ let
     cava
     coreutils
     gawk
+    networkmanagerapplet
     runCommand
     systemd
     writeShellApplication
@@ -107,6 +108,7 @@ in
     qsRestart # `qs-restart`, used by the SUPER+ESCAPE bind (keybinds.lua)
     trayNativeMenu # `tray-native-menu`, right click on an SNI with no DBusMenu (Bar.qml)
     cava # the island's wave: the spectrum of what is heard, run by Audio.qml while it shows
+    networkmanagerapplet # nm-connection-editor: the network pill's right click (BarRight.qml)
   ];
 
   # The bar reads the .desktop entries once, at start, and a rebuild swaps the profile under it,

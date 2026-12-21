@@ -287,7 +287,10 @@ leaves the profile on Balanced after it closes, until the next plug or unplug re
 Measured on battery 21/12/2026: idle at ~6.6 W, a 1080p60 HEVC Moonlight stream of the desk at
 ~11 W, Moonlight at ~21% of one core (VAAPI, iHD). The laptop turns off what only the desk needs:
 Orca's login autostart (it idled at ~40% CPU) and SignalSift. It adds `nm-applet` instead, for
-hotspots and public Wi-Fi.
+hotspots and public Wi-Fi, started with `--indicator` (`xsession.preferStatusNotifierItems`): the
+bar's tray shows StatusNotifierItems only, so without the flag the icon ran and never showed
+(21/12/2026). `nm-connection-editor`, the network pill's right click, comes with the bar on both
+machines.
 
 ### The charge thresholds
 

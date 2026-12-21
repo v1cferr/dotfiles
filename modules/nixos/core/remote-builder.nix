@@ -31,7 +31,7 @@ in
     };
 
     use = {
-      enable = lib.mkEnableOption "building ONLY on the desk: no local builds at all";
+      enable = lib.mkEnableOption "building on the desk; only the trivial derivations stay local";
       address = lib.mkOption {
         type = lib.types.str;
         description = "The desk's address, as this machine reaches it.";
@@ -89,7 +89,9 @@ in
         }
       ];
       nix.settings = {
-        max-jobs = 0; # nothing compiles here; with the desk away a build fails instead
+        # One local slot, for the preferLocalBuild derivations (configs, units, the toplevel): a
+        # round trip each to the desk over 5G cost ~2 min per switch (21/12/2026).
+        max-jobs = 1;
         builders-use-substitutes = true; # the desk fetches dependencies itself, not over this link
       };
       programs.ssh.extraConfig = ''

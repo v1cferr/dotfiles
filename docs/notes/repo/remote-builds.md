@@ -5,7 +5,7 @@ turned on by [`hosts/ex-b560m-v5/roles.nix`](../../../hosts/ex-b560m-v5/roles.ni
 [`hosts/t480s/builds.nix`](../../../hosts/t480s/builds.nix) (`use`).
 
 The t480s never compiles (decided 21/12/2026): a travel laptop's 15 W CPU and battery are the
-wrong place for it. It gets a system from three places, in this order:
+wrong place for it. What it does build is only the trivial derivations, see `max-jobs` below. It gets a system from three places, in this order:
 
 1. cache.nixos.org, for nixpkgs as it is.
 2. The R2 cache ([`nix-cache.md`](nix-cache.md)), where CI pushes the t480s's closure every night.
@@ -24,8 +24,11 @@ wrong place for it. It gets a system from three places, in this order:
   so the same path works from a hotel. The desk's host key is pinned in `programs.ssh.knownHosts`.
   `builders-use-substitutes` makes the desk download dependencies itself, over its own line,
   instead of the laptop pushing them up a phone's 5G.
-- **`max-jobs = 0`**: nothing is built locally, not even the trivial derivations. Three builds at
-  once on the desk, its own ceiling.
+- **`max-jobs = 1`**: the derivations marked `preferLocalBuild` (configs, units, `system-path`,
+  the toplevel: text and symlinks, milliseconds each) build here; everything else goes to the
+  desk first. Three builds at once on the desk, its own ceiling. It began as `max-jobs = 0`, and
+  over 5G that sent each of those to the desk and back: a switch that changed one script took
+  2m19s, 18 derivations at ~300 ms a round trip (21/12/2026).
 
 ## The daily upgrade: the laptop follows the desk
 
@@ -54,11 +57,13 @@ to use the host key.
 
 ## When the desk is away
 
-A build fails instead of falling back to the laptop: that was the choice. The way out, for an
-emergency, is one flag:
+With a local slot, Nix falls back to the laptop when it cannot reach the desk: the price of the
+trivial derivations building here. What a cache does not serve is, in practice, only this repo's
+own derivations changed since the nightly, so a fallback compiles little; to rule it out for
+one run:
 
 ```sh
-nh os switch . -- --option max-jobs 4
+nh os switch . -- --option max-jobs 0   # fails instead of compiling here
 ```
 
 ## Checking it
@@ -71,6 +76,7 @@ nix build --rebuild nixpkgs#hello -L                                # the log sh
 
 ## Rejected
 
-- **Falling back to a local build** when the desk is off: offered and turned down.
+- **Falling back to a local build** when the desk is off: turned down at first, accepted on
+  21/12/2026 as the cost of building the trivial derivations here.
 - **deploy-rs, Colmena**: built for fleets; for one laptop, the daemon's own remote builds do it
   with no new tool.

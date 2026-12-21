@@ -78,10 +78,10 @@ The bucket is private on purpose: many pushed packages are unfree (Claude Code, 
 CurseForge, Steam's FHS root), and a public cache would redistribute them. Two R2 tokens, scoped
 to the bucket:
 
-| Token               | Lives in                                                  | Used by                |
-| ------------------- | --------------------------------------------------------- | ---------------------- |
-| Object Read & Write | GitHub secrets `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | the nightly push       |
-| Object Read         | Bitwarden "Nix Cache R2 Read", synced to sops             | the nix-daemon at home |
+| Token               | Lives in                                                                  | Used by                          |
+| ------------------- | ------------------------------------------------------------------------- | -------------------------------- |
+| Object Read & Write | GitHub secrets `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                 | the nightly push                 |
+| Object Read         | Bitwarden "Nix Cache R2 Read", synced to sops, copied to `t480s.yaml`     | the nix-daemon on both machines  |
 
 The signing key's private half is the GitHub secret `NIX_CACHE_SIGNING_KEY`, backed up in
 Bitwarden as "Nix Cache Signing Key"; the public half is
@@ -115,6 +115,10 @@ there. Every value travels through stdin, the environment or a `/dev/fd` header,
 rerun. After it: commit, `rebuild`, then run the workflow once by hand from the Actions tab.
 
 The module stays inert until both the `.pub` and the synced read key exist.
+
+The t480s reads the same key from its own sops file, `secrets/t480s.yaml`, which holds nothing
+else ([secrets.md](secrets.md)). `nix-cache-share` copies it there from the desk's file (one
+sudo, the desk's age key is root-only); rerun it after a rotation, commit, and rebuild the laptop.
 
 ## No expiry, for now
 

@@ -16,6 +16,7 @@ in
     ./vpn.nix # WireGuard to the house router from boot, carrying all traffic
     ./games.nix # WoW through umu (Proton), with the games folder in my home
     ./services.nix # the optional services this laptop turns on (btrbk)
+    ./secrets.nix # its own sops file, holding only the R2 cache's read key
   ];
 
   networking.hostName = "t480s";

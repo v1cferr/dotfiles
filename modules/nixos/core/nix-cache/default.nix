@@ -16,6 +16,7 @@ let
     gh
     git
     jq
+    sops
     writeShellApplication
     ;
 
@@ -39,9 +40,23 @@ let
     ];
     text = builtins.readFile ./scripts/setup.sh; # bash in its own file = shellcheck at build time
   };
+
+  # Copies the read key into the t480s's own sops file, the only secret that laptop holds.
+  nix-cache-share = writeShellApplication {
+    name = "nix-cache-share";
+    runtimeInputs = [
+      git
+      jq
+      sops
+    ];
+    text = builtins.readFile ./scripts/share.sh;
+  };
 in
 {
-  environment.systemPackages = [ nix-cache-setup ];
+  environment.systemPackages = [
+    nix-cache-setup
+    nix-cache-share
+  ];
 
   # After cache.nixos.org (priority 40), so the official cache still answers what it has.
   nix.settings.extra-substituters = lib.mkIf enabled [

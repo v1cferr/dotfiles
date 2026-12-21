@@ -3,7 +3,7 @@
 A second NixOS host, a ThinkPad T480s shared by two people, is declared here as ONE system, and
 each person keeps their own home configuration in their own repository.
 
-- **Status**: accepted, the secrets part to review by 2027-01-31
+- **Status**: accepted; the secrets part answered on 21/12/2026 (a second sops file)
 - **Date**: 10/11/2026
 
 ## Context
@@ -66,15 +66,23 @@ for WoW in my home only, with the games folder under `~/Games` instead of a Wind
 Both password hashes are root-only files written once by the install, outside the store and
 outside git.
 
+**The laptop gets its own sops file, not the desk's** (21/12/2026). `secrets/t480s.yaml` is
+encrypted to the laptop's SSH host key (through ssh-to-age), the desk's key and the offline
+backup, and holds only the R2 cache's READ key, so a `nixos-rebuild` there downloads what CI
+built instead of compiling it. `hosts/t480s/secrets.nix` points sops at that file alone and stays
+inert while it does not exist. The values are copied from the desk's file by `nix-cache-share`,
+never typed: Bitwarden stays the source, and a rotation means `sync-secrets` on the desk, then
+`nix-cache-share` again. Anything else the laptop needs later goes into the same file, one key at
+a time, and only when both people sharing it may read it.
+
 ## Consequences
 
 - Moving the role modules changed the ORDER in which the desk's firewall rules are inserted, and
   nothing else (`nix-diff` on 10/11/2026: the same rules, the same packages and the same tmpfiles
   entries, reordered). The verdicts are the same for every real path; the one visible change is
   that a libvirt guest reaching for a FAI subnet is now rejected by the libvirt rule first.
-- The laptop has no VPN, no binary cache key and no sops secret until the secrets question is
-  answered. The likely answer is a second sops file with its own recipients, which is why this
-  part carries a review date.
+- The laptop reads the binary cache through its own sops file, and CI pushes its closure next to
+  the desk's every night. Its VPN keeps its private key outside sops, generated on first start.
 - The password files are state the repo cannot regenerate: a reinstall asks for them again.
 - `modules/home/` still reaches the laptop whole, with the desk's two-monitor layout. Splitting it
   is the open item [0009](0009-modules-hosts-tools-layout.md) already left for this day.

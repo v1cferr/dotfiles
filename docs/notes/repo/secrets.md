@@ -51,6 +51,16 @@ nothing and the backup is imaginary.
 The regex only catches `secrets/*.yaml`. `bitwarden-secrets.json` is plain text ON PURPOSE, but a
 `.json` that some day holds a secret would NOT be encrypted by that rule.
 
+### The t480s's own file
+
+`secrets/t480s.yaml` (21/12/2026) has a THIRD recipient, the laptop's SSH host key converted by
+`ssh-to-age`, and a rule of its own that comes first in `.sops.yaml`, since sops takes the first
+match. It holds only the R2 cache's read key ([`nix-cache.md`](nix-cache.md)): the laptop never
+reads `secrets.yaml` ([0018](../../decisions/0018-a-shared-laptop.md)). `nix-cache-share` fills
+it from the desk's file, asking for sudo once, because the desk's age key is root-only. A
+reinstall of the laptop makes a new host key: convert it, replace the recipient, and run
+`sops updatekeys secrets/t480s.yaml`.
+
 ## Who can read what, and why some secrets are user-owned
 
 Most secrets are root-only. These are not, and each has a reason:

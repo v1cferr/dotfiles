@@ -299,9 +299,11 @@ The laptop's BAT0 is 254 cycles old and holds 49.6 of its 57.0 Wh design, 87% (M
 at 0/100), and it lives on the desk plugged in. A udev rule sets thinkpad_acpi's thresholds to
 75/80 each time BAT0 appears: it charges only below 75% and stops at 80%, the usual Li-ion
 trade of a fifth of the range for a slower wear (reasoned, not measured here). For a trip,
-`battery-trip on` charges to 100%: it puts BOTH thresholds back to the firmware's 0/100, since
-raising only the end leaves the start at 75%, below which alone the charger turns on. `battery-trip
-off`, or the next boot, is 75-80% again. On the 11 W stream that is ~4.5 h instead of ~3.6 h.
+`battery-trip on` charges to 100%: it sets the thresholds to 95/100, since raising only the end
+leaves the start at 75%, below which alone the charger turns on. It first wrote the firmware's
+0/100, and on 21/12/2026 that read back as 0/80, the charger idle at 80% on AC; 95/100 read back
+as written and the charger started within 2 s. `battery-trip off`, or the next boot, is 75-80%
+again. On the 11 W stream that is ~4.5 h instead of ~3.6 h.
 
 ## RGB
 

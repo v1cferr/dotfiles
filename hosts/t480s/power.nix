@@ -7,13 +7,13 @@ let
 
   bat = "/sys/class/power_supply/BAT0";
   # `battery-trip on` charges to 100% for a long day away; `off`, or the next boot, is 75-80% again.
-  # Each pair is written in the order that keeps end > start at every step.
+  # Start 95, not the firmware's 0: after start=0 the T480s put end back to 80 (power.md).
   batteryTrip = writeShellApplication {
     name = "battery-trip";
     text = ''
       set_pair() { echo "$2" | sudo tee "${bat}/charge_control_$1_threshold" >/dev/null; }
       case "''${1:-status}" in
-        on) set_pair end 100; set_pair start 0; echo "charging to 100% until 'battery-trip off' or the next boot" ;;
+        on) set_pair end 100; set_pair start 95; echo "charging to 100% until 'battery-trip off' or the next boot" ;;
         off) set_pair start 75; set_pair end 80; echo "back to 75-80%" ;;
         status) ;;
         *) echo "usage: battery-trip [on|off|status]" >&2; exit 2 ;;

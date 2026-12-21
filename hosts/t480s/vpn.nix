@@ -8,7 +8,14 @@
 }:
 
 let
-  inherit (pkgs) iproute2 writeShellApplication wireguard-tools;
+  inherit (pkgs)
+    coreutils
+    gawk
+    iproute2
+    systemd
+    writeShellApplication
+    wireguard-tools
+    ;
 
   iface = "wg0";
   unit = "wg-quick-${iface}";
@@ -27,7 +34,13 @@ let
   # under it), and only a restart resolves the endpoint again. A stopped tunnel is left alone.
   watchdog = writeShellApplication {
     name = "wg-watchdog";
-    runtimeInputs = [ wireguard-tools ];
+    # Everything it calls: a unit's PATH has no awk, and its absence failed every run (21/12/2026).
+    runtimeInputs = [
+      coreutils
+      gawk
+      systemd
+      wireguard-tools
+    ];
     text = ''
       systemctl is-active --quiet ${unit} || exit 0
       last="$(wg show ${iface} latest-handshakes | awk '{print $2}')"

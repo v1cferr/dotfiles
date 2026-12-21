@@ -1,12 +1,20 @@
-# The part of my home that only THIS laptop has: with no lock of its own, "lock" means the greeter.
-# Why the session lock stayed on the desk: docs/decisions/0018-a-shared-laptop.md
+# The part of my home that only THIS laptop has: the desk's lock without its lock at login, and
+# GDM's greeter to hand the laptop over: docs/decisions/0018-a-shared-laptop.md
 { lib, ... }:
 
 {
   home-manager.users.v1cferr = {
     imports = [
-      ../../modules/home/desktop/greeter-switch.nix # `session-lock` hands the screen to GDM's greeter
+      ../../modules/home/desktop/lockscreen # SUPER+L: the desk's lock, plus hypridle
+      ../../modules/home/desktop/greeter-switch.nix # SUPER+SHIFT+L: locks, then GDM's greeter for Cesar
     ];
+
+    # GDM already asked for the password, so no second one at login. Locked and idle for 30 s more,
+    # the panel goes dark: on battery it is one of the biggest draws.
+    my.lockscreen = {
+      atLogin = false;
+      screenOffAfter = 330;
+    };
 
     # Hotspots and public Wi-Fi on the road: the tray icon lists and joins networks, and brings
     # nm-connection-editor, which the bar's network pill opens on a right click.

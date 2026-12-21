@@ -246,6 +246,8 @@ window drag. If that ever changes, the fallback is a plain combination on the sa
   toast, so it stays harmless.
 - SUPER+L goes `loginctl` to logind to hypridle's `lock_cmd`, and never duplicates the lock. See
   [`lockscreen.md`](lockscreen.md).
+- SUPER+SHIFT+L is `switch-user`, which only the t480s has: it locks, then opens GDM's greeter
+  for the other account. Elsewhere the bind does nothing.
 - The screenshot submap's `1`/`2` go by ROLE: 1 is the MAIN panel and 2 the secondary, the same
   numbering `sc1`/`sc2` and `wp1`/`wp2` use. See [`flameshot.md`](../apps/flameshot.md).
 - SUPER+F9 toggles the hyprsunset SERVICE; the other three F9 binds are one-off IPC overrides that

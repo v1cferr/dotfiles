@@ -75,6 +75,17 @@ never typed: Bitwarden stays the source, and a rotation means `sync-secrets` on 
 `nix-cache-share` again. Anything else the laptop needs later goes into the same file, one key at
 a time, and only when both people sharing it may read it.
 
+## Amended on 21/12/2026
+
+A lighter greeter (greetd and tuigreet) was weighed and turned down, and GDM stays. greetd runs one
+session per VT, so the other person could only log in after a log out, and GNOME's lock does not
+unlock without GDM. What GDM costs was measured with a Hyprland session open: its greeter stays
+alive on tty1 with about 750 MiB of RAM and no measurable CPU over 15 s.
+
+The laptop now has the desk's lock too: SUPER+L is the lockscreen with hypridle, minus the lock at
+login, plus the screen off once locked. SUPER+SHIFT+L locks and then opens GDM's greeter, which is
+what SUPER+L did before. See [`lockscreen.md`](../notes/desktop/lockscreen.md).
+
 ## Consequences
 
 - Moving the role modules changed the ORDER in which the desk's firewall rules are inserted, and

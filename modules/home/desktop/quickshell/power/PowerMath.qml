@@ -10,8 +10,8 @@ QtObject {
             key: "lock",
             icon: "󰌾",
             label: "Lock",
-            // `session-lock` is the HOST's (the lock on the desk, the greeter on the laptop); the rest
-            // is the fallback for a profile from before it existed.
+            // `session-lock` is the lockscreen module's; the rest is the fallback for a profile
+            // from before it existed.
             cmd: ["sh", "-c", "command -v session-lock >/dev/null && exec session-lock; systemctl --user start lockscreen.service; loginctl lock-session"]
         },
         {

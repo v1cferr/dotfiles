@@ -181,7 +181,7 @@ let
         glyph = "md-lock_outline";
         title = "Lock session";
         group = "Desktop";
-        text = "session-lock"; # the host's own: the lock on the desk, the greeter on the laptop
+        text = "session-lock"; # the lockscreen module's
       }
       {
         name = "keybinds";

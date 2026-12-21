@@ -358,6 +358,28 @@ contrast already counts it (on the dimmed prints the ASUS's clock turns to the l
 itself). It is for the type, and for the mood; on these LCD panels the energy is the backlight's,
 which the lamp lowers while locked ([backlight.md](backlight.md)).
 
+## On the t480s (21/12/2026)
+
+The laptop runs the same module with two host options, set in `hosts/t480s/home.nix`:
+
+| Option                         | Desk           | t480s | Why                                                         |
+| ------------------------------ | -------------- | ----- | ----------------------------------------------------------- |
+| `my.lockscreen.atLogin`        | true (default) | false | GDM already asked for the password; the desk autologins     |
+| `my.lockscreen.screenOffAfter` | null (default) | 330   | the panel is a big draw on battery; the desk feeds Sunshine |
+
+- **The login lock is a mark, not a branch in Lua.** `atLogin = false` writes
+  `~/.config/lockscreen/no-lock-at-login`, and `hypr/lua/autostart.lua` skips the lock only when
+  it exists, so a missing file still locks.
+- **The screen goes off only when locked**: at 330 s hypridle runs `hl.dsp.dpms` only if
+  `lockscreen.service` is active, so a fullscreen video that held the lock back keeps its screen.
+  Any input, or a resume from the lid, turns it back on.
+- **The lid locks first**: `before_sleep_cmd` locks, so a suspend wakes locked.
+- **No wallpapers there yet**: `~/Pictures/lockscreen` is state and the laptop has none, so the
+  lock draws the palette until a copy lands there.
+- **SUPER+SHIFT+L is `switch-user`** (`modules/home/desktop/greeter-switch.nix`): it locks, then
+  asks GDM for a greeter on a new VT, so Cesar logs in while this session keeps running. Coming
+  back through GDM asks the password, and the lock asks it again.
+
 ## Locking cannot depend on hypridle
 
 Until 10/08/2026 the only path to locking was `loginctl lock-session`, which does NOT lock anything

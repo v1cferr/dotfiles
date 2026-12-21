@@ -8,8 +8,10 @@ hl.on("hyprland.start", function()
   -- Electron's ozone "auto" picks X11, and Orca's repack gets no NIXOS_OZONE_WL flag (11/12/2026).
   hl.exec_cmd("systemctl --user import-environment DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE && systemctl --user start hyprland-session.target")
   -- LOCKING at boot, through the UNIT and not a loose hyprlock: one owner, and two session-lock
-  -- surfaces break the keyboard grab. The machine autologins so Sunshine can come up.
-  hl.exec_cmd("systemctl --user start lockscreen.service")
+  -- surfaces break the keyboard grab. The desk autologins so Sunshine can come up; a host whose
+  -- greeter asked for the password opts out with a mark (my.lockscreen.atLogin), so a missing
+  -- mark still locks.
+  hl.exec_cmd('[ -e "$HOME/.config/lockscreen/no-lock-at-login" ] || systemctl --user start lockscreen.service')
   hl.exec_cmd("qs") -- Quickshell (bar/OSD/media). The QML config is in modules/home/desktop/quickshell/ (hot-reload).
   -- A persistent clipboard: on Wayland the app OWNS the copy, so without this a Flameshot image
   -- dies with flameshot. The HISTORY is Vicinae's (a --user service), not launched here.

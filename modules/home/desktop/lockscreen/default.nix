@@ -113,6 +113,9 @@ let
   loginctlBin = "${systemd}/bin/loginctl";
   systemctlBin = "${systemd}/bin/systemctl";
 
+  # Screen off and back on, Hyprland 0.57's Lua dispatcher (hyprctl dispatch takes Lua since 0.55).
+  dpms = action: "${hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
+
   # hyprlock colors: "rgba(rrggbbaa)" from a palette key and an alpha byte.
   c = key: a: "rgba(${p.${key}}${a})";
 in
@@ -122,8 +125,23 @@ in
     default = "${config.home.homeDirectory}/.dropbox-hm/Dropbox/Obsidian/v1cferr/40-49_Life/46_Personal_Brand/46.01-Logo/As Profile Pic/SVG/1018x1018.svg";
     description = "My logo's SVG, as STATE: the lock's signature draws it at lock time, never copied into git. Missing means no logo, never no lock.";
   };
+  options.my.lockscreen.atLogin = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Lock as the session starts. The desk's autologin needs it; a host whose greeter already asked for the password turns it off.";
+  };
+  options.my.lockscreen.screenOffAfter = lib.mkOption {
+    type = lib.types.nullOr lib.types.ints.positive;
+    default = null;
+    description = "Seconds of idle after which a LOCKED session turns its screens off; null keeps them on (the desk: Sunshine captures them).";
+  };
 
   config = {
+    # The opt-out mark that hypr/lua/autostart.lua reads: a missing mark still locks.
+    xdg.configFile."lockscreen/no-lock-at-login" = lib.mkIf (!config.my.lockscreen.atLogin) {
+      text = "";
+    };
+
     # `session-lock`: THE lock command, whatever asks for it (SUPER+L, the power menu, Vicinae).
     # The unit first, then the LockedHint: `loginctl lock-session` alone only EMITS the signal.
     home.packages = [
@@ -235,23 +253,25 @@ in
     # it back behind my back. %S is ~/.local/state.
     systemd.user.services.hypridle.Unit.ConditionPathExists = "!%S/hypridle-off";
 
-    # hypridle: after 5 min it locks (not under fullscreen video) and holds Eco. NO dpms-off, which
-    # broke moon/Sunshine (see the notes).
+    # hypridle: after 5 min it locks (not under fullscreen video) and holds Eco. dpms-off only where
+    # the host asks (screenOffAfter): on the desk it broke moon/Sunshine (see the notes).
     services.hypridle = {
       enable = true;
       settings = {
         general = {
           # It delegates to the unit above; `start` is idempotent, so never a second lock.
           lock_cmd = "${systemctlBin} --user start lockscreen.service";
-          # If it ever suspends (it does not today), lock before sleeping.
+          # Lock before a suspend (the laptop's lid), so it wakes locked.
           before_sleep_cmd = "${loginctlBin} lock-session";
           # Kept true: the gate below is the SINGLE decision point, so no app can hold an inhibit
           # forever and disable locking in silence.
           ignore_dbus_inhibit = true;
+        }
+        // lib.optionalAttrs (config.my.lockscreen.screenOffAfter != null) {
+          after_sleep_cmd = dpms "enable"; # a resume with the screen off from before the lid
         };
         listener = [
-          # 5 min: lock THROUGH the gate. There is NO dpms-off listener; the monitor stays on so moon
-          # always captures.
+          # 5 min: lock THROUGH the gate.
           {
             timeout = 300;
             on-timeout = "${systemctlBin} --user start lockscreen-idle-lock.service";
@@ -264,7 +284,13 @@ in
             on-timeout = "${systemctlBin} --user start power-idle-eco.service";
             on-resume = "${systemctlBin} --user stop power-idle-eco.service";
           }
-        ];
+        ]
+        # Screen off only when LOCKED: a fullscreen video that held the lock back keeps its screen.
+        ++ lib.optional (config.my.lockscreen.screenOffAfter != null) {
+          timeout = config.my.lockscreen.screenOffAfter;
+          on-timeout = "${systemctlBin} --user is-active --quiet lockscreen.service && ${dpms "disable"}";
+          on-resume = dpms "enable";
+        };
       };
     };
   };

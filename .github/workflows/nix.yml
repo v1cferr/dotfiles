@@ -32,7 +32,7 @@ jobs:
 
       # cachix/install-nix-action and NOT the Determinate one: that distribution ended its upstream
       # Nix support on 01/01/2026 and pulls toward FlakeHub. Switching later is 1 line.
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v31
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v31
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes

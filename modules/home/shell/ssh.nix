@@ -109,10 +109,20 @@ in
         IdentityFile = "~/.ssh/id_ed25519";
       };
 
-      # The shared ThinkPad T480s (hosts/t480s), at home: the router's DNS answers its DHCP name.
-      # Key only, and only me: docs/decisions/0018-a-shared-laptop.md
+      # The shared ThinkPad T480s (hosts/t480s) at its TUNNEL address: its VPN is up from boot, so
+      # this reaches it at home and on a hotspot alike. Key only, and only me:
+      # docs/decisions/0018-a-shared-laptop.md
       t480s = {
+        HostName = "10.10.10.7";
+        HostKeyAlias = "t480s"; # the key known_hosts already holds, whichever address answers
+        User = "v1cferr";
+        Port = 22;
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+      # At home with its VPN off (`vpn off`): the router's DNS answers its DHCP name.
+      t480s-lan = {
         HostName = "t480s";
+        HostKeyAlias = "t480s";
         User = "v1cferr";
         Port = 22;
         IdentityFile = "~/.ssh/id_ed25519";

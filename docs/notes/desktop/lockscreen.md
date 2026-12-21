@@ -360,12 +360,13 @@ which the lamp lowers while locked ([backlight.md](backlight.md)).
 
 ## On the t480s (21/12/2026)
 
-The laptop runs the same module with two host options, set in `hosts/t480s/home.nix`:
+The laptop runs the same module with three host options, set in `hosts/t480s/home.nix`:
 
-| Option                         | Desk           | t480s | Why                                                         |
-| ------------------------------ | -------------- | ----- | ----------------------------------------------------------- |
-| `my.lockscreen.atLogin`        | true (default) | false | GDM already asked for the password; the desk autologins     |
-| `my.lockscreen.screenOffAfter` | null (default) | 330   | the panel is a big draw on battery; the desk feeds Sunshine |
+| Option                         | Desk                    | t480s    | Why                                                         |
+| ------------------------------ | ----------------------- | -------- | ----------------------------------------------------------- |
+| `my.lockscreen.atLogin`        | true (default)          | false    | GDM already asked for the password; the desk autologins     |
+| `my.lockscreen.screenOffAfter` | null (default)          | 330      | the panel is a big draw on battery; the desk feeds Sunshine |
+| `my.lockscreen.pools`          | `~/Pictures/lockscreen` | artworks | what its desktop shows with no photos                       |
 
 - **The login lock is a mark, not a branch in Lua.** `atLogin = false` writes
   `~/.config/lockscreen/no-lock-at-login`, and `hypr/lua/autostart.lua` skips the lock only when
@@ -374,8 +375,9 @@ The laptop runs the same module with two host options, set in `hosts/t480s/home.
   `lockscreen.service` is active, so a fullscreen video that held the lock back keeps its screen.
   Any input, or a resume from the lid, turns it back on.
 - **The lid locks first**: `before_sleep_cmd` locks, so a suspend wakes locked.
-- **No wallpapers there yet**: `~/Pictures/lockscreen` is state and the laptop has none, so the
-  lock draws the palette until a copy lands there.
+- **The desktop's two artworks, not photos**: the laptop keeps no `~/Pictures/lockscreen`, so
+  `my.lockscreen.pools` points the lock at the same NixOS artworks its desktop falls back to,
+  catppuccin-mocha on the main panel and waterfall on the other.
 - **SUPER+SHIFT+L is `switch-user`** (`modules/home/desktop/greeter-switch.nix`): it locks, then
   asks GDM for a greeter on a new VT, so Cesar logs in while this session keeps running. Coming
   back through GDM asks the password, and the lock asks it again.

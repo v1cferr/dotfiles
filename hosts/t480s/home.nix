@@ -1,7 +1,12 @@
 # The part of my home that only THIS laptop has: the desk's lock without its lock at login, and
 # GDM's greeter to hand the laptop over: docs/decisions/0018-a-shared-laptop.md
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
+let
+  inherit (pkgs) nixos-artwork;
+  # The same two NixOS artworks the desktop falls back to with no photos (wallpaper.nix).
+  art = name: "${nixos-artwork.wallpapers.${name}}/share/backgrounds/nixos";
+in
 {
   home-manager.users.v1cferr = {
     imports = [
@@ -14,6 +19,10 @@
     my.lockscreen = {
       atLogin = false;
       screenOffAfter = 330;
+      pools = {
+        primary = art "catppuccin-mocha";
+        secondary = art "waterfall";
+      };
     };
 
     # Hotspots and public Wi-Fi on the road: the tray icon lists and joins networks. The bar's tray

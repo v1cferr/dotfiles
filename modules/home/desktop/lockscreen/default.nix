@@ -66,8 +66,8 @@ let
     runtimeEnv = {
       LOCK_QML = "${qsTree}/lock.qml";
       LOCK_PAM_CONFIG = "quickshell-lock"; # modules/nixos/desktop/desktop.nix
-      LOCK_POOL_PRIMARY = if live then animated else "${wallDir}/wide";
-      LOCK_POOL_SECONDARY = if live then animated else "${wallDir}/tall";
+      LOCK_POOL_PRIMARY = if live then animated else config.my.lockscreen.pools.primary;
+      LOCK_POOL_SECONDARY = if live then animated else config.my.lockscreen.pools.secondary;
       # The quotes are CONTENT in the repo (curated, sourced); what was shown is STATE.
       LOCK_QUOTES = builtins.path {
         path = ./quotes.json;
@@ -124,6 +124,18 @@ in
     type = lib.types.str;
     default = "${config.home.homeDirectory}/.dropbox-hm/Dropbox/Obsidian/v1cferr/40-49_Life/46_Personal_Brand/46.01-Logo/As Profile Pic/SVG/1018x1018.svg";
     description = "My logo's SVG, as STATE: the lock's signature draws it at lock time, never copied into git. Missing means no logo, never no lock.";
+  };
+  options.my.lockscreen.pools = {
+    primary = lib.mkOption {
+      type = lib.types.str;
+      default = "${wallDir}/wide";
+      description = "The main panel's stills when Skwd-wall is off: directories, colon-separated.";
+    };
+    secondary = lib.mkOption {
+      type = lib.types.str;
+      default = "${wallDir}/tall";
+      description = "The other panel's stills when Skwd-wall is off: directories, colon-separated.";
+    };
   };
   options.my.lockscreen.atLogin = lib.mkOption {
     type = lib.types.bool;

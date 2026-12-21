@@ -18,6 +18,10 @@ Home to anywhere was the case measured on 21/12/2026: moving from the house Wi-F
 left the tunnel handshaking with `192.168.1.1` for over 3 minutes, and the watchdog that should
 have restarted it was failing on every run (no `awk` in its PATH).
 
+With `wg-reconnect` in place, the same kind of move measured on 21/12/2026: the tunnel did not
+answer 9 s after the new network came up, the restart ran, and it was back 20 s after the change,
+with no hand on it.
+
 ## The three pieces
 
 - **`wg-reconnect`**: NetworkManager's dispatcher starts it whenever a connection comes up. It

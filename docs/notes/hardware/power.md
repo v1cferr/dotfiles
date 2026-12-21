@@ -282,6 +282,13 @@ same game rule as the idle hold: an `ExecCondition` skips it under a performance
 game units stop it before holding. Known gap (reasoned, not measured): a game started on battery
 leaves the profile on Balanced after it closes, until the next plug or unplug re-applies.
 
+### What the laptop does not run
+
+Measured on battery 21/12/2026: idle at ~6.6 W, a 1080p60 HEVC Moonlight stream of the desk at
+~11 W, Moonlight at ~21% of one core (VAAPI, iHD). The laptop turns off what only the desk needs:
+Orca's login autostart (it idled at ~40% CPU) and SignalSift. It adds `nm-applet` instead, for
+hotspots and public Wi-Fi.
+
 ### The charge thresholds
 
 The laptop's BAT0 is 254 cycles old and holds 49.6 of its 57.0 Wh design, 87% (MEASURED

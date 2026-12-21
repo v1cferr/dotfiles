@@ -295,9 +295,10 @@ The laptop's BAT0 is 254 cycles old and holds 49.6 of its 57.0 Wh design, 87% (M
 16/12/2026, `/sys/class/power_supply/BAT0`). It shipped charging to 100% (`charge_control_*`
 at 0/100), and it lives on the desk plugged in. A udev rule sets thinkpad_acpi's thresholds to
 75/80 each time BAT0 appears: it charges only below 75% and stops at 80%, the usual Li-ion
-trade of a fifth of the range for a slower wear (reasoned, not measured here). For a trip, a
-full charge is `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`,
-undone by the next boot.
+trade of a fifth of the range for a slower wear (reasoned, not measured here). For a trip,
+`battery-trip on` charges to 100%: it puts BOTH thresholds back to the firmware's 0/100, since
+raising only the end leaves the start at 75%, below which alone the charger turns on. `battery-trip
+off`, or the next boot, is 75-80% again. On the 11 W stream that is ~4.5 h instead of ~3.6 h.
 
 ## RGB
 

@@ -1,8 +1,30 @@
 # What THIS laptop does about power: Eco on battery, the charge at 75-80%, the keys, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
-{ ... }:
+{ pkgs, ... }:
 
+let
+  inherit (pkgs) writeShellApplication;
+
+  bat = "/sys/class/power_supply/BAT0";
+  # `battery-trip on` charges to 100% for a long day away; `off`, or the next boot, is 75-80% again.
+  # Each pair is written in the order that keeps end > start at every step.
+  batteryTrip = writeShellApplication {
+    name = "battery-trip";
+    text = ''
+      set_pair() { echo "$2" | sudo tee "${bat}/charge_control_$1_threshold" >/dev/null; }
+      case "''${1:-status}" in
+        on) set_pair end 100; set_pair start 0; echo "charging to 100% until 'battery-trip off' or the next boot" ;;
+        off) set_pair start 75; set_pair end 80; echo "back to 75-80%" ;;
+        status) ;;
+        *) echo "usage: battery-trip [on|off|status]" >&2; exit 2 ;;
+      esac
+      echo "now $(cat ${bat}/capacity)% ($(cat ${bat}/status)), thresholds $(cat ${bat}/charge_control_start_threshold)-$(cat ${bat}/charge_control_end_threshold)"
+    '';
+  };
+in
 {
+  environment.systemPackages = [ batteryTrip ];
+
   # Eco while on battery, Balanced back on AC (modules/nixos/hardware/power.nix).
   my.power.ecoOnBattery = true;
 

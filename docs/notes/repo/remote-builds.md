@@ -1,4 +1,4 @@
-# Remote builds: the desk compiles for the laptop
+# Remote builds and the daily upgrade: the laptop follows the desk
 
 Module: [`modules/nixos/core/remote-builder.nix`](../../../modules/nixos/core/remote-builder.nix),
 turned on by [`hosts/ex-b560m-v5/roles.nix`](../../../hosts/ex-b560m-v5/roles.nix) (`serve`) and
@@ -26,6 +26,24 @@ wrong place for it. It gets a system from three places, in this order:
   instead of the laptop pushing them up a phone's 5G.
 - **`max-jobs = 0`**: nothing is built locally, not even the trivial derivations. Three builds at
   once on the desk, its own ceiling.
+
+## The daily upgrade: the laptop follows the desk
+
+Hyprland, Quickshell and everything else in `modules/` are the same files on both machines, so
+the laptop only needs to switch to the newest `main` (decided 21/12/2026). `system.autoUpgrade`
+does it at 04:30, after the nightly (02:37) has gated `main` and pushed this closure to R2, from
+`github:v1cferr/dotfiles#t480s` with `--refresh`. The private input is never fetched: the t480s
+evaluates from GitHub with SSH blocked and an empty cache (tested 21/12/2026).
+
+- **Only on AC** (`ConditionACPower`): on battery it waits for the plug, until the next day.
+- **Never mid-play**: an `ExecCondition` skips it while Moonlight, WoW or umu runs.
+- **Asleep at 04:30** (`persistent`): it runs at wake, if the two conditions above allow.
+- **`switch`, not `boot`**: the new shell shows up without a reboot.
+- **A failure is a bubble** (`my.alert`), with the journal for the reason; the usual one is the
+  desk being away.
+
+A change made today still reaches the laptop at once with `upgrade` there, which pulls and builds
+on the desk the same way.
 
 ## Why trusted
 

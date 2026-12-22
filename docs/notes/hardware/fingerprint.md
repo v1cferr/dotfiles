@@ -28,7 +28,12 @@ exist, and the one chosen is the most used on this model:
   downloaded at runtime. It is unfree, like the rest of Lenovo's blobs.
 - **No `--debug`.** Upstream's unit starts the driver with it, and it dumps the sensor's decrypted
   TLS traffic into the journal (seen on the first start, 22/12/2026); the package drops the flag.
-- Suspend: `open-fprintd-suspend`/`-resume` close and re-open the device around a sleep, as upstream ships them.
+- **Suspend.** The first test failed (22/12/2026): the kernel warm-reset the sensor on resume, the
+  driver re-opened it, and the first match crashed it with `Errno 19`; nothing started it again.
+  The fix, after [arprge's Fedora packaging](https://github.com/arprge/t480-libfprint-fingerprint):
+  a udev rule turns USB persist off for `06cb:009a`, so the kernel enumerates it afresh, and the
+  driver follows the device (started on add, stopped on remove), with `Restart=on-failure` behind
+  it. `open-fprintd-suspend`/`-resume` stay as upstream ships them.
 
 ## First use
 

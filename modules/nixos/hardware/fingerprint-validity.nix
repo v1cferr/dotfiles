@@ -9,6 +9,7 @@ let
     open-fprintd
     python-validity
     runCommand
+    systemd
     ;
 
   # fprintd's CLIENTS only (enroll, verify, list, delete): its daemon would claim the same D-Bus
@@ -38,6 +39,14 @@ in
     open-fprintd
     python-validity
   ];
+  # RESUME: a warm USB reset leaves the sensor's firmware half-reset, and the first match after a
+  # suspend crashed the driver (22/12/2026). So no USB persist, which makes the kernel enumerate it
+  # afresh, and the driver follows the DEVICE: stopped when it leaves, started when it comes back.
+  services.udev.extraRules = ''
+    ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", TEST=="power/persist", ATTR{power/persist}="0", ATTR{power/control}="auto", TAG+="systemd", ENV{SYSTEMD_WANTS}+="python3-validity.service"
+    ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{PRODUCT}=="6cb/9a/*", RUN+="${systemd}/bin/systemctl --no-block stop python3-validity.service"
+  '';
+
   # Re-open the sensor around a suspend, it comes back wedged otherwise: the same targets as upstream's
   # [Install], since the suspend half orders itself Before= them and the resume half After=.
   systemd.services =
@@ -50,7 +59,14 @@ in
       ];
     in
     {
-      python3-validity.wantedBy = [ "multi-user.target" ];
+      python3-validity = {
+        wantedBy = [ "multi-user.target" ];
+        # A sensor that drops mid-match takes the driver down with it; the next one comes back.
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = 3;
+        };
+      };
       open-fprintd-suspend.wantedBy = sleepTargets;
       open-fprintd-resume.wantedBy = sleepTargets;
     };

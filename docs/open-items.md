@@ -570,3 +570,20 @@ finished work. What was closed is in the [august history](history/2026/08-august
          in the picture: if it fails there too, this is an RMA and not a configuration.
       The trap to recognize at every step is that the MICROPHONE keeps working the whole time, so
       "the camera is fine, PipeWire sees it" is not evidence of anything.
+
+- [ ] The phone's 5G signal and GPS position on the t480s, while the phone is its hotspot
+      (opened 22/12/2026). On a trip the laptop rides the Edge 70 Fusion's hotspot, and checking
+      the signal means picking up the phone. The idea: read SS-RSRP/RSRQ/SINR and the GPS fix from
+      the phone and show them in the Quickshell bar, plus a `phone-status` command.
+      • WHY NOT ADB: wireless debugging refuses to turn on while the phone IS the hotspot (Motorola
+        asks to "connect to a Wi-Fi network", tried 22/12/2026), and USB debugging stays off by
+        the posture (`hosts/motorola-edge-70-fusion`). Whether a Pixel behaves differently is
+        unconfirmed; the prompt looks like stock Android's, not Motorola's.
+      • THE PLAN, still to be chosen: Termux + Termux:API on the phone (both installed), reached
+        from the laptop over the hotspot with `sshd` on 8022, key only, running
+        `termux-telephony-cellinfo` and `termux-location` on demand. Rejected for now: an HTTP
+        server on the phone (anyone on the hotspot reads the position) and the phone pushing on a
+        timer (battery, and Android suspends Termux in the background).
+      • THE TRAPS: Termux and Termux:API must be exempt from battery optimization; a GPS fix every
+        few seconds drains the phone, so the signal polls every 10-15 s and the position rarely;
+        which NR fields `termux-telephony-cellinfo` actually prints is unverified on this phone.

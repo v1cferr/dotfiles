@@ -23,3 +23,7 @@ hl.config({
     },
   },
 })
+
+-- touchpad-auto's runtime state, re-read here so a reload does not wake a touchpad it turned off.
+local ok_A, A = pcall(dofile, (os.getenv("XDG_RUNTIME_DIR") or "") .. "/touchpad-auto.lua")
+if ok_A and type(A) == "table" and A.device then hl.device({ name = A.device, enabled = A.enabled }) end

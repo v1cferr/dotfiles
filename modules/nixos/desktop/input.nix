@@ -36,6 +36,7 @@ in
       default = true;
       description = "A tap is a click.";
     };
+    disableOnExternalMouse = lib.mkEnableOption "turning the touchpad off while an external mouse is connected (docs/notes/desktop/touchpad.md)";
   };
 
   config = {

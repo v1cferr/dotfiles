@@ -29,6 +29,7 @@
 
   # The touchpad, as I use it on a laptop.
   my.touchpad.naturalScroll = true;
+  my.touchpad.disableOnExternalMouse = true;
 
   # From `nixos-generate-config` on the machine (10/11/2026).
   boot.initrd.availableKernelModules = [

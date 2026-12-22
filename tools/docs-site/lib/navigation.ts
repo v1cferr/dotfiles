@@ -151,6 +151,7 @@ export const navigation: NavItem[] = [
       { title: "Autostart", doc: "notes/desktop/autostart.md" },
       { title: "hyprsunset", doc: "notes/desktop/hyprsunset.md" },
       { title: "Backlight", doc: "notes/desktop/backlight.md" },
+      { title: "Touchpad", doc: "notes/desktop/touchpad.md" },
       { title: "Desktop plumbing", doc: "notes/desktop/desktop-plumbing.md" },
       { title: "Wallpaper", doc: "notes/desktop/wallpaper.md" },
       { title: "Vicinae", doc: "notes/desktop/vicinae.md" },

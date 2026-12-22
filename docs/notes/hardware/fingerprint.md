@@ -26,6 +26,8 @@ exist, and the one chosen is the most used on this model:
   sensor over TLS. The file comes from Lenovo's Windows driver (`nz3gf07w.exe`), fetched at build
   time by the sha512 python-validity itself pins and extracted with innoextract, so nothing is
   downloaded at runtime. It is unfree, like the rest of Lenovo's blobs.
+- **No `--debug`.** Upstream's unit starts the driver with it, and it dumps the sensor's decrypted
+  TLS traffic into the journal (seen on the first start, 22/12/2026); the package drops the flag.
 - Suspend: `open-fprintd-suspend`/`-resume` close and re-open the device around a sleep, as upstream ships them.
 
 ## First use

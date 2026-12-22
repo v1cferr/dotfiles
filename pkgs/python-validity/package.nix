@@ -61,9 +61,10 @@ python3Packages.buildPythonApplication rec {
 
   postInstall = ''
     mv $out/bin/dbus-service $out/bin/python-validity-dbus-service
+    # Without upstream's --debug: it logs the sensor's decrypted TLS traffic to the journal.
     install -Dm644 debian/python3-validity.service $out/lib/systemd/system/python3-validity.service
     substituteInPlace $out/lib/systemd/system/python3-validity.service \
-      --replace-fail "/usr/lib/python-validity/dbus-service" "$out/bin/python-validity-dbus-service"
+      --replace-fail "/usr/lib/python-validity/dbus-service --debug" "$out/bin/python-validity-dbus-service"
   '';
 
   # No test suite upstream; importing the package is the check.

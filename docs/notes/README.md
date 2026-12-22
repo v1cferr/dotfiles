@@ -92,6 +92,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [power](hardware/power.md)                                         | Balanced, Gaming and Eco: power-profiles-daemon, and GameMode's hold                               |
 | [power-loss](hardware/power-loss.md)                               | what survives a power cut, the report after one, and the UPS shortlist                             |
 | [webcam](hardware/webcam.md)                                       | the UVC `-71`, everything it is NOT, and the one test left                                         |
+| [fingerprint](hardware/fingerprint.md)                             | the T480s reader through python-validity, and why stock fprintd sees nothing                       |
 
 ### network
 

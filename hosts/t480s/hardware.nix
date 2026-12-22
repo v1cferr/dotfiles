@@ -7,6 +7,7 @@
     (modulesPath + "/installer/scan/not-detected.nix")
     # Intel graphics, TRIM, the TrackPoint and `throttled`, which lifts this model's low power limit.
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t480s
+    ../../modules/nixos/hardware/fingerprint-validity.nix # the 06cb:009a reader, through python-validity
   ];
 
   hardware.cpu.intel.updateMicrocode = true; # an i7-8650U

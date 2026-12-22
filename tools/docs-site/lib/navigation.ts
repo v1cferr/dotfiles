@@ -109,6 +109,7 @@ export const navigation: NavItem[] = [
       { title: "Power loss", doc: "notes/hardware/power-loss.md" },
       { title: "Disk health", doc: "notes/hardware/smart.md" },
       { title: "Webcam", doc: "notes/hardware/webcam.md" },
+      { title: "Fingerprint", doc: "notes/hardware/fingerprint.md" },
     ],
   },
   {

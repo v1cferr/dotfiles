@@ -140,7 +140,7 @@ The t480s has neither the vault password (it lives in the desk's sops file, and 
 (set in `hosts/t480s/desktop.nix`) changes the gate on that host only:
 
 - `quickshell-vault` becomes the login stack (`pam_unix`): the account's own password releases.
-- A finger releases too, through `quickshell-vault-fprint` ([`../hardware/fingerprint.md`](../hardware/fingerprint.md)),
+- A finger releases too, through `quickshell-fprint` ([`../hardware/fingerprint.md`](../hardware/fingerprint.md)),
   a PAM service with `pam_fprintd` ALONE that the card runs beside the password one, so neither
   waits for the other. It gives 3 tries in 30 s; Enter on an empty field starts it again.
 - No phone/watch approval: `Vault.qml` reads `~/.config/theme/vault.json` and skips `vault-approve`.

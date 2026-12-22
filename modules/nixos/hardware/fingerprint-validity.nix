@@ -30,9 +30,9 @@ in
 
   environment.systemPackages = [ fprintdClients ];
 
-  # A finger ALONE, for the Quickshell cards that run it BESIDE their password service (the vault
-  # card): never `fprintAuth` on a password stack, which makes the password wait for the finger.
-  security.pam.services.quickshell-vault-fprint.text = ''
+  # A finger ALONE, which the QML lock and the vault card run BESIDE their password service
+  # (lock/Finger.qml): never `fprintAuth` on a password stack, which makes the password wait for the finger.
+  security.pam.services.quickshell-fprint.text = ''
     auth    required ${fprintd}/lib/security/pam_fprintd.so max-tries=3 timeout=30
     account required ${pam}/lib/security/pam_permit.so
   '';

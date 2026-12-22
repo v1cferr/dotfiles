@@ -17,6 +17,15 @@ ShellRoot {
         }
     }
 
+    // A finger unlocks too, on a host with a reader (LOCK_FPRINT_PAM): retried while locked, since a
+    // suspend kills the attempt in flight.
+    Finger {
+        service: Quickshell.env("LOCK_FPRINT_PAM") || ""
+        wanted: lock.locked
+        autoRetry: true
+        onMatched: authCtx.unlockedByFinger()
+    }
+
     WlSessionLock {
         id: lock
         locked: true

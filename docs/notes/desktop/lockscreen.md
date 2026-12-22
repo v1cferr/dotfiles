@@ -94,6 +94,15 @@ failure clears the buffer, shakes the field and says "senha incorreta"; the harn
 **With the ASUS unplugged** the LG says "Tela principal desconectada · digite a senha e pressione
 Enter" and echoes the dots, so the session is never stranded.
 
+### A finger, on a host with a reader (22/12/2026)
+
+On the t480s a finger unlocks too ([`../hardware/fingerprint.md`](../hardware/fingerprint.md)).
+`lock/Finger.qml` runs `quickshell-fprint` (pam_fprintd ALONE) beside `quickshell-lock`, so typing
+never waits for the reader. The launcher passes `LOCK_FPRINT_PAM` only where that PAM service exists,
+so the desk runs nothing. It retries every 3 s after an attempt ends while locked, because a
+suspend kills the attempt in flight and the reader comes back seconds after the resume. The
+fallback hyprlock has the reader too (`auth { fingerprint:enabled }`), over fprintd's D-Bus.
+
 ## Restart and shut down from the lock (03/11/2026)
 
 Two icons sit under the signature, in the clock column (`lock/PowerEntry.qml`): the Center's

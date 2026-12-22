@@ -15,7 +15,7 @@ in
   # The card's mode, from the system (my.vault.localUnlock); fingerprint when that PAM service exists.
   home.file.".config/theme/vault.json".text = builtins.toJSON {
     localUnlock = osConfig.my.vault.localUnlock;
-    fingerprint = osConfig.security.pam.services ? quickshell-vault-fprint;
+    fingerprint = osConfig.security.pam.services ? quickshell-fprint;
   };
 
   home.packages = [

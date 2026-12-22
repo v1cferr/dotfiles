@@ -7,7 +7,6 @@
 // docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Services.Pam
 import Quickshell.Wayland
 import QtQuick
 import "root:/"
@@ -38,33 +37,14 @@ Scope {
         }
     }
 
-    // A finger, BESIDE the password: its own PAM service (quickshell-vault-fprint), running while
-    // the card is up on a host that has it. pam_fprintd gives 3 tries in 30 s; then it rests until
-    // Enter on an empty field starts it again.
-    PamContext {
+    // A finger, beside the password (lock/Finger.qml), on a host that has a reader.
+    Finger {
         id: finger
-        config: "quickshell-vault-fprint"
-        onCompleted: result => {
-            if (result === PamResult.Success && Vault.active)
-                Vault.release();
-            else
-                prompt.fingerFails += 1;
-        }
+        service: Vault.fingerprint ? "quickshell-fprint" : ""
+        wanted: Vault.active && Vault.localUnlock
+        onMatched: Vault.release()
     }
-    property int fingerFails: 0
-    readonly property bool fingerWanted: Vault.active && Vault.localUnlock && Vault.fingerprint
-    function startFinger() {
-        if (prompt.fingerWanted && !finger.active)
-            finger.start();
-    }
-    onFingerWantedChanged: {
-        if (prompt.fingerWanted) {
-            prompt.fingerFails = 0;
-            prompt.startFinger();
-        } else if (finger.active) {
-            finger.abort();
-        }
-    }
+    readonly property bool fingerWanted: finger.wanted && finger.available
 
     // A fresh card starts empty: nothing typed for one app carries into the next ask.
     Connections {
@@ -228,7 +208,7 @@ Scope {
                         return; // the wait swallows every key but Esc
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (auth.buffer === "" && Vault.localUnlock)
-                            prompt.startFinger(); // the finger again, after its 3 tries ran out
+                            finger.start(); // the finger again, after its 3 tries ran out
                         else if (auth.buffer === "" && Vault.watch === "expired")
                             Vault.approve(); // a fresh request, same as when the card opened
                         else

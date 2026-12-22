@@ -47,6 +47,17 @@ fprintd-verify                      # must answer verify-match
 
 Each person enrolls their own fingers in their own account.
 
+## Where a finger unlocks
+
+| Where                         | How                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------- |
+| The QML lock (SUPER+L, idle)  | `lock/Finger.qml` on `quickshell-fprint`, beside the password; retried while locked      |
+| hyprlock, the lock's fallback | its own `auth:fingerprint`, over fprintd's D-Bus                                         |
+| The app vault card            | the same component, beside the login password (`my.vault.localUnlock`, desktop/vault.md) |
+
+Not sudo, not GDM's login: a finger there would let any background process get root with a
+touch (CVE-2024-37408), and the first login needs the password for the keyring anyway.
+
 ## Known limits
 
 - **Enrolling asks for no password.** open-fprintd does no polkit check, so anyone at the keyboard

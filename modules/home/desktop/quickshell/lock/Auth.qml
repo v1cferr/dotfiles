@@ -37,6 +37,13 @@ Scope {
         auth.answered = false;
         pam.start();
     }
+    // The lock's finger (lock/Finger.qml) succeeded: the same way out as a right password.
+    function unlockedByFinger() {
+        if (Quickshell.env("LOCK_SECURE_FILE"))
+            secureFile.setText("unlocked");
+        auth.buffer = "";
+        auth.unlocked();
+    }
     function markSecure() {
         const p = Quickshell.env("LOCK_SECURE_FILE");
         if (p)

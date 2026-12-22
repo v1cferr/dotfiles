@@ -26,6 +26,7 @@ let
     writeShellApplication
     ;
   hyprland = osConfig.programs.hyprland.package; # hyprctl from the RUNNING compositor
+  hasFingerprint = osConfig.security.pam.services ? quickshell-fprint;
   qsPkg = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # Colors from my.theme (palette.nix), for the fallback hyprlock.
@@ -66,6 +67,8 @@ let
     runtimeEnv = {
       LOCK_QML = "${qsTree}/lock.qml";
       LOCK_PAM_CONFIG = "quickshell-lock"; # modules/nixos/desktop/desktop.nix
+      # A finger beside the password, where the host has a reader (modules/nixos/hardware/fingerprint-validity.nix).
+      LOCK_FPRINT_PAM = lib.optionalString hasFingerprint "quickshell-fprint";
       LOCK_POOL_PRIMARY = if live then animated else config.my.lockscreen.pools.primary;
       LOCK_POOL_SECONDARY = if live then animated else config.my.lockscreen.pools.secondary;
       # The quotes are CONTENT in the repo (curated, sourced); what was shown is STATE.
@@ -170,6 +173,8 @@ in
       enable = true;
       settings = {
         general.hide_cursor = true;
+        # The reader too, over fprintd's D-Bus (open-fprintd answers it), where the host has one.
+        auth."fingerprint:enabled" = hasFingerprint;
         animations.enabled = false;
         background = [
           {

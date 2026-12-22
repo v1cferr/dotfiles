@@ -32,3 +32,17 @@ load, and `hypr-monitor-watch` reloads on every monitor hotplug. So the watcher 
   22/12/2026). The touchpad then comes back on its own until the mouse wakes up.
 - One connect is a burst of udev events. The watcher waits for 0.5 s of quiet, then evaluates once,
   and acts only if the state changes.
+
+## Scroll speed
+
+`my.touchpad.scrollFactor` on `my.touchpad.device`; the t480s uses **0.3** (chosen 22/12/2026).
+
+- **Per device, not `input.touchpad.scroll_factor`.** In Hyprland 0.57.2 the touchpad key was set
+  (`hyprctl getoption` answered 0.35) and two-finger scrolling did not change; the same value
+  through `hl.device({ name = "elan-touchpad", scroll_factor = ... })` did (22/12/2026). A later
+  `hl.device` call with only `enabled`, as touchpad-auto makes, keeps the factor (tested the same day).
+- **Why below 1.0.** At 1.0 Zen raced: Firefox on Wayland scrolls about twice as far as GTK apps
+  ([Mozilla 1883286](https://bugzilla.mozilla.org/show_bug.cgi?id=1883286)), and people with the
+  same complaint settle between 0.2 and 0.5. 0.1 was tested and was too slow.
+- **If Zen alone still feels fast**, tune it there (`apz.gtk.kinetic_scroll.enabled`) instead of
+  dropping the factor for every app.

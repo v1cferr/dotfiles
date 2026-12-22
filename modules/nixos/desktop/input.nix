@@ -36,6 +36,17 @@ in
       default = true;
       description = "A tap is a click.";
     };
+    device = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "elan-touchpad";
+      description = "The touchpad's name in `hyprctl devices`, for what only a per-device rule reaches.";
+    };
+    scrollFactor = lib.mkOption {
+      type = lib.types.float;
+      default = 1.0;
+      description = "Two-finger scroll speed, applied to `device` (docs/notes/desktop/touchpad.md).";
+    };
     disableOnExternalMouse = lib.mkEnableOption "turning the touchpad off while an external mouse is connected (docs/notes/desktop/touchpad.md)";
   };
 

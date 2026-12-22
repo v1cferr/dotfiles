@@ -24,6 +24,9 @@ hl.config({
   },
 })
 
+-- The scroll speed per device: the same key under input.touchpad was set and did nothing (22/12/2026).
+if T.device and T.scroll_factor then hl.device({ name = T.device, scroll_factor = T.scroll_factor }) end
+
 -- touchpad-auto's runtime state, re-read here so a reload does not wake a touchpad it turned off.
 local ok_A, A = pcall(dofile, (os.getenv("XDG_RUNTIME_DIR") or "") .. "/touchpad-auto.lua")
 if ok_A and type(A) == "table" and A.device then hl.device({ name = A.device, enabled = A.enabled }) end

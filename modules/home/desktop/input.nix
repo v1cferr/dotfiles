@@ -21,6 +21,8 @@ in
     return {
       natural_scroll = ${lib.boolToString touchpad.naturalScroll},
       tap_to_click = ${lib.boolToString touchpad.tapToClick},
+      device = ${if touchpad.device == null then "nil" else ''"${touchpad.device}"''},
+      scroll_factor = ${toString touchpad.scrollFactor},
     }
   '';
 }

@@ -30,6 +30,8 @@
   # The touchpad, as I use it on a laptop.
   my.touchpad.naturalScroll = true;
   my.touchpad.disableOnExternalMouse = true;
+  my.touchpad.device = "elan-touchpad";
+  my.touchpad.scrollFactor = 0.3; # 1.0 races in Zen; 0.3 chosen on 22/12/2026
 
   # From `nixos-generate-config` on the machine (10/11/2026).
   boot.initrd.availableKernelModules = [

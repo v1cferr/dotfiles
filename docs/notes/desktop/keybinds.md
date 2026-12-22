@@ -252,6 +252,8 @@ window drag. If that ever changes, the fallback is a plain combination on the sa
   numbering `sc1`/`sc2` and `wp1`/`wp2` use. See [`flameshot.md`](../apps/flameshot.md).
 - SUPER+F9 toggles the hyprsunset SERVICE; the other three F9 binds are one-off IPC overrides that
   hold until the schedule's next profile takes over. See [`hyprsunset.md`](hyprsunset.md).
+- SUPER+CTRL+T flips the laptop touchpad by hand, and the next mouse connect or disconnect returns
+  it to automatic. On the desk it does nothing. See [`touchpad.md`](touchpad.md).
 - Relative workspace navigation (SUPER+TAB) is KEYBOARD ONLY: the mouse wheel left here and went to
   the tape, since switching workspaces on scroll was never used and the tape is what makes you want
   to scroll with the mouse.

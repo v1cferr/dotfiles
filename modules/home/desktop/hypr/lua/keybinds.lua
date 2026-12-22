@@ -288,3 +288,6 @@ hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("systemctl --user is-active 
 hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("hyprctl hyprsunset identity"))         -- filter OFF (natural colors)
 hl.bind(mainMod .. " + CTRL + F9",  hl.dsp.exec_cmd("hyprctl hyprsunset temperature 3000")) -- night (warm)
 hl.bind(mainMod .. " + ALT + F9",   hl.dsp.exec_cmd("hyprctl hyprsunset temperature 2000")) -- the small hours (very warm)
+
+-- The laptop touchpad by hand, over touchpad-auto (absent on the desk, so the bind is a no-op).
+hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("command -v touchpad-auto >/dev/null && touchpad-auto toggle")) -- touchpad on/off

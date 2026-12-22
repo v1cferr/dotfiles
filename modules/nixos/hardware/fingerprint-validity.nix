@@ -7,6 +7,7 @@ let
   inherit (pkgs)
     fprintd
     open-fprintd
+    pam
     python-validity
     runCommand
     systemd
@@ -28,6 +29,13 @@ in
   ];
 
   environment.systemPackages = [ fprintdClients ];
+
+  # A finger ALONE, for the Quickshell cards that run it BESIDE their password service (the vault
+  # card): never `fprintAuth` on a password stack, which makes the password wait for the finger.
+  security.pam.services.quickshell-vault-fprint.text = ''
+    auth    required ${fprintd}/lib/security/pam_fprintd.so max-tries=3 timeout=30
+    account required ${pam}/lib/security/pam_permit.so
+  '';
 
   # The units and D-Bus policies come from the packages; [Install] is not read, so the
   # wanted-by links are declared here.

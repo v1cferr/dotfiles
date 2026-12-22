@@ -4,7 +4,8 @@ pragma Singleton
 // `vault.release(app)` there. IPC: `qs ipc call vault ask <app> | hidden | cancel | lock`.
 // Approval is the gate: `vault-approve` asks the phone/watch (ntfy) and only a tap releases. A
 // right password does NOT release on its own, it re-asks flagged "Password OK" (2FA). No network,
-// no release: the apps stay hidden.
+// no release: the apps stay hidden. With localUnlock (a host with neither) the password or a finger
+// releases on its own instead.
 // The window is vault/VaultPrompt.qml. docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Io
@@ -18,6 +19,23 @@ Singleton {
     property string watch: "" // "waiting" | "password" | "expired" | "": the approval's state, for the card
     property bool passwordOk: false // the vault password was typed right for this card
     property bool restarting: false // the approver was stopped to ask again for a longer list
+
+    // The host's mode, from Nix (my.vault.localUnlock): the LOGIN password, or a finger, releases on
+    // its own, with no phone/watch approval. For a machine with no vault password and no ntfy.
+    readonly property bool localUnlock: mode.localUnlock
+    readonly property bool fingerprint: mode.fingerprint
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/theme/vault.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        JsonAdapter {
+            id: mode
+            property bool localUnlock: false
+            property bool fingerprint: false
+        }
+    }
 
     readonly property var names: ({
             discord: "Discord",
@@ -41,7 +59,8 @@ Singleton {
         const add = list.filter(a => /^[a-z]+$/.test(a) && root.apps.indexOf(a) < 0);
         if (add.length) {
             root.apps = root.apps.concat(add);
-            root.approve();
+            if (!root.localUnlock)
+                root.approve();
         }
     }
     function cancel() {
@@ -59,6 +78,10 @@ Singleton {
 
     // The password's half of the 2FA: it only re-asks, flagged, and the tap still decides.
     function password() {
+        if (root.localUnlock) {
+            root.release();
+            return;
+        }
         root.passwordOk = true;
         root.approve();
     }

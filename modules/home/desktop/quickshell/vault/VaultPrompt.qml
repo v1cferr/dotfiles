@@ -2,10 +2,12 @@
 // exclusive while it is up. It reuses the lock's PAM conversation (lock/Auth.qml) on its OWN
 // service, quickshell-vault, whose password is not the login one. Esc cancels and the apps stay hidden;
 // three misses in a row wait 30 s. Only a tap on the phone/watch releases; a right password just
-// re-asks, flagged (2FA). The state is Vault.qml.
+// re-asks, flagged (2FA). With localUnlock the login password or a finger releases instead.
+// The state is Vault.qml.
 // docs/notes/desktop/vault.md
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Services.Pam
 import Quickshell.Wayland
 import QtQuick
 import "root:/"
@@ -33,6 +35,34 @@ Scope {
                 prompt.misses = 0;
                 prompt.coolUntil = Date.now() + 30000;
             }
+        }
+    }
+
+    // A finger, BESIDE the password: its own PAM service (quickshell-vault-fprint), running while
+    // the card is up on a host that has it. pam_fprintd gives 3 tries in 30 s; then it rests until
+    // Enter on an empty field starts it again.
+    PamContext {
+        id: finger
+        config: "quickshell-vault-fprint"
+        onCompleted: result => {
+            if (result === PamResult.Success && Vault.active)
+                Vault.release();
+            else
+                prompt.fingerFails += 1;
+        }
+    }
+    property int fingerFails: 0
+    readonly property bool fingerWanted: Vault.active && Vault.localUnlock && Vault.fingerprint
+    function startFinger() {
+        if (prompt.fingerWanted && !finger.active)
+            finger.start();
+    }
+    onFingerWantedChanged: {
+        if (prompt.fingerWanted) {
+            prompt.fingerFails = 0;
+            prompt.startFinger();
+        } else if (finger.active) {
+            finger.abort();
         }
     }
 
@@ -166,7 +196,7 @@ Scope {
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: Vault.watch === "expired" ? "Enter reenvia · Esc cancela" : "Esc cancela"
+                        text: Vault.localUnlock ? (prompt.fingerWanted && finger.active ? "senha da conta ou digital · Esc cancela" : Vault.fingerprint ? "senha da conta · Enter vazio: digital de novo · Esc cancela" : "senha da conta · Esc cancela") : Vault.watch === "expired" ? "Enter reenvia · Esc cancela" : "Esc cancela"
                         color: Theme.colDim
                         font.family: Theme.uiFont
                         font.pixelSize: 12
@@ -197,7 +227,9 @@ Scope {
                     if (prompt.coolLeft > 0)
                         return; // the wait swallows every key but Esc
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        if (auth.buffer === "" && Vault.watch === "expired")
+                        if (auth.buffer === "" && Vault.localUnlock)
+                            prompt.startFinger(); // the finger again, after its 3 tries ran out
+                        else if (auth.buffer === "" && Vault.watch === "expired")
                             Vault.approve(); // a fresh request, same as when the card opened
                         else
                             auth.submit();

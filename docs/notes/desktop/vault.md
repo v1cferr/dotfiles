@@ -132,6 +132,22 @@ unprovisioned the card simply never releases. Going back to password-only means 
 `vault/VaultPrompt.qml` calling `Vault.release()` again. Stuck with no network, the way out is the
 one this page already admits: `hyprctl eval 'vault.release("discord")'` from a terminal.
 
+## On the laptop: the login password or a finger (22/12/2026)
+
+The t480s has neither the vault password (it lives in the desk's sops file, and the laptop reads only
+`secrets/t480s.yaml`) nor ntfy, so the card there could never release: `vault-check` refuses when
+`/run/secrets/vault_password` is missing, and the approval always expired. `my.vault.localUnlock`
+(set in `hosts/t480s/desktop.nix`) changes the gate on that host only:
+
+- `quickshell-vault` becomes the login stack (`pam_unix`): the account's own password releases.
+- A finger releases too, through `quickshell-vault-fprint` ([`../hardware/fingerprint.md`](../hardware/fingerprint.md)),
+  a PAM service with `pam_fprintd` ALONE that the card runs beside the password one, so neither
+  waits for the other. It gives 3 tries in 30 s; Enter on an empty field starts it again.
+- No phone/watch approval: `Vault.qml` reads `~/.config/theme/vault.json` and skips `vault-approve`.
+
+The desk is untouched: its own password plus the tap. Escape hatch on any host, from a terminal:
+`hyprctl eval 'vault.release("zen")'`.
+
 ## Why only on lock (04/11/2026)
 
 The first version also hid an app after 5 minutes unfocused, like a password manager's vault

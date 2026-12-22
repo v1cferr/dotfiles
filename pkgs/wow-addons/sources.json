@@ -2,9 +2,9 @@
   "questie": {
     "source": "github",
     "repo": "Questie/Questie",
-    "version": "bundle/v12.21.0+v1.1.15",
-    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.21.0%2Bv1.1.15/Questie-v12.21.0%2Bv1.1.15.zip",
-    "hash": "sha256-LBrMm2p5UcDgEwmqLGw4S2eOQawQQxaUoMWkTmnOydc="
+    "version": "bundle/v12.22.0+v1.1.16",
+    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.22.0%2Bv1.1.16/Questie-v12.22.0%2Bv1.1.16.zip",
+    "hash": "sha256-PJn9taISSQWJgkFlg8huhaDNIRhOx7DPrjQn0qiPcF4="
   },
   "dbm": {
     "source": "github",
@@ -16,16 +16,16 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10395814",
-    "url": "https://edge.forgecdn.net/files/10395/814/LayerSwap-1.14.85.zip",
-    "hash": "sha256-IJkcTn3bg7qRztXyhAZfO0GakQHymr/fqhR6S1g02gk="
+    "version": "10499688",
+    "url": "https://edge.forgecdn.net/files/10499/688/LayerSwap-1.14.88.zip",
+    "hash": "sha256-dzcUPZ8QQFJuUT+essYDsZxW4MtQ/Cw0Dwz+VbiUQoA="
   },
   "leatrix-plus": {
     "source": "curseforge",
     "projectId": 94855,
-    "version": "10396919",
-    "url": "https://edge.forgecdn.net/files/10396/919/Leatrix_Plus-1.60.44-forever.zip",
-    "hash": "sha256-FMsOrQ3I/Qdo6XEt+iVFQ7tt2iQhWf/nNHKSoQWIDBo="
+    "version": "10486772",
+    "url": "https://edge.forgecdn.net/files/10486/772/Leatrix_Plus-1.60.47-forever.zip",
+    "hash": "sha256-2ve6+kyheULGdhk9WpoOk0iV+HnI6ZFv6OmhwHj+7Hs="
   },
   "auctionator": {
     "source": "curseforge",
@@ -37,9 +37,9 @@
   "bugsack": {
     "source": "curseforge",
     "projectId": 6273,
-    "version": "10267406",
-    "url": "https://edge.forgecdn.net/files/10267/406/BugSack-v12.1.13.zip",
-    "hash": "sha256-WdXjLbw9BHAE/deSsg4tx/5K0lK2IeAnwAmDKCJxxcc="
+    "version": "10520557",
+    "url": "https://edge.forgecdn.net/files/10520/557/BugSack-v12.1.14.zip",
+    "hash": "sha256-19Vpf5R4OJFdn/0srg+Fd3BxItmUxrDlecqDJ4zyXhg="
   },
   "buggrabber": {
     "source": "curseforge",
@@ -107,9 +107,9 @@
   "dbm-vanilla": {
     "source": "github",
     "repo": "DeadlyBossMods/DBM-Vanilla",
-    "version": "r845",
-    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r845/DBM-Vanilla_Forever-r845.zip",
-    "hash": "sha256-X2xip24TR0Rp3W25ROpOn/IEyi8cNyIqUHQuVEQxl6A="
+    "version": "r846",
+    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r846/DBM-Vanilla_Forever-r846.zip",
+    "hash": "sha256-WnQ/a6vWQql29uz1oHerHc/HwvQt2zE4wkuvNaKTRaE="
   },
   "simple-addon-manager": {
     "source": "curseforge",
@@ -128,72 +128,72 @@
   "dialogueui": {
     "source": "curseforge",
     "projectId": 989270,
-    "version": "9666149",
-    "url": "https://edge.forgecdn.net/files/9666/149/DialogueUI-1.0.7-d.zip",
-    "hash": "sha256-5juRaAmTiHlA2sDayNBPy3ZtoKFoPtNarUsnZFEWYNc="
+    "version": "10500427",
+    "url": "https://edge.forgecdn.net/files/10500/427/DialogueUI-1.0.7-e.zip",
+    "hash": "sha256-XMlKgyXGYqrvVhA8P43IfAi/p244K8rly18UIHSnJ1s="
   },
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10385197",
-    "url": "https://edge.forgecdn.net/files/10385/197/Spoken-3.15.0.zip",
-    "hash": "sha256-ZVoM61VqpoM7d0BFqzmcdHLGEunTERC2r2VRTslIcdI="
+    "version": "10469491",
+    "url": "https://edge.forgecdn.net/files/10469/491/Spoken-3.15.1.zip",
+    "hash": "sha256-sb+yARWKkAzoa9IWk3UEf0vmMfZDOvrmnA6JpuCmmDU="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
     "projectId": 1717819,
-    "version": "10118256",
-    "url": "https://edge.forgecdn.net/files/10118/256/SpokenQuestsAudioShared_ptBR-1.1.5.zip",
-    "hash": "sha256-XD6yfhe0DdFzmNNNpzoM8PJBYGcvBCV89eTmDN5i7hk="
+    "version": "10459680",
+    "url": "https://edge.forgecdn.net/files/10459/680/SpokenQuestsAudioShared_ptBR-2.0.0.zip",
+    "hash": "sha256-RzupO3LaBXeMp1jpk4p7iF1c6AVB6khTWHwhWAZRndw="
   },
   "spoken-ptbr-quests-alliance": {
     "source": "curseforge",
     "projectId": 1743722,
-    "version": "10118229",
-    "url": "https://edge.forgecdn.net/files/10118/229/SpokenQuestsAudioAlliance_ptBR-1.1.5.zip",
-    "hash": "sha256-GJGrXOmhZIvOMPUXhqf6dgLG+fQ3l+/BLSRjdtbZhfI="
+    "version": "10459663",
+    "url": "https://edge.forgecdn.net/files/10459/663/SpokenQuestsAudioAlliance_ptBR-2.0.0.zip",
+    "hash": "sha256-Yyda4TmuUv3UAd7k+4p2a/OPSG9Fx/+mQdSsVyC8n3o="
   },
   "spoken-ptbr-quests-horde": {
     "source": "curseforge",
     "projectId": 1743740,
-    "version": "10118242",
-    "url": "https://edge.forgecdn.net/files/10118/242/SpokenQuestsAudioHorde_ptBR-1.1.5.zip",
-    "hash": "sha256-hJEx7Sd2sttpZWO7JdeZSl+GhcpNNQB3GgL7Jx7yn4k="
+    "version": "10459599",
+    "url": "https://edge.forgecdn.net/files/10459/599/SpokenQuestsAudioHorde_ptBR-2.0.0.zip",
+    "hash": "sha256-DS8UuvLXjZRwTRLtZelWLrM5nDazLgqjPE0K1EtbM9M="
   },
   "spoken-ptbr-gossip": {
     "source": "curseforge",
     "projectId": 1743731,
-    "version": "10118270",
-    "url": "https://edge.forgecdn.net/files/10118/270/SpokenQuestsAudioGossip_ptBR-1.1.5.zip",
-    "hash": "sha256-4j7mOrfhR8GggB8291qhJRTU+swV6GtO+GerbAekt6E="
+    "version": "10459558",
+    "url": "https://edge.forgecdn.net/files/10459/558/SpokenQuestsAudioGossip_ptBR-2.0.0.zip",
+    "hash": "sha256-LpQrr27qCRGII/JWvIu3SBcjCSQk2VWfYaelxcV13hw="
   },
   "spoken-ptbr-readables": {
     "source": "curseforge",
     "projectId": 1723287,
-    "version": "10118288",
-    "url": "https://edge.forgecdn.net/files/10118/288/SpokenReadablesAudio_ptBR-2.1.5.zip",
-    "hash": "sha256-VkLB+xS6YTEXSQpj0aNXwcOtGWRLdZsJqsN95yIwuVI="
+    "version": "10459513",
+    "url": "https://edge.forgecdn.net/files/10459/513/SpokenReadablesAudio_ptBR-3.0.0.zip",
+    "hash": "sha256-g3GSf/k6m7PqZ1/ro0SU29cobGurHuSjCK1wgN3e6Jo="
   },
   "spoken-ptbr-places": {
     "source": "curseforge",
     "projectId": 1713138,
-    "version": "9476622",
-    "url": "https://edge.forgecdn.net/files/9476/622/SpokenPlacesAudio_ptBR-2.0.2.zip",
-    "hash": "sha256-Cs1lqR2n+LWOW43zu/wY6FYKVuAfxpQDeHifXEyz0ck="
+    "version": "10459534",
+    "url": "https://edge.forgecdn.net/files/10459/534/SpokenPlacesAudio_ptBR-3.0.0.zip",
+    "hash": "sha256-vXnO3tlz/Sz5DcUwexaXyWVtuolx4QDmL72fd8GeHzs="
   },
   "spoken-ptbr-bosses": {
     "source": "curseforge",
     "projectId": 1783849,
-    "version": "9452585",
-    "url": "https://edge.forgecdn.net/files/9452/585/SpokenBossesAudio_ptBR-1.1.0.zip",
-    "hash": "sha256-I+lVF5DpbpCNd7ksGZ2CaqT5gOE3ItzNEaC3+zPsQwM="
+    "version": "10459506",
+    "url": "https://edge.forgecdn.net/files/10459/506/SpokenBossesAudio_ptBR-2.0.0.zip",
+    "hash": "sha256-Ob0/GiVszDuA4ZALy64xgGBQVguX51Al3ldVoQ21T3U="
   },
   "chat-translator": {
     "source": "curseforge",
     "projectId": 1726863,
-    "version": "10250424",
-    "url": "https://edge.forgecdn.net/files/10250/424/ChatTranslator-0.9.3.zip",
-    "hash": "sha256-3wgErpCCNk4+jLb7uemtA/uagAVND5KKvV7gbghbKZc="
+    "version": "10453807",
+    "url": "https://edge.forgecdn.net/files/10453/807/ChatTranslator-0.9.5.zip",
+    "hash": "sha256-ClI0MCdxUQrwM7RyLu3srjeSIQrzxA9fHNpsEd+IhP0="
   },
   "blizzmove": {
     "source": "curseforge",
@@ -212,16 +212,16 @@
   "prat": {
     "source": "curseforge",
     "projectId": 7473,
-    "version": "9887476",
-    "url": "https://edge.forgecdn.net/files/9887/476/Prat-3.0-3.9.119.zip",
-    "hash": "sha256-33W5c5QPwjCfagRq5qMmcR0jO5sfYkVSomJYHgaPq9I="
+    "version": "10460011",
+    "url": "https://edge.forgecdn.net/files/10460/11/Prat-3.0-3.9.121.zip",
+    "hash": "sha256-4AeBo+qixc21PPWiCvk7kRInulnzKfweCcm8KP1X7nc="
   },
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10423037",
-    "url": "https://edge.forgecdn.net/files/10423/37/BattleTextForever-v1.66.4-forever.zip",
-    "hash": "sha256-JiMcJ2EGeymMbVXyqrxvsBsUk9pcRcNW38jK97MmXWs="
+    "version": "10475992",
+    "url": "https://edge.forgecdn.net/files/10475/992/BattleTextForever-v1.68.2-forever.zip",
+    "hash": "sha256-+onYJmBf4eYVrIrcZEp4flSIV16Pa1uamz6y4Zk25/8="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -233,16 +233,16 @@
   "baganator": {
     "source": "curseforge",
     "projectId": 914482,
-    "version": "10393956",
-    "url": "https://edge.forgecdn.net/files/10393/956/Baganator-875.zip",
-    "hash": "sha256-bPhgFsDzugzQIQdj62WyiqHBebuGj0ltMeRZKD0P8NI="
+    "version": "10469523",
+    "url": "https://edge.forgecdn.net/files/10469/523/Baganator-877.zip",
+    "hash": "sha256-FzHxkmhYohvtOr5QAePP7B3ojczwmugc/QayxrueHlU="
   },
   "syndicator": {
     "source": "curseforge",
     "projectId": 988370,
-    "version": "10138508",
-    "url": "https://edge.forgecdn.net/files/10138/508/Syndicator-295.zip",
-    "hash": "sha256-7bNNu1A4atXQdnKpLA46qWLCf0SHLjis0iKhdIGtl10="
+    "version": "10457115",
+    "url": "https://edge.forgecdn.net/files/10457/115/Syndicator-296.zip",
+    "hash": "sha256-TB3SURnUDG2DVTr84XDbq6RldVXLHY+Dm1HXdeAuqA8="
   },
   "dejunk": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10426660",
-    "url": "https://edge.forgecdn.net/files/10426/660/LFGForever.zip",
-    "hash": "sha256-0sFrLql3ZRzw7gM16JmbwonLC/o31Miq7rd5tPg1UNY="
+    "version": "10483092",
+    "url": "https://edge.forgecdn.net/files/10483/92/LFGForever.zip",
+    "hash": "sha256-JIK7e8iRT3QYpbv4QWtPm6Zr40GZY14fIyXCK1OSCNQ="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -275,23 +275,23 @@
   "mastercraft": {
     "source": "curseforge",
     "projectId": 1711528,
-    "version": "10389582",
-    "url": "https://edge.forgecdn.net/files/10389/582/Mastercraft-v2.4.5.zip",
-    "hash": "sha256-Am9UPuW/XIRAfD/CL5t3+T83JLS1nLxYPVXw+mSZzlU="
+    "version": "10506195",
+    "url": "https://edge.forgecdn.net/files/10506/195/Mastercraft-v2.4.8.zip",
+    "hash": "sha256-R1gQwjBxguke0YenwxPoTM+ibwBwdAf49OaURajX8Sc="
   },
   "polestar": {
     "source": "curseforge",
     "projectId": 1744437,
-    "version": "10356509",
-    "url": "https://edge.forgecdn.net/files/10356/509/Polestar-0.5.0.3.zip",
-    "hash": "sha256-PpPSHjiQebKiDMkt1ujGKrW8j82Ki18ap9jE1Um1K6k="
+    "version": "10509077",
+    "url": "https://edge.forgecdn.net/files/10509/77/Polestar-0.5.1.zip",
+    "hash": "sha256-sOJaj26ONU9sFtX9oGIUjDSqAN8veBn/UW3TkYFQdis="
   },
   "oneforall": {
     "source": "curseforge",
     "projectId": 1714201,
-    "version": "10405994",
-    "url": "https://edge.forgecdn.net/files/10405/994/OneForAll-6.18.0.zip",
-    "hash": "sha256-XwMwIrVmFzevWVAyqJX4zltiUy62GkHn7JN3N5u5HSQ="
+    "version": "10467548",
+    "url": "https://edge.forgecdn.net/files/10467/548/OneForAll-6.19.1.zip",
+    "hash": "sha256-6xKE1rrkOYsg+Rxzzh5HKU2+dkpfv/N6Zek/+IhaER8="
   },
   "simple-item-levels": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10420558",
-    "url": "https://edge.forgecdn.net/files/10420/558/TacoTip.zip",
-    "hash": "sha256-yrm6BH1vQZDy6DvHfBAWlzr6jqTwYPWQh4n1seZfJ5U="
+    "version": "10499610",
+    "url": "https://edge.forgecdn.net/files/10499/610/TacoTip.zip",
+    "hash": "sha256-2tkvgtXbBPs+YesTEOMdh6A2HtV4OAOaEMDocXMlxIk="
   },
   "skald": {
     "source": "curseforge",
@@ -331,9 +331,9 @@
   "panorama-forever": {
     "source": "curseforge",
     "projectId": 1706544,
-    "version": "10392826",
-    "url": "https://edge.forgecdn.net/files/10392/826/Panorama-1.11.0-forever.zip",
-    "hash": "sha256-MKPMHx9qb9ikDKJUsan8j99bZMK4ufrwsKv0Gju5cBE="
+    "version": "10510888",
+    "url": "https://edge.forgecdn.net/files/10510/888/Panorama-1.12.0-forever.zip",
+    "hash": "sha256-2/tyj09TvAEXTyVHWlwJT2dNxDugO1AV1S8GPcESTXU="
   },
   "remove-questie": {
     "source": "curseforge",
@@ -359,9 +359,9 @@
   "guildos": {
     "source": "curseforge",
     "projectId": 1549177,
-    "version": "10318224",
-    "url": "https://edge.forgecdn.net/files/10318/224/GuildOS-v2.16.14.zip",
-    "hash": "sha256-qfUvdS9OAPXw5GdpRWX5hP0up37z49c77B9b2Pd38WQ="
+    "version": "10512072",
+    "url": "https://edge.forgecdn.net/files/10512/72/GuildOS-v2.17.0.zip",
+    "hash": "sha256-qMF5OM66chmgtgE7003L2FtPlcOZwxr5Gr3lD4lFkFY="
   },
   "spy": {
     "source": "curseforge",

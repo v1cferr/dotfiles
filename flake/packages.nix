@@ -211,4 +211,8 @@ in
   # THE LAPTOP'S POWER RULE: performance on AC, Eco on battery, through every plug, idle and game.
   # A package for the same reason as vm-boot: docs/notes/hardware/power.md
   vm-power = import ./vm-power.nix { inherit pkgs; };
+
+  # THE SSH DOOR: who is asked for the code and who is not, by source, with real logins.
+  # A package for the same reason as vm-boot: docs/notes/network/network.md
+  vm-ssh = import ./vm-ssh.nix { inherit pkgs; };
 }

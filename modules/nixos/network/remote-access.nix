@@ -1,6 +1,11 @@
 # REMOTE ACCESS: the exposed SSH with its second factor, fail2ban, the login alert, WoL, no suspend.
 # A ROLE, imported by the host that is reached from outside: docs/notes/network/network.md
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # Rule 19: what this module reaches for, named once. `pam` is here for pam_exec.so, the only
@@ -61,6 +66,18 @@ let
       exit 0 # `optional` already covers this, but a hook that can cost a login is not worth having
     '';
   };
+
+  # Who is let off the second factor, and from where. It answers yes only to an exact match, so any
+  # failure in here means the code IS asked: docs/notes/network/network.md
+  sshAtHome = writeShellApplication {
+    name = "ssh-at-home";
+    runtimeInputs = [ grepcidr ];
+    text = ''
+      [ "''${PAM_USER:-}" = v1cferr ] || exit 1
+      printf '%s\n' "''${PAM_RHOST:-}" \
+        | grepcidr '${config.my.net.lanSubnet} ${config.my.net.vpnSubnet}' >/dev/null
+    '';
+  };
 in
 {
   # The WireGuard server is the ROUTER, so there is no local wg0: trust goes by SOURCE.
@@ -91,8 +108,8 @@ in
       PasswordAuthentication = true;
       # The channel PAM needs to ask two things (password, then code) in one authentication.
       KbdInteractiveAuthentication = true;
-      # A key by ITSELF, or password plus TOTP. Publickey never runs the PAM auth stack, so it is
-      # also the way back in the day the code stops working.
+      # A key by ITSELF, or password plus TOTP (the password alone from home, below). Publickey never
+      # runs the PAM auth stack, so it is also the way back in the day the code stops working.
       AuthenticationMethods = "publickey keyboard-interactive:pam";
 
       # The ONLY name that can be tried, so `admin`, `support` and `ubnt` die before PAM.
@@ -115,6 +132,19 @@ in
   # `~/.google_authenticator` does not log in by password at all. That file is STATE, created once
   # per user by hand (the command and the remote-safe order: docs/notes/network/network.md).
   security.pam.services.sshd.googleAuthenticator.enable = true;
+
+  # From the house or the tunnel the password is enough (23/12/2026). `success=1` jumps over exactly
+  # ONE rule, the code; anything else falls through to it. Drilled by `nix build .#vm-ssh`.
+  security.pam.services.sshd.rules.auth.skip-code-at-home = {
+    order = config.security.pam.services.sshd.rules.auth.google_authenticator.order - 10;
+    control = "[success=1 default=ignore]";
+    modulePath = "${pam}/lib/security/pam_exec.so";
+    # Forced, not `settings`: those come out sorted by name, and `quiet` has to precede the program.
+    args = lib.mkForce [
+      "quiet" # a "no" is not an error to print on the login prompt
+      (lib.getExe sshAtHome)
+    ];
+  };
 
   # The hook needs a path with NO store context: a `settings` key is an attribute NAME, and those
   # cannot refer to the store. This is that stable path, and pam_exec follows the symlink fine.

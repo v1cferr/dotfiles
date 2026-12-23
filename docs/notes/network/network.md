@@ -495,8 +495,7 @@ Two traps found reading the module, both silent:
   stays `true` and the gate is `AuthenticationMethods = "publickey keyboard-interactive:pam"`.
 - **There is no per source exemption for free.** With `UsePAM yes` the `password` method runs the
   whole PAM auth stack, so a `Match Address` giving the tunnel `password` still meets a `required`
-  google_authenticator and fails. A key from inside skips PAM auth entirely, same result, no
-  `pam_access` in the stack.
+  google_authenticator and fails. The exemption has to live inside the PAM stack, as below.
 
 And two that only showed up in the first real login from the phone, the same day:
 
@@ -512,6 +511,28 @@ And two that only showed up in the first real login from the phone, the same day
 
 fail2ban keeps working through all of this: its filter matches `Failed <cmnfailed>`, and `cmnfailed`
 resolves to `\S+`, so `keyboard-interactive/pam` counts exactly like `password` did.
+
+### From home and the tunnel the code is not asked
+
+Since 23/12/2026 my user logs in with the password alone from the LAN and the WireGuard range; from
+anywhere else the code stays. A `pam_exec` rule sits right before google_authenticator, runs
+`ssh-at-home` and, for `v1cferr` coming from those two ranges, jumps over that one rule. It is by source because 2222 is
+open to the world and `v1cferr` is its only password user: dropping the code for the user alone
+would drop it for the internet too. The router's DNAT keeps the real source address (the failed
+attempts above come from 1121 of them), so nobody outside looks like the LAN.
+
+The cost: from the LAN or the tunnel one password is the whole door, and neither fail2ban nor
+`PerSourcePenalties` counts failures there, since both exempt those ranges. A compromised device in
+the house can guess, or replay a leaked password. IPv6 is not in the list, so it still asks.
+
+**Not `pam_access`, because it fails OPEN**: a rules file it cannot parse matches nothing, and no
+match is a yes. The first version had a malformed file and let everybody skip the code; the drill
+caught it on 23/12/2026, before it was applied. The script says yes only to an exact match, so a
+failure in it asks for the code.
+
+`nix build .#vm-ssh` is the proof, with real logins: no code from the LAN and the tunnel, a wrong
+password refused there, another user still asked, and from outside a refusal with a wrong code and a
+login with the right one. Run it before touching sshd's PAM stack.
 
 ## The alert is the only DETECTION here, and everything above it is prevention
 

@@ -31,7 +31,7 @@ one in charge.
 
 A master stuck in a tunnel that died: `ssh -O exit workstation` kills the socket immediately.
 
-## The desk answers on 2222, and the laptop signs in with password plus TOTP
+## The desk answers on 2222, and the laptop signs in with the password
 
 `ssh 192.168.1.10` said `Connection refused` from the t480s on 23/12/2026 with nothing broken: the
 desk's sshd listens on 2222 only ([network](network.md)). The `desk` block carries the port, and it
@@ -39,7 +39,8 @@ matches `ex-b560m-v5` and the bare address too, since those are what gets typed.
 
 The laptop's own key is not authorized there. Two people administer that machine, and my account on
 the desk holds the secrets that [decision 0018](../../decisions/0018-a-shared-laptop.md) keeps off
-it. Password plus TOTP works from there as from any borrowed machine.
+it. The password works from there, and the code is asked only from outside the house and the tunnel
+([network](network.md#from-home-and-the-tunnel-the-code-is-not-asked)).
 
 **Asked once, then reused** (`hosts/t480s/home.nix`, 23/12/2026). On the t480s the first connection
 stays as a master for 10 min past its last use, so `ssh`, `scp` and the `desk` alias skip the

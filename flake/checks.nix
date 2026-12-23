@@ -267,6 +267,7 @@ in
         "vm-boot" # a whole system closure plus a QEMU run: same reason toplevel stays out
         "vm-limine" # two QEMU boots under OVMF: the same reason as vm-boot
         "vm-power" # four QEMU boots: the same reason as vm-boot
+        "vm-ssh" # two QEMU boots: the same reason as vm-boot
         "disko-vm" # building it means building a 24 GiB image, and it is interactive anyway
       ]
     )

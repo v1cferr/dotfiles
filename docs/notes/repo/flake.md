@@ -14,6 +14,7 @@ implementation from `flake/`. It used to hold all of it, 740 lines with seven re
 | `flake/hosts.nix`     | `commonModules` and `mkHost`; the hosts themselves are listed in `flake.nix`              |
 | `flake/packages.nix`  | `packages.<system>`, the facts, the stats, the Pages bundle, `disko-vm`                   |
 | `flake/vm-boot.nix`   | the boot test, a package for the reason in [vm-boot](vm-boot.md)                          |
+| `flake/vm-power.nix`  | the t480s's power rule in 2 VMs, in [power](../hardware/power.md)                         |
 | `flake/checks.nix`    | the quality gate: the hooks, `repo-audit`, `checks.packages`                              |
 | `flake/dev-shell.nix` | the devShell                                                                              |
 

@@ -304,6 +304,11 @@ its idle Eco. Two parts, both in `power.nix`:
 out the battery hold at a boot on battery, nor a game's hold at a plug. That is why it is not a
 system unit at boot, which would race the hold. ppd's `state.ini` keeps the profile until login.
 
+`nix build .#vm-power` (`flake/vm-power.nix`) drives the real units in 2 VMs, with a fake UPower and
+ppd's fake CPU driver: idle, plug and unplug in each order, a game across a plug, a ppd restart, a
+refusal, and reboots on both sources. It does not cover hypridle itself, GameMode's unit or the
+real EPP.
+
 The Center's Power tile is lit whenever the profile is not Balanced, so on the laptop it stays lit.
 
 ### What the laptop does not run

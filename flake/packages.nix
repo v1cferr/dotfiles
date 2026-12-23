@@ -207,4 +207,8 @@ in
   # THE LIMINE DRILL: the boot modules under OVMF Secure Boot on throwaway keys, plus a Windows
   # chainload. A package for the same reason as vm-boot: docs/notes/repo/vm-boot.md
   vm-limine = import ./vm-limine.nix { inherit inputs pkgs; };
+
+  # THE LAPTOP'S POWER RULE: performance on AC, Eco on battery, through every plug, idle and game.
+  # A package for the same reason as vm-boot: docs/notes/hardware/power.md
+  vm-power = import ./vm-power.nix { inherit pkgs; };
 }

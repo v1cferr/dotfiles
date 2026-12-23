@@ -99,8 +99,10 @@ hl.window_rule({
 -- Cities: Skylines II (Hydra, prefix 949230) locks the pointer for its hold-to-orbit camera, and
 -- the confinement above made that lock lose: the camera froze. docs/notes/desktop/hypr.md
 hl.window_rule({ match = { class = "^(steam_app_949230)$" }, confine_pointer = false })
+-- Roblox (Sober): the same immediate frames, but never confined, since its camera locks the pointer too.
+hl.window_rule({ match = { class = "^(org\\.vinegarhq\\.Sober)$", fullscreen = true }, immediate = true })
 
--- The Gaming profile while ANY game window is open, gamemoderun or not: the same set as the rule
+-- The Gaming profile while ANY game window is open, gamemoderun or not: the same set as the rules
 -- above, as a Lua test, since window queries match a class exactly. docs/notes/hardware/power.md
 local function is_game(w)
   local class, title = (w.class or ""):lower(), w.title or ""
@@ -109,7 +111,10 @@ local function is_game(w)
   if class == "steam_app_battlenet" then
     return title ~= "" and not title:find("^Battle%.net")
   end
-  return class:match("%.exe$") ~= nil or class:match("^steam_app_.+$") ~= nil or class == "gamescope"
+  return class:match("%.exe$") ~= nil
+    or class:match("^steam_app_.+$") ~= nil
+    or class == "gamescope"
+    or class == "org.vinegarhq.sober"
 end
 local gaming = nil -- unknown after a reload, so the first check always says it
 local game_pids = nil

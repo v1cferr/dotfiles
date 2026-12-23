@@ -79,7 +79,7 @@ in
       vencord.enable = false; # Discord runs without Vencord
       sxiv.enable = false; # an image viewer; Oculante is the one here
       xresources.enable = false; # only old X11 apps read ~/.Xresources, and xterm was the last one
-      gtk.flatpakSupport.enable = false; # no Flatpak here, so its override file would be dead
+      gtk.flatpakSupport.enable = false; # the one Flatpak is a game (Sober), which draws its own UI
       # gtk.enable and gtk.extraCss live in theme.nix: off when the preset has its own GTK theme.
       # Colors only: mangohud.nix keeps its own transparency and font size.
       mangohud.opacity.enable = false;

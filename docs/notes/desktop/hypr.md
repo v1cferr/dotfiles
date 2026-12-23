@@ -203,7 +203,9 @@ false` live changed nothing. A rule with `confine_pointer = false` for the class
 `hyprctl eval`, fixed it at once. The likely mechanism: a surface holds one pointer constraint at a
 time, so the compositor's confinement made the game's lock lose, and a pass over the bar released it
 long enough for the lock to win. Another game whose mouse-look freezes fullscreen gets the same line
-with its class.
+with its class. Roblox ([Sober](../apps/sober.md), `org.vinegarhq.Sober`) never enters the confine
+rule: its camera is the same hold-to-turn kind, so it gets `immediate` alone (reasoned on
+22/12/2026, not measured).
 
 The animations (two beziers and one spring through `hl.curve`, the tree of `hl.animation` leaves,
 and the `my.theme.motion` switch that turns them off) have their own note,

@@ -154,6 +154,10 @@
       flake = false;
     };
 
+    # nix-flatpak: it declares Flatpak apps, used for the one app that ships nowhere else (Sober). The
+    # tag pins the MODULE, not the apps: docs/decisions/0027-flatpak-for-sober.md
+    nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
+
     # git-hooks.nix: it makes the lint catch things BEFORE the commit, not after the push. The HOOKS
     # are in `checks` below and the installer shellHook is in devShells.
     git-hooks = {

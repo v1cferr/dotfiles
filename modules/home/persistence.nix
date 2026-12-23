@@ -149,6 +149,8 @@ in
         ".local/share/wenilla-rogue"
         ".config/CurseForge"
         ".config/hydralauncher" # Hydra's library, login and download queue
+        ".var/app/org.vinegarhq.Sober" # the Roblox session, Sober's settings and the client it downloads
+        ".local/share/flatpak" # the Flatpak apps and runtimes: outside the store, ~1.1 GB to download again
         ".local/share/applications" # launchers Steam and Hydra create for games
         ".local/share/icons" # their icons
 

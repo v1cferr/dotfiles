@@ -11,15 +11,15 @@ with ONE owner of the state: power-profiles-daemon (ppd). Everything else FOLLOW
 | Gaming                 | `performance` | `performance`                             | `base`, the driver's floor             | `gaming`                          | loaded models unloaded once                                                        |
 | Eco                    | `power-saver` | `power`                                   | `power_saving`, floor at RPn (400 MHz) | `eco` (`balanced` when automatic) | loaded models unloaded once (manual Eco; the automatic one leaves its 2 min `ttl`) |
 
-**Automatic by default** (19/10/2026). I never pick a profile: Balanced is the base, and two
-HOLDS move it, both released by ppd when their unit stops, when it crashes, or when I pick a
+**Automatic by default** (19/10/2026). I never pick a profile: Balanced is the base (on the t480s,
+[Gaming while plugged in](#on-ac-performance-idle-or-not)), and two HOLDS move it, both released by ppd when their unit stops, when it crashes, or when I pick a
 profile by hand (a manual pick always wins).
 
 - **Away → Eco.** hypridle's 5 min listener starts the user unit `power-idle-eco`
   (`powerprofilesctl launch --profile power-saver --reason Idle --appid idle`), and coming back
   stops it. It is `PartOf=hypridle.service`, so the Sunshine guard, which stops hypridle while
   streaming, ends it too. SignalSift stays on `balanced` under THIS Eco: the free PC is when its
-  heavy jobs should run. A manual Eco still pauses it.
+  heavy jobs should run. A manual Eco still pauses it. On the t480s this hold exists on battery only.
 - **A game → Gaming**, by two independent triggers: GameMode (`gamemoderun`, which Hydra
   and umu-games put in front of every game) starts `gamemode-performance`; and Hyprland itself starts
   `game-performance` while any game WINDOW is mapped (`rules.lua`: `*.exe`, `steam_app_N`,
@@ -272,15 +272,39 @@ terminal, which wakes the GPU at the monitor's refresh rate. MEASURED 19/10/2026
 and 50 W on the board while an agent ran its commands, 50% and 43 W a few minutes later. Idle
 readings belong to this log, taken while nobody is at the keyboard.
 
-## The t480s: Eco on battery, and the battery (`hosts/t480s/power.nix`)
+## The t480s: performance on AC, Eco on battery, and the battery (`hosts/t480s/power.nix`)
 
 **On battery → Eco** (`my.power.ecoOnBattery`, 16/12/2026). A third automatic hold, offered by
 `power.nix` and turned on only by the laptop: the user unit `power-battery-watch` reads UPower's
 `OnBattery` at start and on every change (`gdbus monitor`, the GPU watcher's pattern), and starts
 `power-battery-eco` (`--reason Battery --appid battery`) off AC and stops it on AC. It obeys the
 same game rule as the idle hold: an `ExecCondition` skips it under a performance hold, and both
-game units stop it before holding. Known gap (reasoned, not measured): a game started on battery
-leaves the profile on Balanced after it closes, until the next plug or unplug re-applies.
+game units stop it before holding. When the game ends, their `ExecStopPost` restarts the watcher,
+whose start applies the current source again, so a game started on battery ends back on Eco.
+
+The watcher also follows ppd appearing on the bus, because a ppd that starts late or restarts has
+no holds. Seen in the journal on 22/12 and 23/12/2026: at boot the hold failed with `The name is not
+activatable`, ppd not being up yet, and nothing tried again until the next plug or unplug. A
+refusal is tried 5 times, seconds apart, then logged.
+
+### On AC: performance, idle or not
+
+`my.power.performanceOnAc` (23/12/2026, asked for), on the laptop only; the desk keeps Balanced and
+its idle Eco. Two parts, both in `power.nix`:
+
+- **The base.** On AC the watcher runs `powerprofilesctl set performance`: at login, at each plug,
+  when ppd appears and when a game ends. So a reboot, or a pick made on battery, never leaves AC on
+  something else. A pick made ON AC still wins, until the next of those events.
+- **Idle.** hypridle still starts `power-idle-eco`, but an `ExecCondition` skips it unless UPower
+  says battery, and plugging in stops one already running. Unplugged while idle, the battery hold
+  takes over.
+
+`set` drops every hold, whoever owns it. So the watcher sets only after reading a certain
+`OnBattery = false`, and only when the active profile is not already `performance`: it never knocks
+out the battery hold at a boot on battery, nor a game's hold at a plug. That is why it is not a
+system unit at boot, which would race the hold. ppd's `state.ini` keeps the profile until login.
+
+The Center's Power tile is lit whenever the profile is not Balanced, so on the laptop it stays lit.
 
 ### What the laptop does not run
 
@@ -340,6 +364,8 @@ systemctl --user status gamemode-performance
   SignalSift then stays on its config's profile and llama-swap on its own `ttl`.
 - Only the automatic mode: delete the `power-idle-eco` listener in `lockscreen.nix` and the
   game-window block in `rules.lua`; GameMode's hold stays.
+- Only the laptop's performance on AC: drop `performanceOnAc` in `hosts/t480s/power.nix`, then pick
+  Balanced once, since ppd remembers the last base.
 - Only the GPU half: delete `systemd.services.power-profile-gpu` in `power.nix`, then
   `echo base | sudo tee /sys/class/drm/card0/device/tile0/gt*/freq0/power_profile` and write the
   floors saved in `/var/lib/power-profile-gpu/` back to `min_freq` (or reboot).

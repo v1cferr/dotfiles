@@ -48,6 +48,8 @@ in
       ]
       ++ lib.optional config.my.power.ecoOnBattery "-${systemctl} --user stop power-battery-eco.service";
       ExecStart = "${power-profiles-daemon}/bin/powerprofilesctl launch --profile performance --reason GameMode --appid gamemode ${coreutils}/bin/sleep infinity";
+      # The game over, the battery watcher's own start re-applies battery or AC.
+      ExecStopPost = lib.mkIf config.my.power.ecoOnBattery "-${systemctl} --user --no-block try-restart power-battery-watch.service";
     };
   };
 

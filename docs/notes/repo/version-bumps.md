@@ -56,7 +56,8 @@ A list or attrset `updateScript` is a `throw` at eval time, never a silent skip.
 
 **`nxbender` opts out with `updateScript = null`.** `buildPythonApplication` brings a default
 `nix-update` on its own, and its src is a pinned commit carrying 4 patches: a bump there is a human
-reading the diff, not a script.
+reading the diff, not a script. `python-validity` opts out the same way: its recipe rewrites upstream's
+source, and only the t480s's sensor can tell whether a new version still works.
 
 ## The layout every vendored package follows
 

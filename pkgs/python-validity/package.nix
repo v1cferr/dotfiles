@@ -70,7 +70,11 @@ python3Packages.buildPythonApplication rec {
   # No test suite upstream; importing the package is the check.
   pythonImportsCheck = [ "validitysensor" ];
 
-  passthru = { inherit fwext; };
+  passthru = {
+    inherit fwext;
+    # No default nix-update: a bump means rereading two source patches against a sensor in hand.
+    updateScript = null;
+  };
 
   meta = {
     description = "Userspace driver for Synaptics/Validity fingerprint sensors (06cb:009a and kin)";

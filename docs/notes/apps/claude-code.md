@@ -107,7 +107,13 @@ nothing pinned, reading `modelUsage` from the JSON output:
 The docs give Opus 5.6 as the Team default, so the account has the model and the alias still holds
 back. Fast mode is off, no organization default is cached and no settings file names a model. The
 cause is unknown; the 2.1.354 changelog ties the new default to data retention, which is a lead and
-not a finding. Repeat the first row before adding or removing a pin.
+not a finding.
+
+**So FAI pins what `opus` means**, through `env.ANTHROPIC_DEFAULT_OPUS_MODEL` in `settings-fai.json`
+(23/12/2026). The variable and not `model`, so the alias, `best` and the default all move at once and
+`/model` keeps working. It is a pin and it goes stale: at the next Opus, or once the first row of the
+table answers Opus 5.6 without it, DELETE the line instead of editing it, and only write a new
+version if the alias lags again. Cesar's account was not measured and has no pin.
 
 `best` means the same as `opus`. Fable is never an account's default, and its use can bill to usage
 credits, so it stays an explicit `/model fable`. Effort stays at the default, `medium` on Opus 5.6,
@@ -149,7 +155,8 @@ it as your default: ~/.claude-fai/settings.json can't be written (EROFS)`. The c
 cause is that these commands follow ONE link instead of the full realpath before the atomic
 write. That is a hypothesis: confirming it takes an `strace -f -e trace=file` of a `/model` save.
 The answer is the same as for the permissions: a setting the TUI cannot save goes in the
-versioned file by hand. `model` is deliberately NOT pinned, so the account follows the default.
+versioned file by hand. `model` is deliberately NOT pinned, so the account follows the default
+(on FAI, with `opus` itself redirected: the section above).
 On both accounts `effortLevel` is left out too (12/12/2026): both stay on Claude Code's
 recommended values, which move to each new model on their own, where a pin goes stale (it had
 drifted to `claude-fable-5[1m]` and `xhigh` on Cesar, `xhigh` on FAI).

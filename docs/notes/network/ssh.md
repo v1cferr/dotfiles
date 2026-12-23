@@ -31,6 +31,16 @@ one in charge.
 
 A master stuck in a tunnel that died: `ssh -O exit workstation` kills the socket immediately.
 
+## The desk answers on 2222, and the laptop signs in with password plus TOTP
+
+`ssh 192.168.1.10` said `Connection refused` from the t480s on 23/12/2026 with nothing broken: the
+desk's sshd listens on 2222 only ([network](network.md)). The `desk` block carries the port, and it
+matches `ex-b560m-v5` and the bare address too, since those are what gets typed.
+
+The laptop's own key is not authorized there. Two people administer that machine, and my account on
+the desk holds the secrets that [decision 0018](../../decisions/0018-a-shared-laptop.md) keeps off
+it. Password plus TOTP works from there as from any borrowed machine.
+
 ## The router is Dropbear, and a reflash regenerates its host key
 
 `ssh router` reaches OpenWrt 25.12 / BusyBox. It accepts ed25519, but a firmware update

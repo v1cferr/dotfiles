@@ -109,6 +109,14 @@ in
         IdentityFile = "~/.ssh/id_ed25519";
       };
 
+      # The desk, whose sshd is NOT on 22. By name and by bare address, so neither needs `-p`; from the
+      # laptop it asks password plus TOTP, and why its key is not let in: docs/notes/network/ssh.md
+      "desk ex-b560m-v5 192.168.1.10" = {
+        HostName = "192.168.1.10";
+        User = "v1cferr";
+        Port = osConfig.my.remoteBuilder.use.port; # SSOT: modules/nixos/core/remote-builder.nix
+      };
+
       # The shared ThinkPad T480s (hosts/t480s) at its TUNNEL address: its VPN is up from boot, so
       # this reaches it at home and on a hotspot alike. Key only, and only me:
       # docs/decisions/0018-a-shared-laptop.md

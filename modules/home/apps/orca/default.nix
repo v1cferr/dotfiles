@@ -46,8 +46,8 @@ let
       # The editors below are sandboxed frames with no capabilities either (an editor reads only the
       # file it opens). Approved 10/12/2026 with the fingerprints Orca printed for these releases.
       {
-        id = "stablyai.orca-excalidraw"; # 2.5.0: .excalidraw diagrams an agent writes, drawn
-        approve = "ap1-a5e39bab2d1b43b3f9426eb441090e65";
+        id = "stablyai.orca-excalidraw"; # 2.6.0, 23/12/2026: .excalidraw diagrams an agent writes, drawn
+        approve = "ap1-cb5bd689c235f5b91588aea46983c555";
       }
       {
         id = "stablyai.orca-image-markup"; # 2.0.1: mark up and redact a screenshot for an agent

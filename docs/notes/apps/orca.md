@@ -100,6 +100,12 @@ revision and a content hash. Nix never writes that file. It declares three thing
   start, because the running app owns its database.
 - **At every activation**, for an Orca already open.
 
+Every step runs even when another fails, the permission mode first, and any failure still leaves
+the unit failed. Until 23/12/2026 the plugins ran first and one refusal stopped everything after
+it: Excalidraw's 2.6.0 changed its fingerprint, and the permission mode was found on `full-access`
+with the unit failing since at least 22/12/2026. A failed `orca-settings` usually means a plugin
+to review again: `orca plugin install <id>` without `--approve` prints what it asks for now.
+
 `orca-settings check` reports drift and changes nothing. The auth token is read from the 0600
 runtime metadata inside the script, so it never reaches argv, the store or a log. Codex and
 OpenCode need no Command override: Orca finds `codex` and `opencode` on the PATH by name.

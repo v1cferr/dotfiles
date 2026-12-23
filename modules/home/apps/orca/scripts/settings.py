@@ -169,19 +169,26 @@ def apply_automations(cli, automations):
             log(f"automation {auto['name']}: {flag.lstrip('-')}")
 
 
-def apply_plugins(cli, plugins, local):
+def install_plugins(cli, plugins, local):
+    """Install what is missing. One refused plugin (its code changed since the approval) is
+    reported and skipped, then fails the step at the end, so it never holds back the others."""
     listed = subprocess.run([cli, "plugin", "list", "--json"], capture_output=True, check=True)
     have = {p["pluginKey"]: p for p in json.loads(listed.stdout)["result"]["plugins"]}
+    refused = []
+
+    def install(key, source, approve):
+        args = [cli, "plugin", "install", source] + (["--approve", approve] if approve else [])
+        if subprocess.run(args).returncode:
+            refused.append(key)
+        else:
+            log(f"installed plugin {key}")
+
     for plugin in plugins:
         # A bare id is content only and installs without approval (one asking for more FAILS
         # here); `{id, approve}` carries the fingerprint Orca printed for that exact release.
         key, approve = (plugin, None) if isinstance(plugin, str) else (plugin["id"], plugin["approve"])
         if key not in have:
-            subprocess.run(
-                [cli, "plugin", "install", key] + (["--approve", approve] if approve else []),
-                check=True,
-            )
-            log(f"installed plugin {key}")
+            install(key, key, approve)
     for plugin in local:
         # The repo's own plugins, from the store. The approval is the one Orca printed for exactly
         # these files and this access, pinned in Nix: changed code means a new fingerprint, a
@@ -189,11 +196,9 @@ def apply_plugins(cli, plugins, local):
         current = have.get(plugin["key"])
         if current and plugin["path"] in json.dumps(current.get("source")):
             continue
-        subprocess.run(
-            [cli, "plugin", "install", plugin["path"], "--approve", plugin["approve"]],
-            check=True,
-        )
-        log(f"installed plugin {plugin['key']} from {plugin['path']}")
+        install(plugin["key"], plugin["path"], plugin["approve"])
+    if refused:
+        raise RuntimeError(f"Orca refused {', '.join(refused)}")
 
 
 # --- profile database ----------------------------------------------------------------------
@@ -298,29 +303,54 @@ def prelaunch(want):
     return 0
 
 
+def apply_permissions(rt, want):
+    _, perm = runtime_drift(rt, want)
+    if perm:
+        rt.call("settings.mutateAgentLaunch", {"type": "permissions", "mode": want["permissions"]})
+        log(f"restored the permission mode ({perm} -> {want['permissions']})")
+
+
+def apply_runtime(rt, want):
+    keys, _ = runtime_drift(rt, want)
+    if keys:
+        rt.call("settings.update", keys)
+        log(f"restored runtime settings: {', '.join(sorted(keys))}")
+
+
+def apply_quick_commands(rt, declared):
+    for op in quick_command_drift(rt, declared):
+        rt.call("settings.updateTerminalQuickCommands", {"mutation": op})
+        log(f"quick command {op['type']}: {op.get('id') or op['command']['id']}")
+
+
 def apply(want, cli, wait):
+    """Every step runs even when another fails, and any failure still exits 1. The permission mode
+    goes first because it is the security one; the themes need the plugins that carry them."""
     rt = connect(wait)
     if rt is None:
         log("Orca is not running; its next start applies the settings")
         return 0
-    apply_plugins(cli, want["plugins"], want.get("localPlugins", []))
-    apply_automations(cli, want.get("automations", []))
-    apply_jira(rt, want.get("jira"))
-    keys, perm = runtime_drift(rt, want["runtime"])
-    if keys:
-        rt.call("settings.update", keys)
-        log(f"restored runtime settings: {', '.join(sorted(keys))}")
-    if perm:
-        rt.call("settings.mutateAgentLaunch", {"type": "permissions", "mode": want["runtime"]["permissions"]})
-        log(f"restored the permission mode ({perm} -> {want['runtime']['permissions']})")
-    for op in quick_command_drift(rt, want["runtime"].get("quickCommands", [])):
-        rt.call("settings.updateTerminalQuickCommands", {"mutation": op})
-        log(f"quick command {op['type']}: {op.get('id') or op['command']['id']}")
+    runtime = want["runtime"]
+    steps = [
+        ("permissions", lambda: apply_permissions(rt, runtime)),
+        ("plugins", lambda: install_plugins(cli, want["plugins"], want.get("localPlugins", []))),
+        ("runtime settings", lambda: apply_runtime(rt, runtime)),
+        ("quick commands", lambda: apply_quick_commands(rt, runtime.get("quickCommands", []))),
+        ("automations", lambda: apply_automations(cli, want.get("automations", []))),
+        ("jira", lambda: apply_jira(rt, want.get("jira"))),
+    ]
+    failed = []
+    for name, step in steps:
+        try:
+            step()
+        except Exception as err:  # reported here and in the exit code, never swallowed
+            log(f"{name} failed: {err}")
+            failed.append(name)
     drift = app_drift(want["app"])
     if drift:
         # The app owns its database while it runs: these come back at its next start.
         log(f"app settings changed in the UI, restored at the next start: {', '.join(sorted(drift))}")
-    return 0
+    return 1 if failed else 0
 
 
 def check(want):

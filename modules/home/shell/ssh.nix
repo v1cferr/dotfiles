@@ -32,11 +32,12 @@ let
   };
   # A master stuck in a tunnel that died? `ssh -O exit workstation` kills the socket right away.
 
-  # The hosts riding the FAI tunnel are exactly the ones with a master (faiResilience). Each
-  # entry is a home-manager DAG node, so its options sit under `.data`.
-  faiHosts = lib.attrNames (
-    lib.filterAttrs (_: h: h.data ? ControlMaster) config.programs.ssh.settings
-  );
+  # The hosts riding the FAI tunnel, whose masters die with its IP. By name: the t480s keeps a
+  # master to the desk too, which that tunnel does not carry.
+  faiHosts = [
+    "workstation"
+    "fai-vm"
+  ];
 in
 {
   programs.ssh = {

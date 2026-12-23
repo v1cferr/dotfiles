@@ -41,6 +41,12 @@ The laptop's own key is not authorized there. Two people administer that machine
 the desk holds the secrets that [decision 0018](../../decisions/0018-a-shared-laptop.md) keeps off
 it. Password plus TOTP works from there as from any borrowed machine.
 
+**Asked once, then reused** (`hosts/t480s/home.nix`, 23/12/2026). On the t480s the first connection
+stays as a master for 10 min past its last use, so `ssh`, `scp` and the `desk` alias skip the
+prompts meanwhile. The cost is that window: whoever is root on the laptop could ride the open master.
+`ssh -O exit desk` closes it. `desk` is `ssh -t desk`, so `desk btop` gets a terminal; a script or a
+pipe uses `ssh desk`, since a TTY rewrites line endings.
+
 ## The router is Dropbear, and a reflash regenerates its host key
 
 `ssh router` reaches OpenWrt 25.12 / BusyBox. It accepts ed25519, but a firmware update

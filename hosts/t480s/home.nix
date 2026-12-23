@@ -30,6 +30,18 @@ in
     services.network-manager-applet.enable = true;
     xsession.preferStatusNotifierItems = true;
 
+    # `desk` opens a shell on the desk and `desk btop` runs one program there. The password and the
+    # code are asked once: later connections reuse the first for 10 min. docs/notes/network/ssh.md
+    programs.zsh.shellAliases.desk = "ssh -t desk";
+    programs.ssh.settings."desk ex-b560m-v5 192.168.1.10" = {
+      ControlMaster = "auto";
+      ControlPath = "~/.ssh/cm-%r@%h:%p";
+      ControlPersist = "10m";
+      # A suspend or a new network kills the master; 45 s of silence drops it instead of hanging.
+      ServerAliveInterval = 15;
+      ServerAliveCountMax = 3;
+    };
+
     # On battery, nothing runs that the laptop does not need (docs/notes/hardware/power.md).
     my.autostart.orca = lib.mkForce false; # opened by hand; it idled at ~40% CPU after login
     services.signalsift.enable = lib.mkForce false; # GPU-only feed daemon: the desk's job

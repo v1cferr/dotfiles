@@ -126,7 +126,8 @@ packages, so the base system (kernel, systemd) counts as "the rest". It is skipp
   nothing), so the report asks the same `latest` the bump uses. wow-addons is one row with the
   count of add-ons behind; the Craft apps follow their shared bump. A check result that no declared
   package consumed (wow-addons and horizon-shaders, which home modules copy and never put in
-  `home.packages`; antigravity-ide, placed as `pkgs.unstable.antigravity-ide`) gets its own
+  `home.packages`; antigravity-ide, placed as `pkgs.unstable.antigravity-ide`; claude-code, which
+  only wrappers reach) gets its own
   `pkgs/<name>` row in the upstream layer, so a broken check or a pack behind still shows.
 - inputs: the head of the input's `original` ref, and the newest tag when it is pinned to a tag.
   `flake = false` inputs (orca-git-sync, vicinae-extensions, mattpocock-skills) get an input row.
@@ -172,7 +173,7 @@ Measured 09/12/2026.
   10/12/2026, that covers zen-beta-guarded, google-chrome-dev and claude-desktop (no attribute);
   `claude`, `claude-fai`, `claude-cesar` and `claude-pick`, which are `writeShellApplication`
   wrappers around `unstable.claude-code` (`modules/home/shell/claude-code.nix`) and read
-  "stable (26.11) by design", so claude-code is effectively absent from the report; and the same
+  "stable (26.11) by design", so only the vendored check above reports claude-code; and the same
   for the three input packages. The planned fix, a decision for the owner and not built: match a
   weak item's `inputDrvs` (its string context) against the `drvPath` of the unstable, llm-agents
   and input candidates, so the wrapper takes the layer of what it wraps.

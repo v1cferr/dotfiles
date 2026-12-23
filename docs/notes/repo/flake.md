@@ -36,7 +36,7 @@ flowchart LR
     U["nixpkgs-unstable, ONE hoisted instance<br>pkgs.unstable.name, picked per package"]
     F["upstream flakes<br>zen-browser · quickshell · browser-previews · ..."]
     V["./pkgs, vendored<br>in neither nixpkgs nor a flake, bumped by vendored-bump"]
-    P["patched builds<br>antigravity-ide · btop · claude-desktop"]
+    P["patched builds<br>antigravity-ide · claude-code · btop · claude-desktop"]
     SYS["one system<br>NixOS and home-manager, from one drvPath"]
 
     S --> SYS
@@ -131,6 +131,12 @@ the version), which is the minimal delta; VS Code had the same overlay until 06/
 `overlayAntigravityIde` calls the package with `import` and NOT `callPackage`, so the result keeps
 nixpkgs' own `.override` instead of a fresh one that only knows `pkgs/antigravity-ide/package.nix`'s
 arguments ([antigravity-ide](../apps/antigravity-ide.md)).
+
+### claude-code: the same swap, over Anthropic's binary
+
+`overlayClaudeCode` does to `unstable.claude-code` what the one above does to the IDE, because the
+channel lags and the client's version decides which models the aliases know
+([claude-code](../apps/claude-code.md)).
 
 ### llm-agents: an overlay on the UNSTABLE instance
 

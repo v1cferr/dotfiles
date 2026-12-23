@@ -35,6 +35,17 @@ let
     };
   };
 
+  # The same swap for Claude Code. On `unstable` and not in localPkgs, so the CLI module and Zed's
+  # adapter, which both name `unstable.claude-code`, move together.
+  overlayClaudeCode = final: prev: {
+    unstable = prev.unstable // {
+      claude-code = import ../pkgs/claude-code/package.nix {
+        inherit (final) lib fetchurl callPackage;
+        inherit (prev.unstable) claude-code;
+      };
+    };
+  };
+
   # btop with Intel Xe: TEMPORARY. nixpkgs' btop has GPU on, but its Intel backend is i915-ONLY and
   # the B580 is xe. REMOVE when PR #1457 lands in the channel: docs/notes/repo/flake.md
   overlayBtopXe = _: prev: {
@@ -200,8 +211,8 @@ let
             nixpkgs.lib.getAttrs (builtins.attrNames (localPkgs final)) final
           )
           // {
-            # Not a ./pkgs package, but its src bumps the same way.
-            inherit (final.unstable) antigravity-ide;
+            # Not localPkgs packages, but their src bumps the same way.
+            inherit (final.unstable) antigravity-ide claude-code;
           };
       };
     };
@@ -223,6 +234,7 @@ in
 [
   overlayUnstable
   overlayAntigravityIde # AFTER overlayUnstable: it patches that `unstable.antigravity-ide`
+  overlayClaudeCode # AFTER overlayUnstable too: it patches that `unstable.claude-code`
   overlayBtopXe # temporary: Intel Xe GPU (Arc B580) until PR #1457 merges
   overlayOpenrgbArc # temporary: the Arc B580's RGB, until the merge requests land
   overlayLocalPkgs

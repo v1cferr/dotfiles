@@ -1,7 +1,8 @@
 # claude-code
 
 Modules: [`modules/home/shell/claude-code.nix`](../../../modules/home/shell/claude-code.nix),
-[`modules/nixos/services/claude-code.nix`](../../../modules/nixos/services/claude-code.nix)
+[`modules/nixos/services/claude-code.nix`](../../../modules/nixos/services/claude-code.nix),
+[`pkgs/claude-code/package.nix`](../../../pkgs/claude-code/package.nix)
 
 Two subscriptions on one machine, one shared archive, and the rules every project inherits.
 
@@ -83,6 +84,38 @@ guides list this as the second half of the `CLAUDE_CONFIG_DIR` pattern.
 
 `ctw` (one task per git worktree, in tmux) calls these same wrappers by name and adds nothing to
 them: its `--fai` / `--cesar` flags come from the account list here. See [tmux](tmux.md).
+
+## The binary is upstream's latest, because the MODEL list ships inside it
+
+The package is unstable's recipe with the src from [`pkgs/claude-code/`](../../../pkgs/claude-code/package.nix),
+bumped by the nightly and by `update` like every vendored package ([version-bumps](../repo/version-bumps.md)).
+
+The reason is the model and not the features: aliases are resolved by the CLIENT, and `opus` can
+only mean Opus 5.6 from 2.1.354 on ([model-config](https://code.claude.com/docs/en/model-config)).
+Measured on 23/12/2026, two days after that launch: `nixos-unstable` was on 2.1.347, upstream's
+`stable` file on 2.1.352 and its `latest` on 2.1.357, so only `latest` was new enough.
+
+**A new client is necessary and was NOT sufficient on FAI.** Same day, 2.1.357, `claude -p` with
+nothing pinned, reading `modelUsage` from the JSON output:
+
+| Asked for                                                  | Ran on   |
+| ---------------------------------------------------------- | -------- |
+| nothing, `default`, `opus` or `best`                       | Opus 5.5 |
+| `claude-opus-5-6`                                          | Opus 5.6 |
+| `opus` with `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6` | Opus 5.6 |
+
+The docs give Opus 5.6 as the Team default, so the account has the model and the alias still holds
+back. Fast mode is off, no organization default is cached and no settings file names a model. The
+cause is unknown; the 2.1.354 changelog ties the new default to data retention, which is a lead and
+not a finding. Repeat the first row before adding or removing a pin.
+
+`best` means the same as `opus`. Fable is never an account's default, and its use can bill to usage
+credits, so it stays an explicit `/model fable`. Effort stays at the default, `medium` on Opus 5.6,
+where Anthropic's [effort guide](https://platform.claude.com/docs/en/build-with-claude/effort) says
+to start. A top-level `effortLevel` in these files would do nothing: user settings ignore it from
+Opus 5.5 on.
+
+The swap sits on `unstable.claude-code` itself, so Zed's adapter moves with the CLI ([zed](zed.md)).
 
 ## settings.json is versioned, and the atomic-write guard is what makes it safe
 

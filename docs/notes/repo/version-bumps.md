@@ -6,6 +6,7 @@ Modules: [`tools/vendored-bump/package.nix`](../../../tools/vendored-bump/packag
 [`pkgs/codex/bump.nix`](../../../pkgs/codex/bump.nix),
 [`pkgs/antigravity-cli/bump.nix`](../../../pkgs/antigravity-cli/bump.nix),
 [`pkgs/antigravity-ide/bump.nix`](../../../pkgs/antigravity-ide/bump.nix),
+[`pkgs/claude-code/bump.nix`](../../../pkgs/claude-code/bump.nix),
 [`pkgs/stack-wallet/bump.nix`](../../../pkgs/stack-wallet/bump.nix),
 [`pkgs/zapfast/bump.nix`](../../../pkgs/zapfast/bump.nix),
 [`pkgs/spotifast/bump.nix`](../../../pkgs/spotifast/bump.nix),
@@ -39,7 +40,8 @@ eval.
 Each bump is the `passthru.updateScript` of the package it bumps, the nixpkgs convention for "this
 package knows how to update itself". `vendored-bump` is built from `overlayLocalPkgs` in
 [`flake.nix`](../../../flake.nix): every local package whose `updateScript` is not null, plus the
-Antigravity IDE (an override of unstable's, so not in `localPkgs`), each called by STORE PATH.
+Antigravity IDE and Claude Code (overrides of unstable's, so not in `localPkgs`), each called by
+STORE PATH.
 VS Code was the first of these and left on 06/12/2026; Orca, which replaced it, is not vendored
 and moves with the `llm-agents` input instead ([orca](../apps/orca.md)).
 
@@ -170,6 +172,11 @@ every platform**, which is why its `source.json` pins a `sha512-` hash where the
 fetch still verifies it, so a manifest that lied would fail the build instead of installing
 something else. The URL carries an opaque build id (`/<version>-<build id>/linux-x64/…`) that only
 the manifest knows, and storing the url whole is what keeps it from being a field of its own.
+
+**Claude Code.** The same shape as Antigravity: a `latest` file with the bare version, and a
+manifest per release with every platform's sha256. It reads `manifest.zst.json` and not
+`manifest.json`, because unstable's recipe unpacks the compressed binary
+([claude-code](../apps/claude-code.md)).
 
 **Stack Wallet.** The same repo also releases `mwebd-*` binaries, and on 10/10/2026
 `/releases/latest` pointed at one of them, so the codex trick would answer the wrong product. One

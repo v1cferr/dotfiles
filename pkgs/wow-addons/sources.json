@@ -65,9 +65,9 @@
   "forever-loot-sparkles": {
     "source": "curseforge",
     "projectId": 1729017,
-    "version": "10031239",
-    "url": "https://edge.forgecdn.net/files/10031/239/ForeverLootSparkles-v2.2.0-forever.zip",
-    "hash": "sha256-tUbkawvBxwxr/VBmePGsfoL+G+iBTgrrqdBtf6xDeuw="
+    "version": "10525423",
+    "url": "https://edge.forgecdn.net/files/10525/423/ForeverLootSparkles-v2.3.0-forever.zip",
+    "hash": "sha256-RWIU0K5KcNiomMMUC6ScMheVwJyg3cD1Oq9SYFhzQPk="
   },
   "glowing-bars": {
     "source": "curseforge",
@@ -121,9 +121,9 @@
   "minimapbuttonbutton": {
     "source": "curseforge",
     "projectId": 446096,
-    "version": "10091358",
-    "url": "https://edge.forgecdn.net/files/10091/358/MinimapButtonButton-1.26.zip",
-    "hash": "sha256-zcDXSAfPhzcnxnF1o06XzB7CeSMEQhNf9cn83ApOQeM="
+    "version": "10533846",
+    "url": "https://edge.forgecdn.net/files/10533/846/MinimapButtonButton-1.26.2.zip",
+    "hash": "sha256-A1oxy+dqais53ocz3ur+G3gZaM3tpAOBdeQ/serBZPY="
   },
   "dialogueui": {
     "source": "curseforge",
@@ -191,9 +191,9 @@
   "chat-translator": {
     "source": "curseforge",
     "projectId": 1726863,
-    "version": "10453807",
-    "url": "https://edge.forgecdn.net/files/10453/807/ChatTranslator-0.9.5.zip",
-    "hash": "sha256-ClI0MCdxUQrwM7RyLu3srjeSIQrzxA9fHNpsEd+IhP0="
+    "version": "10531069",
+    "url": "https://edge.forgecdn.net/files/10531/69/ChatTranslator-0.9.7.zip",
+    "hash": "sha256-NcG6HqNb1PjIhvKizVz5rG7QG8qYaxDYOoIhxLn45mQ="
   },
   "blizzmove": {
     "source": "curseforge",
@@ -212,30 +212,30 @@
   "prat": {
     "source": "curseforge",
     "projectId": 7473,
-    "version": "10460011",
-    "url": "https://edge.forgecdn.net/files/10460/11/Prat-3.0-3.9.121.zip",
-    "hash": "sha256-4AeBo+qixc21PPWiCvk7kRInulnzKfweCcm8KP1X7nc="
+    "version": "10542109",
+    "url": "https://edge.forgecdn.net/files/10542/109/Prat-3.0-3.9.124.zip",
+    "hash": "sha256-zMWZ+D5vO6ZNTpiGTEN3hQd11zNsYBmSmwUeQZ7mbUg="
   },
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10475992",
-    "url": "https://edge.forgecdn.net/files/10475/992/BattleTextForever-v1.68.2-forever.zip",
-    "hash": "sha256-+onYJmBf4eYVrIrcZEp4flSIV16Pa1uamz6y4Zk25/8="
+    "version": "10543163",
+    "url": "https://edge.forgecdn.net/files/10543/163/BattleTextForever-v1.69.0-forever.zip",
+    "hash": "sha256-AtpknKjmgaO4tfVXfmfG+vGfhZTfG7lwRFQ+0WsEXBQ="
   },
   "easy-experience-bar": {
     "source": "curseforge",
     "projectId": 1387290,
-    "version": "9949557",
-    "url": "https://edge.forgecdn.net/files/9949/557/EasyExperienceBar.zip",
-    "hash": "sha256-5vIAAg9jHh/QF07pd1bcR3qQ5aTyeZ1p8DrOl6b7pYg="
+    "version": "10526793",
+    "url": "https://edge.forgecdn.net/files/10526/793/EasyExperienceBar.zip",
+    "hash": "sha256-04pXROnFL3gAvrPy6SXGzPvLAxozMg+USe0NQ6J2ZsQ="
   },
   "baganator": {
     "source": "curseforge",
     "projectId": 914482,
-    "version": "10469523",
-    "url": "https://edge.forgecdn.net/files/10469/523/Baganator-877.zip",
-    "hash": "sha256-FzHxkmhYohvtOr5QAePP7B3ojczwmugc/QayxrueHlU="
+    "version": "10537166",
+    "url": "https://edge.forgecdn.net/files/10537/166/Baganator-878.zip",
+    "hash": "sha256-hfChGxgk003l8M5Z9Lq2sIRrmikKcVi800NZSQ/Ry6E="
   },
   "syndicator": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10483092",
-    "url": "https://edge.forgecdn.net/files/10483/92/LFGForever.zip",
-    "hash": "sha256-JIK7e8iRT3QYpbv4QWtPm6Zr40GZY14fIyXCK1OSCNQ="
+    "version": "10531169",
+    "url": "https://edge.forgecdn.net/files/10531/169/LFGForever.zip",
+    "hash": "sha256-reCdz3HLqaUelBU8lKnZU2jyD6jd3y1jJC6XkVMrwdk="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -289,9 +289,9 @@
   "oneforall": {
     "source": "curseforge",
     "projectId": 1714201,
-    "version": "10467548",
-    "url": "https://edge.forgecdn.net/files/10467/548/OneForAll-6.19.1.zip",
-    "hash": "sha256-6xKE1rrkOYsg+Rxzzh5HKU2+dkpfv/N6Zek/+IhaER8="
+    "version": "10531886",
+    "url": "https://edge.forgecdn.net/files/10531/886/OneForAll-6.20.0.zip",
+    "hash": "sha256-dNexJQA4fSa8EWvjf3HFfrKtVdTFjjqESIx+htMhN4M="
   },
   "simple-item-levels": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10499610",
-    "url": "https://edge.forgecdn.net/files/10499/610/TacoTip.zip",
-    "hash": "sha256-2tkvgtXbBPs+YesTEOMdh6A2HtV4OAOaEMDocXMlxIk="
+    "version": "10544709",
+    "url": "https://edge.forgecdn.net/files/10544/709/TacoTip.zip",
+    "hash": "sha256-3pOhisUnZEnJegl3IBBdbtqN+aPKQZxmPjwxkjip0QI="
   },
   "skald": {
     "source": "curseforge",
@@ -366,9 +366,9 @@
   "spy": {
     "source": "curseforge",
     "projectId": 1701654,
-    "version": "10361053",
-    "url": "https://edge.forgecdn.net/files/10361/53/SpyForever-0.1.35-release.zip",
-    "hash": "sha256-mgqhXxDOuJW/uHRd0xqii/MZ6pYZWHciFTbbc/69cbo="
+    "version": "10545671",
+    "url": "https://edge.forgecdn.net/files/10545/671/SpyForever-0.1.36-release.zip",
+    "hash": "sha256-jsk+L4eUr5ryAWsAXCKvgDSI4Bqxi7SZVAMhZlfTVps="
   },
   "forever-dungeon-routes": {
     "source": "curseforge",
@@ -380,8 +380,8 @@
   "posty-forever": {
     "source": "curseforge",
     "projectId": 1715921,
-    "version": "10400069",
-    "url": "https://edge.forgecdn.net/files/10400/69/Posty_Foreverv1.1.6.zip",
-    "hash": "sha256-eJWUvKwCinFSRMllm0IIgJF6wW9AfUUnX8+giON50hc="
+    "version": "10540062",
+    "url": "https://edge.forgecdn.net/files/10540/62/Posty_Foreverv1.1.8.zip",
+    "hash": "sha256-XJdaeUwKIDziRfAbd4F+YOgWPxwNMfLS4i9eUxY1kwg="
   }
 }

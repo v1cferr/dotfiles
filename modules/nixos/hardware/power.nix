@@ -75,7 +75,7 @@ let
     text = "! powerprofilesctl list-holds | grep -E 'Profile:[[:space:]]+performance' >/dev/null";
   };
 
-  # Plugged in, a laptop with performanceOnAc skips the idle hold: 0 only when UPower says battery.
+  # Plugged in, a laptop with an acProfile skips the idle hold: 0 only when UPower says battery.
   onBattery = writeShellApplication {
     name = "power-on-battery";
     runtimeInputs = [ glib.bin ];
@@ -118,11 +118,11 @@ let
           return 1
         fi
         ${systemctl} --user stop power-battery-eco.service || true
-        ${lib.optionalString cfg.performanceOnAc ''
+        ${lib.optionalString (cfg.acProfile != null) ''
           # `set` drops every hold, so only on a CERTAIN AC, and never when a game already holds it.
           [[ "$state" == *false* ]] || return 1
           ${systemctl} --user stop power-idle-eco.service || true
-          [ "$(powerprofilesctl get)" = performance ] || powerprofilesctl set performance
+          [ "$(powerprofilesctl get)" = ${cfg.acProfile} ] || powerprofilesctl set ${cfg.acProfile}
         ''}
       }
       # Retried: at login ppd may still be down, or polkit may not see the session as active yet.
@@ -225,7 +225,7 @@ let
           applied="$now"
           return 0
         fi
-        local base=performance
+        local base=${cfg.acProfile}
         if [ "$source" = battery ]; then base=balanced; fi
         if [ "$(powerprofilesctl get)" != "$base" ]; then powerprofilesctl set "$base" || return 1; fi
         if [ "$source $level" = "battery low" ]; then
@@ -270,8 +270,17 @@ in
 {
   options.my.power = {
     ecoOnBattery = lib.mkEnableOption "the power-saver profile held while on battery";
-    performanceOnAc = lib.mkEnableOption "performance as the base profile on AC, idle or not (needs ecoOnBattery)";
-    balancedOnBattery = lib.mkEnableOption "balanced as the base profile on battery, with ecoOnBattery's hold only when the battery is low or the session idle (needs performanceOnAc)";
+    acProfile = lib.mkOption {
+      type = lib.types.nullOr (
+        lib.types.enum [
+          "balanced"
+          "performance"
+        ]
+      );
+      default = null;
+      description = "The base profile on AC, idle or not (needs ecoOnBattery); null leaves AC alone.";
+    };
+    balancedOnBattery = lib.mkEnableOption "balanced as the base profile on battery, with ecoOnBattery's hold only when the battery is low or the session idle (needs acProfile)";
     lowBattery = {
       enter = lib.mkOption {
         type = lib.types.ints.between 1 99;
@@ -289,12 +298,12 @@ in
   config = {
     assertions = [
       {
-        assertion = cfg.performanceOnAc -> cfg.ecoOnBattery;
-        message = "my.power.performanceOnAc is applied by the battery watcher: turn on my.power.ecoOnBattery too.";
+        assertion = cfg.acProfile != null -> cfg.ecoOnBattery;
+        message = "my.power.acProfile is applied by the battery watcher: turn on my.power.ecoOnBattery too.";
       }
       {
-        assertion = cfg.balancedOnBattery -> cfg.performanceOnAc;
-        message = "my.power.balancedOnBattery moves the base profile with the power source: turn on my.power.performanceOnAc too.";
+        assertion = cfg.balancedOnBattery -> cfg.acProfile != null;
+        message = "my.power.balancedOnBattery moves the base profile with the power source: set my.power.acProfile too.";
       }
       {
         assertion = cfg.lowBattery.enter < cfg.lowBattery.leave;
@@ -333,7 +342,7 @@ in
         ExecCondition = [
           "${noPerformanceHold}/bin/power-no-performance-hold"
         ]
-        ++ lib.optional cfg.performanceOnAc "${onBattery}/bin/power-on-battery";
+        ++ lib.optional (cfg.acProfile != null) "${onBattery}/bin/power-on-battery";
         ExecStart = "${ppctl} launch --profile power-saver --reason Idle --appid idle ${coreutils}/bin/sleep infinity";
       };
     };

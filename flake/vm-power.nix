@@ -1,4 +1,4 @@
-# THE POWER DRILL: modules/nixos/hardware/power.nix as the t480s sets it, with a fake UPower to plug
+# THE POWER DRILL: modules/nixos/hardware/power.nix as the t480s sets it (and set it before), with a fake UPower to plug
 # and unplug and ppd's own fake CPU driver. What it proves: docs/notes/hardware/power.md
 { inputs, pkgs }:
 
@@ -102,7 +102,7 @@ let
       imports = [ ../modules/nixos/hardware/power.nix ];
       my.power = {
         ecoOnBattery = true;
-        performanceOnAc = true;
+        acProfile = lib.mkDefault "performance";
       };
 
       # ppd's module turns the real UPower on; only one of the two may own the name.
@@ -139,6 +139,10 @@ let
   # The t480s's rule since balancedOnBattery; the drills without it keep the one it refines.
   balanced = {
     my.power.balancedOnBattery = true;
+  };
+  # And since 24/12/2026 its AC side is Balanced too.
+  acBalanced = {
+    my.power.acProfile = "balanced";
   };
 
   # A second person's session on its own VT, as GDM's user switch leaves it.
@@ -489,6 +493,70 @@ linkFarm "vm-power" {
         machine.sleep(2)
         machine.succeed("rm /run/deny")
         settled("power-saver")
+  '';
+  ac-balanced = drillWith "vm-power-ac-balanced" [ balanced acBalanced ] ''
+    session()
+    with subtest("on AC: Balanced, idle or not"):
+        settled("balanced")
+        machine.succeed(user("start power-idle"))
+        settled("balanced")
+        assert active("power-idle") and not active("power-idle-eco")
+
+    with subtest("unplugged while idle: Eco, and the plug ends it"):
+        power("battery")
+        settled("power-saver")
+        assert held("idle")
+        power("ac")
+        settled("balanced")
+        assert not held("idle")
+        machine.succeed(user("stop power-idle"))
+
+    with subtest("low on battery: Eco, and the plug ends it"):
+        power("battery")
+        settled("balanced")
+        charge(20)
+        settled("power-saver")
+        power("ac")
+        settled("balanced")
+        assert not held("battery")
+        charge(80)
+
+    with subtest("a game on AC raises performance, and its end is Balanced"):
+        machine.succeed(user("start game-performance"))
+        settled("performance")
+        assert held("game-window")
+        machine.succeed(user("stop game-performance"))
+        settled("balanced")
+
+    with subtest("a game across a plug keeps its hold"):
+        power("battery")
+        settled("balanced")
+        machine.succeed(user("start game-performance"))
+        power("ac")
+        settled("performance")
+        assert held("game-window")
+        machine.succeed(user("stop game-performance"))
+        settled("balanced")
+
+    with subtest("a pick of performance on AC stands, until the next plug"):
+        machine.succeed("powerprofilesctl set performance")
+        charge(70)
+        settled("performance")
+        power("battery")
+        settled("balanced")
+        power("ac")
+        settled("balanced")
+
+    with subtest("a ppd restart on AC"):
+        machine.succeed("systemctl restart power-profiles-daemon")
+        settled("balanced")
+
+    with subtest("a reboot forgets a pick of performance"):
+        machine.succeed("powerprofilesctl set performance", "sync")
+        machine.shutdown()
+        machine.start()
+        session()
+        settled("balanced")
   '';
   balanced-boot = drillWith "vm-power-balanced-boot" [ balanced ] ''
     def reboot():

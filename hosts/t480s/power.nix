@@ -1,4 +1,4 @@
-# What THIS laptop does about power: Balanced on battery (Eco when idle or low), performance on AC, the charge, the keys, Bluetooth off.
+# What THIS laptop does about power: Balanced on battery (Eco when idle or low) and on AC, the charge, the keys, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
 { lib, pkgs, ... }:
 
@@ -35,11 +35,11 @@ in
 {
   environment.systemPackages = [ batteryTrip ];
 
-  # Balanced in use on battery, Eco once idle or at 25% (until 30%), Gaming (`performance`) on AC even
-  # when idle (modules/nixos/hardware/power.nix).
+  # Balanced in use on battery, Eco once idle or at 25% (until 30%). Balanced on AC even when idle:
+  # `performance` there ran hot at light load, and a game still raises it (modules/nixos/hardware/power.nix).
   my.power = {
     ecoOnBattery = true;
-    performanceOnAc = true;
+    acProfile = "balanced";
     balancedOnBattery = true;
   };
 

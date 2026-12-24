@@ -18,7 +18,7 @@ in
     ./services.nix # the optional services this laptop turns on (btrbk)
     ./secrets.nix # its own sops file, holding only the R2 cache's read key
     ./builds.nix # never compiles: the R2 cache, then the desk as its builder
-    ./power.nix # Balanced or Eco on battery, performance on AC, the charge thresholds, the keys that suspend, Bluetooth off
+    ./power.nix # Balanced, Eco on battery when idle or low, the CPU limits, the charge thresholds, the keys that suspend, Bluetooth off
   ];
 
   networking.hostName = "t480s";

@@ -11,8 +11,8 @@ with ONE owner of the state: power-profiles-daemon (ppd). Everything else FOLLOW
 | Gaming                 | `performance` | `performance`                             | `base`, the driver's floor             | `gaming`                          | loaded models unloaded once                                                        |
 | Eco                    | `power-saver` | `power`                                   | `power_saving`, floor at RPn (400 MHz) | `eco` (`balanced` when automatic) | loaded models unloaded once (manual Eco; the automatic one leaves its 2 min `ttl`) |
 
-**Automatic by default** (19/10/2026). I never pick a profile: Balanced is the base (on the t480s,
-[Gaming while plugged in](#on-ac-performance-idle-or-not)), and two HOLDS move it, both released by ppd when their unit stops, when it crashes, or when I pick a
+**Automatic by default** (19/10/2026). I never pick a profile: Balanced is the base (on the t480s
+[plugged in as well](#on-ac-balanced-idle-or-not)), and two HOLDS move it, both released by ppd when their unit stops, when it crashes, or when I pick a
 profile by hand (a manual pick always wins).
 
 - **Away → Eco.** hypridle's 5 min listener starts the user unit `power-idle-eco`
@@ -273,11 +273,11 @@ terminal, which wakes the GPU at the monitor's refresh rate. MEASURED 19/10/2026
 and 50 W on the board while an agent ran its commands, 50% and 43 W a few minutes later. Idle
 readings belong to this log, taken while nobody is at the keyboard.
 
-## The t480s: performance on AC, Balanced or Eco on battery (`hosts/t480s/power.nix`)
+## The t480s: Balanced on AC, Balanced or Eco on battery (`hosts/t480s/power.nix`)
 
 | Situation                       | Profile                                    | Blur and shadow |
 | ------------------------------- | ------------------------------------------ | --------------- |
-| AC, idle or not                 | `performance`                              | on              |
+| AC, idle or not                 | `balanced` (EPP `balance_performance`)     | on              |
 | Battery, in use                 | `balanced` (EPP `balance_power`)           | off             |
 | Battery, idle for 5 min         | `power-saver`, back to `balanced` on input | off             |
 | Battery at 25% or less          | `power-saver` until a plug, or 30%         | off             |
@@ -305,7 +305,7 @@ same `balanced` writes `balance_performance` on AC and `balance_power` on batter
 How it works, all in `power.nix`:
 
 - **Balanced is the base, not a hold**: ppd takes holds for `performance` and `power-saver` only. So
-  the watcher runs `powerprofilesctl set balanced` on battery, as it sets `performance` on AC, and
+  the watcher runs `powerprofilesctl set balanced` on battery, as it sets `acProfile` on AC, and
   then starts the hold the moment calls for. `set` drops every hold, so it runs only after UPower
   answered for certain, and never while a game holds `performance`.
 - **`power-idle` marks the session as idle**, on any source. hypridle starts and stops it, and
@@ -345,12 +345,14 @@ no holds. Seen in the journal on 22/12 and 23/12/2026: at boot the hold failed w
 activatable`, ppd not being up yet, and nothing tried again until the next plug or unplug. A
 refusal is tried 5 times, seconds apart, then logged.
 
-### On AC: performance, idle or not
+### On AC: Balanced, idle or not
 
-`my.power.performanceOnAc` (23/12/2026, asked for), on the laptop only; the desk keeps Balanced and
-its idle Eco. Two parts, both in `power.nix`:
+`my.power.acProfile = "balanced"`, on the laptop only; the desk keeps Balanced and its idle Eco. It
+was `performance` for one day (23/12/2026, asked for, as `performanceOnAc`) and left on 24/12/2026
+because it ran the laptop hot at a light load ([the measurement](#the-t480s-heat)). A game still
+raises `performance` by its own hold. Two parts, both in `power.nix`:
 
-- **The base.** On AC the watcher runs `powerprofilesctl set performance`: at login, at each plug,
+- **The base.** On AC the watcher runs `powerprofilesctl set` with that profile: at login, at each plug,
   when ppd appears and when a game ends. So a reboot, or a pick made on battery, never leaves AC on
   something else. A pick made ON AC still wins, until the next of those events.
 - **Idle.** hypridle still starts `power-idle-eco`, but an `ExecCondition` skips it unless UPower
@@ -358,17 +360,18 @@ its idle Eco. Two parts, both in `power.nix`:
   takes over, or under `balancedOnBattery` the idle one.
 
 `set` drops every hold, whoever owns it. So the watcher sets only after reading a certain
-`OnBattery = false`, and only when the active profile is not already `performance`: it never knocks
+`OnBattery = false`, and only when the active profile is not already the one wanted: it never knocks
 out the battery hold at a boot on battery, nor a game's hold at a plug. That is why it is not a
 system unit at boot, which would race the hold. ppd's `state.ini` keeps the profile until login.
 
-`nix build .#vm-power` (`flake/vm-power.nix`) drives the real units in 6 VMs, with a fake UPower and
+`nix build .#vm-power` (`flake/vm-power.nix`) drives the real units in 7 VMs, with a fake UPower and
 ppd's fake CPU driver. It does not cover hypridle itself, GameMode's unit or the real EPP.
 
 | Drill           | What it covers                                                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `plug`, `boot`  | the rule WITHOUT `balancedOnBattery`: idle, plug and unplug in each order, a game across a plug, a ppd restart, a refusal, reboots |
 | `balanced`      | the same with it, plus 25% and 30%, a pick by hand, a game over low and over idle                                                  |
+| `ac-balanced`   | what the t480s runs today: Balanced on AC, idle, low, a game, a pick by hand, a ppd restart and a reboot                           |
 | `balanced-boot` | reboots on both sources and between the thresholds                                                                                 |
 | `users`         | a second person's session on another VT, and what the first one takes over when it ends                                            |
 | `effects`       | the blur and the shadow in a real Hyprland (0.57.2, software rendering): plug, unplug, `hyprctl reload` and a login on battery     |
@@ -397,7 +400,8 @@ package throttle events in 1h40 of uptime and the fan near 4,200 RPM. Two causes
 
 `hosts/t480s/power.nix` now writes its own limits, the same on AC and on battery: 25 W sustained,
 44 W for bursts, 85 °C. They bound the heat; they do not make the light load cooler, which only the
-profile does. The package power was not measured (the RAPL counter is root-only), so whether the
+profile does, so [AC is Balanced](#on-ac-balanced-idle-or-not) since the same day. With both live,
+on AC, ten reads over 30 s at a load of 3.5: 61 to 75 °C, no throttling, the fan near 3,400 RPM. The package power was not measured (the RAPL counter is root-only), so whether the
 cooler itself is at fault (dust, old paste) is still open: 25 W or less held at 85 °C would say so.
 
 Not done: an undervolt. Others run this chip near -100 mV, but the stable offset is each chip's own,
@@ -463,8 +467,8 @@ systemctl --user status gamemode-performance
   game-window block in `rules.lua`; GameMode's hold stays.
 - Only the laptop's Balanced on battery: drop `balancedOnBattery` in `hosts/t480s/power.nix`, and Eco is
   held on battery from the unplug again.
-- Only the laptop's performance on AC: drop `balancedOnBattery` and `performanceOnAc` in `hosts/t480s/power.nix`, then pick
-  Balanced once, since ppd remembers the last base.
+- `performance` on the laptop's AC again: `acProfile = "performance"` in `hosts/t480s/power.nix`, at the cost in
+  [heat](#the-t480s-heat).
 - Only the GPU half: delete `systemd.services.power-profile-gpu` in `power.nix`, then
   `echo base | sudo tee /sys/class/drm/card0/device/tile0/gt*/freq0/power_profile` and write the
   floors saved in `/var/lib/power-profile-gpu/` back to `min_freq` (or reboot).

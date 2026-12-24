@@ -376,6 +376,33 @@ ppd's fake CPU driver. It does not cover hypridle itself, GameMode's unit or the
 The Center's Power tile is lit whenever the profile is not Balanced, so on the laptop it is dark only
 on battery and in use.
 
+### The t480s' heat
+
+On 24/12/2026, a hot day, the laptop on AC sat at 80 to 97 °C at a load of about 2, with 33,588
+package throttle events in 1h40 of uptime and the fan near 4,200 RPM. Two causes in software:
+
+1. **`performance` on AC.** The EPP keeps the clock near 4 GHz for light work, where the voltage is
+   highest. MEASURED on AC, alternating profiles, 11 s each under whatever the desktop was doing (so
+   the load differs: read the two light rows together):
+
+   | Profile       | EPP                   | Busy | Average | Peak  | Throttled | A fixed CPU burst |
+   | ------------- | --------------------- | ---- | ------- | ----- | --------- | ----------------- |
+   | `performance` | `performance`         | 60%  | 94 °C   | 97 °C | 6387 ms   | 830 ms            |
+   | `balanced`    | `balance_performance` | 35%  | 80 °C   | 94 °C | 683 ms    | 1154 ms           |
+   | `performance` | `performance`         | 13%  | 80 °C   | 95 °C | 757 ms    | 611 ms            |
+   | `balanced`    | `balance_performance` | 19%  | 69 °C   | 74 °C | 0 ms      | 666 ms            |
+
+2. **`throttled`'s stock file**, which nixos-hardware turns on for this model: 44 W SUSTAINED and a
+   95 °C limit on AC, for a 15 W chip whose TDP-up is 25 W and whose maximum is 100 °C.
+
+`hosts/t480s/power.nix` now writes its own limits, the same on AC and on battery: 25 W sustained,
+44 W for bursts, 85 °C. They bound the heat; they do not make the light load cooler, which only the
+profile does. The package power was not measured (the RAPL counter is root-only), so whether the
+cooler itself is at fault (dust, old paste) is still open: 25 W or less held at 85 °C would say so.
+
+Not done: an undervolt. Others run this chip near -100 mV, but the stable offset is each chip's own,
+and a wrong one is a crash or silent corruption.
+
 ### What the laptop does not run
 
 Measured on battery 21/12/2026: idle at ~6.6 W, a 1080p60 HEVC Moonlight stream of the desk at

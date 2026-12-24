@@ -1,6 +1,6 @@
 # What THIS laptop does about power: Balanced on battery (Eco when idle or low), performance on AC, the charge, the keys, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   inherit (pkgs) writeShellApplication;
@@ -21,6 +21,16 @@ let
       echo "now $(cat ${bat}/capacity)% ($(cat ${bat}/status)), thresholds $(cat ${bat}/charge_control_start_threshold)-$(cat ${bat}/charge_control_end_threshold)"
     '';
   };
+  # The same on both sources: what the cooler can hold does not depend on the plug.
+  cpuLimits = {
+    PL1_Tdp_W = 25; # sustained, Intel's TDP-up for the i7-8650U
+    PL1_Duration_s = 28;
+    PL2_Tdp_W = 44; # bursts, as stock
+    PL2_Duration_S = "0.002";
+    Trip_Temp_C = 85; # stock on battery; 95 on AC
+    cTDP = 0;
+    Disable_BDPROCHOT = "False";
+  };
 in
 {
   environment.systemPackages = [ batteryTrip ];
@@ -31,6 +41,22 @@ in
     ecoOnBattery = true;
     performanceOnAc = true;
     balancedOnBattery = true;
+  };
+
+  # throttled comes with nixos-hardware; its stock file allows 44 W sustained and 95 °C on AC, on a chip
+  # whose highest rated TDP is 25 W. Bursts keep 44 W: docs/notes/hardware/power.md#the-t480s-heat
+  services.throttled.extraConfig = lib.generators.toINI { } {
+    GENERAL = {
+      Enabled = "True";
+      Sysfs_Power_Path = "/sys/class/power_supply/AC*/online";
+      Autoreload = "True";
+    };
+    AC = cpuLimits // {
+      Update_Rate_s = 5;
+    };
+    BATTERY = cpuLimits // {
+      Update_Rate_s = 30;
+    };
   };
 
   # thinkpad_acpi's thresholds, set whenever BAT0 appears (boot, or the battery put back).

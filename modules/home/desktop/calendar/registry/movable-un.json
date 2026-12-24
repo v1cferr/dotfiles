@@ -1,0 +1,123 @@
+{
+  "sources": {
+    "un-rule-girls-in-ict": {
+      "title": "ITU: About International Girls in ICT Day (the fourth Thursday in April)",
+      "url": "https://www.itu.int/women-and-girls/girls-in-ict/about/overview/",
+      "authority": "ITU",
+      "document_id": "girls-in-ict/about",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-vesak": {
+      "title": "United Nations: World Day for Cultural Diversity (Day of Vesak, first full moon in May)",
+      "url": "https://www.un.org/en/observances/cultural-diversity-day",
+      "authority": "United Nations",
+      "document_id": "observances/cultural-diversity-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-migratory-bird": {
+      "title": "CMS: World Migratory Bird Day (the second Saturday in May and in October)",
+      "url": "https://www.cms.int/en/campaign/world-migratory-bird-day-wmbd",
+      "authority": "CMS (UNEP)",
+      "document_id": "campaign/world-migratory-bird-day-wmbd",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-cooperatives": {
+      "title": "United Nations: World Rural Development Day (International Day of Cooperatives, first Saturday of July)",
+      "url": "https://www.un.org/en/observances/rural-development-day",
+      "authority": "United Nations",
+      "document_id": "observances/rural-development-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-maritime": {
+      "title": "United Nations: World Maritime Day (24 September 2026)",
+      "url": "https://www.un.org/en/observances/maritime-day",
+      "authority": "United Nations",
+      "document_id": "observances/maritime-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-habitat": {
+      "title": "United Nations: World Habitat Day (the first Monday of October)",
+      "url": "https://www.un.org/en/observances/habitat-day",
+      "authority": "United Nations",
+      "document_id": "observances/habitat-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-science-and-peace": {
+      "title": "United Nations: International Week of Science and Peace (the week in which 11 November falls)",
+      "url": "https://www.un.org/en/observances/world-science-day/week",
+      "authority": "United Nations",
+      "document_id": "observances/world-science-day/week",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-road-traffic-victims": {
+      "title": "United Nations: World Day of Remembrance for Road Traffic Victims (the third Sunday of November)",
+      "url": "https://www.un.org/en/observances/world-day-remembrance-road-traffic-victims",
+      "authority": "United Nations",
+      "document_id": "observances/world-day-remembrance-road-traffic-victims",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-philosophy": {
+      "title": "UNESCO: World Philosophy Day (the third Thursday of November)",
+      "url": "https://www.unesco.org/en/days/philosophy",
+      "authority": "UNESCO",
+      "document_id": "days/philosophy",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    }
+  },
+  "days": {
+    "International Girls in ICT Day [ITU]": {
+      "source": "un-rule-girls-in-ict",
+      "rule": { "months": [4], "weekday": "Thu", "nth": 4 }
+    },
+    "Vesak, the Day of the Full Moon": {
+      "source": "un-rule-vesak",
+      "dates": { "2026": ["2026-05-01"] }
+    },
+    "World Migratory Bird Day [UNEP]": {
+      "source": "un-rule-migratory-bird",
+      "rule": { "months": [5, 10], "weekday": "Sat", "nth": 2 }
+    },
+    "International Day of Cooperatives": {
+      "source": "un-rule-cooperatives",
+      "rule": { "months": [7], "weekday": "Sat", "nth": 1 }
+    },
+    "World Maritime Day": {
+      "source": "un-rule-maritime",
+      "dates": { "2026": ["2026-09-24"] }
+    },
+    "World Habitat Day": {
+      "source": "un-rule-habitat",
+      "rule": { "months": [10], "weekday": "Mon", "nth": 1 }
+    },
+    "International Week of Science and Peace, 9-15 November": {
+      "source": "un-rule-science-and-peace",
+      "dates": { "2026": ["2026-11-09"] }
+    },
+    "World Day of Remembrance for Road Traffic Victims": {
+      "source": "un-rule-road-traffic-victims",
+      "rule": { "months": [11], "weekday": "Sun", "nth": 3 }
+    },
+    "World Philosophy Day [UNESCO]": {
+      "source": "un-rule-philosophy",
+      "rule": { "months": [11], "weekday": "Thu", "nth": 3 }
+    }
+  }
+}

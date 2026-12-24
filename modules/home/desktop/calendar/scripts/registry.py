@@ -221,9 +221,9 @@ def build(reg: dict, y0: int, y1: int) -> dict:
 
 # ── The UN's list: one page, one row per day, imported as dated observances for the year read ──
 ROW = re.compile(
-    r'views-field-title">.*?<a href="(?P<page>[^"]+)">(?P<title>.*?)</a>.*?'
+    r'views-field-title">\s*<span class="field-content">(?P<title>.*?)</span>.*?'  # linked or not
     r'(?:views-field-field-url">.*?<a href="(?P<doc>[^"]+)">(?P<res>.*?)</a>.*?)?'
-    r'date-display-single">(?P<dd>\d{2}) (?P<mon>[A-Z][a-z]{2})</span>',
+    r'content="(?P<iso>\d{4}-\d{2}-\d{2})[^"]*"[^>]*date-display-single">(?P<dd>\d{2}) (?P<mon>[A-Z][a-z]{2})</span>',
     re.S,
 )
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
@@ -233,14 +233,51 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60]
 
 
-def import_un(page: str, year: int, checked: str) -> dict:
+def load_movable(regdir: Path) -> dict:
+    """The UN days whose date changes every year, each with the official page that gives its rule."""
+    return json.loads((regdir / "movable-un.json").read_text(encoding="utf-8"))
+
+
+def movable_dates(day: dict, year: int) -> list[dt.date]:
+    """From the rule (the nth weekday of a month), or the dates confirmed for that year alone."""
+    rule = day.get("rule")
+    if rule is None:
+        return [parse_date(d) for d in day.get("dates", {}).get(str(year), [])]
+    weekday = "Mon Tue Wed Thu Fri Sat Sun".split().index(rule["weekday"])
+    out = []
+    for month in rule["months"]:
+        first = dt.date(year, month, 1)
+        out.append(first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (rule["nth"] - 1)))
+    return out
+
+
+def import_un(page: str, year: int, checked: str, movable: dict) -> tuple[dict, list[str]]:
+    """The page's events, and the warnings a person must read. The page shows a day and a month,
+    but each date it holds belongs to the year an editor last touched it: right for a fixed day,
+    wrong for a movable one. A movable day takes its own rule's date, or is left out."""
     events, sources, seen = [], {}, set()
+    warnings, other_year = [], []
     for row in page.split('class="views-row ')[1:]:
         m = ROW.search(row)
-        if not m:
+        title = html.unescape(re.sub(r"<[^>]+>", "", m["title"])).strip() if m else ""
+        if not title:
+            text = " ".join(re.sub(r"<[^>]+>", " ", row.partition(">")[2]).split())
+            warnings.append(f"unreadable row, not imported: {text[:120]}")
             continue
-        title = html.unescape(re.sub(r"<[^>]+>", "", m["title"])).strip()
-        date = dt.date(year, MONTHS[m["mon"]], int(m["dd"]))
+        month, day = MONTHS[m["mon"]], int(m["dd"])
+        known = movable["days"].get(title)
+        if known:
+            dates = movable_dates(known, year)
+            date = next((d for d in dates if d.month == month), dates[0] if len(dates) == 1 else None)
+            if date is None:
+                warnings.append(f"LEFT OUT: {title} is movable and has no known date for {year} (the page's is {m['iso']})")
+                continue
+            if m["iso"] != date.isoformat():
+                warnings.append(f"movable: {title} is on {date.isoformat()}, not the page's {m['iso']}")
+        else:
+            date = dt.date(year, month, day)
+            if not m["iso"].startswith(f"{year}-"):
+                other_year.append(f"  {m['iso']} {title}")
         eid = f"un-{slug(title)}-{date.isoformat()}"  # a day can come twice a year (Migratory Bird Day)
         if eid in seen:
             continue
@@ -258,6 +295,9 @@ def import_un(page: str, year: int, checked: str) -> dict:
                 "watch": False,
             }
             srcs.append(sid)
+        if known:
+            sources[known["source"]] = movable["sources"][known["source"]]
+            srcs.append(known["source"])
         events.append(
             {
                 "id": eid,
@@ -272,7 +312,13 @@ def import_un(page: str, year: int, checked: str) -> dict:
                 "sources": srcs,
             }
         )
-    return {"sources": sources, "events": events}
+    if other_year:
+        warnings.append(
+            f"{len(other_year)} days dated by the page in another year, taken as fixed on the same day and month. "
+            "One that moves every year belongs in movable-un.json:"
+        )
+        warnings += other_year
+    return {"sources": sources, "events": events}, warnings
 
 
 # ── Watching the sources: a fingerprint of each page's TEXT, never an automatic verdict ──
@@ -412,9 +458,12 @@ def main(argv: list[str]) -> int:
         json.dump(build(reg, a.y0, a.y1), sys.stdout, ensure_ascii=False, separators=(",", ":"))
         return 0
     if a.cmd == "import-un":
-        out = import_un(a.page.read_text(encoding="utf-8"), a.year, a.checked)
+        movable = load_movable(Path(__file__).resolve().parent.parent / "registry")
+        out, warnings = import_un(a.page.read_text(encoding="utf-8"), a.year, a.checked, movable)
         json.dump(out, sys.stdout, ensure_ascii=False, indent=2)
         print()
+        for w in warnings:
+            print(w if w.startswith("  ") else f"warning: {w}", file=sys.stderr)
         print(f"{len(out['events'])} observances", file=sys.stderr)
         return 0 if out["events"] else 1
     if a.cmd == "check-sources":

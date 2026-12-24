@@ -306,6 +306,83 @@ class FutureYears(unittest.TestCase):
         self.assertFalse(any(o["jurisdiction"] == "UN" for o in r.expand(REG, 2027)))
 
 
+class ImportUn(unittest.TestCase):
+    """The UN page's rows: a linked and an unlinked title, a fixed day, and the movable ones."""
+
+    @staticmethod
+    def row(title, iso, doc=""):
+        d = D.fromisoformat(iso)
+        link = f' (<a href="https://docs.un.org/{doc}">{doc}</a>)' if doc else ""
+        return (
+            '<div class="views-row views-row-1">\n'
+            f'<span class="views-field views-field-title">  <span class="field-content">{title}</span>  </span>\n'
+            f'<span class="views-field views-field-field-url">  <span class="field-content">{link}</span>  </span>\n'
+            '<div class="views-field views-field-field-event-date-1"><div class="field-content"><span property="dc:date" '
+            f'content="{iso}T00:00:00+00:00" class="date-display-single">{d:%d %b}</span></div></div></div>\n'
+        )
+
+    def run_import(self, year, *rows):
+        out, warnings = r.import_un("".join(rows), year, "2026-12-24", r.load_movable(HERE.parent / "registry"))
+        return {(e["name"], e["rule"]["date"]): e for e in out["events"]}, out["sources"], "\n".join(warnings)
+
+    def test_name_comes_from_the_title_linked_or_not(self):
+        got, sources, warnings = self.run_import(
+            2026,
+            self.row('<a href="/en/observances/wellness">International Wellness Day</a>', "2026-04-15", "A/RES/80/249"),
+            self.row("International Day of Greening the Planet", "2026-04-22", "A/RES/80/300"),
+            self.row("A Day Without a Document", "2026-04-23"),
+        )
+        self.assertEqual(
+            sorted(got),
+            [
+                ("A Day Without a Document", "2026-04-23"),
+                ("International Day of Greening the Planet", "2026-04-22"),
+                ("International Wellness Day", "2026-04-15"),
+            ],
+        )
+        greening = got["International Day of Greening the Planet", "2026-04-22"]
+        self.assertEqual(greening["sources"], ["un-observances", "un-doc-a-res-80-300"])
+        self.assertEqual(sources["un-doc-a-res-80-300"]["url"], "https://docs.un.org/A/RES/80/300")
+        self.assertEqual(warnings, "")
+
+    def test_movable_day_follows_its_rule_not_the_page(self):
+        rows = [
+            self.row("International Day of Cooperatives ", "2025-07-05", "A/RES/47/90"),
+            self.row("World Habitat Day", "2025-10-06"),
+            self.row("World Philosophy Day [UNESCO]", "2024-11-21"),
+        ]
+        got, sources, warnings = self.run_import(2026, *rows)
+        self.assertEqual(sorted(x[1] for x in got), ["2026-07-04", "2026-10-05", "2026-11-19"])
+        coop = got["International Day of Cooperatives", "2026-07-04"]
+        self.assertEqual(coop["sources"], ["un-observances", "un-doc-a-res-47-90", "un-rule-cooperatives"])
+        self.assertIn("un-rule-cooperatives", sources)
+        self.assertIn("2025-07-05", warnings)
+        got, _, _ = self.run_import(2027, *rows)
+        self.assertEqual(sorted(x[1] for x in got), ["2027-07-03", "2027-10-04", "2027-11-18"])
+
+    def test_day_twice_a_year_keeps_one_record_a_month(self):
+        name = "World Migratory Bird Day [UNEP]"
+        got, _, _ = self.run_import(2026, *(self.row(name, d) for d in ("2026-05-09", "2026-10-09", "2026-10-09")))
+        self.assertEqual(sorted(got), [(name, "2026-05-09"), (name, "2026-10-10")])
+
+    def test_movable_day_with_no_known_date_is_left_out(self):
+        row = self.row("World Maritime Day", "2025-09-24")
+        self.assertEqual(list(self.run_import(2026, row)[0]), [("World Maritime Day", "2026-09-24")])
+        got, _, warnings = self.run_import(2027, row)
+        self.assertEqual(got, {})
+        self.assertIn("LEFT OUT: World Maritime Day", warnings)
+
+    def test_another_years_date_is_never_stamped_in_silence(self):
+        got, _, warnings = self.run_import(2026, self.row("World Braille Day", "2021-01-04"))
+        self.assertEqual(list(got), [("World Braille Day", "2026-01-04")])
+        self.assertIn("2021-01-04 World Braille Day", warnings)
+
+    def test_unreadable_row_is_reported(self):
+        got, _, warnings = self.run_import(2026, '<div class="views-row views-row-1">a new shape</div>')
+        self.assertEqual(got, {})
+        self.assertIn("unreadable row", warnings)
+
+
 class Build(unittest.TestCase):
     def test_build_is_json_and_ordered(self):
         b = r.build(REG, 2025, 2027)

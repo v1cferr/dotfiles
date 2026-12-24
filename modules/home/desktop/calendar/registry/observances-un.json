@@ -1934,6 +1934,24 @@
       "checked_at": "2026-12-06",
       "check": "listed",
       "watch": false
+    },
+    "un-doc-43-c-57": {
+      "title": "43 C/57",
+      "url": "https://unesdoc.unesco.org/ark:/48223/pf0000396088",
+      "authority": "UNESCO",
+      "document_id": "43 C/57",
+      "checked_at": "2026-12-24",
+      "check": "listed",
+      "watch": false
+    },
+    "un-doc-a-res-80-301": {
+      "title": "A/RES/80/301",
+      "url": "https://docs.un.org/A/RES/80/301",
+      "authority": "United Nations",
+      "document_id": "A/RES/80/301",
+      "checked_at": "2026-12-24",
+      "check": "listed",
+      "watch": false
     }
   },
   "events": [
@@ -6689,8 +6707,8 @@
       ]
     },
     {
-      "id": "un-43-c-57-2026-12-15",
-      "name": "43 C/57",
+      "id": "un-world-turkic-language-family-day-unesco-2026-12-15",
+      "name": "World Turkic Language Family Day [UNESCO]",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -6701,10 +6719,11 @@
         "date": "2026-12-15"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-43-c-57"
       ]
     },
     {
@@ -6747,8 +6766,8 @@
       ]
     },
     {
-      "id": "un-a-res-80-301-2026-12-19",
-      "name": "A/RES/80/301",
+      "id": "un-international-day-of-recognition-for-women-searchers-of-miss-2026-12-19",
+      "name": "International Day of Recognition for Women Searchers of Missing Persons",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -6759,10 +6778,11 @@
         "date": "2026-12-19"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-80-301"
       ]
     },
     {

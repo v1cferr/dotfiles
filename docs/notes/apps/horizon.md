@@ -13,15 +13,25 @@ launcher downloads 26.3 from Mojang, runs "Prepare" with Mojang's Java 25, and i
 
 ## Where it comes from
 
-Since 24/11/2026 GitHub answers 404 for the `horizon-rust` org (no DMCA on record; the project
-says it is not one). The launcher, the game builds and the signed catalog now come from the
-project's own mirror, `dl.playhorizon.dev`. Mirror launchers (`0.2.109-mirror.N`) are not signed
-with the release key; the first one packaged here matched the SHA-256 the releases page publishes.
-Building from source is not possible while the repo is hidden.
+The launcher comes from the GitHub releases of
+[`horizon-rust/horizon`](https://github.com/horizon-rust/horizon/releases), which is where
+[the releases page](https://playhorizon.dev/releases) links. Between 24/11/2026 and December GitHub
+answered 404 for the whole org, and the project served unsigned `0.2.109-mirror.N` launchers from
+its own mirror, `dl.playhorizon.dev`. The org is back, and on 24/12/2026 the mirror's launcher path
+answered 404.
+
+Each release carries `SHA256SUMS` and `SHA256SUMS.sig`, an Ed25519 signature over
+`horizon release <tag>\n` followed by the list. On 24/12/2026 the signature of 0.2.124 verified
+against a key already built into the `0.2.109-mirror.4` binary, and the tarball matched the signed
+list. That check was made by hand: the bump pins the hash of what it downloads and does not verify
+the signature.
 
 [`horizon-launcher-bump`](../../../pkgs/horizon-launcher/bump.nix) scrapes
 `playhorizon.dev/releases`, takes the first Linux tarball link (the page lists newest first), and
-prefetches it. The tag carries letters, so the bump widens `versionChars`
+prefetches it. The page and not the GitHub API, because it stays the official pointer when the host
+moves. A move still breaks the bump, since it only accepts links to that repository: from 10/12/2026
+to 24/12/2026 it looked for the mirror's links and failed every night with an empty version, which
+the nightly only warns about. The mirror tags carried letters, so the bump widens `versionChars`
 ([version bumps](../repo/version-bumps.md)).
 
 Unofficial forks (the "offline" launcher that skips the license, the Android and iOS ports) are not

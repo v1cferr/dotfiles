@@ -59,6 +59,9 @@ in
     # transient directory, the path unit fires, the oneshot caps every slice found there.
     systemd.user.services.cpu-cap-orca = {
       description = "Caps the CPU of Orca's terminal slices";
+      # A burst of terminals passes systemd's default of 5 starts in 10 s, and that failure takes the
+      # path unit down with it. What paces it is the path's TriggerLimit below.
+      startLimitIntervalSec = 0;
       serviceConfig = {
         Type = "oneshot";
         ExecStart = lib.getExe capOrca;

@@ -155,7 +155,9 @@ always) does, in `modules/nixos/hardware/cpu-cap.nix`:
 - **The Orca terminal slices** (`orca_ptys_<daemon id>.slice`, where agents run their commands)
   each get the same `CPUQuota`. The name changes with every Orca daemon start and uses
   underscores, so no prefix drop-in matches it: the user path unit `cpu-cap-orca` watches
-  `$XDG_RUNTIME_DIR/systemd/transient` and caps each new one once.
+  `$XDG_RUNTIME_DIR/systemd/transient` and caps each new one once. The service has no start limit:
+  at the default of 5 in 10 s a burst of terminals failed it, the path unit went down with it,
+  and later slices ran uncapped (seen on 21 and 23/12/2026).
 
 The session stays uncapped on purpose: Hyprland, the shell, apps and games keep every thread,
 so a job inside the ceiling can never freeze the desktop. A hard cap is a fixed cost: a build

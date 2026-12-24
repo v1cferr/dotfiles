@@ -53,9 +53,17 @@ let
             Locked = true;
           };
           # Spellcheck in every SSOT language (docs/notes/desktop/spellcheck.md); the .dic files come from DICPATH.
-          Preferences."spellchecker.dictionary" = {
-            Value = lib.concatStringsSep "," osConfig.my.spellcheck.languages;
-            Status = "default";
+          Preferences = {
+            "spellchecker.dictionary" = {
+              Value = lib.concatStringsSep "," osConfig.my.spellcheck.languages;
+              Status = "default";
+            };
+          }
+          // lib.optionalAttrs (!config.my.zen.av1) {
+            "media.av1.enabled" = {
+              Value = false;
+              Status = "locked";
+            };
           };
           # normal_installed: can be disabled in about:addons, not removed.
           ExtensionSettings = lib.mapAttrs (_: slug: {
@@ -198,6 +206,11 @@ in
       default = guarded;
       readOnly = true;
       description = "The session's browser, already behind the guard. Consumers read THIS (rule 11).";
+    };
+    av1 = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether sites may send AV1 video. Off where the GPU cannot decode it, or the CPU does (docs/notes/apps/zen.md).";
     };
     grace = lib.mkOption {
       type = lib.types.str;

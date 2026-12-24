@@ -44,6 +44,7 @@ in
 
     # On battery, nothing runs that the laptop does not need (docs/notes/hardware/power.md).
     my.hypr.plainOnBattery = true; # no blur, no shadow; the animations stay
+    my.zen.av1 = false; # the UHD 620 has no AV1 decoder: sites send VP9 or H.264, which it has
     my.autostart.orca = lib.mkForce false; # opened by hand; it idled at ~40% CPU after login
     services.signalsift.enable = lib.mkForce false; # GPU-only feed daemon: the desk's job
   };

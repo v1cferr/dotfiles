@@ -78,6 +78,11 @@ updated: no NUR, no pinned versions, no flake bump per release. `normal_installe
 be disabled in `about:addons` but not removed. Vicinae's entry is why tab search works:
 [`vicinae.md`](../desktop/vicinae.md#the-browser).
 
+It also carries `media.av1.enabled = false`, locked, where `my.zen.av1` is off: the t480s
+(23/12/2026), on AC too. Its UHD 620 has no AV1 decoder, so an AV1 video would be decoded by the CPU;
+without the format the site sends VP9 or H.264, which the GPU decodes. `media.` is among the
+prefixes the `Preferences` policy accepts (read in Zen 1.27.1b's `Policies.sys.mjs`).
+
 Three things the map does NOT do:
 
 - **Dropping a line does not uninstall.** The policy only installs; remove it in `about:addons` too.

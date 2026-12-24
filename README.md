@@ -110,6 +110,7 @@ flowchart LR
 | every push   | [`nix.yml`](.github/workflows/nix.yml): `nix flake check`, zero warnings, plus the packages build                                                                               | yes               |
 | every push   | `eval-metrics`: the evaluation cost and the code size against [`tools/eval-metrics/budget.json`](tools/eval-metrics/budget.json)                                                | no, it warns      |
 | every push   | [`docs.yml`](.github/workflows/docs.yml): the site and these stats, to GitHub Pages                                                                                             | yes               |
+| every day    | [`pins.yml`](.github/workflows/pins.yml): every pinned URL still at its origin, no bump failing for three nights; a red run reaches my phone                                    | yes               |
 | every Monday | [`canary.yml`](.github/workflows/canary.yml): inputs at their heads, links, the whole history for secrets, the rulesets, exceptions past their date; a red run reaches my phone | yes               |
 | every Monday | [`scorecard.yml`](.github/workflows/scorecard.yml): the OpenSSF supply-chain grade                                                                                              | no, it grades     |
 | by hand      | `nix run .#usage-audit`: which apps show any sign of being used                                                                                                                 | never, it reports |

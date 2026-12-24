@@ -194,6 +194,9 @@ package, `{"name", "current", "latest"}`, and writes nothing; a bump that cannot
 `latest` the bump uses, so the `outdated` report ([outdated](outdated.md)) never keeps a second idea
 of "the newest". `wow-addons` and `horizon-shaders` are one line each for all their entries, with a `behind` count.
 
+A bump that keeps failing, or a pinned URL that dies, raises an alarm of its own:
+[pins-check](pins-check.md).
+
 ## Parallel, and an unreachable upstream is not a failure
 
 On 05/11/2026 an `upgrade` sat ~4 minutes in `fai-meet-bump` and then died before the lock update:

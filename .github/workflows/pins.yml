@@ -1,0 +1,71 @@
+# THE PINS: every day, after the nightly, it asks each pinned URL's own host whether the file is
+# still there (the R2 cache would hide that it is not) and whether a bump has been failing for
+# three nights. Its own workflow, so a red run never says "the lock was not applied":
+# docs/notes/repo/pins-check.md
+name: pins
+
+on:
+  schedule:
+    - cron: "23 17 * * *" # daily 17:23 UTC: the nightly is due 05:37 but GitHub starts it hours late
+  workflow_dispatch: # it allows running by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  pins:
+    name: is every pin still downloadable, and every bump alive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the nightly's outdated reports, and this workflow's own last nights
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The runner's own python3 and gh: the script needs nothing else, so no Nix to install.
+      - name: pins-check
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I tools/pins-check/pins_check.py --slug "$GITHUB_REPOSITORY" \
+            --out "$RUNNER_TEMP/pins.json"
+
+      # What gave no clear answer tonight, for the next two nights to compare with.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pins
+          path: ${{ runner.temp }}/pins.json
+          retention-days: 14
+
+      # The canary's alarm, for the same reasons (docs/notes/repo/flake.md): the topic is the
+      # password, and with none set this says so and leaves the red run as the only alarm.
+      - name: ntfy
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ALARMS: ${{ steps.check.outputs.alarms }}
+        run: |
+          topic="$(printf '%s' "$NTFY_TOPIC" | tr -d '[:space:]')"
+          if [ -z "$topic" ]; then
+            echo "NTFY_TOPIC is not set on this repo, so no alert was sent" >&2
+            exit 0
+          fi
+          # Cut short: past 4096 bytes ntfy turns the message into an attachment.
+          body="$(jq -n \
+            --arg topic "$topic" \
+            --arg message "${ALARMS:-the check itself broke, see the run}" \
+            --arg click "$RUN_URL" \
+            '{topic: $topic, title: "pins: a source is gone or a bump is stuck", message: $message[:1500],
+              priority: 4, tags: ["warning"], click: $click}')"
+          curl --silent --show-error --fail --max-time 10 \
+            --header "Content-Type: application/json" \
+            --data "$body" \
+            https://ntfy.sh >/dev/null

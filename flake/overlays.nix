@@ -179,6 +179,7 @@ let
     hypr-bench = final.callPackage ../tools/hypr-bench/package.nix { }; # A/B runs of the desktop's effects
     llm-bench = final.callPackage ../tools/llm-bench/package.nix { }; # llama.cpp Vulkan vs SYCL on one GGUF
     outdated = final.callPackage ../tools/outdated/package.nix { }; # declared packages by layer, installed vs newest
+    pins-check = final.callPackage ../tools/pins-check/package.nix { }; # every pinned URL at its origin, and the bumps that keep failing
     android-iac = final.callPackage ../tools/android-iac/package.nix {
       devices = [
         android

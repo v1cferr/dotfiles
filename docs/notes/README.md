@@ -207,6 +207,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [nix-cache](repo/nix-cache.md)                 | the private R2 cache CI fills nightly, so `upgrade` downloads instead of compiling |
 | [remote-builds](repo/remote-builds.md)         | the desk compiles for the t480s, which never does; the cache comes first           |
 | [outdated](repo/outdated.md)                   | every declared package, its layer, and why it is behind (the nightly report)       |
+| [pins-check](repo/pins-check.md)               | every pinned URL still at its origin, and the bumps that keep failing              |
 | [release-lifecycle](repo/release-lifecycle.md) | the nightly lane, the release watch, the EOL, and how a release jump is done       |
 | [link-checker](repo/link-checker.md)           | what keeps these pointers from rotting                                             |
 | [dead-config](repo/dead-config.md)             | what is declared and never used, and the seven checks                              |

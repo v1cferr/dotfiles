@@ -49,6 +49,7 @@ in
     llm-bench # ./tools: the build IS the wrapper's shellcheck; I run it by hand, before picking a backend
     android-iac # ./tools: flake8, mypy and the fixture tests at build; it reads the phone and the watch over ADB
     outdated # ./tools: flake8, mypy and the fixture tests at build; the nightly report of every declared package
+    pins-check # ./tools: flake8, mypy and the tests at build; its WORKFLOW runs the script on its own
     rules-index # ./tools: the build IS the wrapper's shellcheck, and the CHECK below runs it too
     curseforge # ./pkgs: the official AppImage (outside the CHECK below, the why is there)
     btop # nixpkgs + the src from PR #1457 (Intel Xe GPU): here so the check COMPILES the fork

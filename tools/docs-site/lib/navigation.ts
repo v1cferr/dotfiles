@@ -240,6 +240,7 @@ export const navigation: NavItem[] = [
       { title: "Nix cache", doc: "notes/repo/nix-cache.md" },
       { title: "Remote builds", doc: "notes/repo/remote-builds.md" },
       { title: "Outdated", doc: "notes/repo/outdated.md" },
+      { title: "Pins check", doc: "notes/repo/pins-check.md" },
       { title: "Release lifecycle", doc: "notes/repo/release-lifecycle.md" },
       { title: "Link checker", doc: "notes/repo/link-checker.md" },
       { title: "Dead config", doc: "notes/repo/dead-config.md" },

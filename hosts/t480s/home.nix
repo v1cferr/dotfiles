@@ -43,6 +43,7 @@ in
     };
 
     # On battery, nothing runs that the laptop does not need (docs/notes/hardware/power.md).
+    my.hypr.plainOnBattery = true; # no blur, no shadow; the animations stay
     my.autostart.orca = lib.mkForce false; # opened by hand; it idled at ~40% CPU after login
     services.signalsift.enable = lib.mkForce false; # GPU-only feed daemon: the desk's job
   };

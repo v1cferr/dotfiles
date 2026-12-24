@@ -538,13 +538,33 @@ for. It is the fallback for a wallpaper where something still reads badly, or fo
 the frames; the design does not depend on the blur, only looks better with it. Tested on 17/10/2026
 by forcing the QML default: the cards turn opaque with the same geometry.
 
+### No blur on battery
+
+`my.hypr.plainOnBattery` (`modules/home/desktop/battery-effects.nix`, the t480s since 23/12/2026)
+drops `decoration.blur` and `decoration.shadow` while on battery and keeps the animations. The user
+unit `battery-effects` follows UPower's `OnBattery` by its signals, with two effects:
+
+- **Hyprland.** Blur and shadow live in `hypr/lua/effects.lua`, which `appearance.lua` runs. The unit
+  writes the mark `$XDG_RUNTIME_DIR/hypr-plain` and has the running compositor run that file again
+  (`hyprctl eval "dofile(...)"`). The file reads the mark on every load, so a `hyprctl reload`, which
+  every rebuild does, keeps it, and AC brings back the values the file declares: they are written once.
+  `decoration.blur` is also what the layer rules draw with, so the shell's layers lose it too.
+- **The shell goes `solid`.** The open island is 60% of the bg, unreadable over an unblurred
+  desktop. On this host `~/.config/theme/quickshell-colors.json` links to
+  `~/.local/state/battery-effects/`, where the unit puts the generated palette, as declared or with
+  `glass = "solid"`. The shell already watches that file, so it changes live, with no QML of its own:
+  the desk's lock takes the whole QML tree into its closure, and nothing there should move for this.
+
+It covers Hyprland's own blur only, so the option refuses to evaluate next to HyprGlass. Whether the
+saving is visible at the battery was NOT measured.
+
 ### Tuning
 
 | To change                        | Where                                                                                        |
 | -------------------------------- | -------------------------------------------------------------------------------------------- |
 | How see-through a level is       | `colSurfaceBar` / `colSurfaceCard` / `colSurfacePop` in `Theme.qml` (the hex byte)           |
 | Glass off entirely               | `my.theme.glass = "solid";` and a rebuild                                                    |
-| The blur's look                  | `decoration.blur` in `appearance.lua`, shared with the windows                               |
+| The blur's look                  | `decoration.blur` in `effects.lua`, shared with the windows                                  |
 | The band's height                | `my.dash.share` ([dash.md](dash.md#the-share-35-by-default-never-above-40))                  |
 | Window gaps and corners          | `my.theme.gaps.inner` / `.outer`, `my.theme.rounding` ([hypr.md](hypr.md#balanced-geometry)) |
 | Liquid Glass instead of the blur | `my.hypr.hyprglass.enable` ([hyprglass.md](hyprglass.md))                                    |

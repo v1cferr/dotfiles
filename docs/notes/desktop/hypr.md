@@ -135,6 +135,7 @@ comes late, so anything that aborts an earlier module leaves the session with no
 | `monitors`    | `hl.monitor` plus `hl.workspace_rule`                                                   |
 | `glass`       | HyprGlass, only when `my.hypr.hyprglass.enable` names it ([hyprglass.md](hyprglass.md)) |
 | `appearance`  | general, decoration, animations                                                         |
+| `effects`     | blur and shadow, run by `appearance` ([theme.md](theme.md#no-blur-on-battery))          |
 | `input`       | the ABNT2 keyboard plus the mouse                                                       |
 | `autostart`   | `hl.on("hyprland.start")`                                                               |
 | `rules`       | `hl.window_rule`                                                                        |

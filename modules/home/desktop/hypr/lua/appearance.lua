@@ -23,22 +23,6 @@ hl.config({
   -- decoration. The windows' opacity is the global window_rule in rules.lua (0.98/0.96, none under liquid).
   decoration = {
     rounding = C.rounding or 12, -- my.theme.rounding, the shell's surfaces' 12
-    shadow = {
-      enabled = true,
-      range = 6,
-      render_power = 3,
-      color = "rgba(" .. C.shadow .. "ee)",
-    },
-    blur = {
-      enabled = true,
-      size = 6,
-      passes = 2,
-      noise = 0.01,
-      contrast = 0.9,
-      brightness = 0.8,
-      new_optimizations = true,
-      vibrancy = 0.2,
-    },
   },
   -- The tape: every NEW window opens at 100%, by preference. Sharing the screen is asked for
   -- (stack/unstack binds, middle click, SUPER+T), and tape.lua then splits it evenly.
@@ -60,6 +44,9 @@ hl.config({
     render_unfocused_fps = 30,
   },
 })
+
+-- decoration's blur and shadow, which the laptop drops on battery.
+dofile(os.getenv("HOME") .. "/.config/hypr/lua/effects.lua")
 
 -- The shell's glass (my.theme.glass): blur under Quickshell's named surfaces, ignore_alpha keeping it
 -- off their gaps. Not when HyprGlass took those layers (glass.lua): two blurs never stack.

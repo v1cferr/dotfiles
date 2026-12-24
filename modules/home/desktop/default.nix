@@ -15,6 +15,7 @@
     ./polkit-agent.nix # the password dialog for a graphical app that needs authorization
     ./hypr.nix # ~/.config/hypr/hyprland.lua (ABNT2 plus monitors plus keybinds)
     ./hyprglass.nix # the Liquid Glass plugin, built for the session's Hyprland; off until my.hypr.hyprglass.enable
+    ./battery-effects.nix # no blur and no shadow on battery; off until my.hypr.plainOnBattery
     ./clipboard-push.nix # the clipboard's image/file to a host over scp, its path left in the clipboard
     ./vicinae # the launcher (SUPER+Q) plus command palette, themed from the palette
     ./cheatsheet.nix # SUPER+H: the keybind list in Vicinae, GENERATED from keybinds.lua at runtime

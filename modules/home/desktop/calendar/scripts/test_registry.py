@@ -115,12 +115,14 @@ class Schema(unittest.TestCase):
 
 
 class Audit2026(unittest.TestCase):
-    """Portaria 2083/2025 (São Carlos), item by item: (date, kind, jurisdiction, applicability)."""
+    """Portaria 2083/2025 (São Carlos), item by item, with what Portarias 409 and 1405/2026 reworded:
+    (date, kind, jurisdiction, applicability). Portaria 1570/2026 has a test of its own."""
 
     PORTARIA_2083 = [
         ("2026-02-16", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-02-17", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-02-18", "optional_partial", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2026-04-02", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-04-03", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
         ("2026-04-20", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-04-21", "civil_holiday", "BR", "general"),
@@ -157,6 +159,36 @@ class Audit2026(unittest.TestCase):
         self.assertEqual(on(2026, "2026-02-18", id="sc-mun-cinzas")[0]["partial"], {"until": "12:00"})
         self.assertEqual(on(2026, "2026-02-18", id="br-fed-cinzas")[0]["partial"], {"until": "14:00"})
         self.assertEqual(on(2026, "2026-12-24", id="br-fed-vespera-natal-2026")[0]["partial"], {"after": "13:00"})
+
+    # The dated municipal days and their item in Portaria 2083/2025 as it stands after its amendments:
+    # Portaria 409/2026 inserted item IV, so everything after Cinzas moved down.
+    CURRENT_ITEMS = {
+        "2026-04-02": "IV",
+        "2026-04-20": "VI",
+        "2026-06-05": "X",
+        "2026-07-10": "XII",
+        "2026-10-15": "XVI",
+        "2026-10-28": "XVII",
+        "2026-11-03": "XIX",
+        "2026-12-23": "XXIII",
+        "2026-12-24": "XXIV",
+        "2026-12-28": "XXVI",
+        "2026-12-29": "XXVII",
+        "2026-12-30": "XXVIII",
+        "2026-12-31": "XXIX",
+    }
+
+    def test_dated_municipal_days_cite_their_current_item(self):
+        dated = {
+            e["rule"]["date"]: e["basis"]
+            for e in REG["events"]
+            if e["rule"]["type"] == "date"
+            and e["rule"]["date"].startswith("2026")
+            and {"municipal_admin", "municipal_education"} & set(e["applicability"])
+        }
+        self.assertEqual(sorted(dated), sorted(self.CURRENT_ITEMS))
+        for iso, item in self.CURRENT_ITEMS.items():
+            self.assertRegex(dated[iso], rf"\b{item}\b", iso)
 
     def test_december_as_reworded_by_portaria_1570(self):
         days = [

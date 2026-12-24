@@ -112,6 +112,15 @@
       "check": "read",
       "watch": true
     },
+    "sc-portaria-409-2026": {
+      "title": "Portaria nº 409, de 24 de março de 2026 (altera a Portaria nº 2083/2025; Diário Oficial do Município nº 3002, de 24/03/2026, p. 8 do PDF)",
+      "url": "https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03002_2026_assinado.pdf",
+      "authority": "Prefeitura Municipal de São Carlos",
+      "document_id": "Portaria 409/2026",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": true
+    },
     "sc-portaria-1570-2026": {
       "title": "Portaria nº 1570, de 11 de dezembro de 2026 (altera a Portaria nº 2083/2025; Diário Oficial do Município nº 3201, de 12/12/2026, p. 1)",
       "url": "https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03201_2026_assinado.pdf",
@@ -523,10 +532,11 @@
         "date": "2026-10-15"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, XV",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, XV (item XVI since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ],
       "notes": "Only for the teachers and other education staff of the municipal school network. The underlying law was not found; the published year is what holds."
     },
@@ -1130,6 +1140,25 @@
       ]
     },
     {
+      "id": "sc-mun-2026-04-02",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2026-04-02"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 409/2026, art. 1º (Portaria 2083/2025, art. 1º, IV, as reworded)",
+      "sources": [
+        "sc-portaria-409-2026"
+      ]
+    },
+    {
       "id": "sc-mun-2026-04-20",
       "name": "Ponto facultativo",
       "jurisdiction": "BR-SP-SAO-CARLOS",
@@ -1142,10 +1171,11 @@
         "date": "2026-04-20"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, V",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, V (item VI since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ]
     },
     {
@@ -1161,10 +1191,11 @@
         "date": "2026-06-05"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, IX",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, IX (item X since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ]
     },
     {
@@ -1180,10 +1211,11 @@
         "date": "2026-07-10"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, XI",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, XI (item XII since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ]
     },
     {
@@ -1199,10 +1231,11 @@
         "date": "2026-10-28"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, XVI",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, XVI (item XVII since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ]
     },
     {
@@ -1218,10 +1251,11 @@
         "date": "2026-11-03"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria 2083/2025, art. 1º, XVIII",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 2083/2025, art. 1º, XVIII (item XIX since Portaria 409/2026)",
       "sources": [
-        "sc-portaria-2083-2025"
+        "sc-portaria-2083-2025",
+        "sc-portaria-409-2026"
       ]
     },
     {

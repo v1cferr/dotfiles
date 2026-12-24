@@ -43,6 +43,10 @@
     "fingerprint": "sha256:4efb7de5e8249b67cc35f6e3174a57df81f48c0aca21bbc9b471878381065e36",
     "seen_at": "2026-10-18"
   },
+  "sc-portaria-409-2026": {
+    "fingerprint": "sha256:d4c1f3a7c8edb18a1c18887c6ef8100e14119e4da1403b0675303ff8a0de461b",
+    "seen_at": "2026-12-24"
+  },
   "sp-decreto-71128-2026": {
     "fingerprint": "sha256:066171ebec9469a4d950c83500f4021b94e2adb61077564b52f8f1cebf18a8e6",
     "seen_at": "2026-12-24"

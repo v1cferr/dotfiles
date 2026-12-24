@@ -69,6 +69,7 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | [Prefeitura de São Carlos, feriados](https://www.saocarlos.sp.gov.br/index.php/conheca-sao-carlos/115443-feriados.html)                                                                                                                                                                              | curl, the chain completed through AIA (the server omits its intermediate) | the 2026 list, citing Portaria 2083/2025 and Lei 10.257/1990                                          |
 | [Portaria nº 2083/2025](https://www.saocarlos.sp.gov.br/files/Portaria%202083_25.pdf)                                                                                                                                                                                                                | the PDF's text                                                            | 25 items, for the municipal executive's own staff                                                     |
+| [Portaria nº 409/2026](https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03002_2026_assinado.pdf)                                                                                                                                                                                   | the PDF's text, Diário Oficial do Município nº 3002, page 8 (24/12/2026)  | adds 02/04/2026 to Portaria 2083/2025, for the same staff                                             |
 | [Portaria nº 1570/2026](https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03201_2026_assinado.pdf)                                                                                                                                                                                  | the PDF's text, Diário Oficial do Município nº 3201, page 1 (24/12/2026)  | adds 23, 28, 29 and 30/12/2026 to Portaria 2083/2025, for the same staff                              |
 | [Portaria nº 1576/2026](https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03207_2026_assinado.pdf)                                                                                                                                                                                  | the PDF's text, Diário Oficial do Município nº 3207, page 43 (24/12/2026) | 25 items for 2027, for the municipal executive's own staff                                            |
 | [Lei Municipal nº 10.257/1990](https://www.saocarlos.sp.gov.br/images/stories/pdf/2014/expediente/lei10257-digital.pdf)                                                                                                                                                                              | a scan, read by OCR                                                       | the four religious holidays: Sexta-Feira da Paixão, Corpus Christi, São Carlos Borromeu, 15 de Agosto |
@@ -85,7 +86,8 @@ search (the city's holidays page shows none of them):
 - **1570/2026** (11/12/2026) adds 23, 28, 29 and 30/12 as full optional days for the municipal
   executive, direct and indirect, and keeps 24/12 and 31/12. Recorded. As in every one of these acts,
   staff on duty rosters, the municipal guard and essential services are left out.
-- **409/2026** (24/03/2026) adds 02/04. Not recorded yet.
+- **409/2026** (24/03/2026) adds 02/04 as item IV, a full day, so every later item moved down one:
+  a record's `basis` cites the original number and the current one. Recorded.
 - **1405/2026** (19/10/2026) moves the Dia do Funcionário Público from 28/10 to 26/10. Not recorded
   yet: the registry still has 28/10.
 
@@ -131,13 +133,13 @@ page or in their title on 24/12/2026. The other seven pages could not be read: 7
 - **Carnaval and Cinzas are optional days for two administrations**, with different hours, never
   a holiday and never for everyone. The old list called them national optional days.
 - **Teachers' Day (15/10) applies only to the municipal school network**, and its underlying law was
-  not found, so it is recorded for 2026 only, as published.
-- **The bridge days (20/04, 05/06, 10/07, 03/11) and the year-end ones are the 2026 acts' own**, and
-  are not projected into other years.
+  not found, so it is recorded only for the years an act published (2026, 2027).
+- **The bridge days (02/04, 20/04, 05/06, 10/07, 03/11) and the year-end ones are the 2026 acts'
+  own**, and are not projected into other years.
 
 ### The 2026 audit
 
-The test `Audit2026` asserts every item of Portaria 2083/2025 against the expansion: its date, kind,
+The test `Audit2026` asserts every item of Portaria 2083/2025, as amended, against the expansion: its date, kind,
 jurisdiction and applicability, and that it is verified. It also asserts 14 general holidays in São
 Carlos in 2026, the city's own count.
 
@@ -146,6 +148,7 @@ Carlos in 2026, the city's own count.
 | 01/01        | Confraternização Universal            | civil holiday                                  | everyone                       | Lei 662/1949                                 | verified                   |
 | 16/02, 17/02 | Carnaval                              | optional                                       | municipal staff; federal staff | Portaria 2083/2025; Portaria MGI 11.460/2025 | verified                   |
 | 18/02        | Cinzas                                | optional until 12:00 / 14:00                   | municipal / federal staff      | same                                         | verified                   |
+| 02/04        | (eve of Good Friday)                  | optional                                       | municipal staff                | Portaria 409/2026                            | verified                   |
 | 03/04        | Paixão de Cristo                      | religious holiday                              | everyone                       | Lei 10.257/1990 (and both portarias)         | verified                   |
 | 20/04        | (bridge)                              | optional                                       | municipal and federal staff    | both portarias                               | verified                   |
 | 21/04        | Tiradentes                            | civil holiday                                  | everyone                       | Lei 662/1949                                 | verified                   |
@@ -306,7 +309,7 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 43 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 44 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
 of Portarias 2083/2025 and 1576/2026 and of Decreto SP 71.128/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,

@@ -51,9 +51,8 @@ finished work. What was closed is in the [august history](history/2026/08-august
       30/09/2026, due since 10/11/2026). [Decision 0009](decisions/0009-modules-hosts-tools-layout.md)
       made hosts pick their device modules; these three stayed where they were because splitting
       them then would have cut working modules for a machine that did not exist yet.
-      • THE SPEAKER EQ in `modules/nixos/hardware/audio.nix` targets the Edifier G1500 by node
-        name. It is inert without that speaker, so it costs nothing today; it becomes a device
-        module the host imports, like the mice.
+      • THE SPEAKER EQ became a device module on 24/12/2026, `edifier-g1500-max.nix`, imported by
+        the desk only. It was not inert without the speaker: its sink still showed on the t480s.
       • THE HOME MANAGER SIDE got its per-host layer on 10/11/2026: `hosts/<host>/home.nix` adds
         `home-manager.users.v1cferr.imports`, and the desk's holds the DDC backlight, the Razer
         OSD, the autologin keyring, the two SFTP mounts and the weekly drill. The games followed

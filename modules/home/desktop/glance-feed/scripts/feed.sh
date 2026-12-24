@@ -1,8 +1,9 @@
 # shellcheck shell=bash
 # glance-feed: every network source of the desktop's glance surfaces, fetched ONLY when it can have
 # changed, into one SQLite cache (schema.sql). `glance-feed` (the timer, every minute) runs what is
-# due; `glance-feed read <name>` prints a source's document for the UI. Why: docs/notes/desktop/glance-feed.md
-# GLANCE_LAT, GLANCE_LON, GLANCE_MODEL, GLANCE_IBGE, GLANCE_SCHEMA, the GLANCE_GITLAB_* /
+# due; `glance-feed read <name>` prints a source's document for the UI; `glance-feed place` moves the
+# weather to another city. Why: docs/notes/desktop/glance-feed.md
+# GLANCE_PLACE, GLANCE_LAT, GLANCE_LON, GLANCE_MODEL, GLANCE_IBGE, GLANCE_SCHEMA, the GLANCE_GITLAB_* /
 # GLANCE_WEBHOOK_DIR of the CI source, GLANCE_ROUTER_UCI of the network source, GLANCE_ROUTER_LOG
 # of the threats source and GLANCE_CLAUDE_CREDENTIALS of the claude_usage source come from
 # runtimeEnv (default.nix).
@@ -18,6 +19,14 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # INMET drops clients that do not look like a browser.
 ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
+
+# ── the place: my.weather's, unless `weather-place` chose another city (docs/notes/desktop/weather.md) ──
+place_file="${XDG_STATE_HOME:-$HOME/.local/state}/glance/place.json"
+place_default="$GLANCE_PLACE"
+if place_set="$(jq -er 'select([.place, .latitude, .longitude, .ibge] | all(type == "string" and length > 0))
+    | [.place, .latitude, .longitude, .ibge] | @tsv' "$place_file" 2>/dev/null)"; then
+  IFS=$'\t' read -r GLANCE_PLACE GLANCE_LAT GLANCE_LON GLANCE_IBGE <<<"$place_set"
+fi
 
 sql() { sqlite3 -batch -cmd '.timeout 5000' "$db" "$@" </dev/null; }
 q() { printf '%s' "${1//\'/\'\'}"; } # a value inside single quotes
@@ -35,6 +44,63 @@ if [ "${1:-}" = read ]; then
   exit 0
 fi
 
+# ── place: show, choose or reset the city. Nothing is written unless both lookups answered ──
+place_die() {
+  printf 'weather-place: %s\n' "$1" >&2
+  exit 1
+}
+place_choose() { # place_choose "City" | "City, UF"
+  # IBGE owns the municipalities and their codes; its names repeat across states ("Alvorada", RS and TO).
+  # shellcheck disable=SC2016 # jq's variables, not the shell's
+  local norm='def norm: ascii_downcase | gsub("[áàâãäÁÀÂÃÄ]"; "a") | gsub("[éèêëÉÈÊË]"; "e") | gsub("[íìîïÍÌÎÏ]"; "i")
+    | gsub("[óòôõöÓÒÔÕÖ]"; "o") | gsub("[úùûüÚÙÛÜ]"; "u") | gsub("[çÇ]"; "c") | gsub("[^a-z0-9]+"; " ") | gsub("^ | $"; "");'
+  curl -fsS -m 30 --retry 2 --compressed "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado" \
+    -o "$work/cities" 2>/dev/null || place_die "IBGE is unreachable, nothing changed"
+  jq -c --arg asked "$1" "$norm"' ($asked | split(",")) as $p | ($p[0] | norm) as $city | (($p[1] // "") | norm) as $uf
+    | [.[] | {ibge: (."municipio-id" | tostring), name: ."municipio-nome", uf: ."UF-sigla", state: ."UF-nome"}
+      | select((.name | norm) == $city and ($uf == "" or (.uf | norm) == $uf))]' "$work/cities" >"$work/city" ||
+    place_die "IBGE's answer is unreadable, nothing changed"
+  case "$(jq length "$work/city")" in
+    0) place_die "no municipality called \"$1\", nothing changed" ;;
+    1) ;;
+    *) place_die "which one? $(jq -r 'map("\"" + .name + ", " + .uf + "\"") | join("  ")' "$work/city")" ;;
+  esac
+  # Open-Meteo has the coordinates, homonymous villages included. Its admin2 is the municipality, or
+  # sometimes a region ("Baixada Santista" for Santos): then only a place with a population is the seat.
+  curl -fsS -m 30 --retry 2 "https://geocoding-api.open-meteo.com/v1/search?count=100&language=pt&countryCode=BR&name=$(jq -r '.[0].name | @uri' "$work/city")" \
+    -o "$work/geo" 2>/dev/null || place_die "Open-Meteo is unreachable, nothing changed"
+  jq -e --slurpfile c "$work/city" "$norm"' $c[0][0] as $c
+    | [.results[]? | select((.admin1 // "" | norm) == ($c.state | norm) and (.name | norm) == ($c.name | norm))
+      | . + {own: ((.admin2 // "" | norm) == ($c.name | norm))} | select(.own or (.population // 0) > 0)]
+    | max_by([.own, .population // 0]) | select(. != null)
+    | {place: ($c.name + ", " + $c.uf), latitude: (.latitude | tostring), longitude: (.longitude | tostring), ibge: $c.ibge}' \
+    "$work/geo" >"$work/place" || place_die "Open-Meteo has no coordinates for \"$1\", nothing changed"
+  if ! { mkdir -p "${place_file%/*}" && cp "$work/place" "$place_file.new" && mv "$place_file.new" "$place_file"; }; then
+    place_die "cannot write $place_file"
+  fi
+}
+if [ "${1:-}" = place ]; then
+  case "${2:-}" in
+    "")
+      printf '%s\n' "$GLANCE_PLACE"
+      exit 0
+      ;;
+    --reset)
+      rm -f "$place_file"
+      chosen="$place_default"
+      ;;
+    -*) place_die "usage: weather-place [\"City\" | \"City, UF\" | --reset]" ;;
+    *)
+      place_choose "$2"
+      chosen="$(jq -r .place "$place_file")"
+      ;;
+  esac
+  printf '%s\n' "$chosen"
+  # A run already under way still has the old place: the next one, at most a minute later, corrects it.
+  systemctl --user start glance-feed.service || place_die "chosen, but glance-feed did not run; its timer retries"
+  exit 0
+fi
+
 # ── scheduling ──
 state() { sql "SELECT value FROM state WHERE key = '$(q "$1")'"; }
 state_set() { sql "INSERT INTO state(key, value) VALUES ('$(q "$1")', '$(q "$2")') ON CONFLICT(key) DO UPDATE SET value = excluded.value"; }
@@ -43,6 +109,10 @@ due() { # due NAME -> true when its next run has come (or never ran)
   next="$(state "next:$1")"
   [ -z "$next" ] || [ "$now" -ge "$next" ]
 }
+moved() { [ "$(state "$1:ibge")" != "$GLANCE_IBGE" ]; } # moved NAME -> its document is another city's
+settled() { state_set "$1:ibge" "$GLANCE_IBGE"; }
+# The first try for a new city skips the queue, ONCE: a failing source keeps fail()'s 5 minutes.
+called() { [ "$(state "$1:asked")" != "$GLANCE_IBGE" ] && state_set "$1:asked" "$GLANCE_IBGE"; }
 again() { state_set "next:$1" "$((now + $2))"; } # again NAME SECONDS
 
 count() { # count SOURCE BYTES NOT_MODIFIED(0|1)
@@ -123,7 +193,7 @@ alert() {
 
 # ── weather: Open-Meteo, only when the model has a NEW RUN (ECMWF IFS: every 6 h) ──
 weather() {
-  due weather || return 0
+  called weather || due weather || return 0
   again weather 1800 # ask about a new run every 30 min; the answer is 658 bytes
   local run
   if ! get open-meteo "https://api.open-meteo.com/data/$GLANCE_MODEL/static/meta.json" "$work/meta"; then
@@ -132,7 +202,7 @@ weather() {
   fi
   run="$(jq -r '.last_run_availability_time // empty' "$work/meta")"
   # Same run as last time, and the document still covers the next day: nothing to download.
-  if [ -n "$run" ] && [ "$run" = "$(state weather:run)" ] && [ "$(sql "SELECT $now - updated_at < 43200 FROM feed WHERE name = 'weather'")" = 1 ]; then
+  if ! moved weather && [ -n "$run" ] && [ "$run" = "$(state weather:run)" ] && [ "$(sql "SELECT $now - updated_at < 43200 FROM feed WHERE name = 'weather'")" = 1 ]; then
     sql "UPDATE feed SET checked_at = $now, error = NULL WHERE name = 'weather'"
     return 0
   fi
@@ -142,7 +212,10 @@ weather() {
   url+="&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation_probability,weather_code,is_day"
   url+="&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
   url+="&past_hours=3&forecast_hours=48&forecast_days=8"
-  if get open-meteo "$url" "$work/forecast" && put weather "open-meteo:$GLANCE_MODEL" "$work/forecast"; then
+  # The place travels INSIDE the document, so no surface can show one city's name over another's numbers.
+  if get open-meteo "$url" "$work/forecast" && jq --arg place "$GLANCE_PLACE" '. + {place: $place}' "$work/forecast" >"$work/placed" &&
+    put weather "open-meteo:$GLANCE_MODEL" "$work/placed"; then
+    settled weather
     state_set weather:run "$run"
   else
     fail weather "forecast download failed"
@@ -151,7 +224,7 @@ weather() {
 
 # ── INMET forecast text: the forecasters update it a few times a day ──
 inmet_forecast() {
-  due inmet_forecast || return 0
+  called inmet_forecast || due inmet_forecast || return 0
   again inmet_forecast 14400 # every 4 hours
   if ! get inmet "https://apiprevmet3.inmet.gov.br/previsao/$GLANCE_IBGE" "$work/prev"; then
     fail inmet_forecast "inmet unreachable"
@@ -161,8 +234,8 @@ inmet_forecast() {
   if jq --arg ibge "$GLANCE_IBGE" '.[$ibge] // {} | with_entries(.value |= (
       if (.manha or .tarde or .noite) then
         {periods: (with_entries(select(.key | IN("manha", "tarde", "noite"))) | map_values({resumo, temp_max, temp_min}))}
-      else {resumo, temp_max, temp_min} end))' "$work/prev" >"$work/prev.min"; then
-    put inmet_forecast inmet "$work/prev.min"
+      else {resumo, temp_max, temp_min} end))' "$work/prev" >"$work/prev.min" && put inmet_forecast inmet "$work/prev.min"; then
+    settled inmet_forecast
   else
     fail inmet_forecast "inmet forecast unreadable"
   fi
@@ -170,7 +243,7 @@ inmet_forecast() {
 
 # ── INMET alerts: the 196 KB RSS says WHETHER the set changed; the 775 KB list only then ──
 inmet_alerts() {
-  due inmet_alerts || return 0
+  called inmet_alerts || due inmet_alerts || return 0
   again inmet_alerts 1800 # every 30 min
   if ! get inmet "https://apiprevmet3.inmet.gov.br/avisos/rss" "$work/rss"; then
     fail inmet_alerts "inmet unreachable"
@@ -179,7 +252,7 @@ inmet_alerts() {
   local digest
   digest="$(grep -o '<guid[^>]*>[^<]*</guid>' "$work/rss" | sort | sha256sum | cut -c1-16)"
   # Unchanged set and refreshed in the last 6 h (the "until" of an alert moves with the clock): done.
-  if [ "$digest" = "$(state inmet_alerts:digest)" ] && [ "$(sql "SELECT $now - updated_at < 21600 FROM feed WHERE name = 'inmet_alerts'")" = 1 ]; then
+  if ! moved inmet_alerts && [ "$digest" = "$(state inmet_alerts:digest)" ] && [ "$(sql "SELECT $now - updated_at < 21600 FROM feed WHERE name = 'inmet_alerts'")" = 1 ]; then
     sql "UPDATE feed SET checked_at = $now, error = NULL WHERE name = 'inmet_alerts'"
     return 0
   fi
@@ -197,6 +270,7 @@ inmet_alerts() {
          risk: ((.riscos | if type == "string" then (fromjson? // .) else . end) | if type == "array" then .[0] else . end // "")}]
       | sort_by(.start)' "$work/avisos" >"$work/avisos.min" && put inmet_alerts inmet "$work/avisos.min"; then
     state_set inmet_alerts:digest "$digest"
+    settled inmet_alerts
   else
     fail inmet_alerts "inmet alerts unreadable"
   fi

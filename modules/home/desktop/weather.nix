@@ -129,6 +129,7 @@ in
     inherit (cfg)
       latitude
       longitude
+      place
       ibge
       model
       conditions

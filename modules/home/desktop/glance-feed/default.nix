@@ -42,6 +42,7 @@ let
     ];
     # The place and the source of truth are my.weather's (weather.nix), never repeated here.
     runtimeEnv = {
+      GLANCE_PLACE = config.my.weather.place;
       GLANCE_LAT = config.my.weather.latitude;
       GLANCE_LON = config.my.weather.longitude;
       GLANCE_MODEL = config.my.weather.model;
@@ -66,6 +67,12 @@ let
     };
     text = builtins.readFile ./scripts/feed.sh;
   };
+
+  # `weather-place "City, UF"`: the weather of where I am, without a rebuild. docs/notes/desktop/weather.md
+  weatherPlace = writeShellApplication {
+    name = "weather-place";
+    text = ''exec ${feed}/bin/glance-feed place "$@"'';
+  };
 in
 {
   # Other modules read the cache through this (the lock screen's weather label), never a path.
@@ -76,7 +83,10 @@ in
     description = "The glance-feed package; `glance-feed read <name>` prints a cached document.";
   };
 
-  config.home.packages = [ feed ]; # `glance-feed read <name>` is how the UI reads
+  config.home.packages = [
+    feed # `glance-feed read <name>` is how the UI reads
+    weatherPlace
+  ];
 
   config.systemd.user.services.glance-feed = {
     Unit.Description = "Refreshes the glance cache (weather, INMET, CI) when a source can have changed";

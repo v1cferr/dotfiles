@@ -218,6 +218,7 @@ in
         ".config/oculante" # viewer settings and recent files
         ".local/state/wireplumber" # default audio devices and volumes
         ".local/state/lockscreen"
+        ".local/state/glance" # the city `weather-place` chose
         ".local/state/quickshell"
         ".local/state/signalsift"
         ".local/state/zap-bridge" # the linked WhatsApp session plus the message store

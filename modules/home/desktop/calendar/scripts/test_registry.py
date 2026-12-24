@@ -382,6 +382,16 @@ class ImportUn(unittest.TestCase):
         self.assertEqual(got, {})
         self.assertIn("unreadable row", warnings)
 
+    def test_registry_records_agree(self):
+        """The committed records carry names, and each movable day its computed or confirmed date."""
+        movable = r.load_movable(HERE.parent / "registry")
+        events = [e for e in REG["events"] if e["jurisdiction"] == "UN"]
+        self.assertEqual([e["name"] for e in events if e["name"][:2] == "A/" or " C/" in e["name"]], [])
+        for name in movable["days"]:
+            with self.subTest(name):
+                want = r.movable_dates(movable["days"][name], 2026)
+                self.assertEqual([D.fromisoformat(e["rule"]["date"]) for e in events if e["name"] == name], want)
+
 
 class Build(unittest.TestCase):
     def test_build_is_json_and_ordered(self):

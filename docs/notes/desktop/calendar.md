@@ -89,6 +89,35 @@ search (the city's holidays page shows none of them):
 - **1405/2026** (19/10/2026) moves the Dia do Funcionário Público from 28/10 to 26/10. Not recorded
   yet: the registry still has 28/10.
 
+### The UN page's dates
+
+The page prints a day and a month, but the date behind each row belongs to the year an editor last
+touched it: on 24/12/2026 only 12 of its 248 rows were dated 2026, and 181 were dated 2021. That is
+right for a fixed day and wrong for one that moves, so `import-un`:
+
+- takes a day in `registry/movable-un.json` from its RULE (the nth weekday of a month), or from the
+  dates confirmed for that year when no rule can be computed, and cites the official page that says
+  so; with neither for the year asked, it leaves the day out and says so;
+- keeps any other row on the same day and month, and lists on stderr each one dated in another year;
+- reads the name from the title field, linked or not (it once took the document's link as the name).
+
+| Movable day                             | Rule                                     | 2026         | Recorded before |
+| --------------------------------------- | ---------------------------------------- | ------------ | --------------- |
+| Girls in ICT Day                        | 4th Thursday of April (ITU)              | 23/04        | same            |
+| Vesak                                   | first full moon in May (UN)              | 01/05        | same            |
+| World Migratory Bird Day                | 2nd Saturday of May and October (CMS)    | 09/05, 10/10 | 09/05, 09/10    |
+| Day of Cooperatives                     | 1st Saturday of July (UN)                | 04/07        | 05/07           |
+| World Maritime Day                      | no rule found, confirmed each year (UN)  | 24/09        | same            |
+| World Habitat Day                       | 1st Monday of October (UN)               | 05/10        | 06/10           |
+| International Week of Science and Peace | the week in which 11 November falls (UN) | from 09/11   | same            |
+| Remembrance for Road Traffic Victims    | 3rd Sunday of November (UN)              | 15/11        | 17/11           |
+| World Philosophy Day                    | 3rd Thursday of November (UNESCO)        | 19/11        | 21/11           |
+
+Vesak, the Maritime Day and the Week of Science and Peace need their dates added by hand each year.
+Of the 229 rows dated in another year and taken as fixed, 222 had their day and month on their own
+page or in their title on 24/12/2026. The other seven pages could not be read: 7 April (Rwanda), 23 August,
+8 September, 27 September, 5 October, 27 October and 16 November.
+
 ### What the audit corrected
 
 - **Good Friday is not a national holiday by law.** The old list had it as national. Lei 9.093/1995,
@@ -277,11 +306,11 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 36 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 43 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
 of Portarias 2083/2025 and 1576/2026 and of Decreto SP 71.128/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
-observances only for the year read. Two consecutive source checks on 18/10/2026: nine unchanged,
+observances only for the year read, the UN import's names and movable days. Two consecutive source checks on 18/10/2026: nine unchanged,
 ALESP 503. On 06/12/2026 the UN page alone had changed: two November days it listed by their
 resolution (A/RES/80/174, A/RES/80/309) now carry their names, re-imported with today's date.
 
@@ -289,8 +318,7 @@ On 24/12/2026 it had changed again, in two places of its text: Vesak (1 May, A/R
 from the list, and the International Day of Forests cites DESA/UNFFS too. That is the whole
 difference: today's text with those two undone hashes to the fingerprint locked on 06/12. Vesak's 2026
 record stays, listed when it was read and its resolution not revoked. Two December days recorded by
-their document (43 C/57, A/RES/80/301) took their names, since the importer reads a name only from a
-row whose title is a link and the page now links both. It still shows no 2027 date.
+their document (43 C/57, A/RES/80/301) took their names. It still shows no 2027 date.
 
 Seen on screen on 18/10/2026: the year view (ASUS and LG), April focused with 03/04's detail and
 sources, May with International and observances on. Not tried by hand: the hover and click paths
@@ -316,3 +344,5 @@ cal DP-2` opens it on a named screen; `qs ipc call bar close` closes it.
   note; the detail shows it in the warning color until a person settles it.
 - **The UN list for a new year:** download the page and run
   `registry.py import-un page.html --year Y --checked YYYY-MM-DD > registry/observances-un.json`.
+  Read its warnings: add this year's dates to `registry/movable-un.json` for each day LEFT OUT, and
+  check the listed days for one that moves.

@@ -1952,6 +1952,114 @@
       "checked_at": "2026-12-24",
       "check": "listed",
       "watch": false
+    },
+    "un-doc-a-res-34-24": {
+      "title": "A/RES/34/24",
+      "url": "https://undocs.org/en/A/RES/34/24",
+      "authority": "United Nations",
+      "document_id": "A/RES/34/24",
+      "checked_at": "2026-12-24",
+      "check": "listed",
+      "watch": false
+    },
+    "un-doc-a-res-80-300": {
+      "title": "A/RES/80/300",
+      "url": "https://docs.un.org/A/RES/80/300",
+      "authority": "United Nations",
+      "document_id": "A/RES/80/300",
+      "checked_at": "2026-12-24",
+      "check": "listed",
+      "watch": false
+    },
+    "un-rule-girls-in-ict": {
+      "title": "ITU: About International Girls in ICT Day (the fourth Thursday in April)",
+      "url": "https://www.itu.int/women-and-girls/girls-in-ict/about/overview/",
+      "authority": "ITU",
+      "document_id": "girls-in-ict/about",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-vesak": {
+      "title": "United Nations: World Day for Cultural Diversity (Day of Vesak, first full moon in May)",
+      "url": "https://www.un.org/en/observances/cultural-diversity-day",
+      "authority": "United Nations",
+      "document_id": "observances/cultural-diversity-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-migratory-bird": {
+      "title": "CMS: World Migratory Bird Day (the second Saturday in May and in October)",
+      "url": "https://www.cms.int/en/campaign/world-migratory-bird-day-wmbd",
+      "authority": "CMS (UNEP)",
+      "document_id": "campaign/world-migratory-bird-day-wmbd",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-cooperatives": {
+      "title": "United Nations: World Rural Development Day (International Day of Cooperatives, first Saturday of July)",
+      "url": "https://www.un.org/en/observances/rural-development-day",
+      "authority": "United Nations",
+      "document_id": "observances/rural-development-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-doc-a-res-80-302": {
+      "title": "A/RES/80/302",
+      "url": "https://docs.un.org/A/RES/80/302",
+      "authority": "United Nations",
+      "document_id": "A/RES/80/302",
+      "checked_at": "2026-12-24",
+      "check": "listed",
+      "watch": false
+    },
+    "un-rule-maritime": {
+      "title": "United Nations: World Maritime Day (24 September 2026)",
+      "url": "https://www.un.org/en/observances/maritime-day",
+      "authority": "United Nations",
+      "document_id": "observances/maritime-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-habitat": {
+      "title": "United Nations: World Habitat Day (the first Monday of October)",
+      "url": "https://www.un.org/en/observances/habitat-day",
+      "authority": "United Nations",
+      "document_id": "observances/habitat-day",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-road-traffic-victims": {
+      "title": "United Nations: World Day of Remembrance for Road Traffic Victims (the third Sunday of November)",
+      "url": "https://www.un.org/en/observances/world-day-remembrance-road-traffic-victims",
+      "authority": "United Nations",
+      "document_id": "observances/world-day-remembrance-road-traffic-victims",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-philosophy": {
+      "title": "UNESCO: World Philosophy Day (the third Thursday of November)",
+      "url": "https://www.unesco.org/en/days/philosophy",
+      "authority": "UNESCO",
+      "document_id": "days/philosophy",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
+    },
+    "un-rule-science-and-peace": {
+      "title": "United Nations: International Week of Science and Peace (the week in which 11 November falls)",
+      "url": "https://www.un.org/en/observances/world-science-day/week",
+      "authority": "United Nations",
+      "document_id": "observances/world-science-day/week",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": false
     }
   },
   "events": [
@@ -2513,8 +2621,8 @@
       ]
     },
     {
-      "id": "un-a-res-34-24-2026-03-21",
-      "name": "A/RES/34/24",
+      "id": "un-week-of-solidarity-with-the-peoples-struggling-against-racis-2026-03-21",
+      "name": "Week of Solidarity with the Peoples Struggling against Racism and Racial Discrimination, 21-27 March",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -2525,10 +2633,11 @@
         "date": "2026-03-21"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-34-24"
       ]
     },
     {
@@ -2969,8 +3078,8 @@
       ]
     },
     {
-      "id": "un-a-res-80-300-2026-04-22",
-      "name": "A/RES/80/300",
+      "id": "un-international-day-of-greening-the-planet-2026-04-22",
+      "name": "International Day of Greening the Planet",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -2981,10 +3090,11 @@
         "date": "2026-04-22"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-80-300"
       ]
     },
     {
@@ -3020,10 +3130,11 @@
         "date": "2026-04-23"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-rule-girls-in-ict"
       ]
     },
     {
@@ -3273,11 +3384,12 @@
         "date": "2026-05-01"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-a-res-54-115"
+        "un-doc-a-res-54-115",
+        "un-rule-vesak"
       ]
     },
     {
@@ -3373,10 +3485,11 @@
         "date": "2026-05-09"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-rule-migratory-bird"
       ]
     },
     {
@@ -4398,7 +4511,7 @@
       ]
     },
     {
-      "id": "un-international-day-of-cooperatives-2026-07-05",
+      "id": "un-international-day-of-cooperatives-2026-07-04",
       "name": "International Day of Cooperatives",
       "jurisdiction": "UN",
       "kind": "observance",
@@ -4407,14 +4520,15 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-07-05"
+        "date": "2026-07-04"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-a-res-47-90"
+        "un-doc-a-res-47-90",
+        "un-rule-cooperatives"
       ]
     },
     {
@@ -5016,8 +5130,8 @@
       ]
     },
     {
-      "id": "un-a-res-80-302-2026-08-31",
-      "name": "A/RES/80/302",
+      "id": "un-international-day-of-safe-secure-and-trustworthy-artificial--2026-08-31",
+      "name": "International Day of Safe, Secure and Trustworthy Artificial Intelligence",
       "jurisdiction": "UN",
       "kind": "observance",
       "applicability": [
@@ -5028,10 +5142,11 @@
         "date": "2026-08-31"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-doc-a-res-80-302"
       ]
     },
     {
@@ -5386,10 +5501,11 @@
         "date": "2026-09-24"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-rule-maritime"
       ]
     },
     {
@@ -5572,7 +5688,7 @@
       ]
     },
     {
-      "id": "un-world-habitat-day-2026-10-06",
+      "id": "un-world-habitat-day-2026-10-05",
       "name": "World Habitat Day",
       "jurisdiction": "UN",
       "kind": "observance",
@@ -5581,14 +5697,15 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-10-06"
+        "date": "2026-10-05"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-a-res-40-202-a"
+        "un-doc-a-res-40-202-a",
+        "un-rule-habitat"
       ]
     },
     {
@@ -5651,7 +5768,7 @@
       ]
     },
     {
-      "id": "un-world-migratory-bird-day-unep-2026-10-09",
+      "id": "un-world-migratory-bird-day-unep-2026-10-10",
       "name": "World Migratory Bird Day [UNEP]",
       "jurisdiction": "UN",
       "kind": "observance",
@@ -5660,13 +5777,14 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-10-09"
+        "date": "2026-10-10"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
-        "un-observances"
+        "un-observances",
+        "un-rule-migratory-bird"
       ]
     },
     {
@@ -6021,11 +6139,12 @@
         "date": "2026-11-09"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-a-res-43-61"
+        "un-doc-a-res-43-61",
+        "un-rule-science-and-peace"
       ]
     },
     {
@@ -6089,7 +6208,7 @@
       ]
     },
     {
-      "id": "un-world-day-of-remembrance-for-road-traffic-victims-2026-11-17",
+      "id": "un-world-day-of-remembrance-for-road-traffic-victims-2026-11-15",
       "name": "World Day of Remembrance for Road Traffic Victims",
       "jurisdiction": "UN",
       "kind": "observance",
@@ -6098,14 +6217,15 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-11-17"
+        "date": "2026-11-15"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-a-res-60-5"
+        "un-doc-a-res-60-5",
+        "un-rule-road-traffic-victims"
       ]
     },
     {
@@ -6188,7 +6308,7 @@
       ]
     },
     {
-      "id": "un-world-philosophy-day-unesco-2026-11-21",
+      "id": "un-world-philosophy-day-unesco-2026-11-19",
       "name": "World Philosophy Day [UNESCO]",
       "jurisdiction": "UN",
       "kind": "observance",
@@ -6197,14 +6317,15 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-11-21"
+        "date": "2026-11-19"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "UN observance, as listed for 2026",
       "sources": [
         "un-observances",
-        "un-doc-33-c-resolution-37"
+        "un-doc-33-c-resolution-37",
+        "un-rule-philosophy"
       ]
     },
     {

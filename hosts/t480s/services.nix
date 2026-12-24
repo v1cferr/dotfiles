@@ -10,6 +10,12 @@
     btrbk = true;
   };
 
+  # Orca Mobile reaches this laptop as a VPN peer, at home and away: docs/notes/apps/orca.md
+  my.orca = {
+    mobileAddress = "10.10.10.7"; # its wg0 address (vpn.nix)
+    mobileInterfaces = [ "wg0" ];
+  };
+
   # Claude Code deletes transcripts older than 30 days by default; on this laptop they are kept.
   # Managed settings, so it holds for both accounts (modules/nixos/services/claude-code.nix).
   my.claude.managedSettings.cleanupPeriodDays = 100000;

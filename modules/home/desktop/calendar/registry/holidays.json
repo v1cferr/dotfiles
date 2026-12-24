@@ -121,6 +121,15 @@
       "check": "read",
       "watch": true
     },
+    "sc-portaria-1405-2026": {
+      "title": "Portaria nº 1405, de 19 de outubro de 2026 (altera a Portaria nº 2083/2025; Diário Oficial do Município nº 3158, de 20/10/2026, p. 2)",
+      "url": "https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03158_2026_assinado.pdf",
+      "authority": "Prefeitura Municipal de São Carlos",
+      "document_id": "Portaria 1405/2026",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": true
+    },
     "sc-portaria-1570-2026": {
       "title": "Portaria nº 1570, de 11 de dezembro de 2026 (altera a Portaria nº 2083/2025; Diário Oficial do Município nº 3201, de 12/12/2026, p. 1)",
       "url": "https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03201_2026_assinado.pdf",
@@ -1228,15 +1237,16 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-10-28"
+        "date": "2026-10-26"
       },
       "status": "verified",
       "verified_at": "2026-12-24",
-      "basis": "Portaria 2083/2025, art. 1º, XVI (item XVII since Portaria 409/2026)",
+      "basis": "Portaria 1405/2026, art. 1º (Portaria 2083/2025, art. 1º, XVII, as reworded; XVI as first published)",
       "sources": [
         "sc-portaria-2083-2025",
-        "sc-portaria-409-2026"
-      ]
+        "sc-portaria-1405-2026"
+      ],
+      "notes": "Published for 28 October; Portaria 1405/2026 moved the optional day to Monday 26 October and made 28 October a normal working day."
     },
     {
       "id": "sc-mun-2026-11-03",

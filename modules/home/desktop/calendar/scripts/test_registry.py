@@ -135,7 +135,7 @@ class Audit2026(unittest.TestCase):
         ("2026-09-07", "civil_holiday", "BR", "general"),
         ("2026-10-12", "civil_holiday", "BR", "general"),
         ("2026-10-15", "civil_holiday", "BR-SP-SAO-CARLOS", "municipal_education"),
-        ("2026-10-28", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2026-10-26", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-11-02", "civil_holiday", "BR", "general"),
         ("2026-11-03", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
         ("2026-11-04", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
@@ -168,7 +168,7 @@ class Audit2026(unittest.TestCase):
         "2026-06-05": "X",
         "2026-07-10": "XII",
         "2026-10-15": "XVI",
-        "2026-10-28": "XVII",
+        "2026-10-26": "XVII",
         "2026-11-03": "XIX",
         "2026-12-23": "XXIII",
         "2026-12-24": "XXIV",
@@ -189,6 +189,12 @@ class Audit2026(unittest.TestCase):
         self.assertEqual(sorted(dated), sorted(self.CURRENT_ITEMS))
         for iso, item in self.CURRENT_ITEMS.items():
             self.assertRegex(dated[iso], rf"\b{item}\b", iso)
+
+    def test_28_october_is_a_working_day_after_portaria_1405(self):
+        self.assertEqual([o["id"] for o in on(2026, "2026-10-28") if o["kind"] != "observance"], [])
+        self.assertIn(
+            "sc-portaria-1405-2026", on(2026, "2026-10-26", id="sc-mun-funcionario-publico-2026")[0]["sources"]
+        )
 
     def test_december_as_reworded_by_portaria_1570(self):
         days = [

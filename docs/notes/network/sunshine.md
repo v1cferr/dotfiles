@@ -210,6 +210,24 @@ WireGuard peer arrives. An IP cannot be derived at build time, so it is worth gu
 lease on the router: without one, changing IP breaks the panel again and you only find out when you
 try to open it.
 
+## The t480s as a host
+
+Since 24/12/2026 the laptop streams too, to the phone
+([`hosts/t480s/sunshine.nix`](../../../hosts/t480s/sunshine.nix)). In Moonlight it is the host
+`10.10.10.7`, with WireGuard up on the phone. The module is the desk's; what differs:
+
+- **The door is `wg0` itself.** The laptop is a WireGuard peer, so the six stream ports open on that
+  interface alone, and the router forwards between peers (the `wg` zone's `forward='ACCEPT'`).
+  47990 stays shut: a new client is paired at `https://localhost:47990` on the laptop.
+- **Only in my session** (`ConditionUser`). A NixOS user unit exists for every account, and in
+  Cesar's GNOME the wlr capture has no protocol to talk to.
+- **The screen goes dark when locked** (`screenOffAfter`), which would stream black, so
+  `streamBegin` turns it on before the capture starts.
+- **A closed lid suspends the laptop**, and nothing wakes it from the phone.
+
+The UHD 620 encodes H.264 and HEVC through VA-API here (ffmpeg, 24/12/2026), so `encoder = "vaapi"`
+holds on both machines.
+
 ## The other direction: this machine as the CLIENT
 
 Since 22/08/2026 there is a second Sunshine in the picture and it is not this one. My mother's T480

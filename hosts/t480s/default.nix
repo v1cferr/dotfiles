@@ -14,6 +14,7 @@ in
     ./desktop.nix # GDM as the greeter and GNOME beside the shared Hyprland
     ./home.nix # the part of my home only this laptop has (what "lock" means with no lock)
     ./vpn.nix # WireGuard to the house router from boot, carrying all traffic
+    ./sunshine.nix # my screen on the phone (Moonlight), through the tunnel only
     ./games.nix # WoW through umu (Proton), with the games folder in my home
     ./services.nix # the optional services this laptop turns on (btrbk)
     ./secrets.nix # its own sops file, holding only the R2 cache's read key

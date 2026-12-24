@@ -36,9 +36,11 @@ let
   # LONG the ghost has been standing, and a file's mtime already carries that.
   ghostStrike = ''"''${XDG_RUNTIME_DIR:-/run/user/$(${coreutils}/bin/id -u)}/sunshine-ghost-strike"'';
 
-  # Stream start: stops hypridle so the remote session does not LOCK mid-way through idle.
+  # Stream start: wakes the screen (a dark one streams black, and the laptop's goes dark when locked),
+  # then stops hypridle so the remote session does not LOCK mid-way through idle.
   # `|| true`: a prep-cmd that fails would cancel the stream in Sunshine.
   streamBegin = writeShellScript "sunshine-stream-begin" ''
+    ${config.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' || true
     ${coreutils}/bin/touch ${pauseStamp} || true
     ${systemd}/bin/systemctl --user stop hypridle.service || true
   '';

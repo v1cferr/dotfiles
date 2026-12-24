@@ -19,6 +19,10 @@
     "fingerprint": "sha256:8b7067975976808a998a8919fddbf08442d8d7b55eaf588604f426ea6a040bf9",
     "seen_at": "2026-10-18"
   },
+  "br-portaria-mgi-8821-2026": {
+    "fingerprint": "sha256:c42c5ca25feefffafdb49c75257dee255e9ad529dea8b276c0263d8e400b3752",
+    "seen_at": "2026-12-24"
+  },
   "sc-lei-10257-1990": {
     "fingerprint": "sha256:803c3eac82ec42d7ea2979bc5e0a065f7080acbccb7a87d97bc72164f6538d41",
     "seen_at": "2026-10-18"

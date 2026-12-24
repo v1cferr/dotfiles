@@ -65,6 +65,16 @@
       "check": "read",
       "watch": true
     },
+    "br-portaria-mgi-8821-2026": {
+      "title": "Portaria MGI nº 8.821, de 26 de outubro de 2026 (DOU de 27/10/2026, seção 1, p. 42)",
+      "url": "https://www.in.gov.br/web/dou/-/portaria-mgi-n-8.821-de-26-de-outubro-de-2026-740421653",
+      "fetch_url": "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0030736170-ALPDF%2F2026",
+      "authority": "Ministério da Gestão e da Inovação em Serviços Públicos",
+      "document_id": "Portaria MGI 8.821/2026",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": true
+    },
     "sp-lei-9497-1997": {
       "title": "Lei estadual nº 9.497, de 5 de março de 1997",
       "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html",
@@ -691,14 +701,16 @@
       ],
       "rule": {
         "type": "date",
-        "date": "2026-10-28"
+        "date": "2026-10-30"
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "Portaria MGI 11.460/2025, art. 1º, XIII",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria MGI 11.460/2025, art. 1º, XIII, as worded by Portaria MGI 8.821/2026",
       "sources": [
-        "br-portaria-mgi-11460-2025"
-      ]
+        "br-portaria-mgi-11460-2025",
+        "br-portaria-mgi-8821-2026"
+      ],
+      "notes": "Published for 28 October; Portaria MGI 8.821/2026 moved the optional day to 30 October, in force on 27/10/2026."
     },
     {
       "id": "br-fed-vespera-natal-2026",

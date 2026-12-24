@@ -30,7 +30,7 @@ RowLayout {
     spacing: Theme.barGap
     // The groups the bar draws a capsule behind under liquid (BarStrip): the status with the tray
     // (the standing screen's alerts there), and the clock on its own.
-    readonly property var groups: [[opsInd, idlePill, cpuPill, diskPill, netPill, vpnPill, volPill, batPill, tray], [clockPill]]
+    readonly property var groups: [[opsInd, idlePill, cpuPill, diskPill, netPill, vpnPill, volPill, wxPill, cpuTempPill, batPill, tray], [clockPill]]
 
     TextMetrics {
         id: tmClock
@@ -152,6 +152,33 @@ RowLayout {
         onScrolledDown: Audio.changeVolume(-0.05)
     }
     Pill {
+        // The weather outside, on the laptop only: at the desk the standing screen's band shows it.
+        id: wxPill
+        visible: !right.bar.compact && Battery.present && right.host.wHas && right.host.wFresh
+        icon: right.host.weatherIcon(right.host.wCode, right.host.isDayNow())
+        label: right.host.wTemp + "°"
+        accent: Theme.colSubtext
+        labelColor: Theme.colText
+        selected: right.host.pinned === "weather"
+        onHoveredChanged: right.host.hoverPanel("weather", wxPill, right.barContent, right.bar, hovered)
+        onClicked: right.host.togglePanel("weather", wxPill, right.barContent, right.bar)
+    }
+    Pill {
+        // The CPU's temperature beside the battery: neutral until 70% of the sensor's own limit.
+        id: cpuTempPill
+        visible: !right.bar.compact && Battery.present && right.host.cpuTemp > 0
+        icon: "memory"
+        label: right.host.tab(right.host.cpuTemp, 2) + "°"
+        readonly property string level: right.host.cpuTempLevel
+        readonly property color levelColor: cpuTempPill.level === "crit" ? Theme.colCrit : (cpuTempPill.level === "alert" ? Theme.colAlert : Theme.colWarn)
+        accent: cpuTempPill.level === "ok" ? Theme.colSubtext : cpuTempPill.levelColor
+        labelColor: cpuTempPill.level === "ok" ? Theme.colText : cpuTempPill.levelColor
+        tint: cpuTempPill.level === "ok" ? "transparent" : cpuTempPill.levelColor
+        selected: right.host.pinned === "temp"
+        onHoveredChanged: right.host.hoverPanel("temp", cpuTempPill, right.barContent, right.bar, hovered)
+        onClicked: right.host.togglePanel("temp", cpuTempPill, right.barContent, right.bar)
+    }
+    Pill {
         // The battery, on a machine that has one: always there with its %, since a laptop is
         // glanced at for it. Neutral while steady; the attention colors only while it drains low.
         id: batPill
@@ -183,7 +210,7 @@ RowLayout {
         barWindow: right.bar
     }
     Pill {
-        // Hover or click: the calendar. Right click: the weather, which left the bar for this.
+        // Hover or click: the calendar. Right click: the weather, which only the laptop has a pill for.
         id: clockPill
         visible: !right.bar.compact
         Layout.preferredWidth: right.clockW
@@ -194,7 +221,7 @@ RowLayout {
         badgeColor: Theme.colText
         badgeStrong: true
         gap: Theme.sp2
-        selected: right.host.pinned === "cal" || right.host.pinned === "weather"
+        selected: right.host.pinned === "cal" || (right.host.pinned === "weather" && !wxPill.visible)
         onHoveredChanged: right.host.hoverPanel("cal", clockPill, right.barContent, right.bar, hovered)
         onClicked: right.host.togglePanel("cal", clockPill, right.barContent, right.bar)
         onRightClicked: if (right.host.wHas)

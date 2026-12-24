@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import "root:/"
 import "root:/widgets"
 import "root:/dash"
+import "root:/data"
 
 Scope {
     id: root
@@ -416,6 +417,13 @@ Scope {
     property real gpuFan: -1      // -1 = the card publishes no tachometer
     property real gpuEnergyPrev: 0
     property var tempHist: []
+    // The laptop's CPU pill: a 10 s average, 0 without a sensor (data/TempMath.qml).
+    property var cpuTempHist: []
+    readonly property int cpuTemp: tempMath.average(root.cpuTempHist)
+    property string cpuTempLevel: "ok"
+    TempMath {
+        id: tempMath
+    }
 
     // The chip's FAMILY, so another board does not need a new branch here (rule 3).
     function chipLabel(chip) {
@@ -479,6 +487,9 @@ Scope {
         }
         if (root.tempMax > 0)
             root.tempHist = root.pushed(root.tempHist, root.tempMax);
+        const cpu = root.tempList.find(t => t.name === "CPU");
+        root.cpuTempHist = tempMath.push(root.cpuTempHist, cpu ? cpu.temp : 0);
+        root.cpuTempLevel = cpu ? tempMath.level(root.cpuTemp, root.tempLimit(cpu)) : "ok";
     }
     function parseGpuFreq(sec) {
         let act = 0, mx = 0;
@@ -1162,6 +1173,10 @@ Scope {
     property var wDaily: ({})
     property var wHourly: []
     readonly property bool wHas: root.wTemp !== ""
+    // The city the numbers are for, from the document itself (`weather-place` moves it without a rebuild).
+    property string wPlace: ""
+    // Over 12 h old it is no "now": the lock screen's rule, docs/notes/desktop/weather.md#the-failure-paths
+    property bool wFresh: false
     readonly property string wText: root.wmoText(root.wCode)
 
     // The coordinates and the WMO -> pt-BR table come from Nix (my.weather), the SAME source the
@@ -1243,6 +1258,8 @@ Scope {
     function parseWeather() {
         const data = weatherFeed.data;
         const hr = data ? data.hourly : null;
+        root.wFresh = weatherFeed.updatedAt > 0 && Date.now() / 1000 - weatherFeed.updatedAt < 12 * 3600;
+        root.wPlace = (data && data.place) || "";
         if (!hr || !hr.time || !hr.time.length)
             return;
         // The current hour in the forecast's own local clock ("2026-10-08T09:00").

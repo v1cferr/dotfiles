@@ -52,7 +52,7 @@ BarPanel {
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        text: bar.wText
+                        text: [bar.wPlace, bar.wText].filter(x => x).join("  ·  ")
                         color: Theme.colSapphire
                         font.family: Theme.uiFont
                         font.pixelSize: 12

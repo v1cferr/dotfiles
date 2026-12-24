@@ -55,7 +55,7 @@ RowLayout {
         }
         Text {
             Layout.alignment: Qt.AlignRight
-            text: cw.sky ? [cw.host.wConf.place, cw.host.wText].filter(x => x).join("  ·  ") : ""
+            text: cw.sky ? [cw.host.wPlace || cw.host.wConf.place, cw.host.wText].filter(x => x).join("  ·  ") : ""
             color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: 15

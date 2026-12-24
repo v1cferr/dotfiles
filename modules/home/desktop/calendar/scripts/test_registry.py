@@ -158,6 +158,18 @@ class Audit2026(unittest.TestCase):
         self.assertEqual(on(2026, "2026-02-18", id="br-fed-cinzas")[0]["partial"], {"until": "14:00"})
         self.assertEqual(on(2026, "2026-12-24", id="br-fed-vespera-natal-2026")[0]["partial"], {"after": "13:00"})
 
+    def test_december_as_reworded_by_portaria_1570(self):
+        days = [
+            o
+            for o in r.expand(REG, 2026)
+            if o["date"].startswith("2026-12") and "municipal_admin" in o["applicability"]
+        ]
+        self.assertEqual([o["date"][-2:] for o in days], ["23", "24", "28", "29", "30", "31"])
+        for o in days:
+            self.assertEqual((o["kind"], o["status"]), ("optional", "verified"), o["date"])
+            self.assertNotIn("partial", o)
+            self.assertIn("sc-portaria-1570-2026", o["sources"])
+
     def test_federal_servant_day_moved_by_portaria_mgi_8821(self):
         self.assertEqual(on(2026, "2026-10-28", applicability="federal_admin"), [])
         o = on(2026, "2026-10-30", id="br-fed-servidor-2026")[0]

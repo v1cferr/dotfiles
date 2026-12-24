@@ -7,7 +7,8 @@ It shows: the workspaces per monitor plus the focused app's name and what plays 
 into notifications and the session, [nixos-center.md](nixos-center.md)), the network, the VPN and
 Tor, audio (Pipewire), the notification state, the tray and the clock, and on the standing monitor
 the operational alerts. The CPU, the disk and a stopped hypridle show only while they need a look;
-the weather, the temperatures and the rest of the telemetry are one hover or one click away.
+the weather, the temperatures and the rest of the telemetry are one hover or one click away. A laptop
+also shows [the weather and the CPU's temperature](#temperatures-on-the-laptop) beside its battery.
 
 ## The clear bar (21/11/2026)
 
@@ -264,6 +265,27 @@ answered. Hover: what it is doing and for how long, the watts, and the health wi
 opens the Center on its Power page, which the battery heads. The icon, the level and the hover
 lines are pure functions in `data/BatteryMath.qml`, tested by `tests/tst_battery.qml`.
 
+### Temperatures on the laptop
+
+Since 24/12/2026, a machine with a battery shows two more pills left of it: the weather (its glyph
+and the real temperature) and the CPU's temperature. Both had left the strip on 11/11/2026; the
+owner asked for them back on a hot day, away from the desk whose band shows them. The desk's bar is
+unchanged: the pills need `Battery.present`.
+
+| Pill        | Reads                                        | Color                                                                 | Hover or click         |
+| ----------- | -------------------------------------------- | --------------------------------------------------------------------- | ---------------------- |
+| the weather | `wTemp`, from glance-feed's cache            | neutral, always; gone when the forecast is over 12 h old              | the weather panel      |
+| the CPU     | the package sensor, averaged over 10 seconds | neutral, then `colWarn`, `colAlert`, `colCrit` at 70, 80, 90% of crit | the temperatures panel |
+
+**Averaged, because the raw reading flickers.** MEASURED on the t480s on 24/12/2026, six reads 2 s
+apart at a load of about 2: 92, 80, 91, 97, 92 and 84 °C. Raw, the pill would change color almost
+every tick; the panel keeps the raw samples, where a peak is the point. The average and the cuts are
+pure functions in `data/TempMath.qml`, tested by `tests/tst_temp.qml`; the cuts are the Center's.
+
+Rejected: the CPU only when hot (the owner wanted both always there), the weather next to the clock
+(away from the battery), and the feels-like as the pill's number (it would disagree with the big
+number of every other weather surface; the panel has it).
+
 ## Contextual expansion: one panel at a time (17/10/2026)
 
 Every panel the bar opens on hover (weather, calendar, temperature, usage, network, VPN statistics)
@@ -458,7 +480,7 @@ width measured from today's date and a template time in tabular digits, so a new
 nothing and a new day at most once. The SECONDS are not on the bar: `timeStr` keeps `HH:mm:ss` for the band's big clock, and
 the bar reads `dateStr` and `barTimeStr`, which change once a day and once a minute. Never on the
 standing monitor (the band shows it). A hover or a click opens the calendar, hung from the clock; a
-right click opens the weather panel, since the weather left the bar.
+right click opens the weather panel, the only way to it on the desk, where the bar has no weather pill.
 
 The weekday comes from local `dowAbbr`, as every spelled weekday or month does (the calendar, the
 band, `monAbbr`), NOT from Qt's `"ddd"`, which follows the

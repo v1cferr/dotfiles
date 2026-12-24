@@ -29,11 +29,16 @@ every run touches no network at all.
   downloads the forecast only when `last_run_availability_time` is new (or the document is over
   12 hours old). The forecast now carries `past_hours=3&forecast_hours=48` and the hourly feels
   like, humidity and wind, so "now" is derived from the run instead of being re-asked.
+- **A new city skips the queue once.** `weather-place` ([weather.md](weather.md#away-from-home-weather-place))
+  changes the coordinates and the IBGE code. The three weather sources each remember the city they
+  last tried and the one their document is for: a city not tried yet runs at once, ignoring the
+  clock, and a document of another city ignores the unchanged run and digest. Only the first try
+  jumps ahead, so a source that is down keeps the 5-minute retry instead of ~1 MB of INMET a minute.
 - **INMET forecast:** every 4 hours (the forecasters update a few times a day), 244 KB of which
   the icons are dropped before storing (821 bytes kept).
 - **INMET alerts:** every 30 minutes the RSS (196 KB) is read only to hash its set of alert ids;
-  the 775 KB list is downloaded only when that set changes, or every 6 hours, and only São
-  Carlos' alerts (by IBGE code) are kept.
+  the 775 KB list is downloaded only when that set changes, or every 6 hours, and only the
+  city's alerts (by IBGE code) are kept.
 - **CI (GitHub and the FAI GitLab):** every 2 minutes, 1 while something runs or waits. Every
   request carries the `ETag` from the last answer, so an unchanged repo list, run list or pipeline
   is a `304` with no body; what never changes once it exists (a commit's title by its SHA, the jobs

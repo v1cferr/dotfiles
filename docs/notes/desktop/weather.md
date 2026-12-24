@@ -27,6 +27,33 @@ Open-Meteo won, and wttr.in is gone:
    and no way to review it. Now the words are OURS, in a Nix attrset that shows up in a diff.
 3. It also gives the 7-day forecast the bar's popover already draws, in the same request.
 
+## Away from home: `weather-place`
+
+The coordinates in `my.weather` are the DEFAULT. `weather-place` moves every weather surface to
+another city without a rebuild (24/12/2026, asked for on a trip: that day the forecast where the
+laptop was read 2.7 °C above the default's).
+
+| Command                        | Does                                                          |
+| ------------------------------ | ------------------------------------------------------------- |
+| `weather-place`                | prints the city in use                                        |
+| `weather-place "Santos"`       | moves there; a name shared by two states lists them and stops |
+| `weather-place "Alvorada, RS"` | the same, with the state said                                 |
+| `weather-place --reset`        | back to `my.weather`                                          |
+
+- **Two lookups, both required.** IBGE's municipality list gives the code INMET is keyed by, and
+  Open-Meteo's geocoder the coordinates, matched by name and state. Its `admin2` is usually the
+  municipality but sometimes a region ("Baixada Santista" for Santos), so without that match only a
+  place with a population counts, never a homonymous village. If either fails, nothing is written.
+- **It is state, not cache:** `~/.local/state/glance/place.json`, so clearing the cache keeps it, and
+  it is never in this repository, which is public.
+- **The city's name travels inside the weather document**, so no surface can put one city's name over
+  another's numbers: offline, the old city stays on screen under its own name until a fetch works.
+- **The holidays do not move.** They stay São Carlos' ([calendar.md](calendar.md)).
+
+Rejected as the source of the position: GeoClue with BeaconDB (it sends the Wi-Fi networks around to
+a third party, and without coverage falls back to the IP, tens of kilometers off), the IP alone (wrong
+behind a VPN), and the phone's GPS over its hotspot (still in [open-items.md](../../open-items.md)).
+
 ## The icon comes from the CODE, and that is not cosmetic
 
 `weatherIcon()` used to take the LABEL and match it with regexes (`/clear|sunny/`, `/cloud/`,

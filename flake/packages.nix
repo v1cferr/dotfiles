@@ -208,9 +208,9 @@ in
   # chainload. A package for the same reason as vm-boot: docs/notes/repo/vm-boot.md
   vm-limine = import ./vm-limine.nix { inherit inputs pkgs; };
 
-  # THE LAPTOP'S POWER RULE: performance on AC, Eco on battery, through every plug, idle and game.
+  # THE LAPTOP'S POWER RULE: the profile and the effects through every plug, idle, percent and game.
   # A package for the same reason as vm-boot: docs/notes/hardware/power.md
-  vm-power = import ./vm-power.nix { inherit pkgs; };
+  vm-power = import ./vm-power.nix { inherit inputs pkgs; };
 
   # THE SSH DOOR: who is asked for the code and who is not, by source, with real logins.
   # A package for the same reason as vm-boot: docs/notes/network/network.md

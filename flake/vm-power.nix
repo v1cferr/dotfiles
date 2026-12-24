@@ -1,6 +1,6 @@
 # THE POWER DRILL: modules/nixos/hardware/power.nix as the t480s sets it, with a fake UPower to plug
 # and unplug and ppd's own fake CPU driver. What it proves: docs/notes/hardware/power.md
-{ pkgs }:
+{ inputs, pkgs }:
 
 let
   inherit (pkgs)
@@ -11,7 +11,8 @@ let
     writers
     ;
 
-  # UPower reduced to the one property the module reads; the file survives the reboot, SIGHUP re-reads it.
+  # UPower reduced to the two properties the module reads; the files survive the reboot, SIGHUP
+  # re-reads them, and like the real one it signals only what changed.
   fakeUpower =
     writers.writePython3Bin "fake-upower"
       {
@@ -31,32 +32,57 @@ let
 
         NAME = "org.freedesktop.UPower"
         PROPS = "org.freedesktop.DBus.Properties"
-        FILE = pathlib.Path("/var/lib/on-battery")
+        BATTERY = pathlib.Path("/var/lib/on-battery")
+        CHARGE = pathlib.Path("/var/lib/charge")
 
 
-        class UPower(dbus.service.Object):
+        def source():
+            return {"OnBattery": dbus.Boolean(BATTERY.exists())}
+
+
+        def charge():
+            pct = float(CHARGE.read_text()) if CHARGE.exists() else 80.0
+            return {"Percentage": dbus.Double(pct)}
+
+
+        class Fake(dbus.service.Object):
+            def __init__(self, bus, path, iface, read):
+                super().__init__(bus, path)
+                self.iface, self.read, self.last = iface, read, read()
+
             @dbus.service.method(PROPS, in_signature="ss", out_signature="v")
-            def Get(self, _iface, _prop):
-                return dbus.Boolean(FILE.exists())
+            def Get(self, _iface, prop):
+                return self.read()[prop]
 
             @dbus.service.method(PROPS, in_signature="s", out_signature="a{sv}")
             def GetAll(self, _iface):
-                return {"OnBattery": dbus.Boolean(FILE.exists())}
+                return self.read()
 
             @dbus.service.signal(PROPS, signature="sa{sv}as")
             def PropertiesChanged(self, _iface, _changed, _invalidated):
                 pass
 
+            def refresh(self):
+                now = self.read()
+                if now != self.last:
+                    self.last = now
+                    self.PropertiesChanged(self.iface, now, [])
+
 
         def changed():
-            state = {"OnBattery": dbus.Boolean(FILE.exists())}
-            upower.PropertiesChanged(NAME, state, [])
+            for fake in fakes:
+                fake.refresh()
             return True
 
 
         dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
         bus = dbus.SystemBus()
-        upower = UPower(bus, "/org/freedesktop/UPower")
+        ROOT = "/org/freedesktop/UPower"
+        DISPLAY = ROOT + "/devices/DisplayDevice"
+        fakes = [
+            Fake(bus, ROOT, NAME, source),
+            Fake(bus, DISPLAY, NAME + ".Device", charge),
+        ]
         name = dbus.service.BusName(NAME, bus)
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGHUP, changed)
         GLib.MainLoop().run()
@@ -110,6 +136,72 @@ let
       services.getty.autologinUser = "alice";
     };
 
+  # The t480s's rule since balancedOnBattery; the drills without it keep the one it refines.
+  balanced = {
+    my.power.balancedOnBattery = true;
+  };
+
+  # A second person's session on its own VT, as GDM's user switch leaves it.
+  secondUser = {
+    users.users.bob = {
+      isNormalUser = true;
+      uid = 1001;
+    };
+    systemd.services.bob-session = {
+      serviceConfig = {
+        User = "bob";
+        PAMName = "login";
+        TTYPath = "/dev/tty7";
+        StandardInput = "tty-force";
+        ExecStart = "${coreutils}/bin/sleep infinity";
+      };
+    };
+  };
+
+  # Alice's Hyprland with the repo's own appearance.lua and effects.lua, and the unit that drives them.
+  desktop =
+    { config, lib, ... }:
+    {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+      programs.hyprland = {
+        enable = true;
+        package = pkgs.unstable.hyprland;
+      };
+      virtualisation = {
+        cores = 2;
+        memorySize = 2048;
+        qemu.options = [ "-vga none -device virtio-gpu-pci" ];
+      };
+      programs.bash.loginShellInit = ''
+        [ "$(tty)" != /dev/tty1 ] || exec Hyprland >/tmp/hyprland.log 2>&1
+      '';
+      home-manager.users.alice = {
+        imports = [ ../modules/home/desktop/battery-effects.nix ];
+        options.my.hypr.hyprglass.enable = lib.mkEnableOption "the plugin, absent here";
+        config = {
+          my.hypr.plainOnBattery = true;
+          home.stateVersion = config.system.stateVersion;
+          home.file = {
+            ".config/theme/quickshell-colors.json".text = builtins.toJSON {
+              bg = "#1a1b26";
+              glass = "perceptible";
+            };
+            ".config/theme/hypr-colors.lua".text = ''
+              return { blue = "7aa2f7", magenta = "bb9af7", border = "414868", shadow = "0f0f0f" }
+            '';
+            ".config/hypr/lua".source = ../modules/home/desktop/hypr/lua;
+            ".config/hypr/hyprland.lua".text = ''
+              dofile(os.getenv("HOME") .. "/.config/hypr/lua/appearance.lua")
+              hl.on("hyprland.start", function()
+                hl.exec_cmd("systemctl --user import-environment HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY && systemctl --user start drill-session.target")
+              end)
+            '';
+          };
+          systemd.user.targets.drill-session.Unit.BindsTo = [ "graphical-session.target" ];
+        };
+      };
+    };
+
   helpers = ''
     def user(cmd):
         return f"systemctl --user -M alice@ {cmd}"
@@ -128,8 +220,16 @@ let
         machine.succeed(f"{verb} /var/lib/on-battery", "systemctl kill -s HUP fake-upower")
 
 
+    def charge(pct):
+        machine.succeed(f"echo {pct} >/var/lib/charge", "systemctl kill -s HUP fake-upower")
+
+
     def active(unit):
         return machine.execute(user(f"is-active {unit}"))[0] == 0
+
+
+    def held(appid):
+        return machine.execute(f"powerprofilesctl list-holds | grep -w {appid}")[0] == 0
 
 
     def session():
@@ -138,15 +238,16 @@ let
 
 
   '';
-  drill =
-    name: testScript:
+  drill = name: drillWith name [ ];
+  drillWith =
+    name: extra: testScript:
     pkgs.testers.runNixOSTest {
       inherit name;
-      nodes = { inherit machine; };
+      nodes.machine.imports = [ machine ] ++ extra;
       testScript = helpers + testScript;
     };
 in
-# Two machines, so the halves run side by side.
+# One machine per subject, so they run side by side.
 linkFarm "vm-power" {
   plug = drill "vm-power-plug" ''
     session()
@@ -231,5 +332,271 @@ linkFarm "vm-power" {
         machine.start()
         session()
         settled("performance")
+  '';
+  balanced = drillWith "vm-power-balanced" [ balanced ] ''
+    session()
+    with subtest("on AC: performance, idle or not"):
+        settled("performance")
+        machine.succeed(user("start power-idle"))
+        settled("performance")
+        assert active("power-idle") and not active("power-idle-eco")
+
+    with subtest("unplugged while already idle: Eco, and Balanced on resume"):
+        power("battery")
+        settled("power-saver")
+        assert held("idle") and not held("battery")
+        machine.succeed(user("stop power-idle"))
+        settled("balanced")
+        assert not active("power-idle-eco")
+
+    with subtest("in use on battery, then idle, then plugged while idle, then back"):
+        machine.succeed(user("start power-idle"))
+        settled("power-saver")
+        power("ac")
+        settled("performance")
+        machine.succeed(user("stop power-idle"))
+        settled("performance")
+        power("battery")
+        settled("balanced")
+
+    with subtest("the Eco hold is refused to a session in use"):
+        machine.fail(user("start power-idle-eco"))
+        settled("balanced")
+
+    with subtest("Eco at 25%, held through 29%, released at 30%"):
+        charge(26)
+        settled("balanced")
+        charge(25)
+        settled("power-saver")
+        assert held("battery")
+        charge(29)
+        settled("power-saver")
+        charge(30)
+        settled("balanced")
+        charge(26)
+        settled("balanced")
+
+    with subtest("low: coming back from idle stays on Eco, and 30% while idle keeps the idle hold"):
+        charge(20)
+        settled("power-saver")
+        machine.succeed(user("start power-idle"))
+        settled("power-saver")
+        machine.succeed(user("stop power-idle"))
+        settled("power-saver")
+        machine.succeed(user("start power-idle"))
+        charge(31)
+        settled("power-saver")
+        assert held("idle") and not held("battery")
+        machine.succeed(user("stop power-idle"))
+        settled("balanced")
+
+    with subtest("low: a plug ends it, and an unplug at 27% starts from Balanced"):
+        charge(24)
+        settled("power-saver")
+        power("ac")
+        settled("performance")
+        charge(27)
+        settled("performance")
+        power("battery")
+        settled("balanced")
+
+    with subtest("a pick on battery stands through idle and the percents, until a crossing"):
+        machine.succeed("powerprofilesctl set performance")
+        charge(28)
+        settled("performance")
+        machine.succeed(user("start power-idle"))
+        settled("power-saver")
+        machine.succeed(user("stop power-idle"))
+        settled("performance")
+        charge(25)
+        settled("power-saver")
+        machine.succeed("powerprofilesctl set balanced")
+        charge(24)
+        settled("balanced")
+        charge(35)
+        settled("balanced")
+
+    with subtest("a pick on AC stands through the percents, until the next plug"):
+        power("ac")
+        settled("performance")
+        machine.succeed("powerprofilesctl set power-saver")
+        charge(20)
+        settled("power-saver")
+        charge(40)
+        settled("power-saver")
+        power("battery")
+        settled("balanced")
+
+    with subtest("a game: over Balanced, over low and over idle, each back to its own hold"):
+        machine.succeed(user("start game-performance"))
+        settled("performance")
+        machine.succeed(user("stop game-performance"))
+        settled("balanced")
+        machine.succeed(user("start game-performance"))
+        settled("performance")
+        charge(22)
+        settled("performance")
+        assert held("game-window")
+        machine.succeed(user("stop game-performance"))
+        settled("power-saver")
+        assert held("battery")
+        machine.succeed(user("start game-performance"))
+        settled("performance")
+        charge(50)
+        machine.succeed(user("start power-idle"))
+        settled("performance")
+        machine.succeed(user("stop game-performance"))
+        settled("power-saver")
+        assert held("idle")
+        machine.succeed(user("stop power-idle"))
+        settled("balanced")
+
+    with subtest("a plug and an unplug under a game never drop its hold"):
+        machine.succeed(user("start game-performance"))
+        settled("performance")
+        power("ac")
+        settled("performance")
+        assert held("game-window")
+        power("battery")
+        settled("performance")
+        assert held("game-window")
+        machine.succeed(user("stop game-performance"))
+        settled("balanced")
+
+    with subtest("a ppd restart: in use, idle, low, and on AC"):
+        machine.succeed("systemctl restart power-profiles-daemon")
+        settled("balanced")
+        machine.succeed(user("start power-idle"))
+        settled("power-saver")
+        machine.succeed("systemctl restart power-profiles-daemon")
+        settled("power-saver")
+        machine.wait_until_succeeds("powerprofilesctl list-holds | grep -w idle", timeout=30)
+        machine.succeed(user("stop power-idle"))
+        settled("balanced")
+        charge(20)
+        settled("power-saver")
+        machine.succeed("systemctl restart power-profiles-daemon")
+        machine.wait_until_succeeds("powerprofilesctl list-holds | grep -w battery", timeout=30)
+        settled("power-saver")
+        power("ac")
+        settled("performance")
+        machine.succeed("systemctl restart power-profiles-daemon")
+        settled("performance")
+
+    with subtest("refused at first, applied once polkit allows it"):
+        machine.succeed("touch /run/deny")
+        power("battery")
+        machine.sleep(2)
+        machine.succeed("rm /run/deny")
+        settled("power-saver")
+  '';
+  balanced-boot = drillWith "vm-power-balanced-boot" [ balanced ] ''
+    def reboot():
+        machine.succeed("sync")
+        machine.shutdown()
+        machine.start()
+        session()
+
+
+    session()
+    with subtest("a reboot on battery is Balanced, whatever was picked before it"):
+        power("battery")
+        settled("balanced")
+        machine.succeed("powerprofilesctl set performance")
+        reboot()
+        settled("balanced")
+
+    with subtest("a reboot between the thresholds is still low"):
+        charge(25)
+        settled("power-saver")
+        charge(27)
+        reboot()
+        settled("power-saver")
+        assert held("battery")
+
+    with subtest("a reboot on AC is performance, and forgets the low battery"):
+        power("ac")
+        settled("performance")
+        machine.succeed("powerprofilesctl set balanced")
+        reboot()
+        settled("performance")
+        power("battery")
+        settled("balanced")
+  '';
+  users = drillWith "vm-power-users" [ balanced secondUser ] ''
+    session()
+    with subtest("a second person logs in over an idle session: Balanced for them"):
+        power("battery")
+        settled("balanced")
+        machine.succeed(user("start power-idle"))
+        settled("power-saver")
+        machine.succeed("systemctl start bob-session", "chvt 7")
+        machine.wait_until_succeeds("systemctl --user -M bob@ is-active power-battery-watch", timeout=60)
+        settled("balanced")
+
+    with subtest("their session follows the plug and the low battery"):
+        power("ac")
+        settled("performance")
+        power("battery")
+        settled("balanced")
+        charge(25)
+        settled("power-saver")
+
+    with subtest("they log out: the first session takes the low battery over at the next percent"):
+        machine.succeed("chvt 1", "systemctl stop bob-session")
+        # Not through `systemctl -M bob@`: asking opens a session for bob, and keeps the unit alive.
+        machine.wait_until_fails("pgrep -u bob -f power-battery-watch", timeout=60)
+        machine.sleep(20)  # past the retries the first watcher spent while it was in the background
+        charge(24)
+        settled("power-saver")
+        machine.succeed(user("stop power-idle"))
+        settled("power-saver")
+  '';
+  effects = drillWith "vm-power-effects" [ balanced desktop ] ''
+    def ctl(cmd):
+        return machine.succeed(
+            f"su alice -c 'XDG_RUNTIME_DIR=/run/user/1000 hyprctl -i 0 {cmd}'"
+        )
+
+
+    def effects(on):
+        want = "true" if on else "false"
+        glass = "perceptible" if on else "solid"
+        shell = "/home/alice/.config/theme/quickshell-colors.json"
+        machine.wait_until_succeeds(f"grep -w {glass} {shell}", timeout=30)
+        machine.sleep(2)
+        for key in ("blur:enabled", "shadow:enabled"):
+            got = ctl(f"getoption decoration:{key}")
+            assert want in got, f"{key}: expected {want}, got {got}"
+        # The rest is the file's own, on or off.
+        assert "int: 2" in ctl("getoption decoration:blur:passes")
+        assert "true" in ctl("getoption animations:enabled")
+        machine.succeed(f"grep -w {glass} {shell}", f"grep 1a1b26 {shell}")
+
+
+    session()
+    machine.wait_until_succeeds(user("is-active battery-effects"), timeout=120)
+    with subtest("on AC, as configured"):
+        effects(True)
+        assert "no errors" in ctl("configerrors") or not ctl("configerrors").strip()
+    with subtest("unplugged: off, and still off after a reload"):
+        power("battery")
+        effects(False)
+        ctl("reload")
+        effects(False)
+    with subtest("plugged: back, and still there after a reload"):
+        power("ac")
+        effects(True)
+        ctl("reload")
+        effects(True)
+    with subtest("a login on battery"):
+        power("battery")
+        effects(False)
+        machine.succeed("sync")
+        machine.shutdown()
+        machine.start()
+        session()
+        machine.wait_until_succeeds(user("is-active battery-effects"), timeout=120)
+        effects(False)
   '';
 }

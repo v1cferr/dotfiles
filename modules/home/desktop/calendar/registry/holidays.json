@@ -74,6 +74,16 @@
       "check": "read",
       "watch": true
     },
+    "sp-decreto-71128-2026": {
+      "title": "Decreto estadual nº 71.128, de 21 de dezembro de 2026 (DOE de 22/12/2026, Executivo, Atos Normativos)",
+      "url": "https://www.doe.sp.gov.br/executivo/decretos/decreto-n-71128-de-21-de-dezembro-de-2026-202612211182022376257",
+      "fetch_url": "https://do-api-web-search.doe.sp.gov.br/v2/publications/executivo/decretos/decreto-n-71128-de-21-de-dezembro-de-2026-202612211182022376257",
+      "authority": "Governo do Estado de São Paulo",
+      "document_id": "Decreto SP 71.128/2026",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": true
+    },
     "sc-lei-10257-1990": {
       "title": "Lei Municipal nº 10.257, de 12 de janeiro de 1990 (feriados religiosos)",
       "url": "https://www.saocarlos.sp.gov.br/images/stories/pdf/2014/expediente/lei10257-digital.pdf",
@@ -732,6 +742,268 @@
       "basis": "Portaria MGI 11.460/2025, art. 1º, XIX",
       "sources": [
         "br-portaria-mgi-11460-2025"
+      ]
+    },
+    {
+      "id": "sp-adm-carnaval-segunda",
+      "name": "Carnaval",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "easter",
+        "offset": -48
+      },
+      "years": {
+        "from": 2027
+      },
+      "annual_act": true,
+      "confirmed": {
+        "2027": {
+          "sources": [
+            "sp-decreto-71128-2026"
+          ]
+        }
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "The State's annual decree (2027: Decreto 71.128/2026, art. 1º, I)",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ]
+    },
+    {
+      "id": "sp-adm-carnaval-terca",
+      "name": "Carnaval",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "easter",
+        "offset": -47
+      },
+      "years": {
+        "from": 2027
+      },
+      "annual_act": true,
+      "confirmed": {
+        "2027": {
+          "sources": [
+            "sp-decreto-71128-2026"
+          ]
+        }
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "The State's annual decree (2027: Decreto 71.128/2026, art. 1º, II)",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ]
+    },
+    {
+      "id": "sp-adm-cinzas",
+      "name": "Quarta-Feira de Cinzas",
+      "jurisdiction": "BR-SP",
+      "kind": "optional_partial",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "easter",
+        "offset": -46
+      },
+      "years": {
+        "from": 2027
+      },
+      "annual_act": true,
+      "confirmed": {
+        "2027": {
+          "sources": [
+            "sp-decreto-71128-2026"
+          ],
+          "partial": {
+            "until": "12:00"
+          }
+        }
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "The State's annual decree (2027: Decreto 71.128/2026, art. 1º, III)",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ]
+    },
+    {
+      "id": "sp-adm-corpus-christi",
+      "name": "Corpus Christi",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "easter",
+        "offset": 60
+      },
+      "years": {
+        "from": 2027
+      },
+      "annual_act": true,
+      "confirmed": {
+        "2027": {
+          "sources": [
+            "sp-decreto-71128-2026"
+          ]
+        }
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "The State's annual decree (2027: Decreto 71.128/2026, art. 1º, IV)",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "A state optional day; in São Carlos the same day is a municipal holiday (sc-corpus-christi), which state offices there observe (art. 4º)."
+    },
+    {
+      "id": "sp-adm-2027-05-28",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-05-28"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, V",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "The hours not worked are made up during 2027 (art. 3º)."
+    },
+    {
+      "id": "sp-adm-2027-09-06",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-09-06"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, VI",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "The hours not worked are made up during 2027 (art. 3º)."
+    },
+    {
+      "id": "sp-adm-2027-10-11",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-10-11"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, VII",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "The hours not worked are made up during 2027 (art. 3º)."
+    },
+    {
+      "id": "sp-adm-2027-10-29",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-10-29"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, parágrafo único",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "In place of 28 October, Dia do Servidor Público, a normal working day for the State in 2027."
+    },
+    {
+      "id": "sp-adm-2027-11-01",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-11-01"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, VIII",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ],
+      "notes": "The hours not worked are made up during 2027 (art. 3º)."
+    },
+    {
+      "id": "sp-adm-vespera-natal-2027",
+      "name": "Véspera do Natal",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-24"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, IX",
+      "sources": [
+        "sp-decreto-71128-2026"
+      ]
+    },
+    {
+      "id": "sp-adm-vespera-ano-novo-2027",
+      "name": "Véspera do Ano Novo",
+      "jurisdiction": "BR-SP",
+      "kind": "optional",
+      "applicability": [
+        "state_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-31"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Decreto 71.128/2026, art. 1º, X",
+      "sources": [
+        "sp-decreto-71128-2026"
       ]
     },
     {

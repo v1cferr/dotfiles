@@ -208,6 +208,21 @@ class Audit2027(unittest.TestCase):
         ("2027-12-31", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
     ]
 
+    # Decreto SP 71.128/2026, art. 1º: items I to X and the 29/10 of its sole paragraph.
+    DECRETO_71128 = [
+        "2027-02-08",
+        "2027-02-09",
+        "2027-02-10",
+        "2027-05-27",
+        "2027-05-28",
+        "2027-09-06",
+        "2027-10-11",
+        "2027-10-29",
+        "2027-11-01",
+        "2027-12-24",
+        "2027-12-31",
+    ]
+
     def optional_days(self, applicability):
         """The dates an act of that administration declared optional: verified, so no pending one."""
         return [
@@ -228,6 +243,18 @@ class Audit2027(unittest.TestCase):
     def test_no_municipal_optional_day_beyond_the_act(self):
         listed = [iso for iso, kind, _, _ in self.PORTARIA_1576 if kind.startswith("optional")]
         self.assertEqual(self.optional_days("municipal_admin"), listed)
+
+    def test_every_item_of_decreto_71128_and_no_other(self):
+        self.assertEqual(self.optional_days("state_admin"), self.DECRETO_71128)
+        for iso in self.DECRETO_71128:
+            self.assertEqual(len(on(2027, iso, jurisdiction="BR-SP", applicability="state_admin")), 1, iso)
+
+    def test_state_cinzas_hours(self):
+        self.assertEqual(on(2027, "2027-02-10", id="sp-adm-cinzas")[0]["partial"], {"until": "12:00"})
+
+    def test_state_days_start_with_the_first_act_read(self):
+        self.assertEqual([o for o in r.expand(REG, 2026) if "state_admin" in o["applicability"]], [])
+        self.assertEqual(on(2028, "2028-02-29", id="sp-adm-carnaval-terca")[0]["status"], "pending")
 
     def test_municipal_cinzas_hours(self):
         self.assertEqual(on(2027, "2027-02-10", id="sc-mun-cinzas")[0]["partial"], {"until": "12:00"})

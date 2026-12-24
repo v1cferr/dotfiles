@@ -74,6 +74,7 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | [Portaria MGI nº 11.460/2025](https://www.in.gov.br/web/dou/-/portaria-mgi-n-11.460-de-29-de-dezembro-de-2025-678388627)                                                                                                                                                                             | the DOU's text through Sigepe Legis                                       | national holidays and federal optional days of 2026                                                   |
 | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), [6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), [14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | Planalto, revoked wording skipped                                         | the national civil holidays; religious ones are municipal law                                         |
 | [Lei SP 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html)                                                                                                                                                                                               | ALESP answered 503 on 18/10; read on 13/11/2026                           | art. 1º: 9 July, civil holiday; 2020 alone moved to 25 May (Lei 17.264/2020)                          |
+| [Decreto SP 71.128/2026](https://www.doe.sp.gov.br/executivo/decretos/decreto-n-71128-de-21-de-dezembro-de-2026-202612211182022376257)                                                                                                                                                               | the DOE's text through its public API (24/12/2026)                        | the State's optional days of 2027, for its own staff                                                  |
 | [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026; re-read 24/12/2026, Vesak no longer listed                                  |
 
 A search on 18/10/2026 found no later act changing Portaria 2083/2025.
@@ -137,6 +138,12 @@ Read on 24/12/2026; the test `Audit2027` asserts each act's items.
   days: 28/05, 06/09, 11/10, 03/11, 05/11, 24/12 and 31/12. The 03/11 one stands in for 28/10
   (Dia do Servidor Público), which the act does not list. Its item XXI calls 20/11/2027 a
   Sunday; it is a Saturday, and the date itself is the law's.
+- **State of São Paulo: Decreto 71.128/2026** (21/12/2026, DOE of 22/12/2026), for state staff.
+  Carnaval on 08/02 and 09/02, Cinzas on 10/02 until 12:00, Corpus Christi on 27/05, then 28/05,
+  06/09, 11/10, 29/10 (in place of 28/10, a normal working day), 01/11, 24/12 and 31/12. The
+  recurring ones start in 2027, the first decree read. The year-end recess (20 to 23/12 and 27 to
+  30/12, art. 2º) is not recorded: staff may take turns over it, and the act does not call it a
+  ponto facultativo.
 - **Federal: not found by 24/12/2026.** The DOU's search, from 01/11 to 24/12/2026, has no MGI portaria of
   holidays for 2027 (the same search finds 11.460/2025 on 30/12/2025), so the federal optional days
   of 2027 stay `pending`.
@@ -144,9 +151,8 @@ Read on 24/12/2026; the test `Audit2027` asserts each act's items.
 The city's holidays page still showed the 2026 list on 24/12/2026: the 2027 act was found in the
 Diário Oficial (`cidadao.saocarlos.sp.gov.br/servicos/jornal/`).
 
-**Still pending:** the State of São Paulo's own optional days (a yearly decree for state staff) are
-not in the registry; the federal optional days of 2027 wait for the MGI portaria,
-published in late December.
+**Still pending:** the federal optional days of 2027 wait for the MGI portaria, published in late
+December. The State's optional days of 2026 were never read, so they are not in the registry.
 
 ## The panel
 
@@ -258,9 +264,9 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 31 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 34 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
-of Portarias 2083/2025 and 1576/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
+of Portarias 2083/2025 and 1576/2026 and of Decreto SP 71.128/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
 observances only for the year read. Two consecutive source checks on 18/10/2026: nine unchanged,
 ALESP 503. On 06/12/2026 the UN page alone had changed: two November days it listed by their

@@ -326,8 +326,8 @@ Things to know:
   by a watcher that sees AC or 30%.
 - Every account's session runs its own watcher, and polkit lets only the ACTIVE one switch. The one
   in the background logs `could not settle` at a plug and catches up at the next percent.
-- A rebuild does not restart NixOS user units, so a change to the watcher starts at the next login, or
-  with `systemctl --user restart power-battery-watch`.
+- A rebuild restarts the watcher when its unit changed (seen on 24/12/2026: the switch listed
+  `power-battery-watch.service` among the user units it stopped and started), so no login is needed.
 - Idleness is hypridle's, so a GNOME session gets Balanced and the low battery, not the idle Eco.
 
 ### The Eco hold (`my.power.ecoOnBattery`)

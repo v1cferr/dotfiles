@@ -53,6 +53,13 @@ raised it, so a Tor started by hand (`tor-on`) stays up. A polkit rule lets this
 that one unit with no password. It has no card on the dash because "inactive" is its normal state;
 the bar's purple badge is what shows it up.
 
+**With `my.services.tor = false` there is no `tor.service` at all.** Until 24/12/2026 there was an
+empty one: the module set `wantedBy = mkIf ...`, and a unit whose only option is a false `mkIf` is
+still a unit, with no `ExecStart`. Every `systemctl is-active` on it made systemd reload it and log
+"Service has no ExecStart=... Refusing", and the bar polls every 5 s: 17,392 lines in one boot of
+the t480s. The `mkIf` now wraps the whole unit. Polling a missing unit logs nothing; `tor-on`, the
+bar's button and `mega-dl --tor` get "Unit tor.service not found" from systemd.
+
 The Tor circuit probe is NOT a safety net: megadl with `--proxy` does not fall back to a direct
 connection. It is there to know WHERE it goes out (the exit IP) and to fail with the right cause
 when the daemon is down, instead of with a curl error from megatools.

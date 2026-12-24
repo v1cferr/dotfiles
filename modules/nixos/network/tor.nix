@@ -14,7 +14,8 @@
 
   # The unit exists, but nothing pulls it in at boot: a circuit open all day for a rare use is
   # exposure (and a purple badge) with no consumer.
-  systemd.services.tor.wantedBy = lib.mkIf config.my.services.tor (lib.mkForce [ ]);
+  # The mkIf wraps the whole unit: on `wantedBy` alone it leaves an empty tor.service where Tor is off.
+  systemd.services.tor = lib.mkIf config.my.services.tor { wantedBy = lib.mkForce [ ]; };
 
   # Lets the user start and stop ONLY tor.service without a password, so `mega-dl --tor` can
   # raise it and take it down itself. Same shape as the vpn-* rule in vpn.nix.

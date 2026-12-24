@@ -92,11 +92,19 @@ native packs are installed, picked on 04/12/2026:
 | Vivid Horizon | Vivid colors, volumetric clouds, rain that soaks the ground           | MIT     |
 
 [`pkgs/horizon-shaders/`](../../../pkgs/horizon-shaders/package.nix) pins them from Horizon's
-registry: `dl.playhorizon.dev/mods/index.json` lists every pack with its file and sha256, and the
-file sits at `dl.playhorizon.dev/mods/files/<file>`. The
+registry, [`horizon-rust/horizon-mods`](https://github.com/horizon-rust/horizon-mods): its
+`index.json`, on `horizon-rust.github.io/horizon-mods`, lists every project with its versions,
+newest first, each with the url and sha256 of its file in that repo's releases. The
 [bump](../../../pkgs/horizon-shaders/bump.sh) reads the index and converts its sha256, so it
-downloads nothing; an id that leaves the index fails the bump instead of rotting. Adding a pack is
-one entry in `sources.json` (its registry id) and an `update`.
+downloads nothing. It fails, instead of letting a pin rot, on an id that left the index, on a
+revoked file or id, and on a url outside those releases. Adding a pack is one entry in
+`sources.json` (its registry id) and an `update`.
+
+The index used to sit on `dl.playhorizon.dev`, gone since 11/12/2026, so the bump failed until
+24/12/2026. That day the new one was checked by hand the way the launcher does it: the root key in
+the 0.2.124 launcher signs the roles, the registry role signs
+`dl.playhorizon.dev/dist/registry.json`, and that list pinned exactly the index being served. The
+bump does not repeat that check. All four packs were already on their newest version.
 
 Each pack lands as `<id>.hshader`, never the versioned upstream name, because the game remembers
 the active pack by file name and a bump must not switch it off. Home Manager links the files one

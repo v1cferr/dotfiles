@@ -9,8 +9,8 @@ check=0
 if [ "${1:-}" = --check ]; then check=1; shift; fi
 repo="${1:?usage: horizon-shaders-bump [--check] <path-to-the-flake-repo>}"
 file="$repo/pkgs/horizon-shaders/sources.json"
-index_url=https://dl.playhorizon.dev/mods/index.json
-files_url=https://dl.playhorizon.dev/mods/files
+index_url=https://horizon-rust.github.io/horizon-mods/index.json
+files_url=https://github.com/horizon-rust/horizon-mods/releases/download/ # the only place a pack may come from
 
 # Under --check every failure still answers in its own line, so one broken bump never blanks the table.
 on_exit() {
@@ -42,10 +42,15 @@ out=$(jq -c . "$file")
 changed=0
 behind=0
 for id in $(jq -r 'keys[]' "$file"); do
-  # An id missing from the index (revoked, renamed) FAILS: silently keeping it would rot.
-  m=$(jq -ec --arg id "$id" '.mods | map(select(.id == $id and .kind == "shader")) | first // empty' \
-    <<<"$index") || {
-    echo "horizon-shaders-bump: $id is gone from the registry index" >&2
+  # An id missing from the index or revoked FAILS: silently keeping it would rot. `versions` is
+  # newest first, and a revocation names one file, or the whole id when it has no sha256.
+  m=$(jq -ec --arg id "$id" '
+    .revoked as $revoked
+    | .projects | map(select(.id == $id and .kind == "shader")) | first // empty
+    | (.versions[0] | { version, url: .file.url, sha256: .file.sha256 }) as $v
+    | select(any($revoked[]; .id == $id and (.sha256 // $v.sha256) == $v.sha256) | not)
+    | $v' <<<"$index") || {
+    echo "horizon-shaders-bump: $id is gone from the registry index, or revoked" >&2
     exit 1
   }
   version=$(jq -er .version <<<"$m")
@@ -56,7 +61,11 @@ for id in $(jq -r 'keys[]' "$file"); do
     continue
   fi
   hash=$(nix hash convert --hash-algo sha256 --from base16 --to sri "$(jq -er .sha256 <<<"$m")")
-  url="$files_url/$(jq -er .file <<<"$m")"
+  url=$(jq -er .url <<<"$m")
+  if [[ $url != "$files_url"* ]]; then
+    echo "horizon-shaders-bump: $id points outside the registry's releases: $url" >&2
+    exit 1
+  fi
   out=$(jq -c --arg id "$id" --arg v "$version" --arg u "$url" --arg h "$hash" \
     '.[$id] = { version: $v, url: $u, hash: $h }' <<<"$out")
   echo "horizon-shaders-bump: $id $current -> $version"

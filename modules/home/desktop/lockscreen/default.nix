@@ -37,6 +37,8 @@ let
   wallDir = "${config.home.homeDirectory}/Pictures/lockscreen";
   skwd = config.my.wallpaper.skwd;
   live = skwd != null;
+  # What "idle" starts: the Eco hold itself, or the mark it hangs from (modules/nixos/hardware/power.nix).
+  idleUnit = if osConfig.my.power.balancedOnBattery then "power-idle" else "power-idle-eco";
   animated = config.my.wallpaper.animated;
   qtMedia = "${qt6.qtmultimedia}/lib/qt-6"; # the Video element and its FFmpeg (VA-API) backend
 
@@ -298,8 +300,8 @@ in
           # 5 min away: the automatic Eco hold (modules/nixos/hardware/power.nix), skipped under a game.
           {
             timeout = 300;
-            on-timeout = "${systemctlBin} --user start power-idle-eco.service";
-            on-resume = "${systemctlBin} --user stop power-idle-eco.service";
+            on-timeout = "${systemctlBin} --user start ${idleUnit}.service";
+            on-resume = "${systemctlBin} --user stop ${idleUnit}.service";
           }
         ]
         # Screen off only when LOCKED: a fullscreen video that held the lock back keeps its screen.

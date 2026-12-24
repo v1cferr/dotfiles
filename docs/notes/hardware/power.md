@@ -19,7 +19,8 @@ profile by hand (a manual pick always wins).
   (`powerprofilesctl launch --profile power-saver --reason Idle --appid idle`), and coming back
   stops it. It is `PartOf=hypridle.service`, so the Sunshine guard, which stops hypridle while
   streaming, ends it too. SignalSift stays on `balanced` under THIS Eco: the free PC is when its
-  heavy jobs should run. A manual Eco still pauses it. On the t480s this hold exists on battery only.
+  heavy jobs should run. A manual Eco still pauses it. On the t480s this hold exists on battery only,
+  and hypridle starts it through `power-idle` ([below](#on-battery-balanced-in-use-eco-when-idle-or-low)).
 - **A game → Gaming**, by two independent triggers: GameMode (`gamemoderun`, which Hydra
   and umu-games put in front of every game) starts `gamemode-performance`; and Hyprland itself starts
   `game-performance` while any game WINDOW is mapped (`rules.lua`: `*.exe`, `steam_app_N`,
@@ -272,9 +273,66 @@ terminal, which wakes the GPU at the monitor's refresh rate. MEASURED 19/10/2026
 and 50 W on the board while an agent ran its commands, 50% and 43 W a few minutes later. Idle
 readings belong to this log, taken while nobody is at the keyboard.
 
-## The t480s: performance on AC, Eco on battery, and the battery (`hosts/t480s/power.nix`)
+## The t480s: performance on AC, Balanced or Eco on battery (`hosts/t480s/power.nix`)
 
-**On battery → Eco** (`my.power.ecoOnBattery`, 16/12/2026). A third automatic hold, offered by
+| Situation                       | Profile                                    | Blur and shadow |
+| ------------------------------- | ------------------------------------------ | --------------- |
+| AC, idle or not                 | `performance`                              | on              |
+| Battery, in use                 | `balanced` (EPP `balance_power`)           | off             |
+| Battery, idle for 5 min         | `power-saver`, back to `balanced` on input | off             |
+| Battery at 25% or less          | `power-saver` until a plug, or 30%         | off             |
+| A game window or GameMode, both | `performance`, over all of the above       | by the source   |
+
+The blur half is [theme.md](../desktop/theme.md#no-blur-on-battery).
+
+### On battery: Balanced in use, Eco when idle or low
+
+`my.power.balancedOnBattery` (23/12/2026, asked for: fluid in use, the most saving when not). It
+refines the Eco hold described in the next section, which is what a host without it still gets.
+
+**Why Balanced.** MEASURED on this laptop on battery, 23/12/2026, alternating 48 s phases under a
+light load (22 to 40% busy), the power read from `battery_power_now`:
+
+| Profile       | EPP             | Power            | A fixed CPU burst, median | Highest clock     |
+| ------------- | --------------- | ---------------- | ------------------------- | ----------------- |
+| `power-saver` | `power`         | 11.08 W, 10.57 W | 540 ms, 709 ms            | 900 MHz           |
+| `balanced`    | `balance_power` | 10.38 W, 10.89 W | 261 ms, 264 ms            | 2211 and 2300 MHz |
+
+So bursts are about 2 to 2.7 times faster with no visible cost in power at a light load. It says
+nothing about the cost under a HEAVY load, which was not measured. ppd is battery-aware here: the
+same `balanced` writes `balance_performance` on AC and `balance_power` on battery.
+
+How it works, all in `power.nix`:
+
+- **Balanced is the base, not a hold**: ppd takes holds for `performance` and `power-saver` only. So
+  the watcher runs `powerprofilesctl set balanced` on battery, as it sets `performance` on AC, and
+  then starts the hold the moment calls for. `set` drops every hold, so it runs only after UPower
+  answered for certain, and never while a game holds `performance`.
+- **`power-idle` marks the session as idle**, on any source. hypridle starts and stops it, and
+  `power-idle-eco` hangs from it. The hold is skipped on AC and ended by a game, so without the mark
+  an unplug or a game's end could not know the session was idle. The hold is refused
+  without the mark (`Requisite`), so a race with the resume cannot leave Eco on in use.
+- **The low battery** is `power-battery-eco`, at `my.power.lowBattery.enter` (25) and released at
+  `.leave` (30). The charge comes from UPower's `DisplayDevice`, by its D-Bus signals; the mark
+  is `~/.local/state/power-battery-low`, so a reboot at 27% stays low.
+- **The watcher acts when the SITUATION changes**: the source, low or not, and which ppd is running.
+  A profile picked by hand on battery therefore stands through idle and through the percents, until a
+  plug, an unplug, a login, a crossing of 25 or 30%, a ppd restart or the end of a game.
+
+Things to know:
+
+- A game beats a low battery, as it already beat Eco. Its end puts the right hold back.
+- Charged above 25% but under 30% while off, the laptop comes up on Eco: the mark is only cleared
+  by a watcher that sees AC or 30%.
+- Every account's session runs its own watcher, and polkit lets only the ACTIVE one switch. The one
+  in the background logs `could not settle` at a plug and catches up at the next percent.
+- A rebuild does not restart NixOS user units, so a change to the watcher starts at the next login, or
+  with `systemctl --user restart power-battery-watch`.
+- Idleness is hypridle's, so a GNOME session gets Balanced and the low battery, not the idle Eco.
+
+### The Eco hold (`my.power.ecoOnBattery`)
+
+A third automatic hold (16/12/2026), offered by
 `power.nix` and turned on only by the laptop: the user unit `power-battery-watch` reads UPower's
 `OnBattery` at start and on every change (`gdbus monitor`, the GPU watcher's pattern), and starts
 `power-battery-eco` (`--reason Battery --appid battery`) off AC and stops it on AC. It obeys the
@@ -297,19 +355,26 @@ its idle Eco. Two parts, both in `power.nix`:
   something else. A pick made ON AC still wins, until the next of those events.
 - **Idle.** hypridle still starts `power-idle-eco`, but an `ExecCondition` skips it unless UPower
   says battery, and plugging in stops one already running. Unplugged while idle, the battery hold
-  takes over.
+  takes over, or under `balancedOnBattery` the idle one.
 
 `set` drops every hold, whoever owns it. So the watcher sets only after reading a certain
 `OnBattery = false`, and only when the active profile is not already `performance`: it never knocks
 out the battery hold at a boot on battery, nor a game's hold at a plug. That is why it is not a
 system unit at boot, which would race the hold. ppd's `state.ini` keeps the profile until login.
 
-`nix build .#vm-power` (`flake/vm-power.nix`) drives the real units in 2 VMs, with a fake UPower and
-ppd's fake CPU driver: idle, plug and unplug in each order, a game across a plug, a ppd restart, a
-refusal, and reboots on both sources. It does not cover hypridle itself, GameMode's unit or the
-real EPP.
+`nix build .#vm-power` (`flake/vm-power.nix`) drives the real units in 6 VMs, with a fake UPower and
+ppd's fake CPU driver. It does not cover hypridle itself, GameMode's unit or the real EPP.
 
-The Center's Power tile is lit whenever the profile is not Balanced, so on the laptop it stays lit.
+| Drill           | What it covers                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `plug`, `boot`  | the rule WITHOUT `balancedOnBattery`: idle, plug and unplug in each order, a game across a plug, a ppd restart, a refusal, reboots |
+| `balanced`      | the same with it, plus 25% and 30%, a pick by hand, a game over low and over idle                                                  |
+| `balanced-boot` | reboots on both sources and between the thresholds                                                                                 |
+| `users`         | a second person's session on another VT, and what the first one takes over when it ends                                            |
+| `effects`       | the blur and the shadow in a real Hyprland (0.57.2, software rendering): plug, unplug, `hyprctl reload` and a login on battery     |
+
+The Center's Power tile is lit whenever the profile is not Balanced, so on the laptop it is dark only
+on battery and in use.
 
 ### What the laptop does not run
 
@@ -369,11 +434,13 @@ systemctl --user status gamemode-performance
   SignalSift then stays on its config's profile and llama-swap on its own `ttl`.
 - Only the automatic mode: delete the `power-idle-eco` listener in `lockscreen.nix` and the
   game-window block in `rules.lua`; GameMode's hold stays.
-- Only the laptop's performance on AC: drop `performanceOnAc` in `hosts/t480s/power.nix`, then pick
+- Only the laptop's Balanced on battery: drop `balancedOnBattery` in `hosts/t480s/power.nix`, and Eco is
+  held on battery from the unplug again.
+- Only the laptop's performance on AC: drop `balancedOnBattery` and `performanceOnAc` in `hosts/t480s/power.nix`, then pick
   Balanced once, since ppd remembers the last base.
 - Only the GPU half: delete `systemd.services.power-profile-gpu` in `power.nix`, then
   `echo base | sudo tee /sys/class/drm/card0/device/tile0/gt*/freq0/power_profile` and write the
   floors saved in `/var/lib/power-profile-gpu/` back to `min_freq` (or reboot).
 - Stuck on `performance` or `power-saver` (should not happen): `powerprofilesctl list-holds`
-  names the unit; `systemctl --user stop gamemode-performance game-performance power-idle-eco power-battery-eco`,
+  names the unit; `systemctl --user stop gamemode-performance game-performance power-idle power-idle-eco power-battery-eco`,
   or pick a profile by hand, which drops every hold.

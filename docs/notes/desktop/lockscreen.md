@@ -486,7 +486,8 @@ was a lock depending on one inherited variable.
   on a command line. A QML `Process` here only reads (`find`, `cat`, `tail`, `glance-feed read`).
 - Strings from outside (titles, artists, quotes) are plain `Text`, never markup that runs anything.
 - PAM, the autologin, the boot-time lock and Sunshine are untouched.
-- No DPMS, brightness, refresh rate or power-profile change: Eco stays with `power-idle-eco`.
+- No DPMS, brightness, refresh rate or power-profile change: Eco stays with `power-idle-eco`
+  (`power-idle` on the t480s, [power.md](../hardware/power.md#on-battery-balanced-in-use-eco-when-idle-or-low)).
 
 ## Hardware lessons, durable and independent of the GPU. Do NOT touch
 

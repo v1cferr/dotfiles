@@ -1,4 +1,4 @@
-# What THIS laptop does about power: Eco on battery, performance on AC, the charge at 75-80%, the keys, Bluetooth off.
+# What THIS laptop does about power: Balanced on battery (Eco when idle or low), performance on AC, the charge, the keys, Bluetooth off.
 # The measurements behind it: docs/notes/hardware/power.md
 { pkgs, ... }:
 
@@ -25,10 +25,12 @@ in
 {
   environment.systemPackages = [ batteryTrip ];
 
-  # Eco while on battery, Gaming (`performance`) on AC even when idle (modules/nixos/hardware/power.nix).
+  # Balanced in use on battery, Eco once idle or at 25% (until 30%), Gaming (`performance`) on AC even
+  # when idle (modules/nixos/hardware/power.nix).
   my.power = {
     ecoOnBattery = true;
     performanceOnAc = true;
+    balancedOnBattery = true;
   };
 
   # thinkpad_acpi's thresholds, set whenever BAT0 appears (boot, or the battery put back).

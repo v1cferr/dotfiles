@@ -150,11 +150,140 @@ let
       done
     '';
   };
+
+  # balancedOnBattery's watcher: the base follows the source, and Eco is held only when low or idle.
+  # It acts when the SITUATION changes, so a pick made by hand stands until then.
+  balancedWatch = writeShellApplication {
+    name = "power-battery-watch";
+    runtimeInputs = [
+      coreutils
+      glib.bin
+      gnugrep
+      power-profiles-daemon
+    ];
+    text = ''
+      # On disk, so a reboot between the two thresholds is still low. The greeter has no home for it.
+      state="''${XDG_STATE_HOME:-$HOME/.local/state}"
+      if ! mkdir -p "$state" 2>/dev/null || [ ! -w "$state" ]; then state="$XDG_RUNTIME_DIR"; fi
+      low="$state/power-battery-low"
+      applied="" # the situation the profile was last settled for
+
+      holds() { powerprofilesctl list-holds | grep -E "$1" >/dev/null; }
+      upower() { # <object below UPower's> <interface suffix> <property>
+        gdbus call --system --dest org.freedesktop.UPower --object-path "/org/freedesktop/UPower$1" \
+          --method org.freedesktop.DBus.Properties.Get "org.freedesktop.UPower$2" "$3" || true
+      }
+      # Reads the situation into $now, or fails: nothing below ever acts on a guess.
+      look() {
+        local pct daemon
+        level=normal
+        case "$(upower "" "" OnBattery)" in
+          *true*) source=battery ;;
+          *false*) source=ac ;;
+          *) return 1 ;;
+        esac
+        if [ "$source" = ac ]; then
+          rm -f "$low"
+        else
+          pct="$(upower /devices/DisplayDevice .Device Percentage)" # (<25.0>,)
+          pct="''${pct#*<}"
+          pct="''${pct%%[!0-9]*}"
+          # 0 is a UPower that has not read the battery yet; between the thresholds nothing moves.
+          if [ "''${pct:-0}" -gt 0 ]; then
+            if [ "$pct" -le ${toString cfg.lowBattery.enter} ]; then : >"$low"; fi
+            if [ "$pct" -ge ${toString cfg.lowBattery.leave} ]; then rm -f "$low"; fi
+          fi
+          if [ -e "$low" ]; then level=low; fi
+        fi
+        # ppd's own bus address: a restarted ppd is a new situation, since it lost its holds.
+        daemon="$(gdbus call --system --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+          --method org.freedesktop.DBus.GetNameOwner org.freedesktop.UPower.PowerProfiles)" || return 1
+        now="$source $level $daemon"
+      }
+      # Starts a hold and waits for ppd to list it, so a refused one is tried again.
+      hold() { # <unit> <application id>
+        ${systemctl} --user start "$1" || return 1
+        for _ in {1..10}; do
+          if holds "Application ID:[[:space:]]+$2"; then return 0; fi
+          sleep 0.3
+        done
+        return 1
+      }
+      settle() {
+        look || return 1
+        [ "$now" != "$applied" ] || return 0
+        # This unit's own holds go first, so `get` answers the base. Another user's may stay listed.
+        ${systemctl} --user stop power-battery-eco.service power-idle-eco.service || true
+        for _ in {1..10}; do
+          if ! holds 'Application ID:[[:space:]]+(battery|idle)'; then break; fi
+          sleep 0.2
+        done
+        # `set` drops every hold, so never over a game's; this user's game restarts this unit at its end.
+        held="$(powerprofilesctl list-holds)" || return 1
+        if [[ "$held" =~ Profile:[[:space:]]+performance ]]; then
+          ${systemctl} --user --quiet is-active game-performance.service gamemode-performance.service || return 1
+          applied="$now"
+          return 0
+        fi
+        local base=performance
+        if [ "$source" = battery ]; then base=balanced; fi
+        if [ "$(powerprofilesctl get)" != "$base" ]; then powerprofilesctl set "$base" || return 1; fi
+        if [ "$source $level" = "battery low" ]; then
+          hold power-battery-eco.service battery || return 1
+        elif [ "$source" = battery ] && ${systemctl} --user --quiet is-active power-idle.service; then
+          hold power-idle-eco.service idle || return 1
+        fi
+        applied="$now"
+      }
+      # Retried: at login ppd may still be down, or polkit may not see the session as active yet.
+      apply() { # <tries>
+        local try
+        for ((try = 1; try <= $1; try++)); do
+          if settle; then return 0; fi
+          if [ "$try" -lt "$1" ]; then sleep 3; fi
+        done
+        if [ "$1" -gt 1 ]; then echo "power-battery-watch: could not settle the profile (now: ''${now:-unknown})" >&2; fi
+      }
+      now=""
+      apply 5
+      # One pipe for the three monitors, so every apply is serialized.
+      {
+        gdbus monitor --system --dest org.freedesktop.UPower --object-path /org/freedesktop/UPower &
+        gdbus monitor --system --dest org.freedesktop.UPower \
+          --object-path /org/freedesktop/UPower/devices/DisplayDevice &
+        gdbus monitor --system --dest org.freedesktop.UPower.PowerProfiles \
+          --object-path /org/freedesktop/UPower/PowerProfiles &
+        # Part of a watcher is a wrong one: any monitor gone fails the unit, and systemd restarts it.
+        wait -n || true
+        kill %1 %2 %3 2>/dev/null || true
+        exit 1
+      } | while IFS= read -r line; do
+        case "$line" in
+          # Once per percent, and a no-op unless it crossed a threshold or the last apply failed.
+          *"'Percentage':"*) apply 1 ;;
+          *"'OnBattery':"* | *" is owned by "* | *" is now owned by "*) apply 5 ;;
+        esac
+      done
+    '';
+  };
 in
 {
   options.my.power = {
     ecoOnBattery = lib.mkEnableOption "the power-saver profile held while on battery";
     performanceOnAc = lib.mkEnableOption "performance as the base profile on AC, idle or not (needs ecoOnBattery)";
+    balancedOnBattery = lib.mkEnableOption "balanced as the base profile on battery, with ecoOnBattery's hold only when the battery is low or the session idle (needs performanceOnAc)";
+    lowBattery = {
+      enter = lib.mkOption {
+        type = lib.types.ints.between 1 99;
+        default = 25;
+        description = "Under balancedOnBattery, the charge (%) at which power-saver is held.";
+      };
+      leave = lib.mkOption {
+        type = lib.types.ints.between 2 100;
+        default = 30;
+        description = "Under balancedOnBattery, the charge (%) at which that hold ends without a plug.";
+      };
+    };
   };
 
   config = {
@@ -162,6 +291,14 @@ in
       {
         assertion = cfg.performanceOnAc -> cfg.ecoOnBattery;
         message = "my.power.performanceOnAc is applied by the battery watcher: turn on my.power.ecoOnBattery too.";
+      }
+      {
+        assertion = cfg.balancedOnBattery -> cfg.performanceOnAc;
+        message = "my.power.balancedOnBattery moves the base profile with the power source: turn on my.power.performanceOnAc too.";
+      }
+      {
+        assertion = cfg.lowBattery.enter < cfg.lowBattery.leave;
+        message = "my.power.lowBattery.enter must be under lowBattery.leave, or the profile flips at one charge.";
       }
     ];
 
@@ -185,13 +322,31 @@ in
     # (started by hypridle), Gaming while a game window is open (started by Hyprland, rules.lua).
     systemd.user.services.power-idle-eco = {
       description = "Holds the power-saver profile while the session is idle";
-      partOf = [ "hypridle.service" ]; # a stopped hypridle (the Sunshine guard) ends it too
+      partOf = [
+        "hypridle.service" # a stopped hypridle (the Sunshine guard) ends it too
+      ]
+      ++ lib.optional cfg.balancedOnBattery "power-idle.service";
+      # Never held for a session that is no longer idle, whoever starts it.
+      requisite = lib.mkIf cfg.balancedOnBattery [ "power-idle.service" ];
+      after = lib.mkIf cfg.balancedOnBattery [ "power-idle.service" ];
       serviceConfig = {
         ExecCondition = [
           "${noPerformanceHold}/bin/power-no-performance-hold"
         ]
         ++ lib.optional cfg.performanceOnAc "${onBattery}/bin/power-on-battery";
         ExecStart = "${ppctl} launch --profile power-saver --reason Idle --appid idle ${coreutils}/bin/sleep infinity";
+      };
+    };
+    # "The session is idle", on any source: hypridle starts and stops THIS, and the hold above follows.
+    # It outlives a hold skipped on AC or ended by a game, so the watcher can put that hold back.
+    systemd.user.services.power-idle = lib.mkIf cfg.balancedOnBattery {
+      description = "Marks the session as idle";
+      partOf = [ "hypridle.service" ];
+      wants = [ "power-idle-eco.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${coreutils}/bin/true";
       };
     };
     systemd.user.services.game-performance = {
@@ -220,7 +375,9 @@ in
       description = "Starts or stops the battery Eco hold as the laptop leaves or meets AC";
       wantedBy = [ "default.target" ];
       serviceConfig = {
-        ExecStart = "${batteryWatch}/bin/power-battery-watch";
+        ExecStart = "${
+          if cfg.balancedOnBattery then balancedWatch else batteryWatch
+        }/bin/power-battery-watch";
         Restart = "on-failure";
         RestartSec = 5;
       };

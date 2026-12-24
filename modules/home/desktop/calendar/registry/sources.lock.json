@@ -27,6 +27,10 @@
     "fingerprint": "sha256:53cd1e41f5cee3a8823cb7c51a0b1732f0e3882441538ff947ef803a0ec6410d",
     "seen_at": "2026-10-18"
   },
+  "sc-portaria-1576-2026": {
+    "fingerprint": "sha256:5a4ef64dc103c123a909d5beff99a40b822308494da73054ea3641e1c27579d7",
+    "seen_at": "2026-12-24"
+  },
   "sc-portaria-2083-2025": {
     "fingerprint": "sha256:4efb7de5e8249b67cc35f6e3174a57df81f48c0aca21bbc9b471878381065e36",
     "seen_at": "2026-10-18"

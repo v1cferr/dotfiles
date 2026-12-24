@@ -47,7 +47,7 @@ Inheritance never duplicates: a national holiday is one record, valid wherever y
 | Status       | Means                                                                  | Example                   |
 | ------------ | ---------------------------------------------------------------------- | ------------------------- |
 | `verified`   | read in an official source on `verified_at`                            | Tiradentes (Lei 662/1949) |
-| `calculated` | a law fixes the holiday; the DATE of that year comes from the computus | Corpus Christi 2027       |
+| `calculated` | a law fixes the holiday; the DATE of that year comes from the computus | Corpus Christi 2028       |
 | `pending`    | the date is computable but an annual act must still declare it         | federal Carnaval 2027     |
 | `stale`      | the source moved or could not be re-read in time                       | (none today)              |
 | `disputed`   | official sources disagree in a way that changes the answer             | (none today)              |
@@ -69,6 +69,7 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | [Prefeitura de São Carlos, feriados](https://www.saocarlos.sp.gov.br/index.php/conheca-sao-carlos/115443-feriados.html)                                                                                                                                                                              | curl, the chain completed through AIA (the server omits its intermediate) | the 2026 list, citing Portaria 2083/2025 and Lei 10.257/1990                                          |
 | [Portaria nº 2083/2025](https://www.saocarlos.sp.gov.br/files/Portaria%202083_25.pdf)                                                                                                                                                                                                                | the PDF's text                                                            | 25 items, for the municipal executive's own staff                                                     |
+| [Portaria nº 1576/2026](https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03207_2026_assinado.pdf)                                                                                                                                                                                  | the PDF's text, Diário Oficial do Município nº 3207, page 43 (24/12/2026) | 25 items for 2027, for the municipal executive's own staff                                            |
 | [Lei Municipal nº 10.257/1990](https://www.saocarlos.sp.gov.br/images/stories/pdf/2014/expediente/lei10257-digital.pdf)                                                                                                                                                                              | a scan, read by OCR                                                       | the four religious holidays: Sexta-Feira da Paixão, Corpus Christi, São Carlos Borromeu, 15 de Agosto |
 | [Portaria MGI nº 11.460/2025](https://www.in.gov.br/web/dou/-/portaria-mgi-n-11.460-de-29-de-dezembro-de-2025-678388627)                                                                                                                                                                             | the DOU's text through Sigepe Legis                                       | national holidays and federal optional days of 2026                                                   |
 | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), [6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), [14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | Planalto, revoked wording skipped                                         | the national civil holidays; religious ones are municipal law                                         |
@@ -127,9 +128,25 @@ Carlos in 2026, the city's own count.
 | 25/12        | Natal                                 | civil holiday                                  | everyone                       | Lei 662/1949                                 | verified                   |
 | 31/12        | (New Year's Eve)                      | optional; federal after 13:00                  | municipal / federal staff      | both portarias                               | verified                   |
 
+### The 2027 audit
+
+Read on 24/12/2026; the test `Audit2027` asserts each act's items.
+
+- **São Carlos: Portaria 1576/2026** (16/12/2026, Diário Oficial do Município nº 3207 of
+  17/12/2026). Carnaval on 08/02 and 09/02, Cinzas on 10/02 until 12:00, and seven dated optional
+  days: 28/05, 06/09, 11/10, 03/11, 05/11, 24/12 and 31/12. The 03/11 one stands in for 28/10
+  (Dia do Servidor Público), which the act does not list. Its item XXI calls 20/11/2027 a
+  Sunday; it is a Saturday, and the date itself is the law's.
+- **Federal: not found by 24/12/2026.** The DOU's search, from 01/11 to 24/12/2026, has no MGI portaria of
+  holidays for 2027 (the same search finds 11.460/2025 on 30/12/2025), so the federal optional days
+  of 2027 stay `pending`.
+
+The city's holidays page still showed the 2026 list on 24/12/2026: the 2027 act was found in the
+Diário Oficial (`cidadao.saocarlos.sp.gov.br/servicos/jornal/`).
+
 **Still pending:** the State of São Paulo's own optional days (a yearly decree for state staff) are
-not in the registry; every optional day of 2027 waits for its acts, as they are published in
-December.
+not in the registry; the federal optional days of 2027 wait for the MGI portaria,
+published in late December.
 
 ## The panel
 
@@ -241,9 +258,9 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 25 tests (06/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 31 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
-of Portaria 2083/2025, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
+of Portarias 2083/2025 and 1576/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
 observances only for the year read. Two consecutive source checks on 18/10/2026: nine unchanged,
 ALESP 503. On 06/12/2026 the UN page alone had changed: two November days it listed by their

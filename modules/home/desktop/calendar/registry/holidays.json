@@ -92,6 +92,15 @@
       "check": "read",
       "watch": true
     },
+    "sc-portaria-1576-2026": {
+      "title": "Portaria nº 1576, de 16 de dezembro de 2026 (feriados e pontos facultativos de 2027; Diário Oficial do Município nº 3207, de 17/12/2026, p. 43 do PDF)",
+      "url": "https://cidadao.saocarlos.sp.gov.br/servicos/jornal/arquivo/2026/DO03207_2026_assinado.pdf",
+      "authority": "Prefeitura Municipal de São Carlos",
+      "document_id": "Portaria 1576/2026",
+      "checked_at": "2026-12-24",
+      "check": "read",
+      "watch": true
+    },
     "sc-pagina-feriados": {
       "title": "Feriados — Prefeitura Municipal de São Carlos",
       "url": "https://www.saocarlos.sp.gov.br/index.php/conheca-sao-carlos/115443-feriados.html",
@@ -367,7 +376,7 @@
         "from": 1990
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "Lei Municipal 10.257/1990, art. 1º (Sexta-Feira da Paixão); Lei 9.093/1995, art. 2º",
       "sources": [
         "sc-lei-10257-1990",
@@ -378,6 +387,11 @@
           "sources": [
             "sc-portaria-2083-2025",
             "br-portaria-mgi-11460-2025"
+          ]
+        },
+        "2027": {
+          "sources": [
+            "sc-portaria-1576-2026"
           ]
         }
       },
@@ -399,7 +413,7 @@
         "from": 1990
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
+      "verified_at": "2026-12-24",
       "basis": "Lei Municipal 10.257/1990, art. 1º",
       "sources": [
         "sc-lei-10257-1990"
@@ -408,6 +422,11 @@
         "2026": {
           "sources": [
             "sc-portaria-2083-2025"
+          ]
+        },
+        "2027": {
+          "sources": [
+            "sc-portaria-1576-2026"
           ]
         }
       },
@@ -479,6 +498,26 @@
       "basis": "Portaria 2083/2025, art. 1º, XV",
       "sources": [
         "sc-portaria-2083-2025"
+      ],
+      "notes": "Only for the teachers and other education staff of the municipal school network. The underlying law was not found; the published year is what holds."
+    },
+    {
+      "id": "sc-dia-do-professor-2027",
+      "name": "Dia do Professor",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "civil_holiday",
+      "applicability": [
+        "municipal_education"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-10-15"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XV",
+      "sources": [
+        "sc-portaria-1576-2026"
       ],
       "notes": "Only for the teachers and other education staff of the municipal school network. The underlying law was not found; the published year is what holds."
     },
@@ -713,11 +752,16 @@
           "sources": [
             "sc-portaria-2083-2025"
           ]
+        },
+        "2027": {
+          "sources": [
+            "sc-portaria-1576-2026"
+          ]
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, I)",
+      "verified_at": "2026-12-24",
+      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, I; 2027: Portaria 1576/2026, art. 1º, I)",
       "sources": [
         "sc-portaria-2083-2025"
       ]
@@ -740,11 +784,16 @@
           "sources": [
             "sc-portaria-2083-2025"
           ]
+        },
+        "2027": {
+          "sources": [
+            "sc-portaria-1576-2026"
+          ]
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, II)",
+      "verified_at": "2026-12-24",
+      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, II; 2027: Portaria 1576/2026, art. 1º, II)",
       "sources": [
         "sc-portaria-2083-2025"
       ]
@@ -770,11 +819,19 @@
           "partial": {
             "until": "12:00"
           }
+        },
+        "2027": {
+          "sources": [
+            "sc-portaria-1576-2026"
+          ],
+          "partial": {
+            "until": "12:00"
+          }
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, III)",
+      "verified_at": "2026-12-24",
+      "basis": "The mayor's annual portaria (2026: Portaria 2083/2025, art. 1º, III; 2027: Portaria 1576/2026, art. 1º, III)",
       "sources": [
         "sc-portaria-2083-2025"
       ]
@@ -910,6 +967,140 @@
       "basis": "Portaria 2083/2025, art. 1º, XXIV",
       "sources": [
         "sc-portaria-2083-2025"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-05-28",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-05-28"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, VIII",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-09-06",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-09-06"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XI",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-10-11",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-10-11"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XIII",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-11-03",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-11-03"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XVII",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ],
+      "notes": "In compensation for 28 October, Dia do Servidor Público, which the 2027 act does not declare an optional day."
+    },
+    {
+      "id": "sc-mun-2027-11-05",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-11-05"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XIX",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-12-24",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-24"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XXII",
+      "sources": [
+        "sc-portaria-1576-2026"
+      ]
+    },
+    {
+      "id": "sc-mun-2027-12-31",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR-SP-SAO-CARLOS",
+      "kind": "optional",
+      "applicability": [
+        "municipal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-31"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-24",
+      "basis": "Portaria 1576/2026, art. 1º, XXIV",
+      "sources": [
+        "sc-portaria-1576-2026"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The registry's tests: the computus, civil-date arithmetic, the schema rules, and the 2026
-audit against the acts as read on 18/10/2026. Run: python3 -m unittest discover -s scripts"""
+and 2027 audits against the acts as read (18/10/2026 and 24/12/2026). Run: python3 -m unittest discover -s scripts"""
 
 import datetime as dt
 import json
@@ -63,7 +63,7 @@ class Computus(unittest.TestCase):
 
     def test_corpus_christi(self):
         self.assertEqual(on(2026, "2026-06-04", id="sc-corpus-christi")[0]["kind"], "religious_holiday")
-        self.assertEqual(on(2027, "2027-05-27", id="sc-corpus-christi")[0]["status"], "calculated")
+        self.assertEqual(on(2028, "2028-06-15", id="sc-corpus-christi")[0]["status"], "calculated")
 
     def test_fixed_29_february_never_shifts(self):
         ev = {"id": "x", "rule": {"type": "fixed", "month": 2, "day": 29}}
@@ -174,6 +174,70 @@ class Audit2026(unittest.TestCase):
     def test_14_general_holidays_in_sao_carlos(self):
         # The count the city publishes: the general holidays that hold in São Carlos in 2026.
         n = [o for o in r.expand(REG, 2026) if o["kind"] in r.HOLIDAY_KINDS and "general" in o["applicability"]]
+        self.assertEqual(len(n), 14, [o["id"] for o in n])
+
+
+class Audit2027(unittest.TestCase):
+    """The 2027 acts, item by item: (date, kind, jurisdiction, applicability)."""
+
+    # Portaria 1576/2026 (São Carlos), items I to XXIV.
+    PORTARIA_1576 = [
+        ("2027-02-08", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-02-09", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-02-10", "optional_partial", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-03-26", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
+        ("2027-04-21", "civil_holiday", "BR", "general"),
+        ("2027-05-01", "civil_holiday", "BR", "general"),
+        ("2027-05-27", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
+        ("2027-05-28", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-07-09", "civil_holiday", "BR-SP", "general"),
+        ("2027-08-15", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
+        ("2027-09-06", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-09-07", "civil_holiday", "BR", "general"),
+        ("2027-10-11", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-10-12", "civil_holiday", "BR", "general"),
+        ("2027-10-15", "civil_holiday", "BR-SP-SAO-CARLOS", "municipal_education"),
+        ("2027-11-02", "civil_holiday", "BR", "general"),
+        ("2027-11-03", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-11-04", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
+        ("2027-11-05", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-11-15", "civil_holiday", "BR", "general"),
+        ("2027-11-20", "civil_holiday", "BR", "general"),
+        ("2027-12-24", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+        ("2027-12-25", "civil_holiday", "BR", "general"),
+        ("2027-12-31", "optional", "BR-SP-SAO-CARLOS", "municipal_admin"),
+    ]
+
+    def optional_days(self, applicability):
+        """The dates an act of that administration declared optional: verified, so no pending one."""
+        return [
+            o["date"]
+            for o in r.expand(REG, 2027)
+            if applicability in o["applicability"] and o["kind"].startswith("optional") and o["status"] == "verified"
+        ]
+
+    def test_every_item_of_portaria_1576(self):
+        for iso, kind, jur, appl in self.PORTARIA_1576:
+            hits = on(2027, iso, kind=kind, jurisdiction=jur, applicability=appl)
+            self.assertEqual(len(hits), 1, f"{iso} {kind} {jur} {appl}")
+            self.assertEqual(hits[0]["status"], "verified", iso)
+
+    def test_item_xxv_new_year_2028(self):
+        self.assertEqual(len(on(2028, "2028-01-01", id="br-confraternizacao")), 1)
+
+    def test_no_municipal_optional_day_beyond_the_act(self):
+        listed = [iso for iso, kind, _, _ in self.PORTARIA_1576 if kind.startswith("optional")]
+        self.assertEqual(self.optional_days("municipal_admin"), listed)
+
+    def test_municipal_cinzas_hours(self):
+        self.assertEqual(on(2027, "2027-02-10", id="sc-mun-cinzas")[0]["partial"], {"until": "12:00"})
+
+    def test_easter_holidays_carry_the_year_act(self):
+        for iso, i in (("2027-03-26", "sc-paixao-de-cristo"), ("2027-05-27", "sc-corpus-christi")):
+            self.assertIn("sc-portaria-1576-2026", on(2027, iso, id=i)[0]["sources"])
+
+    def test_14_general_holidays_in_sao_carlos(self):
+        n = [o for o in r.expand(REG, 2027) if o["kind"] in r.HOLIDAY_KINDS and "general" in o["applicability"]]
         self.assertEqual(len(n), 14, [o["id"] for o in n])
 
 

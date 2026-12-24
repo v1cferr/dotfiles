@@ -54,12 +54,12 @@ let
         approve = "ap1-8a5d7afd0a49754c80bc78f603096186";
       }
       {
-        id = "stablyai.orca-docx"; # 2.0.1: read a .docx an agent produced, without leaving Orca
-        approve = "ap1-3476bf26b4f46578f89461f22e8df451";
+        id = "stablyai.orca-docx"; # 2.0.1, 23/12/2026: read a .docx an agent produced, without leaving Orca
+        approve = "ap1-d3fd2a675e6e4ff712792d4571f0204e";
       }
       {
-        id = "stablyai.orca-spreadsheet"; # 2.0.2: .xlsx/.ods, edited in place with formatting kept
-        approve = "ap1-242099eab4f9cb9f6a91f5dc594759ae";
+        id = "stablyai.orca-spreadsheet"; # 2.0.2, 23/12/2026: .xlsx/.ods, edited in place with formatting kept
+        approve = "ap1-f5f8112ad27ec1292f0d980c3a0fc382";
       }
     ];
 

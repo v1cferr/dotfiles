@@ -16,9 +16,9 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10499688",
-    "url": "https://edge.forgecdn.net/files/10499/688/LayerSwap-1.14.88.zip",
-    "hash": "sha256-dzcUPZ8QQFJuUT+essYDsZxW4MtQ/Cw0Dwz+VbiUQoA="
+    "version": "10573519",
+    "url": "https://edge.forgecdn.net/files/10573/519/LayerSwap-1.14.90.zip",
+    "hash": "sha256-tTAy4dAhw9+AZYp+G6zj14kGGOhCzHmCJsiBMl29FfY="
   },
   "leatrix-plus": {
     "source": "curseforge",
@@ -107,9 +107,9 @@
   "dbm-vanilla": {
     "source": "github",
     "repo": "DeadlyBossMods/DBM-Vanilla",
-    "version": "r846",
-    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r846/DBM-Vanilla_Forever-r846.zip",
-    "hash": "sha256-WnQ/a6vWQql29uz1oHerHc/HwvQt2zE4wkuvNaKTRaE="
+    "version": "r847",
+    "url": "https://github.com/DeadlyBossMods/DBM-Vanilla/releases/download/r847/DBM-Vanilla_Forever-r847.zip",
+    "hash": "sha256-ppmnRSvYTdE9RD0+rw21AIr54zagoxcF8po5tWL9MVA="
   },
   "simple-addon-manager": {
     "source": "curseforge",
@@ -135,9 +135,9 @@
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10469491",
-    "url": "https://edge.forgecdn.net/files/10469/491/Spoken-3.15.1.zip",
-    "hash": "sha256-sb+yARWKkAzoa9IWk3UEf0vmMfZDOvrmnA6JpuCmmDU="
+    "version": "10550389",
+    "url": "https://edge.forgecdn.net/files/10550/389/Spoken-3.16.0.zip",
+    "hash": "sha256-DHwfq3mWcGDZSiHkahyJEWcuiDzo1j9Lm6cjm8QPpjw="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
@@ -191,9 +191,9 @@
   "chat-translator": {
     "source": "curseforge",
     "projectId": 1726863,
-    "version": "10531069",
-    "url": "https://edge.forgecdn.net/files/10531/69/ChatTranslator-0.9.7.zip",
-    "hash": "sha256-NcG6HqNb1PjIhvKizVz5rG7QG8qYaxDYOoIhxLn45mQ="
+    "version": "10550662",
+    "url": "https://edge.forgecdn.net/files/10550/662/ChatTranslator-0.9.8.zip",
+    "hash": "sha256-pH7YdwqjCc4lL6TtPzN92Kq2U6SdTTtNHRqyKyp79sU="
   },
   "blizzmove": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10531169",
-    "url": "https://edge.forgecdn.net/files/10531/169/LFGForever.zip",
-    "hash": "sha256-reCdz3HLqaUelBU8lKnZU2jyD6jd3y1jJC6XkVMrwdk="
+    "version": "10567365",
+    "url": "https://edge.forgecdn.net/files/10567/365/LFGForever.zip",
+    "hash": "sha256-+TB8SyZFyc2PFMaIBruwufgA69QA2OrVGwh9FdV+XgY="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -275,9 +275,9 @@
   "mastercraft": {
     "source": "curseforge",
     "projectId": 1711528,
-    "version": "10506195",
-    "url": "https://edge.forgecdn.net/files/10506/195/Mastercraft-v2.4.8.zip",
-    "hash": "sha256-R1gQwjBxguke0YenwxPoTM+ibwBwdAf49OaURajX8Sc="
+    "version": "10555921",
+    "url": "https://edge.forgecdn.net/files/10555/921/Mastercraft-v2.4.9.zip",
+    "hash": "sha256-SKdqqahseELr8E01u51zrc2qC/1t4kaFJwYZP6Q2its="
   },
   "polestar": {
     "source": "curseforge",
@@ -289,9 +289,9 @@
   "oneforall": {
     "source": "curseforge",
     "projectId": 1714201,
-    "version": "10531886",
-    "url": "https://edge.forgecdn.net/files/10531/886/OneForAll-6.20.0.zip",
-    "hash": "sha256-dNexJQA4fSa8EWvjf3HFfrKtVdTFjjqESIx+htMhN4M="
+    "version": "10573326",
+    "url": "https://edge.forgecdn.net/files/10573/326/OneForAll-6.21.0.zip",
+    "hash": "sha256-riMT9ygdoZfoA3a0qBBSr+a5WStLMa0Jj8MnDH91GJ0="
   },
   "simple-item-levels": {
     "source": "curseforge",
@@ -310,9 +310,9 @@
   "skald": {
     "source": "curseforge",
     "projectId": 1748824,
-    "version": "10273199",
-    "url": "https://edge.forgecdn.net/files/10273/199/Skald-v1.3.2.zip",
-    "hash": "sha256-OPQ1ku+VFUgmu+IUG8LrFNJbRK5F7m/sfmWATcOkmUE="
+    "version": "10557141",
+    "url": "https://edge.forgecdn.net/files/10557/141/Skald-v1.4.0.zip",
+    "hash": "sha256-Q0be0TM4rJ/lZgnOC52GXXAevr04mBi889utCx6BfKw="
   },
   "forever-immersion": {
     "source": "curseforge",
@@ -338,9 +338,9 @@
   "remove-questie": {
     "source": "curseforge",
     "projectId": 1308020,
-    "version": "9997520",
-    "url": "https://edge.forgecdn.net/files/9997/520/RemoveQuestie-v1.19.zip",
-    "hash": "sha256-bFOUM1Z2KSsmA5AnDPAAv7fX99MFiXuPQahM+QDVQVI="
+    "version": "10562317",
+    "url": "https://edge.forgecdn.net/files/10562/317/RemoveQuestie-v1.20.zip",
+    "hash": "sha256-b/i/SkDinzar4umjWD+HlVxENmNclZuR6vKjsS3wAwY="
   },
   "details": {
     "source": "curseforge",
@@ -373,9 +373,9 @@
   "forever-dungeon-routes": {
     "source": "curseforge",
     "projectId": 1735098,
-    "version": "10414785",
-    "url": "https://edge.forgecdn.net/files/10414/785/ForeverDungeonRoutes-1.7.3.zip",
-    "hash": "sha256-7yhWDr2QN3mbM8F69iGgdybgGjB8vbx6RODkcrAjfhM="
+    "version": "10574781",
+    "url": "https://edge.forgecdn.net/files/10574/781/ForeverDungeonRoutes-1.7.5.zip",
+    "hash": "sha256-StU42jNJ3wdyy8D6+16jqGEJtiKS/LapE49nrHuZtgA="
   },
   "posty-forever": {
     "source": "curseforge",

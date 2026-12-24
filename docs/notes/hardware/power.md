@@ -401,8 +401,14 @@ package throttle events in 1h40 of uptime and the fan near 4,200 RPM. Two causes
 `hosts/t480s/power.nix` now writes its own limits, the same on AC and on battery: 25 W sustained,
 44 W for bursts, 85 °C. They bound the heat; they do not make the light load cooler, which only the
 profile does, so [AC is Balanced](#on-ac-balanced-idle-or-not) since the same day. With both live,
-on AC, ten reads over 30 s at a load of 3.5: 61 to 75 °C, no throttling, the fan near 3,400 RPM. The package power was not measured (the RAPL counter is root-only), so whether the
-cooler itself is at fault (dust, old paste) is still open: 25 W or less held at 85 °C would say so.
+on AC, ten reads over 30 s at a load of 3.5: 61 to 75 °C, no throttling, the fan near 3,400 RPM.
+
+**The cooler holds 18 W, not 25.** MEASURED on 24/12/2026 on AC, `sha256sum /dev/zero` on the 8 threads
+for 90 s, the RAPL counter over seconds 65 to 85: 18 W at 85 °C, the fan at 4,294 RPM, the forecast
+outside at about 31 °C (the room was not measured). Nearly idle it read 4 W at 54 °C. So on a hot day
+the 85 °C limit acts before the 25 W one. That is about 3 °C per watt over the outside air: not a
+failed cooler, but dust or old paste may be costing some of it. Repeat the same load after a cleaning
+to know.
 
 Not done: an undervolt. Others run this chip near -100 mV, but the stable offset is each chip's own,
 and a wrong one is a crash or silent corruption.

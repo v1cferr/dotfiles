@@ -16,9 +16,9 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10573519",
-    "url": "https://edge.forgecdn.net/files/10573/519/LayerSwap-1.14.90.zip",
-    "hash": "sha256-tTAy4dAhw9+AZYp+G6zj14kGGOhCzHmCJsiBMl29FfY="
+    "version": "10581146",
+    "url": "https://edge.forgecdn.net/files/10581/146/LayerSwap-1.14.91.zip",
+    "hash": "sha256-P/9MD+vGrwoG8nlNO9MVFmT0PQzhLALs1l4btxFblIA="
   },
   "leatrix-plus": {
     "source": "curseforge",
@@ -86,9 +86,9 @@
   "keep-or-toss": {
     "source": "curseforge",
     "projectId": 1737994,
-    "version": "10339315",
-    "url": "https://edge.forgecdn.net/files/10339/315/KeepOrToss-2.11.1.zip",
-    "hash": "sha256-MZj/mpp1Ey96KNwZUcSm8V6XNwgrb226wAINROWR7Bw="
+    "version": "10583444",
+    "url": "https://edge.forgecdn.net/files/10583/444/KeepOrToss-2.11.2.zip",
+    "hash": "sha256-6tclSJk5BqhIYaORulkrHJBBx2CPABO2kTr+ETNiWj8="
   },
   "social-diary": {
     "source": "curseforge",
@@ -275,9 +275,9 @@
   "mastercraft": {
     "source": "curseforge",
     "projectId": 1711528,
-    "version": "10555921",
-    "url": "https://edge.forgecdn.net/files/10555/921/Mastercraft-v2.4.9.zip",
-    "hash": "sha256-SKdqqahseELr8E01u51zrc2qC/1t4kaFJwYZP6Q2its="
+    "version": "10596233",
+    "url": "https://edge.forgecdn.net/files/10596/233/Mastercraft-v2.5.1.zip",
+    "hash": "sha256-ZO/VtTaKlY1K4hDZtTg+nyGyQltyNXNZ8UZ64jMdhY8="
   },
   "polestar": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10544709",
-    "url": "https://edge.forgecdn.net/files/10544/709/TacoTip.zip",
-    "hash": "sha256-3pOhisUnZEnJegl3IBBdbtqN+aPKQZxmPjwxkjip0QI="
+    "version": "10597136",
+    "url": "https://edge.forgecdn.net/files/10597/136/TacoTip.zip",
+    "hash": "sha256-dvW/+GSUfoL3GhBZVIxYKobVLxJQCcW5rMBDp86zkeo="
   },
   "skald": {
     "source": "curseforge",
@@ -373,9 +373,9 @@
   "forever-dungeon-routes": {
     "source": "curseforge",
     "projectId": 1735098,
-    "version": "10574781",
-    "url": "https://edge.forgecdn.net/files/10574/781/ForeverDungeonRoutes-1.7.5.zip",
-    "hash": "sha256-StU42jNJ3wdyy8D6+16jqGEJtiKS/LapE49nrHuZtgA="
+    "version": "10582947",
+    "url": "https://edge.forgecdn.net/files/10582/947/ForeverDungeonRoutes-1.8.0.zip",
+    "hash": "sha256-jYqVS3wFGvvDJlIX8E7vVooVF1WbT1v9dQJLaqzKd5o="
   },
   "posty-forever": {
     "source": "curseforge",

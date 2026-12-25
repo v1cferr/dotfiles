@@ -61,10 +61,13 @@ finished work. What was closed is in the [august history](history/2026/08-august
       • THE ROUTER'S DHCP RESERVATION still names this machine `v1cferr-nixos`. Renaming it is a
         change on the device (uci, then `router-sync pull`), not a layout one.
 
-- [ ] The quarterly app review, first due 31/12/2026 (opened 29/09/2026). `nix run .#usage-audit`
+- [~] The quarterly app review, first due 31/12/2026 (opened 29/09/2026). `nix run .#usage-audit`
       lists the apps with no trace of use; the first run left 22. Each one is either deleted in its
       own commit or kept on purpose, and the answer is the point, not the count:
       [notes/repo/usage-audit.md](notes/repo/usage-audit.md).
+      • THE T480S IS DONE (25/12/2026): 47 of 162 with no trace, four removed from the laptop
+        (Bisq 2, Antigravity IDE, Czkawka, pamixer), the rest kept on purpose.
+      • WHAT IS LEFT: the ex-b560m-v5, not audited yet. Run it there right after a `rebuild`.
 
 - [~] NO BACKUP from 24/09/2026 to 04/10/2026 (opened 24/09/2026, reshaped 04/10/2026). The
       daily restic to Google Drive was RETIRED and its `HOME` repo permanently deleted. ITS

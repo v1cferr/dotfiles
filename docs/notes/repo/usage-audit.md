@@ -44,7 +44,27 @@ went in, and the 22 left are the list for the first review, in
 would cost more than reading the list: a tool used THROUGH another tool (`fd` by yazi, `wl-clipboard`
 by a script's `runtimeInputs`) and a rescue tool that is right to sit unused.
 
+## The t480s review (25/12/2026)
+
+47 of 162 apps showed no trace. Four left the laptop, where nothing called them and none had left
+data behind; the desk keeps all four, each as a module only its `home.nix` imports:
+
+| App             | Module                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| Bisq 2          | [`modules/home/apps/bisq2.nix`](../../../modules/home/apps/bisq2.nix)                          |
+| Antigravity IDE | [`modules/home/apps/antigravity-ide.nix`](../../../modules/home/apps/antigravity-ide.nix)      |
+| Czkawka         | [`modules/home/apps/czkawka.nix`](../../../modules/home/apps/czkawka.nix)                      |
+| pamixer         | [`modules/home/desktop/pamixer.nix`](../../../modules/home/desktop/pamixer.nix)                |
+
+The rest stay on purpose. The desk has not been audited yet, and a trace is per machine: its
+answer can differ, for these four too.
+
 ## What it does not do yet
+
+**It skips what is not in the local store, in silence.** The list comes from the evaluated tree and
+the binaries from disk, so after a lock update and before the `rebuild` the changed packages drop
+out. On 25/12/2026 the same laptop read 112 apps instead of 162 that way, with Bisq 2 and the
+Antigravity IDE among the missing. Run it right after a `rebuild`.
 
 It reads my `~`, so it runs on the machine and never in the CI. Keeping a HISTORY of these runs, so
 the pipeline can read the trend without reaching the machine, is an open question in

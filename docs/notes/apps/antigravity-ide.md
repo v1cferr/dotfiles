@@ -38,3 +38,9 @@ The url carries a space (`Antigravity IDE.tar.gz`): the bump stores it as `%20`,
 Same reasoning as VS Code's extensions had: the app writes its own state (settings, the agent's
 login, extensions) at runtime, and a store symlink there would break the first write. Until a
 setting proves worth pinning, the package is the whole module.
+
+## Only on the desk
+
+The desk imports the module; the t480s stopped on 25/12/2026, with no trace of use there
+([usage-audit](../repo/usage-audit.md)). Nothing on the laptop pointed at it: no MIME default, bind,
+unit or activation script, and there was no config directory of its own. `agy` stays on both.

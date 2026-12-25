@@ -117,11 +117,14 @@ reload. The `sleep 0.4` lets Hyprland settle the hotplug before the reload.
 
 The Hyprland SESSION tools the Lua invokes, with app and config in home (rule 4): the three scripts
 above, plus `wl-clipboard` and `wl-clip-persist` as the clipboard's base (the history is Vicinae's,
-[vicinae.md](vicinae.md)), `pamixer`, `playerctl` to inspect and drive MPRIS players by hand, and
+[vicinae.md](vicinae.md)), `playerctl` to inspect and drive MPRIS players by hand, and
 `pavucontrol` as the mixer on SUPER+S. The media keys do NOT use `playerctl`: they call
 `qs ipc call mpris playPause|next|previous`, so they drive the player the shell shows
 ([quickshell.md](quickshell.md#audio-and-media)), at the cost of doing nothing while the shell is
 down. The launcher is Vicinae too, in `desktop/vicinae/`.
+
+`pamixer` left this list on 25/12/2026: no bind, script or widget calls it, so it is a module of its
+own ([`pamixer.nix`](../../../modules/home/desktop/pamixer.nix)) that only the desk imports.
 
 ## The Lua modules
 

@@ -1,6 +1,9 @@
 # Crypto: Stack Wallet and Bisq 2
 
-Module: [`modules/home/apps/crypto.nix`](../../../modules/home/apps/crypto.nix). Package:
+Modules: [`modules/home/apps/crypto.nix`](../../../modules/home/apps/crypto.nix) (Stack Wallet, on
+both machines) and [`modules/home/apps/bisq2.nix`](../../../modules/home/apps/bisq2.nix) (Bisq 2, on
+the desk alone since 25/12/2026: the laptop showed no trace of it,
+[usage-audit](../repo/usage-audit.md)). Package:
 [`pkgs/stack-wallet/`](../../../pkgs/stack-wallet/package.nix). Two GUI apps for holding and
 buying cryptocurrency myself: no service, no autostart, no open port, nothing that runs until I
 open it from the launcher.

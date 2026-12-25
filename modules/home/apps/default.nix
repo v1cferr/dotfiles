@@ -10,7 +10,6 @@
     ./recoll.nix # Recoll: search documents and code by content (an hourly index)
     ./zed.nix # Zed: the code editor, its settings merged at activation, the ACP agents through the repo's CLIs
     ./orca # Orca: the agentic development environment, parallel agents in git worktrees
-    ./antigravity-ide.nix # Antigravity IDE: Google's agent-first editor, the official tarball at its latest
     ./flameshot.nix # ~/.config/flameshot/flameshot.ini (screenshots; the keybind is in hypr.nix)
     ./screenrec.nix # screen recording: wl-screenrec plus the SUPER+SHIFT+R submap, GIF on demand
     ./obs.nix # OBS Studio: scenes for recording/streaming (per-app PipeWire audio, video follows the primary monitor)
@@ -30,7 +29,7 @@
     ./youtube-music.nix # Pear Desktop: the YouTube Music client, in the shell through MPRIS
     ./web-apps.nix # the Zen side of my.webApps: a launcher plus a profile per app (ChatGPT tabs)
     ./virt-manager.nix # the libvirt GUI (the daemon is in modules/nixos/services/libvirt.nix)
-    ./crypto.nix # Stack Wallet plus Bisq 2: self-custody and P2P buying, both opened by hand
+    ./crypto.nix # Stack Wallet: self-custody, opened by hand (Bisq 2 is imported by the desk)
     ./livecaptions.nix # Live Captions: English captions for any audio, local; SUPER+SHIFT+C toggles it
     ./fai-meet.nix # FAI Meet: `fai-meet-latest`, the app on demand from the FAI's cache (VPN only)
   ];

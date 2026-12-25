@@ -63,7 +63,8 @@ room for exactly one more thing is not a choice, it is a notice.
 
 `watchPaths` is deliberately NOT a full `du /`: sweeping everything would take extra minutes and
 bring noise (`/proc`, `/sys`, network mounts). If a new consumer shows up outside this list, it is
-1 line, and filelight and czkawka exist precisely to discover it.
+1 line, and filelight and czkawka exist precisely to discover it. Czkawka is on the desk alone since
+25/12/2026 ([usage-audit](../repo/usage-audit.md)).
 
 ### The list drifted, which is the lesson
 

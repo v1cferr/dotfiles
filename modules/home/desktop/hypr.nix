@@ -16,7 +16,6 @@ let
     coreutils
     findutils
     jq
-    pamixer
     pavucontrol
     playerctl
     socat
@@ -217,7 +216,6 @@ in
     brightnessOsd # brightness through hyprsunset's gamma (SUPER+Vol; called by name)
     wl-clipboard # wl-copy/wl-paste (used by wl-clip-persist and by hand)
     wl-clip-persist # keeps the copy alive after the app closes; Vicinae only records history
-    pamixer
     playerctl # MPRIS by hand; the media keys go through `qs ipc call mpris`
     pavucontrol
   ];

@@ -48,9 +48,6 @@
     # it owns its package next to the `t480` wrapper, in modules/home/network/t480.nix.
     moonlight-qt
 
-    # ── Disk / cleanup ──
-    czkawka # finds what is DISPOSABLE (duplicates, empties), where filelight only shows size
-
     # ── CLIs ──
     # gh owns its package in modules/home/shell/git.nix (it IS git's credential helper there).
     azure-cli # the ONLY path to the Entra ID App Registration; the Azure MCP does not cover it

@@ -223,7 +223,8 @@ Since 24/12/2026 the laptop streams too, to the phone
   Cesar's GNOME the wlr capture has no protocol to talk to.
 - **The screen goes dark when locked** (`screenOffAfter`), which would stream black, so
   `streamBegin` turns it on before the capture starts.
-- **A closed lid suspends the laptop**, and nothing wakes it from the phone.
+- **A closed lid suspends the laptop on battery**, and nothing wakes it from the phone. On AC it only
+  locks since 24/12/2026, so the laptop stays reachable ([power](../hardware/power.md#the-lid)).
 
 **H.264 only** (`hevc_mode = 1`). With the phone connected on 25/12/2026, Sunshine aborted within
 seconds in HEVC, 5 times out of 5, and held once the phone was set to H.264. ffmpeg alone does not

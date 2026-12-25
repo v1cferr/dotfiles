@@ -74,3 +74,26 @@ goes on to the prompt.
 A logo taller than the window breaks fastfetch, which draws the logo first and climbs back up to
 print the boxes beside it; a scrolled screen cannot be climbed. Arguments (`fastfetch --help`) and a
 redirected output skip the animation.
+
+## The greeting in every new terminal
+
+A new terminal opens with a small fetch of its own (`greeting.jsonc`), never the full one: the
+boxes take 1.2 to 1.9 s and the logo spins until a key, which would hold every shell. Measured on
+the t480s, on battery, 25/12/2026:
+
+| What                                 | Time          |
+| ------------------------------------ | ------------- |
+| the full fetch                       | 1.2 to 1.9 s  |
+| its `closure` row                    | ~1.1 s        |
+| `packages` / `wm`, each on its own   | ~200 / 130 ms |
+| the greeting                         | 13 ms         |
+| `cat` of a cached greeting           | 5 ms          |
+| zsh starting, without the greeting   | ~320 ms       |
+
+- **Live and not cached**: a cache would save 8 ms and add a staleness to manage.
+- **Only instant modules** go in it. `packages`, `wm` and any `command` row stay out.
+- **First in `.zshrc`**, so it is on screen while the rest of the shell loads.
+- **Once per TTY**: `FASTFETCH_GREETED` holds the TTY that was greeted, so `exec zsh` and subshells
+  stay quiet, while a new tab, split, tmux pane or SSH login (each a new TTY) prints it.
+- **Never** in `zsh -c`, with a redirected input or output, under 70 columns or 16 lines, or in
+  Orca's terminals, where agents read the output.

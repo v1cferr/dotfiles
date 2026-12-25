@@ -274,6 +274,21 @@ let
       close
     ];
 
+  # The greeting: instant modules only, one line each (~13 ms measured on the t480s, 25/12/2026).
+  greeting = [
+    "title"
+    (plain.row "34" "󱄅" "os" "os" { format = "{name} {version-id}"; })
+    (plain.row "34" "󰌽" "kernel" "kernel" { format = "{release}"; })
+    (plain.row "34" "󰅐" "uptime" "uptime" { })
+    (plain.row "36" "󰍛" "memory" "memory" { })
+    (plain.row "36" "󰋊" "storage" "btrfs" { format = "{5} / {7} ({8})"; })
+    (plain.row "36" "󰁹" "battery" "battery" { }) # prints nothing on a machine without one
+    {
+      type = "colors";
+      symbol = "circle";
+    }
+  ];
+
 in
 {
   programs.fastfetch = {
@@ -301,6 +316,25 @@ in
       modules = mkModules plain;
     }
   );
+
+  xdg.configFile."fastfetch/greeting.jsonc".text = builtins.toJSON {
+    inherit (config.programs.fastfetch.settings) display;
+    logo = {
+      type = "small";
+      source = "nixos_small";
+    };
+    modules = greeting;
+  };
+
+  # Every new terminal opens with it, before the rest of .zshrc loads (hence mkBefore). Once per TTY,
+  # so `exec zsh` and subshells stay quiet; never in `zsh -c`, a pipe, a tiny window or Orca's agents.
+  programs.zsh.initContent = lib.mkBefore ''
+    if [[ -o interactive && -t 0 && -t 1 && -z $ZSH_EXECUTION_STRING && $TERM != dumb
+      && $TERM_PROGRAM != Orca && $FASTFETCH_GREETED != $TTY ]] && (( COLUMNS >= 70 && LINES >= 16 )); then
+      ${lib.getExe config.programs.fastfetch.package} -c ${config.xdg.configHome}/fastfetch/greeting.jsonc
+      export FASTFETCH_GREETED=$TTY
+    fi
+  '';
 
   # The layout follows the terminal: spinning logo plus boxes, boxes alone, or the plain list. A
   # logo taller than the window breaks fastfetch, which draws it first and then climbs back up.

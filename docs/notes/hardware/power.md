@@ -415,6 +415,28 @@ to know.
 Not done: an undervolt. Others run this chip near -100 mV, but the stable offset is each chip's own,
 and a wrong one is a crash or silent corruption.
 
+### The lid
+
+Asked for on 24/12/2026, so the laptop stays reachable by SSH while plugged in at another house: a
+suspend drops the Wi-Fi and the tunnel, and nothing can wake it from outside.
+
+| Lid closed           | What happens                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| On AC                | the session locks, the machine stays up                              |
+| On battery           | suspend, locked first                                                |
+| Unplugged while shut | suspend about 5 s later                                              |
+| An external display  | nothing on either source, logind's default (`HandleLidSwitchDocked`) |
+
+- **`lock`, not `ignore`**: the lock used to come from hypridle's `before_sleep_cmd`, so without a
+  suspend a shut laptop would sit unlocked until the 5 min idle.
+- **`lid-recheck`**: logind picks the lid's action again only when some event wakes it (read in
+  `logind-button.c`, systemd 262.2), and it does not watch the plug. Without the udev rule, a laptop
+  shut on AC and then unplugged could go into a bag awake. The unit makes one call to logind.
+- **Idle on AC**: GNOME and GDM's login screen may suspend an idle machine by themselves, lid or no
+  lid, so a dconf default turns that off on AC only. Either person can still change it in GNOME.
+
+The power button, and the Center's suspend, still suspend on AC.
+
 ### What the laptop does not run
 
 Measured on battery 21/12/2026: idle at ~6.6 W, a 1080p60 HEVC Moonlight stream of the desk at

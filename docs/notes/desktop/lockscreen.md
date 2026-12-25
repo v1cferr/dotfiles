@@ -383,7 +383,8 @@ The laptop runs the same module with three host options, set in `hosts/t480s/hom
 - **The screen goes off only when locked**: at 330 s hypridle runs `hl.dsp.dpms` only if
   `lockscreen.service` is active, so a fullscreen video that held the lock back keeps its screen.
   Any input, or a resume from the lid, turns it back on.
-- **The lid locks first**: `before_sleep_cmd` locks, so a suspend wakes locked.
+- **The lid locks first**: on battery `before_sleep_cmd` locks, so a suspend wakes locked; on AC
+  logind only locks ([power](../hardware/power.md#the-lid)).
 - **The desktop's two artworks, not photos**: the laptop keeps no `~/Pictures/lockscreen`, so
   `my.lockscreen.pools` points the lock at the same NixOS artworks its desktop falls back to,
   catppuccin-mocha on the main panel and waterfall on the other.

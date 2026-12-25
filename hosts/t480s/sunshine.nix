@@ -29,6 +29,10 @@ in
   # A literal: `settings` cannot read its own port without recursing.
   services.sunshine.settings.csrf_allowed_origins = lib.mkForce "https://localhost:47990";
 
+  # H.264 only: streaming HEVC from the UHD 620 aborted Sunshine within seconds, 5 times out of 5
+  # (25/12/2026), and H.264 held. 1 = do not offer HEVC, so the client takes H.264.
+  services.sunshine.settings.hevc_mode = 1;
+
   systemd.user.services = {
     sunshine = mine;
     sunshine-healthcheck = mine;

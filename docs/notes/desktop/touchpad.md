@@ -59,7 +59,7 @@ ELAN pad reports up to 5 fingers (`/proc/bus/input/devices`, 25/12/2026).
 | 4 fingers down        | the NixOS Center, open or closed (`qs ipc call notif toggle`)                |
 | 4 fingers up          | the whole tape on screen; again, back to 1 window per screen                 |
 | 3-finger pinch        | fullscreen, on or off                                                        |
-| SUPER, 2-finger pinch | a live magnifier around the cursor                                           |
+| ALT, 2-finger pinch   | a live magnifier around the cursor                                           |
 
 - **The map is [niri's](https://niri-wm.github.io/niri/Gestures.html)**, the other compositor with a
   horizontal tape. GNOME's (3 fingers sideways = workspaces) would leave the tape, used far more,
@@ -72,6 +72,8 @@ ELAN pad reports up to 5 fingers (`/proc/bus/input/devices`, 25/12/2026).
   dispatcher inside it needs `hl.dispatch(...)`.
 - **An axis wins over a side declared later**: `left` after `horizontal`, with the same fingers and
   mods, is refused. Two fingers without a mod stay the app's own scroll and zoom.
+- **The magnifier is on ALT, not SUPER.** SUPER released alone is the Center's bind, and a pinch does
+  not always cancel it: the Center sometimes opened after the zoom (seen 25/12/2026).
 - **They stop with an external mouse**, since touchpad-auto turns the whole device off.
 
 Rejected on 25/12/2026: 4 fingers sideways for the media track (a crooked up/down would skip a

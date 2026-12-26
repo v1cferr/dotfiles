@@ -18,4 +18,5 @@ hl.gesture({ fingers = 4, direction = "down", action = center })              --
 hl.gesture({ fingers = 4, direction = "up", action = tape.toggle_all })       -- see the whole tape, or back to 1 window per screen
 -- "pinch" and not pinchin/pinchout, whose names are swapped upstream.
 hl.gesture({ fingers = 3, direction = "pinch", action = "fullscreen" })       -- fullscreen (toggle)
-hl.gesture({ fingers = 2, direction = "pinch", mods = "SUPER", action = "cursor_zoom", mode = "live" }) -- magnifier around the cursor
+-- ALT and not SUPER: letting go of SUPER after the pinch sometimes opened the Center (its own bind).
+hl.gesture({ fingers = 2, direction = "pinch", mods = "ALT", action = "cursor_zoom", mode = "live" }) -- magnifier around the cursor

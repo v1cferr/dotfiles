@@ -2,9 +2,9 @@
   "questie": {
     "source": "github",
     "repo": "Questie/Questie",
-    "version": "bundle/v12.22.0+v1.1.16",
-    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.22.0%2Bv1.1.16/Questie-v12.22.0%2Bv1.1.16.zip",
-    "hash": "sha256-PJn9taISSQWJgkFlg8huhaDNIRhOx7DPrjQn0qiPcF4="
+    "version": "bundle/v12.22.1+v1.1.17",
+    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.22.1%2Bv1.1.17/Questie-v12.22.1%2Bv1.1.17.zip",
+    "hash": "sha256-ACf9PV+2fnORqzaxggUUA4AyL6LuWj5t5Ebg7nAS+lU="
   },
   "dbm": {
     "source": "github",
@@ -30,9 +30,9 @@
   "auctionator": {
     "source": "curseforge",
     "projectId": 6124,
-    "version": "10356071",
-    "url": "https://edge.forgecdn.net/files/10356/71/Auctionator-360.zip",
-    "hash": "sha256-KpdG+CJdtZCM3FxIa6G4+Sl4W7uwhX2/flbQVkkQOuU="
+    "version": "10609357",
+    "url": "https://edge.forgecdn.net/files/10609/357/Auctionator-361.zip",
+    "hash": "sha256-N932lcdZjFBlVVKQ9z41g1tguAWW8HXWPFdCeYBLvEI="
   },
   "bugsack": {
     "source": "curseforge",
@@ -79,9 +79,9 @@
   "prettytooltip": {
     "source": "curseforge",
     "projectId": 1720719,
-    "version": "10392162",
-    "url": "https://edge.forgecdn.net/files/10392/162/PrettyTooltip-v1.5.7.zip",
-    "hash": "sha256-BTXTpo/+5m0UFGYpcRIPfmsEVSi1CBqBlJWK+U4uEHU="
+    "version": "10607731",
+    "url": "https://edge.forgecdn.net/files/10607/731/PrettyTooltip-v1.5.8.zip",
+    "hash": "sha256-G2rTTSBNYVPT56H5JJ9uY8WYOjv0pD0Dc7t/d7IdtV4="
   },
   "keep-or-toss": {
     "source": "curseforge",
@@ -191,9 +191,9 @@
   "chat-translator": {
     "source": "curseforge",
     "projectId": 1726863,
-    "version": "10550662",
-    "url": "https://edge.forgecdn.net/files/10550/662/ChatTranslator-0.9.8.zip",
-    "hash": "sha256-pH7YdwqjCc4lL6TtPzN92Kq2U6SdTTtNHRqyKyp79sU="
+    "version": "10608150",
+    "url": "https://edge.forgecdn.net/files/10608/150/ChatTranslator-0.9.9.zip",
+    "hash": "sha256-wGE14Oxja48I6PA+/R9aENyLnyAX+o5o1aipWAVUq38="
   },
   "blizzmove": {
     "source": "curseforge",
@@ -219,9 +219,9 @@
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10543163",
-    "url": "https://edge.forgecdn.net/files/10543/163/BattleTextForever-v1.69.0-forever.zip",
-    "hash": "sha256-AtpknKjmgaO4tfVXfmfG+vGfhZTfG7lwRFQ+0WsEXBQ="
+    "version": "10616135",
+    "url": "https://edge.forgecdn.net/files/10616/135/BattleTextForever-v1.70.0-forever.zip",
+    "hash": "sha256-1QZuzfpMxRkhgaJjeURz3HiA7cWYf7HKKvwwWBsxo58="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -275,9 +275,9 @@
   "mastercraft": {
     "source": "curseforge",
     "projectId": 1711528,
-    "version": "10596233",
-    "url": "https://edge.forgecdn.net/files/10596/233/Mastercraft-v2.5.1.zip",
-    "hash": "sha256-ZO/VtTaKlY1K4hDZtTg+nyGyQltyNXNZ8UZ64jMdhY8="
+    "version": "10605949",
+    "url": "https://edge.forgecdn.net/files/10605/949/Mastercraft-v2.5.2.zip",
+    "hash": "sha256-gIY7URS+w8pb8U+AMrBg/sYqChcTIp3FmNA2fOW/UsI="
   },
   "polestar": {
     "source": "curseforge",

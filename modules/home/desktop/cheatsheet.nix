@@ -1,6 +1,12 @@
 # A keybind cheatsheet in Vicinae's dmenu (SUPER+H), GENERATED from keybinds.lua at runtime so it
 # can never drift. The awk parser's rules and why not SUPER+/: docs/notes/desktop/desktop-plumbing.md
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 
 let
   # Rule 19: everything this module reaches for, named once. deadnix fails the build on an
@@ -13,6 +19,9 @@ let
     ;
 
   vicinae = config.programs.vicinae.package;
+
+  # gestures.lua registers nothing without a touchpad, so its rows show only where there is one.
+  hasTouchpad = osConfig.my.touchpad.device != null;
 
   # The parser. Its rules, and the 2 details that broke earlier versions, are in the notes.
   parser = writeText "keybinds-cheatsheet.awk" ''
@@ -50,6 +59,15 @@ let
       }
       return o
     }
+    function field(l, name,   v) {
+      if (!match(l, name " = \"?[A-Za-z0-9]+")) return ""
+      v = substr(l, RSTART, RLENGTH); sub(/^.* = "?/, "", v); return v
+    }
+    function arrow(d) {
+      if (d == "horizontal") return "←→"
+      if (d == "vertical")   return "↑↓"
+      return pretty(d)
+    }
     /^[[:space:]]*$/ { inblk = 0; next }
     /hl\.define_submap\(/ { if (match($0, /"[^"]+"/)) submap = substr($0, RSTART + 1, RLENGTH - 2); next }
     /^end\)/ { submap = ""; next }
@@ -67,6 +85,12 @@ let
       if (submap != "") desc = "[submap " submap "] " desc
       printf "%-26s  %s\n", pretty(k), desc
     }
+    /^hl\.gesture\(/ {
+      inblk = 0; blk = ""
+      k = field($0, "fingers") " fingers " arrow(field($0, "direction"))
+      if (field($0, "mods") != "") k = field($0, "mods") " + " k
+      printf "%-26s  %s\n", k, tailcomment($0)
+    }
   '';
 
   cheatsheet = writeShellApplication {
@@ -78,6 +102,8 @@ let
     ];
     text = ''
       src="$HOME/.config/hypr/lua/keybinds.lua"
+      files=("$src")
+      ${lib.optionalString hasTouchpad ''files+=("$HOME/.config/hypr/lua/gestures.lua")''}
       # It fails LOUDLY: an empty list would lie by saying there are no binds.
       fail() {
         notify-send -u critical -a Keybinds "keybinds-cheatsheet" "$1"
@@ -85,7 +111,7 @@ let
         exit 1
       }
       [ -r "$src" ] || fail "could not read $src"
-      rows="$(awk -f ${parser} "$src")" || fail "the parser failed on $src"
+      rows="$(awk -f ${parser} "''${files[@]}")" || fail "the parser failed on ''${files[*]}"
       [ -n "$rows" ] || fail "the parser found no binds in $src"
       # dmenu exits non-zero on Esc too, so a dead server is checked first and named.
       vicinae ping >/dev/null 2>&1 || fail "the Vicinae server is not running (systemctl --user status vicinae)"

@@ -84,6 +84,9 @@ All dictated by `keybinds.lua`'s real format:
 - binds inside `hl.define_submap` get a submap prefix, otherwise `1`/`2`/`Esc` would show up loose
   and meaningless in the list.
 
+On a host with a touchpad it also reads `gestures.lua`, where each `hl.gesture({ ... })` must stay on
+ONE line with its comment at the end: fingers, direction and mods come from the table's fields.
+
 Two details that broke earlier versions and are therefore explicit:
 
 1. the comment is found by the LAST `" -- "` on the line, not by a "no hyphen" regex, because

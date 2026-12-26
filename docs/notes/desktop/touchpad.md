@@ -1,4 +1,4 @@
-# touchpad-auto: the touchpad off while an external mouse is connected
+# The touchpad: off while an external mouse is connected, and its gestures
 
 `modules/home/desktop/touchpad-auto.nix`, on where `my.touchpad.disableOnExternalMouse` is set (the
 t480s). Any mouse that is not built in turns `elan-touchpad` off, with a toast. The TrackPoint stays
@@ -46,3 +46,35 @@ load, and `hypr-monitor-watch` reloads on every monitor hotplug. So the watcher 
   same complaint settle between 0.2 and 0.5. 0.1 was tested and was too slow.
 - **If Zen alone still feels fast**, tune it there (`apz.gtk.kinetic_scroll.enabled`) instead of
   dropping the factor for every app.
+
+## Gestures
+
+`hypr/lua/gestures.lua`, native `hl.gesture`, loaded only where `my.touchpad.device` is set. The
+ELAN pad reports up to 5 fingers (`/proc/bus/input/devices`, 25/12/2026).
+
+| Gesture               | What it does                                                                 |
+| --------------------- | ---------------------------------------------------------------------------- |
+| 3 fingers left/right  | walks the tape, following the fingers, and snaps to a column (`scroll_move`) |
+| 3 fingers up/down     | previous/next workspace                                                      |
+| 4 fingers down        | the NixOS Center, open or closed (`qs ipc call notif toggle`)                |
+| 4 fingers up          | the whole tape on screen; again, back to 1 window per screen                 |
+| 3-finger pinch        | fullscreen, on or off                                                        |
+| SUPER, 2-finger pinch | a live magnifier around the cursor                                           |
+
+- **The map is [niri's](https://niri-wm.github.io/niri/Gestures.html)**, the other compositor with a
+  horizontal tape. GNOME's (3 fingers sideways = workspaces) would leave the tape, used far more,
+  on the awkward 4 fingers.
+- **Workspaces slide vertically here**, `slidefadevert 8%`, because Hyprland's swipe animates by the
+  animation's STYLE and never by the gesture's direction. The desk keeps the horizontal slide.
+- **`tape.toggle_all` is stateless**: if every column is already on screen it goes back to 100%, else
+  `fit all`. A stored flag would go stale on any manual resize.
+- **A plain Lua function runs once, when the fingers lift**, so the Center does not follow them. A
+  dispatcher inside it needs `hl.dispatch(...)`.
+- **An axis wins over a side declared later**: `left` after `horizontal`, with the same fingers and
+  mods, is refused. Two fingers without a mod stay the app's own scroll and zoom.
+- **They stop with an external mouse**, since touchpad-auto turns the whole device off.
+
+Rejected on 25/12/2026: 4 fingers sideways for the media track (a crooked up/down would skip a
+song, and there are media keys), SUPER plus 3 fingers down to close (destructive, right beside the
+workspace swipe; SUPER+C does it), and `libinput-gestures` or hyprgrass, which add a daemon or a
+plugin for what the compositor does. A window overview would have to be built in Quickshell.

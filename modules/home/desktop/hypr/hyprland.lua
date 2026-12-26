@@ -11,6 +11,7 @@ for _, mod in ipairs({
   "rules",       -- hl.window_rule: opacity, PiP, Hearthstone, Flameshot
   "vault",       -- sensitive apps hide on session lock; the Quickshell prompt brings them back
   "keybinds",    -- every hl.bind
+  "gestures",    -- hl.gesture, only on a host with a touchpad
 }) do
   dofile(dir .. mod .. ".lua")
 end

@@ -38,4 +38,30 @@ local function fit_soon()
   hl.timer(fit_now, { timeout = 60, type = "oneshot" })
 end
 
-return { fit_soon = fit_soon }
+-- Every tiled column of the workspace is already inside its monitor.
+local function all_visible(ws_id, m)
+  local left, right = m.x, m.x + m.width / m.scale
+  for _, w in ipairs(hl.get_windows()) do
+    if w.mapped and not w.hidden and not w.floating and w.workspace and w.workspace.id == ws_id then
+      local size = type(w.size) == "table" and w.size or {}
+      local x = at_x(w)
+      if x < left or x + (size.x or size[1] or 0) > right then return false end
+    end
+  end
+  return true
+end
+
+-- The touchpad's "see everything" (gestures.lua): the whole tape on screen, or back to one window
+-- per screen when it already is. Stateless, so it never disagrees with what is on screen.
+local function toggle_all()
+  local ws, m = hl.get_active_workspace(), hl.get_active_monitor()
+  if not (ws and m) or column_count(ws.id) < 2 then return end
+  if all_visible(ws.id, m) then
+    hl.dispatch(hl.dsp.layout("colresize all 1.0"))
+    hl.dispatch(hl.dsp.layout("fit active"))
+  else
+    hl.dispatch(fitAll)
+  end
+end
+
+return { fit_soon = fit_soon, toggle_all = toggle_all }

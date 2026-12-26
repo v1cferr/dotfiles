@@ -89,7 +89,8 @@ place instead of arriving from somewhere.
 **Workspaces slide 8%.** `slidefade 8%` moves the outgoing and incoming workspace 8% of the
 monitor's width (205 px on the primary) while they cross-fade, enough to say which way you went
 and nowhere near a full-screen slide, which on an infinite tape would compete with the tape's own
-horizontal motion. The direction follows the workspace id.
+horizontal motion. The direction follows the workspace id. With a touchpad (the t480s) it is
+`slidefadevert 8%`, to go the way the fingers do: [touchpad.md](touchpad.md#gestures).
 
 **Measured, 17/10/2026, on the ASUS at 180 Hz** (scratch scripts, `/proc/<pid>/stat` utime plus
 stime over the run, old block restored from git for the comparison):

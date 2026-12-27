@@ -2,7 +2,7 @@
 
 The lock is a Quickshell instance of its own (`modules/home/desktop/quickshell/lock.qml` and
 `quickshell/lock/`), launched by `modules/home/desktop/lockscreen/default.nix`, with hyprlock kept
-as a plain fallback and hypridle for the idle. Ref:
+as a plain fallback and hypridle twice: for the idle, and for whoever asks to lock. Ref:
 <https://quickshell.org/docs/v0.3.2/types/Quickshell.Wayland/WlSessionLock>
 
 ## v6: the lock in QML (21/10/2026)
@@ -383,8 +383,9 @@ The laptop runs the same module with three host options, set in `hosts/t480s/hom
 - **The screen goes off only when locked**: at 330 s hypridle runs `hl.dsp.dpms` only if
   `lockscreen.service` is active, so a fullscreen video that held the lock back keeps its screen.
   Any input, or a resume from the lid, turns it back on.
-- **The lid locks first**: on battery `before_sleep_cmd` locks, so a suspend wakes locked; on AC
-  logind only locks ([power](../hardware/power.md#the-lid)).
+- **The lid locks first**: on battery the suspend waits for the lock, so it wakes locked; on AC
+  logind only locks ([power](../hardware/power.md#the-lid)). Both hold with the Idle tile off
+  ([below](#two-hypridles-asked-to-lock-and-idle)).
 - **The desktop's two artworks, not photos**: the laptop keeps no `~/Pictures/lockscreen`, so
   `my.lockscreen.pools` points the lock at the same NixOS artworks its desktop falls back to,
   catppuccin-mocha on the main panel and waterfall on the other.
@@ -401,8 +402,8 @@ it after a client died with no teardown) the bar's "Lock" did nothing, with no e
 
 Locking is a SECURITY FUNCTION and cannot be hostage to an IDLE daemon that anything can stop. The
 lock is a unit of its own, `lockscreen.service` (it was `hyprlock.service` until v6), and whoever
-wants to lock runs `systemctl --user start lockscreen.service`: hypridle's `lock_cmd`, the boot's
-line in `autostart.lua`, the bar's Lock action.
+wants to lock runs `systemctl --user start lockscreen.service`: `lockscreen-on-request`, the idle
+gate, the boot's line in `autostart.lua`, the bar's Lock action.
 
 **Why a real unit and not a transient `systemd-run`:**
 
@@ -417,11 +418,38 @@ line in `autostart.lua`, the bar's Lock action.
 (the TTY rescue). There is no `Restart`: a lock that exits is an unlock. **No `Install`** on
 purpose. Zen's close-after-lock guard binds to this unit ([zen.md](../apps/zen.md)).
 
+### Two hypridles: asked to lock, and idle
+
+Until 26/12/2026 one hypridle did both jobs, so turning the Idle tile off also left logind's `Lock`
+signal and every suspend with nobody to lock for them: with the tile off, a t480s shut on AC stayed
+unlocked (reproduced in a VM). A direct request is not idleness, so they are two units now:
+
+| Unit                            | What it does                                                                     | Who stops it                    |
+| ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------- |
+| `lockscreen-on-request.service` | locks on logind's `Lock` signal and before a suspend, screen back on at the wake | nobody: it lives as the session |
+| `hypridle.service`              | the inactivity listeners: the idle lock, `power-idle`, the screen off            | the Idle tile, Sunshine's guard |
+
+- **It is hypridle again, with no listener**, rather than a script on `busctl monitor` or a
+  `systemd-lock-handler`: it already holds the sleep inhibitor and follows the compositor's lock.
+  With no listener it logs `No rules configured` once at each start and carries on (read in
+  `ConfigManager.cpp`, hypridle 0.1.8).
+- **The suspend waits for a locked SCREEN** (`inhibit_sleep = 3`). hypridle's default lets the
+  suspend go as soon as it has spawned the command, unless it reads the word `hyprlock` in it, and
+  ours names a unit. With 3 it lets go on `hyprland-lock-notify`, which Hyprland sends once every
+  output has drawn a lock frame. In a VM the default slept with the screen still unlocked. The
+  QML lock takes about 1.2 s to come up (the t480s's journal, 26/12/2026).
+- **The wait has a ceiling**: logind's `InhibitDelayMaxSec`, 5 s. A QML lock that never comes up
+  spends those 5 s before hyprlock replaces it, so that one suspend can still go first, and the
+  machine finishes locking as it wakes.
+- **The idle gate starts the lock unit itself**, so the idle lock does not hang on the other daemon.
+- **A stream**: the guard still prevents every idle lock, but a lock somebody asks for now happens
+  under a stream too, such as the t480s's lid shut on AC. Its password is typed from the client.
+
 ## Media and the idle lock
 
 The 5 min timeout has no business landing in the middle of a movie, and music has no business
 keeping the machine open. The gate is `lockscreen-idle-lock.service`: hypridle's `on-timeout`
-starts it, and it calls `loginctl lock-session` unless FULLSCREEN VIDEO is playing.
+starts it, and it starts `lockscreen.service` unless FULLSCREEN VIDEO is playing.
 
 **The policy, since 19/10/2026.** The lock is held back only while ONE process is both a window in
 true fullscreen (Hyprland's state 2; maximized does not count) and the owner of an MPRIS name whose
@@ -453,6 +481,9 @@ it back on removes the mark. A bare `systemctl --user stop` lived only in the us
 boot does the same. With the mark, every `start` (a rebuild, a boot, the Sunshine guard's `undo`
 or its watchdog) is skipped as a failed condition, so the off holds until the tile is clicked. The
 bar's warning pill is what keeps an off that outlives a reboot from being forgotten.
+
+Off means no INACTIVITY behaviour: no idle lock, no `power-idle`, no dark screen. The lid, a suspend
+and any other explicit request still lock ([above](#two-hypridles-asked-to-lock-and-idle)).
 
 ## Why `ignore_dbus_inhibit` stays true
 

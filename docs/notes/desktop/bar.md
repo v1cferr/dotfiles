@@ -931,8 +931,8 @@ no password, and logging out is the host's `session-logout` or else `loginctl te
 **The lock brings the lock screen up DIRECTLY** (`lockscreen.service`) and only then marks the
 `LockedHint`. `loginctl lock-session` on its own did NOT lock: it only emits the Lock signal, and
 what listened for it was hypridle, so with hypridle stopped by Sunshine's guard the click became a
-silent no-op. The `start` is idempotent, so the `lock_cmd` hypridle fires on seeing the signal
-duplicates nothing. See [`lockscreen.md`](lockscreen.md).
+silent no-op. Since 26/12/2026 `lockscreen-on-request` always listens, and the `start` it fires on
+seeing the signal is idempotent, so it duplicates nothing. See [`lockscreen.md`](lockscreen.md).
 
 **Darken left on 22/11/2026**, unused: it was gamma 0 through hyprsunset, never dpms (the same
 prohibition as in [`sunshine.md`](../network/sunshine.md)). It had nothing of its own behind it:

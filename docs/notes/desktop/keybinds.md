@@ -244,8 +244,8 @@ window drag. If that ever changes, the fallback is a plain combination on the sa
   while held. Media play/pause/next/prev get `locked` only, since repeating makes no sense there.
 - SUPER+P (`pseudo`) is a dwindle thing and a no-op on scrolling, but it answers ok and raises no
   toast, so it stays harmless.
-- SUPER+L goes `loginctl` to logind to hypridle's `lock_cmd`, and never duplicates the lock. See
-  [`lockscreen.md`](lockscreen.md).
+- SUPER+L starts the lock's unit and then sends logind's Lock signal, which finds it already
+  locked: never a second lock. See [`lockscreen.md`](lockscreen.md).
 - SUPER+SHIFT+L is `switch-user`, which only the t480s has: it locks, then opens GDM's greeter
   for the other account. Elsewhere the bind does nothing.
 - The screenshot submap's `1`/`2` go by ROLE: 1 is the MAIN panel and 2 the secondary, the same

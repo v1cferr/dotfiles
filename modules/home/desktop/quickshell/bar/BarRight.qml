@@ -65,7 +65,7 @@ RowLayout {
 
     // ── Alerts: here only while they need a look, left of the standing status ──
     Pill {
-        // hypridle turned off by hand: nothing locks or sleeps, which must not be forgotten.
+        // hypridle turned off by hand: nothing locks or goes dark on idle, which must not be forgotten.
         id: idlePill
         visible: !right.bar.compact && !right.host.hypridleOn
         icon: "bedtime_off"

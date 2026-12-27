@@ -90,7 +90,8 @@ stream runs and turns it back on at disconnect.
 **The `undo` is not a guarantee.** Measured on 10/08/2026: a client disappeared with no clean
 teardown at ~14:57, Sunshine never closed the session, the `undo` never ran, and hypridle stayed
 stopped for 6h. `ping_timeout` does not cover this: it drops the STREAM, not Sunshine's session
-bookkeeping. And while hypridle is stopped the machine never locks by itself.
+bookkeeping. And while hypridle is stopped the machine never locks on idle, only when asked to
+([lockscreen](../desktop/lockscreen.md#two-hypridles-asked-to-lock-and-idle)).
 
 **The signal has to be reality, not Sunshine's bookkeeping.** The obvious path would be
 `/serverinfo`, and that is precisely what lies: at 17:30 that day it still said

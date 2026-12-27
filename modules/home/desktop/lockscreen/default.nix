@@ -1,5 +1,5 @@
 # LOCK SCREEN plus IDLE: the QML lock (Quickshell, quickshell/lock.qml), hyprlock as its fallback,
-# and hypridle. The design, the lessons NOT to undo and the rollback: docs/notes/desktop/lockscreen.md
+# and hypridle twice. The design, the lessons NOT to undo and the rollback: docs/notes/desktop/lockscreen.md
 {
   config,
   lib,
@@ -17,6 +17,7 @@ let
     coreutils
     findutils
     gnugrep
+    hypridle
     hyprlock
     jq
     notify
@@ -24,6 +25,7 @@ let
     qt6
     systemd
     writeShellApplication
+    writeText
     ;
   hyprland = osConfig.programs.hyprland.package; # hyprctl from the RUNNING compositor
   hasFingerprint = osConfig.security.pam.services ? quickshell-fprint;
@@ -102,7 +104,7 @@ let
     runtimeInputs = [
       hyprland
       jq
-      systemd # busctl and loginctl
+      systemd # busctl and systemctl
       coreutils
       gnugrep
     ];
@@ -115,11 +117,30 @@ let
 
   # Binaries at absolute paths, so nothing depends on the PATH (rule 7).
   pidof = "${procps}/bin/pidof"; # the unit's ExecCondition: no second lock beside a TTY rescue
-  loginctlBin = "${systemd}/bin/loginctl";
   systemctlBin = "${systemd}/bin/systemctl";
+  lockNow = "${systemctlBin} --user start lockscreen.service";
 
   # Screen off and back on, Hyprland 0.57's Lua dispatcher (hyprctl dispatch takes Lua since 0.55).
   dpms = action: "${hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
+
+  # The half of hypridle no toggle may stop: a Lock signal (the lid on AC) and a suspend both lock.
+  # No listener in it, which hypridle only reports ("No rules configured").
+  onRequestConf = writeText "lockscreen-on-request.conf" (
+    lib.hm.generators.toHyprconf {
+      attrs.general = {
+        # It delegates to the unit below; `start` is idempotent, so never a second lock.
+        lock_cmd = lockNow;
+        before_sleep_cmd = lockNow;
+        # 3 = hold the suspend until the compositor says it is LOCKED. The default lets go as soon as
+        # the command is spawned, because it only recognizes a `hyprlock` by name.
+        inhibit_sleep = 3;
+        ignore_dbus_inhibit = true; # it has no idle to inhibit, so it does not claim the ScreenSaver name
+      }
+      // lib.optionalAttrs (config.my.lockscreen.screenOffAfter != null) {
+        after_sleep_cmd = dpms "enable"; # a resume with the screen off from before the lid
+      };
+    }
+  );
 
   # hyprlock colors: "rgba(rrggbbaa)" from a palette key and an alpha byte.
   c = key: a: "rgba(${p.${key}}${a})";
@@ -268,26 +289,36 @@ in
       # NO Install: hypridle's listener is the only trigger, the same as the lock above.
     };
 
+    # Always up, whatever the Idle tile or the Sunshine guard did to hypridle.service.
+    systemd.user.services.lockscreen-on-request = {
+      Unit = {
+        Description = "Locks on logind's Lock signal and before a suspend";
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = "${lib.getExe hypridle} -c ${onRequestConf}";
+        Restart = "always";
+        RestartSec = 5;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
     # The bar's Idle tile turns hypridle off with this mark, so neither a rebuild nor a boot brings
     # it back behind my back. %S is ~/.local/state.
     systemd.user.services.hypridle.Unit.ConditionPathExists = "!%S/hypridle-off";
 
-    # hypridle: after 5 min it locks (not under fullscreen video) and holds Eco. dpms-off only where
-    # the host asks (screenOffAfter): on the desk it broke moon/Sunshine (see the notes).
+    # INACTIVITY only: after 5 min it locks (not under fullscreen video) and holds Eco. dpms-off only
+    # where the host asks (screenOffAfter): on the desk it broke moon/Sunshine (see the notes).
     services.hypridle = {
       enable = true;
       settings = {
         general = {
-          # It delegates to the unit above; `start` is idempotent, so never a second lock.
-          lock_cmd = "${systemctlBin} --user start lockscreen.service";
-          # Lock before a suspend (the laptop's lid), so it wakes locked.
-          before_sleep_cmd = "${loginctlBin} lock-session";
           # Kept true: the gate below is the SINGLE decision point, so no app can hold an inhibit
           # forever and disable locking in silence.
           ignore_dbus_inhibit = true;
-        }
-        // lib.optionalAttrs (config.my.lockscreen.screenOffAfter != null) {
-          after_sleep_cmd = dpms "enable"; # a resume with the screen off from before the lid
+          inhibit_sleep = 0; # the suspend is lockscreen-on-request's
         };
         listener = [
           # 5 min: lock THROUGH the gate.

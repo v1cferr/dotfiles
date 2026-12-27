@@ -427,8 +427,11 @@ suspend drops the Wi-Fi and the tunnel, and nothing can wake it from outside.
 | Unplugged while shut | suspend about 5 s later                                              |
 | An external display  | nothing on either source, logind's default (`HandleLidSwitchDocked`) |
 
-- **`lock`, not `ignore`**: the lock used to come from hypridle's `before_sleep_cmd`, so without a
-  suspend a shut laptop would sit unlocked until the 5 min idle.
+- **`lock`, not `ignore`**: with no suspend to lock for, a shut laptop would sit unlocked until the
+  5 min idle, or for good with the Idle tile off.
+- **Neither lock depends on the Idle tile**: `lockscreen-on-request` answers both, and holds the
+  suspend until the screen is locked. Until 26/12/2026 hypridle did it, so with the tile off a lid
+  shut on AC locked nothing ([lockscreen](../desktop/lockscreen.md#two-hypridles-asked-to-lock-and-idle)).
 - **`lid-recheck`**: logind picks the lid's action again only when some event wakes it (read in
   `logind-button.c`, systemd 262.2), and it does not watch the plug. Without the udev rule, a laptop
   shut on AC and then unplugged could go into a bag awake. The unit makes one call to logind.

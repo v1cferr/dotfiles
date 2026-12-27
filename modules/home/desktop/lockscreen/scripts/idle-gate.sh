@@ -57,4 +57,4 @@ if video_holds; then
     sleep "$poll"
   done
 fi
-loginctl lock-session
+systemctl --user start lockscreen.service

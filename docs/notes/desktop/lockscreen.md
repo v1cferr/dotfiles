@@ -422,7 +422,7 @@ purpose. Zen's close-after-lock guard binds to this unit ([zen.md](../apps/zen.m
 
 Until 26/12/2026 one hypridle did both jobs, so turning the Idle tile off also left logind's `Lock`
 signal and every suspend with nobody to lock for them: with the tile off, a t480s shut on AC stayed
-unlocked (reproduced in a VM). A direct request is not idleness, so they are two units now:
+unlocked (reproduced in `vm-lock`). A direct request is not idleness, so they are two units now:
 
 | Unit                            | What it does                                                                     | Who stops it                    |
 | ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------- |
@@ -436,7 +436,7 @@ unlocked (reproduced in a VM). A direct request is not idleness, so they are two
 - **The suspend waits for a locked SCREEN** (`inhibit_sleep = 3`). hypridle's default lets the
   suspend go as soon as it has spawned the command, unless it reads the word `hyprlock` in it, and
   ours names a unit. With 3 it lets go on `hyprland-lock-notify`, which Hyprland sends once every
-  output has drawn a lock frame. In a VM the default slept with the screen still unlocked. The
+  output has drawn a lock frame. In `vm-lock` the default slept with the screen still unlocked. The
   QML lock takes about 1.2 s to come up (the t480s's journal, 26/12/2026).
 - **The wait has a ceiling**: logind's `InhibitDelayMaxSec`, 5 s. A QML lock that never comes up
   spends those 5 s before hyprlock replaces it, so that one suspend can still go first, and the
@@ -567,6 +567,12 @@ rate is the likely difference: something still repaints every frame while locked
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nix build .#checks.x86_64-linux.lockscreen`       | `modules/home/desktop/lockscreen/scripts/test.sh`, bash: the launcher reaches the session's compositor with a stale, missing or hostile `WAYLAND_DISPLAY`; five fallback cases (unlock, death while locked, a clean exit without an unlock, never locking, failing to start); the idle gate's video policy |
 | `nix build .#checks.x86_64-linux.quickshell-logic` | `quickshell/tests/`, Qt's `qmltestrunner`, headless: quotes (wrap, schema, no repeat, haiku pairing), ink (contrast, the side, the shade), energy (holes, staleness, the Eco baseline), system (CPU, memory, app names)                                                                                    |
+
+`nix build .#vm-lock` ([`flake/vm-lock.nix`](../../../flake/vm-lock.nix)) is the session half, by hand
+and not in the gate: this module in a real Hyprland, with a fake lid switch that logind takes for a
+real one and a suspend that only records whether the screen was locked. It covers the tile off, the
+lid on AC, the suspend's wait, the idle with the tile on and the Sunshine guard's stop. hyprlock,
+slowed to 1.2 s, stands in for the QML lock, and no machine really sleeps.
 
 **The harness** (`~/.cache/lockscreen-dev/harness`, outside the repo) runs a headless sway with two
 outputs and a guard that refuses unless the socket belongs to that sway; the BUILT launcher is run

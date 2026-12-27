@@ -213,6 +213,10 @@ in
   # A package for the same reason as vm-boot: docs/notes/hardware/power.md
   vm-power = import ./vm-power.nix { inherit inputs pkgs; };
 
+  # THE LOCK: the lid, a suspend, the idle and a stopped idle daemon, in a real Hyprland session.
+  # A package for the same reason as vm-boot: docs/notes/desktop/lockscreen.md#testing
+  vm-lock = import ./vm-lock.nix { inherit inputs pkgs; };
+
   # THE SSH DOOR: who is asked for the code and who is not, by source, with real logins.
   # A package for the same reason as vm-boot: docs/notes/network/network.md
   vm-ssh = import ./vm-ssh.nix { inherit pkgs; };

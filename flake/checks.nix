@@ -265,6 +265,7 @@ in
       removeAttrs self.packages.${system} [
         "curseforge" # a POINTER url: its hash rots on every release of theirs, the why is above
         "vm-boot" # a whole system closure plus a QEMU run: same reason toplevel stays out
+        "vm-lock" # a VM with a desktop: the same reason as vm-boot
         "vm-limine" # two QEMU boots under OVMF: the same reason as vm-boot
         "vm-power" # six VMs: the same reason as vm-boot
         "vm-ssh" # two QEMU boots: the same reason as vm-boot

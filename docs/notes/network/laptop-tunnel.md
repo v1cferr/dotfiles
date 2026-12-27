@@ -22,7 +22,7 @@ With `wg-reconnect` in place, the same kind of move measured on 21/12/2026: the 
 answer 9 s after the new network came up, the restart ran, and it was back 20 s after the change,
 with no hand on it.
 
-## The three pieces
+## The four pieces
 
 - **`wg-reconnect`**: NetworkManager's dispatcher starts it whenever a connection comes up. It
   waits 5 s, pings the router inside the tunnel (`10.10.10.1`, the router's `WG-Allow-Ping` rule),
@@ -32,6 +32,31 @@ with no hand on it.
   resolves the endpoint's DDNS name again. It covers what no network event announces.
 - **`vpn on|off|status`**: by hand. A tunnel stopped with `vpn off` stays stopped; neither of the
   two above touches it.
+- **`wg-off-reminder`**: says on screen that the VPN is still off, below.
+
+## The reminder
+
+On 27/12/2026 I ran `vpn off` for a mall's login page and forgot `vpn on`: the tunnel stayed off
+from 12:39 to 19:53 on an open Wi-Fi, since the watchdog and the reconnect both leave a stopped
+tunnel alone. [`vpn-reminder.nix`](../../../hosts/t480s/vpn-reminder.nix) now raises an alert that
+says to run `vpn on`. It never turns the VPN on: `vpn off` stays off by design.
+
+| Moment                                       | What it does                                  |
+| -------------------------------------------- | --------------------------------------------- |
+| `vpn off`, or a new network while it is off  | waits 5 min, the time to log in               |
+| The internet is not open (a portal, no link) | says nothing, checks again in 5 min           |
+| The internet is open                         | the alert, then again every 30 min            |
+| `vpn on`                                     | stops; an alert already on screen stays there |
+
+"Open" is `http://connectivitycheck.gstatic.com/generate_204` answering exactly 204, redirects not
+followed. With the VPN off that request goes out through the Wi-Fi itself, so here, unlike under
+the tunnel, a login page can be told apart.
+
+It is a service that sleeps, started and stopped by `wg-quick-wg0` itself, so nothing runs while
+the VPN is on. Rejected: a timer like the watchdog's, which would wake with the VPN on too and
+would need a state file to tell the grace period from the interval.
+
+The logic runs on stubs in `nix build .#checks.x86_64-linux.vpn-reminder`.
 
 ## A login page (bus, hotel, airport)
 

@@ -237,6 +237,50 @@ in
         touch $out
       '';
 
+  # The t480s's "VPN is off" reminder on stubs: each case is the tunnel's states and what the
+  # connectivity check answers, in order. docs/notes/network/laptop-tunnel.md#the-reminder
+  vpn-reminder =
+    let
+      pkgs = nixpkgs.legacyPackages.${system};
+      # Takes the next line of a file, and logs that it was asked.
+      stub =
+        name: file:
+        pkgs.writeShellScriptBin name ''
+          echo ${name} >> log
+          head -n 1 ${file}
+          sed -i 1d ${file}
+        '';
+      reminder = pkgs.callPackage ../hosts/t480s/vpn-reminder.nix {
+        unit = "stub";
+        systemd = stub "systemctl" "states";
+        curl = stub "curl" "answers";
+        coreutils = pkgs.writeShellScriptBin "sleep" ''echo "sleep $1" >> log'';
+        alert = pkgs.writeShellScriptBin "alert" ''echo "alert $3: $4" >> log'';
+      };
+    in
+    pkgs.runCommand "check-vpn-reminder" { } ''
+      # name, the tunnel's states, the HTTP codes, the expected log without the systemctl lines
+      expect() {
+        : > log
+        printf '%s\n' $2 > states
+        printf '%s\n' $3 > answers
+        ${reminder}/bin/wg-off-reminder
+        got=$(grep -v systemctl log | sed 's/^alert .*vpn on.*/alert/' | paste -sd,)
+        [ "$got" = "$4" ] || { echo "FAIL $1: expected '$4', got '$got'"; exit 1; }
+        echo "ok   $1"
+      }
+      expect "VPN on: no request, no reminder" "active" "204" "sleep 300"
+      expect "VPN retrying by itself: the same" "activating" "204" "sleep 300"
+      expect "VPN off, 204: reminds, then every 30 min" "inactive inactive inactive inactive active" "204 204" \
+        "sleep 300,curl,alert,sleep 1800,curl,alert,sleep 1800"
+      expect "behind a portal (302, 200): silent until the login" \
+        "inactive inactive inactive inactive active" "302 200 204" \
+        "sleep 300,curl,sleep 300,curl,sleep 300,curl,alert,sleep 1800"
+      expect "no network (000): silent" "inactive active" "000" "sleep 300,curl,sleep 300"
+      expect "VPN back during the request: silent" "inactive active active" "204" "sleep 300,curl,sleep 300"
+      touch $out
+    '';
+
   # Quickshell's pure logic (the lock's quotes and ink, the energy and system math), run headless by
   # Qt's own test runner: the files under test import only QtQml. docs/notes/desktop/lockscreen.md#testing
   quickshell-logic =

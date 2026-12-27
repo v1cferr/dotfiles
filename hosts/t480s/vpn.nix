@@ -78,6 +78,12 @@ let
     '';
   };
 
+  # Says so while the tunnel is off by hand on an open network; it never turns it on.
+  reminder = pkgs.callPackage ./vpn-reminder.nix {
+    inherit unit;
+    inherit (config.my) alert;
+  };
+
   # `vpn off` before a captive portal (a hotel or airport login page), `vpn on` after it.
   vpnCli = writeShellApplication {
     name = "vpn";
@@ -125,6 +131,9 @@ in
     serviceConfig = {
       Restart = "on-failure";
       RestartSec = 15;
+      # The reminder lives only while the tunnel is down. `-`: it can never fail the tunnel itself.
+      ExecStartPre = "-${systemd}/bin/systemctl stop --no-block wg-off-reminder.service";
+      ExecStopPost = "-${systemd}/bin/systemctl start --no-block wg-off-reminder.service";
     };
     unitConfig.StartLimitIntervalSec = 0;
   };
@@ -157,6 +166,8 @@ in
       source = pkgs.writeText "wg-reconnect-dispatch" ''
         case "$2" in up) ;; *) exit 0 ;; esac
         case "$1" in ${iface} | lo | "") exit 0 ;; esac
+        # Running only while the VPN is off: a new network gets its own grace period.
+        ${systemd}/bin/systemctl try-restart --no-block wg-off-reminder.service
         exec ${systemd}/bin/systemctl start --no-block wg-reconnect.service
       '';
     }
@@ -167,6 +178,12 @@ in
       Type = "oneshot";
       ExecStart = lib.getExe reconnect;
     };
+  };
+
+  # Started and stopped by the tunnel's own unit above, so it costs nothing while the VPN is on.
+  systemd.services.wg-off-reminder = {
+    description = "Reminds that the WireGuard tunnel is off although the internet works";
+    serviceConfig.ExecStart = lib.getExe reminder;
   };
 
   environment.systemPackages = [

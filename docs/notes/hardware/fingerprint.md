@@ -32,8 +32,16 @@ exist, and the one chosen is the most used on this model:
   driver re-opened it, and the first match crashed it with `Errno 19`; nothing started it again.
   The fix, after [arprge's Fedora packaging](https://github.com/arprge/t480-libfprint-fingerprint):
   a udev rule turns USB persist off for `06cb:009a`, so the kernel enumerates it afresh, and the
-  driver follows the device (started on add, stopped on remove), with `Restart=on-failure` behind
+  driver follows the device (restarted on add, stopped on remove), with `Restart=always` behind
   it. `open-fprintd-suspend`/`-resume` stay as upstream ships them.
+- **Why `restart` on add, and not `SYSTEMD_WANTS`.** The remove and the add arrive almost together,
+  and systemd refuses a wanted start while the stop is still queued ("Transaction is destructive").
+  On 25/12/2026 that left the driver dead after 1 of that boot's 3 resumes, until a rebuild started
+  it. `systemctl restart` replaces the queued stop; both were reproduced on a throwaway user unit
+  (27/12/2026).
+- **Why `Restart=always`.** On a USB error mid-match the driver quits its loop and exits 0, which
+  `on-failure` ignores. A `systemctl stop` still stops it. `RestartSec=7` stays under the driver's own
+  backoff, which refuses more than 10 starts a minute and counts the refused ones too.
 
 ## First use
 

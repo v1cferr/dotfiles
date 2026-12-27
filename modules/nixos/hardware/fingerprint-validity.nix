@@ -49,9 +49,11 @@ in
   ];
   # RESUME: a warm USB reset leaves the sensor's firmware half-reset, and the first match after a
   # suspend crashed the driver (22/12/2026). So no USB persist, which makes the kernel enumerate it
-  # afresh, and the driver follows the DEVICE: stopped when it leaves, started when it comes back.
+  # afresh, and the driver follows the DEVICE: stopped when it leaves, RESTARTED when it comes back.
+  # Never SYSTEMD_WANTS: its start is refused while that stop is still queued, and the driver stays dead.
   services.udev.extraRules = ''
-    ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", TEST=="power/persist", ATTR{power/persist}="0", ATTR{power/control}="auto", TAG+="systemd", ENV{SYSTEMD_WANTS}+="python3-validity.service"
+    ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", TEST=="power/persist", ATTR{power/persist}="0", ATTR{power/control}="auto"
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", RUN+="${systemd}/bin/systemctl --no-block restart python3-validity.service"
     ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{PRODUCT}=="6cb/9a/*", RUN+="${systemd}/bin/systemctl --no-block stop python3-validity.service"
   '';
 
@@ -69,10 +71,11 @@ in
     {
       python3-validity = {
         wantedBy = [ "multi-user.target" ];
-        # A sensor that drops mid-match takes the driver down with it; the next one comes back.
+        # `always`: a USB error mid-match ends the driver with exit 0, which on-failure ignores.
+        # 7 s keeps it under the driver's own limit (10 starts a minute, refused ones included).
         serviceConfig = {
-          Restart = "on-failure";
-          RestartSec = 3;
+          Restart = "always";
+          RestartSec = 7;
         };
       };
       open-fprintd-suspend.wantedBy = sleepTargets;

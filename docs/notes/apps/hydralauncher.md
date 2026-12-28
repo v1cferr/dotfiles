@@ -58,10 +58,11 @@ option with more seeders, or a direct download over a torrent on a thin swarm.
 
 ## Where the games live
 
-Hydra installs each game through `umu-run` (UMU-Proton plus the Steam Runtime, downloaded on the
-first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam id>`,
-and the installed game sits inside that prefix. The repacks it downloads go to the folder set in
-its settings, `~/Games/Hydra` here. That folder is pinned by the same launch sync, as the
+Hydra installs each Windows game through `umu-run` (UMU-Proton plus the Steam Runtime, downloaded
+on the first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam id>`,
+and the installed game sits inside that prefix. Native Linux games skip Proton and stay in the
+folder chosen by their installer. The repacks Hydra downloads go to the folder set in its settings,
+`~/Games/Hydra` here. That folder is pinned by the same launch sync, as the
 `downloadsPath` key of `userPreferences` (one of the preferences it pins, with GameMode, MangoHud
 and the default Proton): one changed in the app goes back on the next cold
 start, since a download outside the subvolume would land in the snapshots and the backup.
@@ -93,6 +94,32 @@ The .exe can live anywhere, the Windows disk included: the prefix is always
 `wine-prefixes/<steam id>` on btrfs, and only the game folder sits on NTFS. Saves are pulled out of
 the prefix by `my.games.saves` into `~/.local/share/game-saves`, which the backup keeps
 ([games disk](../boot-and-storage/games-disk.md#saves-outside-the-prefixes)).
+
+## Native Linux games
+
+The RuTracker Linux source listed above provides native builds, so Hydra skips umu and Proton and
+runs the selected executable directly. When an unpatched binary expects a conventional FHS, the
+[NixOS wiki](https://wiki.nixos.org/wiki/Steam#FHS_environment_only) recommends `steam-run`.
+Adding its libraries globally to `nix-ld` was rejected: that would make every downloaded binary
+share a workaround only this game needs. The wrapper lives beside the game's declaration in
+`hosts/ex-b560m-v5/games.nix` and uses `osConfig.programs.steam.package.run`, the same FHS as the
+system Steam, including its configured fonts and graphics libraries.
+
+On 28/12/2026, Slay the Spire 2 (`steam:2868840`) failed to create either display server because
+Godot could not load Xlib or XKBcommon. Its declared wrapper runs
+`steam-run ./SlayTheSpire2 --rendering-driver opengl3` from the game directory; this reached the
+main menu on the Arc B580. OpenGL is the measured default, not a claim that Vulkan cannot work.
+
+### A broken native installer
+
+The same package's YAD Simple Installer showed `No permissions for the specified path` while its
+path was `(None)`; it requires an existing writable directory. After that, its bundled `zstd`
+would not start without `liblz4.so.1`, and the payload's magic bytes identified XZ rather than
+Zstandard. Extracting the payload with `xz -dc | tar -x` worked on 28/12/2026.
+
+Those are defects in this repack, not Hydra preferences, so no global extractor override is
+declared. A fixed package or another download option is the clean prevention; manual extraction
+is only a per-package fallback.
 
 ## The runner: GE-Proton
 

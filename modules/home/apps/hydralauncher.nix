@@ -132,7 +132,8 @@ in
       "steam:529340" = "/mnt/windows/Games/Victoria 3/binaries/victoria3.exe";
     };
     description = ''
-      A library entry (`<shop>:<id>`, the id in the game's Hydra URL) mapped to the .exe Hydra runs.
+      A library entry (`<shop>:<id>`, the id in the game's Hydra URL) mapped to the executable
+      Hydra runs: a Windows .exe through Proton, or a native binary or wrapper directly.
       The game must already be in the library; the sync pins the path at each launch.
     '';
   };

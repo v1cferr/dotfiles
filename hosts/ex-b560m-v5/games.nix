@@ -1,8 +1,15 @@
 # THIS DESK's games beyond WoW: the ones on its Windows disk, their saves, Hydra's executables and
 # the Battle.net entries. Mechanism: modules/home/apps/{games-disk,umu-games,hydralauncher}.nix
-{ config, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 
 let
+  inherit (pkgs) writeShellApplication;
   inherit (config.lib) games;
   inherit (config.my.games) root;
 
@@ -11,6 +18,16 @@ let
   # links its save folder back where it writes. docs/notes/boot-and-storage/games-disk.md
   saves = "${home}/.local/share/game-saves";
   hydraPrefix = id: ".config/hydralauncher/wine-prefixes/${id}/drive_c/users";
+
+  # Reuse Steam's system FHS: native Godot needs its X11 libraries and fonts. Tested 28/12/2026.
+  slayTheSpire2 = writeShellApplication {
+    name = "slay-the-spire-2";
+    runtimeInputs = [ osConfig.programs.steam.package.run ];
+    text = ''
+      cd "${home}/Games/Hydra/Slay the Spire 2/game" || exit 1
+      exec steam-run ./SlayTheSpire2 --rendering-driver opengl3 "$@"
+    '';
+  };
 in
 {
   # Horizon (Minecraft Java in Rust): Vulkan on the Arc B580. Why only here: docs/notes/apps/horizon.md
@@ -42,9 +59,10 @@ in
     ".local/share/Steam/steamapps/common/AION2" = "AION2";
   };
 
-  # Hydra runs these straight from where they live, no link needed: a Hydra game is any .exe, in
-  # the prefix wine-prefixes/<steam id>. The ids are the ones in each game's Hydra URL.
+  # Hydra runs Windows games through Proton and native ones directly; these paths stay pinned by
+  # the launch sync. The ids are the ones in each game's Hydra URL.
   my.games.hydra.executables = {
+    "steam:2868840" = lib.getExe slayTheSpire2;
     # The ZeiRexa repack Hydra downloaded (06/12/2026), not the older copy on the Windows disk.
     "steam:949230" = "${home}/Games/Hydra/Cities.Skylines.II.v1.7.0.f1.ZeiRexaGames.com/Cities2.exe";
     # `binaries/` and NOT `launcher/dowser.exe`: the Paradox launcher is what the repack replaced

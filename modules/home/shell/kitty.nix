@@ -59,6 +59,9 @@ in
       # (over ssh, on the remote side); anything else is kitty's own paste, untouched.
       "ctrl+shift+v" = "kitten smart-paste.py";
       "ctrl+alt+v" = "paste_from_clipboard"; # the way out if the kitten ever breaks (rule 15)
+      # Select all AND copy, scrollback included. It takes the prefix of kitty's opacity chords
+      # (ctrl+shift+a > m/l/1/d), which stop working: the opacity comes from the theme anyway.
+      "ctrl+shift+a" = "kitten select-all.py";
       "ctrl+shift+enter" = "new_window"; # a new kitty window (a split)
       "ctrl+shift+t" = "new_tab"; # a new tab
       "ctrl+equal" = "change_font_size all +1.0"; # it increases the font
@@ -67,7 +70,8 @@ in
     };
   };
 
-  # The kitten of the bind above. A real .py in the tree, which is what the ruff hook checks;
+  # The kitten of the paste bind above. A real .py in the tree, which is what the ruff hook checks;
   # it calls `clipboard-push` (modules/home/desktop/clipboard.nix) and never duplicates its logic.
   xdg.configFile."kitty/smart-paste.py".source = ./kitty/smart-paste.py;
+  xdg.configFile."kitty/select-all.py".source = ./kitty/select-all.py;
 }

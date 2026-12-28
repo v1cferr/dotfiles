@@ -88,6 +88,7 @@ program in shell is neither.
 | Path                                                                | Language   | Reason                                                                                                         | Review     |
 | ------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------- | ---------- |
 | `modules/home/shell/kitty/smart-paste.py`                           | Python     | host: kitty runs kittens in its own Python                                                                     | 21/10/2027 |
+| `modules/home/shell/kitty/select-all.py`                            | Python     | host: kitty runs kittens in its own Python                                                                     | 28/12/2027 |
 | `modules/home/network/fai-workstation.nix` (the WoL relay, 6 lines) | Python     | host: it runs ON the fai-vm, whose only unprivileged broadcaster is `python3`; that host is not mine to change | 22/10/2027 |
 | `modules/home/desktop/vicinae/repositories/`                        | TypeScript | host: Vicinae's API is React in TypeScript                                                                     | 21/10/2027 |
 | `tools/docs-site/`                                                  | TypeScript | the docs site (Next.js and Fumadocs), kept by choice on 21/10/2026 and again on 22/10/2026                     | 21/10/2027 |

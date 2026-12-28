@@ -2,9 +2,9 @@
   "questie": {
     "source": "github",
     "repo": "Questie/Questie",
-    "version": "bundle/v12.22.1+v1.1.17",
-    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.22.1%2Bv1.1.17/Questie-v12.22.1%2Bv1.1.17.zip",
-    "hash": "sha256-ACf9PV+2fnORqzaxggUUA4AyL6LuWj5t5Ebg7nAS+lU="
+    "version": "bundle/v12.23.0+v1.1.18",
+    "url": "https://github.com/Questie/Questie/releases/download/bundle/v12.23.0%2Bv1.1.18/Questie-v12.23.0%2Bv1.1.18.zip",
+    "hash": "sha256-1eI4UI0a/OITMn9thdKgVVf5JjeHLlQVsRfMmFTAIzQ="
   },
   "dbm": {
     "source": "github",
@@ -16,16 +16,16 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10581146",
-    "url": "https://edge.forgecdn.net/files/10581/146/LayerSwap-1.14.91.zip",
-    "hash": "sha256-P/9MD+vGrwoG8nlNO9MVFmT0PQzhLALs1l4btxFblIA="
+    "version": "10651745",
+    "url": "https://edge.forgecdn.net/files/10651/745/LayerSwap-1.14.92.zip",
+    "hash": "sha256-9XPj802Qu/gUZe5AZP9JZ8RuL9GlNPM7xVlmhHr8tPI="
   },
   "leatrix-plus": {
     "source": "curseforge",
     "projectId": 94855,
-    "version": "10486772",
-    "url": "https://edge.forgecdn.net/files/10486/772/Leatrix_Plus-1.60.47-forever.zip",
-    "hash": "sha256-2ve6+kyheULGdhk9WpoOk0iV+HnI6ZFv6OmhwHj+7Hs="
+    "version": "10678265",
+    "url": "https://edge.forgecdn.net/files/10678/265/Leatrix_Plus-1.60.49-forever.zip",
+    "hash": "sha256-P/K/yo6HDoAm1yLWlT7V/RcbiNFnHljjdUNLMwbf4zs="
   },
   "auctionator": {
     "source": "curseforge",
@@ -79,16 +79,16 @@
   "prettytooltip": {
     "source": "curseforge",
     "projectId": 1720719,
-    "version": "10607731",
-    "url": "https://edge.forgecdn.net/files/10607/731/PrettyTooltip-v1.5.8.zip",
-    "hash": "sha256-G2rTTSBNYVPT56H5JJ9uY8WYOjv0pD0Dc7t/d7IdtV4="
+    "version": "10669334",
+    "url": "https://edge.forgecdn.net/files/10669/334/PrettyTooltip-v1.5.10.zip",
+    "hash": "sha256-rJLLHBa22srAe7x2PekYA+uBZPq4a03xbnmGkS5jtek="
   },
   "keep-or-toss": {
     "source": "curseforge",
     "projectId": 1737994,
-    "version": "10583444",
-    "url": "https://edge.forgecdn.net/files/10583/444/KeepOrToss-2.11.2.zip",
-    "hash": "sha256-6tclSJk5BqhIYaORulkrHJBBx2CPABO2kTr+ETNiWj8="
+    "version": "10661350",
+    "url": "https://edge.forgecdn.net/files/10661/350/KeepOrToss-2.11.3.zip",
+    "hash": "sha256-AtlL36zBNFx5TU1l3EB8b2gG8pSkDHx7Zh3XkRcbxfs="
   },
   "social-diary": {
     "source": "curseforge",
@@ -135,9 +135,9 @@
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10631776",
-    "url": "https://edge.forgecdn.net/files/10631/776/Spoken-3.17.0.zip",
-    "hash": "sha256-4Y31GtQF3SiwiaByqmsBzKklZ21u2y5HNQuI7G+d/X8="
+    "version": "10659934",
+    "url": "https://edge.forgecdn.net/files/10659/934/Spoken-3.17.1.zip",
+    "hash": "sha256-tGmALN/ru8FDLPveClxdfrzWmWaq4hipKcQqPBP+jr4="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
@@ -219,9 +219,9 @@
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10645642",
-    "url": "https://edge.forgecdn.net/files/10645/642/BattleTextForever-v1.71.2-forever.zip",
-    "hash": "sha256-1rkw48T/jq7PcIb+w2/SL9ibnyUe3jgJC2DRIyEndkI="
+    "version": "10669418",
+    "url": "https://edge.forgecdn.net/files/10669/418/BattleTextForever-v1.71.3-forever.zip",
+    "hash": "sha256-n2BdfTjjUpkTGg0HFZPS4QeCaHTHexWER19Yf6K+8CA="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10634392",
-    "url": "https://edge.forgecdn.net/files/10634/392/LFGForever.zip",
-    "hash": "sha256-ObGqSjI768w+3vpY06Z8e1DiFzwsK3OMT+Ow4DBO8DA="
+    "version": "10665200",
+    "url": "https://edge.forgecdn.net/files/10665/200/LFGForever.zip",
+    "hash": "sha256-38xjTmTyKcTG6UAiN1c7FGlWmiFgpgExwmT1J32a6H0="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10639962",
-    "url": "https://edge.forgecdn.net/files/10639/962/TacoTip.zip",
-    "hash": "sha256-7VhUGciDxWok+uj0seSa0LwCtyc19EY8scVKdOiaq3Q="
+    "version": "10674153",
+    "url": "https://edge.forgecdn.net/files/10674/153/TacoTip.zip",
+    "hash": "sha256-ofyB1kpYYLRZqZZdYSNwrc+vbI6soyixTIZKO1rdIEc="
   },
   "skald": {
     "source": "curseforge",
@@ -373,15 +373,15 @@
   "forever-dungeon-routes": {
     "source": "curseforge",
     "projectId": 1735098,
-    "version": "10582947",
-    "url": "https://edge.forgecdn.net/files/10582/947/ForeverDungeonRoutes-1.8.0.zip",
-    "hash": "sha256-jYqVS3wFGvvDJlIX8E7vVooVF1WbT1v9dQJLaqzKd5o="
+    "version": "10659727",
+    "url": "https://edge.forgecdn.net/files/10659/727/ForeverDungeonRoutes-1.8.2.zip",
+    "hash": "sha256-OWMG2Na8YI/6A1mm9CM0wC0jeE537ZdxttTYAwlS4+8="
   },
   "posty-forever": {
     "source": "curseforge",
     "projectId": 1715921,
-    "version": "10540062",
-    "url": "https://edge.forgecdn.net/files/10540/62/Posty_Foreverv1.1.8.zip",
-    "hash": "sha256-XJdaeUwKIDziRfAbd4F+YOgWPxwNMfLS4i9eUxY1kwg="
+    "version": "10665435",
+    "url": "https://edge.forgecdn.net/files/10665/435/Posty_Foreverv1.2.0.zip",
+    "hash": "sha256-1GQjkyr+AG8o7jvm+1w9QnkieH6Akvo6A+V9KMLODyI="
   }
 }

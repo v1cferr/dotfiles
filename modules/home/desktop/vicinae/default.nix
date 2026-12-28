@@ -46,7 +46,7 @@ let
       encrypt_sensitive_data = true; # off by default on Linux; the key lives in the keyring
       font.normal = {
         family = osConfig.my.fonts.ui;
-        size = 11.5;
+        size = 13;
       };
       # Both slots, so a light portal preference never swaps in Vicinae's stock theme.
       theme = rec {
@@ -66,9 +66,9 @@ let
         };
       }
       // lib.optionalAttrs (config.my.theme.glass == "liquid") {
-        # liquid: a shell panel over the desktop, the 24 px radius and the panels' density; its glass
-        # is HyprGlass's (glass.lua), so Vicinae draws no blur of its own under it.
-        opacity = 0.75;
+        # liquid: a shell panel over the desktop at the 24 px radius, denser than the panels since a
+        # list is read over anything; the glass is HyprGlass's (glass.lua), so no blur of its own.
+        opacity = 0.88;
         rounding = 24;
         material = "none";
       };
@@ -216,7 +216,11 @@ in
         text = {
           default = c "text";
           muted = c "subtext";
-          placeholder = c "dim";
+          # Between dim (1.2:1 on a bright wallpaper) and subtext, so the hint reads yet stays a hint.
+          placeholder = {
+            name = c "subtext";
+            opacity = 0.8;
+          };
           danger = c "red";
           success = c "green";
           selection = {

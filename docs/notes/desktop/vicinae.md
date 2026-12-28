@@ -99,7 +99,7 @@ What is declared, and why:
 | `launcher_window.layer_shell.keyboard_interactivity` | `exclusive`                                             | see below: `on_demand` lost the keyboard whenever the mouse moved            |
 | `providers.calculator.preferences.backend`           | `qalculate`                                             | libqalculate: units, currencies, the GTK Qalculate! engine                   |
 | `search_files_in_root`, `fallbacks`                  | `true`, `shortcuts:dotfiles-google` then `files:search` | files show up in the main search; a query that matches nothing offers Google |
-| `launcher_window.size`, `font.normal.size`           | 1000x620, 11.5                                          | the 770x480 default felt small on a 1440p panel                              |
+| `launcher_window.size`, `font.normal.size`           | 1000x620, 13                                            | the 770x480 default felt small on a 1440p panel, and 11.5 still did          |
 
 ## The clipboard
 
@@ -182,7 +182,8 @@ draw the eye.
 | Vicinae key                                         | Palette key                |
 | --------------------------------------------------- | -------------------------- |
 | `core.background`, `core.secondary_background`      | `bg`, `surface`            |
-| `core.foreground`, `text.muted`, `text.placeholder` | `text`, `subtext`, `dim`   |
+| `core.foreground`, `text.muted`                     | `text`, `subtext`          |
+| `text.placeholder`                                  | `subtext` at 80 % opacity  |
 | `core.accent`, `input.border_focus`                 | `accent`                   |
 | `main_window.border` (1 px)                         | `border` at 50 % opacity   |
 | `core.border` (the dividers), `input.border`        | `track`                    |
@@ -191,10 +192,24 @@ draw the eye.
 | `text.danger`, `text.success`                       | `red`, `green`, solid      |
 
 Under the `liquid` glass profile (17/12/2026, [theme.md](theme.md)) the launcher becomes a shell
-panel. `launcher_window` gets `opacity = 0.75` (the panels' density, since a list is read the
-longest), `rounding = 24` (the shell's radius) and `material = "none"`. The glass is HyprGlass's
-`liquid-read` on the `vicinae` layer ([hyprglass.md](hyprglass.md)); Vicinae's own
+panel. `launcher_window` gets `opacity = 0.88` (denser than the panels), `rounding = 24` (the shell's radius) and `material = "none"`. The glass is HyprGlass's
+`liquid-read` on the `vicinae-zone` layer ([hyprglass.md](hyprglass.md)); Vicinae's own
 `liquid_glass` material does not reach Hyprland in 0.31.
+
+**The glass went missing in silence** (found 28/12/2026). Vicinae 0.31.1 renamed its layer from
+`vicinae` to `vicinae-zone`, so the rules in `glass.lua` and `rules.lua` matched nothing: the
+wallpaper or the window behind came through sharp at 25 %, and its text mixed with the list. If the
+blur goes again, open the launcher and compare `hyprctl layers` with those two files.
+
+The density and the placeholder were picked the same day from a simulation over my wallpapers
+(the 5 % worst spots behind the panel, on `classic-gateway-guardians`, the brightest frame):
+
+| Treatment                          | Text   | Subtext | Placeholder   |
+| ---------------------------------- | ------ | ------- | ------------- |
+| no blur, 0.75 (the broken state)   | 4.7:1  | 3.6:1   | 1.2:1 (`dim`) |
+| glass, 0.75                        | 7.0:1  | 5.3:1   | 1.8:1 (`dim`) |
+| glass, 0.88 (chosen)               | 8.8:1  | 6.8:1   | 4.9:1         |
+| glass, 0.96, barely glass any more | 10.0:1 | 7.7:1   | not needed    |
 
 ## Shortcuts
 

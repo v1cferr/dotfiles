@@ -97,8 +97,9 @@ hg.layer("qs-dash", layer("ui"))
 hg.layer("qs-panel", layer("panel"))
 hg.layer("qs-island", layer("panel")) -- the open island, the NixOS Center: one sheet of glass
 -- The launcher is a shell panel too under liquid; its window draws only the tint (desktop/vicinae).
+-- The panel sits in a full-screen `vicinae-zone` layer since 0.31.1; contour traces just the panel.
 if liquid then
-  hg.layer("vicinae", layer("panel"))
+  hg.layer("vicinae-zone", layer("panel"))
 end
 
 -- Where glass never goes: the games, Picture-in-Picture and Flameshot's frozen overlay (rules.lua

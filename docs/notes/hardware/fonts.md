@@ -15,7 +15,7 @@ shell's own two families instead (below).
 
 Switching fonts is 1 line (`my.fonts.ui`) plus the corresponding package in the list.
 
-The SIZE stays with each consumer: 11pt in GTK, 12pt in kitty, Vicinae's own default (10.5pt), and the lockscreen varies per
+The SIZE stays with each consumer: 11pt in GTK, 12pt in kitty, 13pt in Vicinae, and the lockscreen varies per
 widget. That is context, not theme.
 
 Note that keeping a MONO font in the system's UI (GTK, kitty, Vicinae) is a deliberate choice, not

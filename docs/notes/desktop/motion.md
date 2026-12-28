@@ -126,6 +126,10 @@ Until 17/10/2026 the launcher's layer carried `no_anim`, so SUPER+Q felt instant
 100 ms out (`fadeLayersOut`). The style is pinned on the rule, not inherited, so a later change to
 `layers` can never make the launcher zoom.
 
+**The layer is `vicinae-zone` since 0.31.1** (upstream, 11/12/2026): a zone the size of the screen
+with the panel inside, so the launcher can be dragged. The rule named `vicinae` matched nothing
+until 28/12/2026. The measurements below predate the rename.
+
 **Does the compositor even see the toggle?** Yes. `vicinae open` creates a layer surface named
 `vicinae` and `vicinae close` destroys it (`hyprctl layers` goes from nothing to one 1024x644 surface
 and back), so every toggle is a map and an unmap, and layer rules apply to it. Vicinae itself has

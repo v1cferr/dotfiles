@@ -132,10 +132,10 @@ The gaps get none, and clear glass at 0.3 alpha stays in.
 | Preset        | Used by                                           | What it changes from `window`                                                    |
 | ------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `liquid-ui`   | `qs-bar`, `qs-dash`                               | the `ui` blur, refraction 0.3 at the rim, specular and fresnel 0.3, a light tint |
-| `liquid-read` | `qs-panel`, `qs-island`, `vicinae` (the launcher) | the `panel` blur, half the refraction (0.15), the profile's tint                 |
+| `liquid-read` | `qs-panel`, `qs-island`, `vicinae-zone`           | the `panel` blur, half the refraction (0.15), the profile's tint                 |
 
 Vicinae 0.31 has a `liquid_glass` material of its own, but nothing in the binary speaks HyprGlass's
-`hyprglass_item_v1`. So under liquid its window draws only the tint (`opacity = 0.75`,
+`hyprglass_item_v1`. So under liquid its window draws only the tint (`opacity = 0.88`,
 `material = "none"`, `rounding = 24`), and the glass is this layer rule
 ([vicinae.md](vicinae.md)).
 

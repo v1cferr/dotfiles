@@ -360,6 +360,10 @@ already forbade them, but Claude Code's own default instructions kept asking for
 take: 2.2 GB on the desk that day. It is Claude Code's default, stated so it is a choice. The t480s
 kept everything from 29/11/2026 until then. What must outlive a session goes to memory or the repo.
 
+**The status line** (29/12/2026) keeps three things under the prompt: the model with its effort, how
+full the context is (yellow at 60%, red at 80%) and the git branch. `showThinkingSummaries` came with
+it, so Ctrl+O shows the reasoning's summary. Being managed, both win over an account's own `/config`.
+
 **The global rules** (`/etc/claude-code/CLAUDE.md`, 15/08/2026) are rule 3 applied to the agent
 contract. The three mandatory ones (incremental commits, everything in en-US, never a
 `Co-Authored-By:`) were being RETYPED BY HAND at the top of every prompt, which is the definition

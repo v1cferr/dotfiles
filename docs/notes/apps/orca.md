@@ -266,6 +266,29 @@ fingerprint Orca printed for exactly these files and that access, and `orca-sett
 the store copy of the pinned release with it. Changing the code changes the fingerprint, so the install is refused
 until a commit approves the new one (`orca plugin install <dir>` without `--approve` prints it).
 
+## OpenRouter Credits: what OpenCode spends
+
+OpenCode runs on OpenRouter ([opencode](opencode.md)), and Orca's own OpenCode meter does not read
+it: in the 1.4.324 bundle (29/12/2026) that meter knows the OpenCode Go subscription only, and the
+word "openrouter" is not there. So `orca account add --agent opencode` would add a login and no
+number. My own plugin does it, in [`plugins/openrouter-credits/`](../../../modules/home/apps/orca/plugins/openrouter-credits/main.ts):
+`$0.54 today · $6.52 left`, read every 2 minutes and on a press.
+
+- **Left** is the smaller of the account's balance (`/credits`) and the key's own cap (`/key`),
+  because whichever ends first stops the requests. Yellow at 5 dollars, red at 2.
+- **Today** is the KEY's spend in the UTC day, so it turns over at 21:00 here. Whatever else uses
+  the same key (Hermes, the OpenRouter MCP) is in it.
+- The tooltip has the week, the month, the total bought and the cap. A failed read keeps the last
+  numbers, in yellow, with the reason there.
+
+It reads the sops file of the STANDARD key at each poll (rule 12); MEASURED on 29/12/2026, that key
+is enough for `/credits` on this account. Rejected: the catalog's OpenRouter Usage 1.7.0, whose bar
+shows only today's spend and which needs the MANAGEMENT key, one that can create and delete keys.
+
+It is a `trusted-worker` that asks for no Orca capability, and it is installed only once its
+fingerprint is in `localPlugins`, like Git Sync.
+`orca plugin test modules/home/apps/orca/plugins/openrouter-credits` runs its tests.
+
 ## Community plugins: audited, then pinned
 
 Five community plugins were picked on 10/12/2026 from the catalog (about 950 plugins, no

@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 2,
+  "id": "openrouter-credits",
+  "name": "OpenRouter Credits",
+  "version": "1.0.0",
+  "description": "What OpenCode spends, in the status bar: today's OpenRouter spend and the credits left.",
+  "license": "MIT",
+  "execution": "trusted-worker",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "main": "main.ts",
+  "capabilities": [],
+  "contributes": {
+    "commands": [
+      {
+        "id": "openrouter-credits.refresh",
+        "title": "OpenRouter Credits: Refresh"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "credits",
+        "icon": "gauge",
+        "alignment": "left",
+        "text": "OpenRouter",
+        "tooltip": "OpenRouter spend and credits left",
+        "command": "openrouter-credits.refresh"
+      }
+    ]
+  },
+  "author": {
+    "name": "Victor F.",
+    "url": "https://v1cferr.dev"
+  }
+}

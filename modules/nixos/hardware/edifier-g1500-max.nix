@@ -1,4 +1,4 @@
-# An Edifier G1500 MAX (a USB speaker): its EQ, a PipeWire filter-chain in front of its sink.
+# An Edifier G1500 MAX (a USB speaker): software volume, and its EQ, a PipeWire filter-chain in front of its sink.
 # No note yet: the reasoning is in the comments below.
 { lib, ... }:
 
@@ -52,6 +52,15 @@ let
   node = i: "eq${toString i}";
 in
 {
+  # Software volume: the speaker powers on at full volume and ignores the level restored 0.1 s after it
+  # connects, until the next change, while the mixer already reads the saved one (measured 29/12/2026).
+  services.pipewire.wireplumber.extraConfig."90-g1500-soft-volume"."monitor.alsa.rules" = [
+    {
+      matches = [ { "device.name" = "alsa_card.usb-Jieli_Technology_HECATE_G1500_MAX-00"; } ];
+      actions.update-props."api.alsa.soft-mixer" = true;
+    }
+  ];
+
   # Speaker EQ in PipeWire's own filter-chain: no extra app in the path, near-zero CPU.
   # A WirePlumber smart filter: it slots in front of the G1500 only while audio goes there.
   # The sink itself is ALWAYS listed, speaker or not: only a host that owns the speaker imports this.

@@ -66,6 +66,12 @@ What this costs, on purpose:
 - `codex doctor` lists only `~/.codex/config.toml` under `config.toml`; the effective values it
   prints (model, `approval Never`) are what proves the system layer loaded.
 
+**The theme** (29/12/2026): `tui.theme` colors code blocks and diffs only; the rest of the TUI uses
+the terminal's colors, so kitty and Orca already paint it. Codex ships no Tokyo Night, but reads
+`~/.codex/themes/<name>.tmTheme`, so the module links folke's official file there, the one bat uses,
+as `my-theme`. The name is fixed because the system layer is a literal file. Only `tokyo-night` has
+an entry: another preset leaves Codex on its default highlighter, with a warning at startup.
+
 `~/.codex` also collects things that are NOT config and are not declared: `auth.json`, session
 transcripts, and the helper binaries Codex installs for its PATH aliases. All of it is state, so
 it belongs to restic (rule 6), and `paths = [ "/home/v1cferr" ]` already covers it with no entry

@@ -20,8 +20,10 @@ trust_level = "trusted"
 daemon_auto_start = false
 in_app_updates = false
 
+# Code blocks and diffs; the rest of the TUI uses the terminal's colors. The file behind the name
+# follows my.theme.name (modules/home/shell/codex.nix).
 [tui]
-theme = "dracula"
+theme = "my-theme"
 
 # The GENERAL memory server (modules/home/services/basic-memory.nix), never the FAI one. This file
 # is the one consumer that cannot read `my.memory.servers.general.url`, so the port is a literal.

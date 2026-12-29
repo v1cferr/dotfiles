@@ -1,6 +1,6 @@
 # The part of my home that only THIS laptop has: the desk's lock without its lock at login, and
 # GDM's greeter to hand the laptop over: docs/decisions/0018-a-shared-laptop.md
-{ lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   inherit (pkgs) nixos-artwork;
@@ -8,7 +8,8 @@ let
   art = name: "${nixos-artwork.wallpapers.${name}}/share/backgrounds/nixos";
 in
 {
-  home-manager.users.v1cferr = {
+  # A function, for Home Manager's own `lib` (lib.hm).
+  home-manager.users.v1cferr = { lib, ... }: {
     imports = [
       ../../modules/home/desktop/lockscreen # SUPER+L: the desk's lock, plus hypridle
       ../../modules/home/desktop/greeter-switch.nix # SUPER+SHIFT+L: locks, then GDM's greeter for Cesar
@@ -41,6 +42,17 @@ in
       ServerAliveInterval = 15;
       ServerAliveCountMax = 3;
     };
+
+    # ONE-OFF, delete after 29/01/2027: a session that touchpad-auto (gone on 29/12/2026) left with the
+    # touchpad off gets it back at the switch, with no logout. docs/notes/desktop/touchpad.md
+    home.activation.touchpadBackOn = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
+      runtime="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+      if [ -e "$runtime/touchpad-auto.lua" ]; then
+        run env XDG_RUNTIME_DIR="$runtime" ${config.programs.hyprland.package}/bin/hyprctl -i 0 eval \
+          'hl.device({ name = "${config.my.touchpad.device}", enabled = true })' || true
+        run rm -f "$runtime/touchpad-auto.lua"
+      fi
+    '';
 
     # On battery, nothing runs that the laptop does not need (docs/notes/hardware/power.md).
     my.hypr.plainOnBattery = true; # no blur, no shadow; the animations stay

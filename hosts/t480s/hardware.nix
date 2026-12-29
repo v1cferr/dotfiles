@@ -28,9 +28,8 @@
   };
   console.earlySetup = true; # the keymap is loaded in the initrd, for the LUKS passphrase prompt
 
-  # The touchpad, as I use it on a laptop.
+  # The touchpad, on with an external mouse too: two people use this laptop (docs/notes/desktop/touchpad.md).
   my.touchpad.naturalScroll = true;
-  my.touchpad.disableOnExternalMouse = true;
   my.touchpad.device = "elan-touchpad";
   my.touchpad.scrollFactor = 0.3; # 1.0 races in Zen; 0.3 chosen on 22/12/2026
 

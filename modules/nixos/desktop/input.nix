@@ -47,7 +47,6 @@ in
       default = 1.0;
       description = "Two-finger scroll speed, applied to `device` (docs/notes/desktop/touchpad.md).";
     };
-    disableOnExternalMouse = lib.mkEnableOption "turning the touchpad off while an external mouse is connected (docs/notes/desktop/touchpad.md)";
   };
 
   config = {

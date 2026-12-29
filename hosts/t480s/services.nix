@@ -16,8 +16,4 @@
     mobileInterfaces = [ "wg0" ];
     newProjectsOn = "91ab7d56-c0b7-44d3-b177-2d4d84db6c44"; # `desktop`, the desk's Orca as saved here
   };
-
-  # Claude Code deletes transcripts older than 30 days by default; on this laptop they are kept.
-  # Managed settings, so it holds for both accounts (modules/nixos/services/claude-code.nix).
-  my.claude.managedSettings.cleanupPeriodDays = 100000;
 }

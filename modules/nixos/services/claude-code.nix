@@ -84,8 +84,8 @@ let
       );
 in
 {
-  # The managed settings as an OPTION, so a host adds keys (the t480s' cleanupPeriodDays) without
-  # forking the file: attrsOf anything merges recursively, the hooks below stay shared.
+  # The managed settings as an OPTION, so a host can add keys without forking
+  # the file: attrsOf anything merges recursively, the hooks below stay shared.
   options.my.claude.managedSettings = lib.mkOption {
     type = lib.types.attrsOf lib.types.anything;
     default = { };
@@ -94,6 +94,7 @@ in
 
   config = {
     my.claude.managedSettings = {
+      cleanupPeriodDays = 30; # transcripts older than this are deleted: the default, stated for every host
       attribution = false; # no coauthor trailer, PR line or session link: the global rule, enforced
       hooks = {
         SessionStart = [ syncHook ];

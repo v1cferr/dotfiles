@@ -356,6 +356,10 @@ managed file is read-only by nature and does not fight those writes.
 pull request line and the session link at the source, for both accounts. The global rule below
 already forbade them, but Claude Code's own default instructions kept asking for the trailer.
 
+**Transcripts live 30 days** (`cleanupPeriodDays`, 29/12/2026) on both hosts, to bound the disk they
+take: 2.2 GB on the desk that day. It is Claude Code's default, stated so it is a choice. The t480s
+kept everything from 29/11/2026 until then. What must outlive a session goes to memory or the repo.
+
 **The global rules** (`/etc/claude-code/CLAUDE.md`, 15/08/2026) are rule 3 applied to the agent
 contract. The three mandatory ones (incremental commits, everything in en-US, never a
 `Co-Authored-By:`) were being RETYPED BY HAND at the top of every prompt, which is the definition

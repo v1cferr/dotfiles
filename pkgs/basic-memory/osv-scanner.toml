@@ -1,0 +1,9 @@
+# osv-scanner: advisories in this lock that cannot be fixed yet, each with a reason and an expiry
+# (rule 22): docs/notes/repo/github-settings.md
+
+# Pillow 13.0.0 is the latest release; the fix (Pillow PR 10641) is merged for 13.1.0, due on
+# 02/01/2027. The crash needs an ImageMath division, and nothing in this environment imports it.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-15
+reason = "SIGFPE in Pillow's ImageMath integer division; ImageMath is never imported here, and the fix ships in 13.1.0"

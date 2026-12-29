@@ -23,9 +23,9 @@
   "leatrix-plus": {
     "source": "curseforge",
     "projectId": 94855,
-    "version": "10678265",
-    "url": "https://edge.forgecdn.net/files/10678/265/Leatrix_Plus-1.60.49-forever.zip",
-    "hash": "sha256-P/K/yo6HDoAm1yLWlT7V/RcbiNFnHljjdUNLMwbf4zs="
+    "version": "10693297",
+    "url": "https://edge.forgecdn.net/files/10693/297/Leatrix_Plus-1.60.50-forever.zip",
+    "hash": "sha256-g3ImxIFMpzzqAn8InbJlQhjLAqSdtVF3KpG4ky6SA/g="
   },
   "auctionator": {
     "source": "curseforge",
@@ -135,9 +135,9 @@
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10659934",
-    "url": "https://edge.forgecdn.net/files/10659/934/Spoken-3.17.1.zip",
-    "hash": "sha256-tGmALN/ru8FDLPveClxdfrzWmWaq4hipKcQqPBP+jr4="
+    "version": "10686479",
+    "url": "https://edge.forgecdn.net/files/10686/479/Spoken-3.18.0.zip",
+    "hash": "sha256-KRKL5lcZ2ZD9MsVkXWL2UhRDtnuQsiJZPB5wOas37Tc="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
@@ -212,16 +212,16 @@
   "prat": {
     "source": "curseforge",
     "projectId": 7473,
-    "version": "10542109",
-    "url": "https://edge.forgecdn.net/files/10542/109/Prat-3.0-3.9.124.zip",
-    "hash": "sha256-zMWZ+D5vO6ZNTpiGTEN3hQd11zNsYBmSmwUeQZ7mbUg="
+    "version": "10706102",
+    "url": "https://edge.forgecdn.net/files/10706/102/Prat-3.0-r125.zip",
+    "hash": "sha256-U4/X7bOhTDDMKaNY9MqL1X0SmNR3+LcMf8h6P7OucyM="
   },
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10669418",
-    "url": "https://edge.forgecdn.net/files/10669/418/BattleTextForever-v1.71.3-forever.zip",
-    "hash": "sha256-n2BdfTjjUpkTGg0HFZPS4QeCaHTHexWER19Yf6K+8CA="
+    "version": "10699438",
+    "url": "https://edge.forgecdn.net/files/10699/438/BattleTextForever-v1.73.3-forever.zip",
+    "hash": "sha256-b+ZfFtJ18VaTS6xT2oyhs4yjTbpcjk5qSlIUv1pexCg="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -233,9 +233,9 @@
   "baganator": {
     "source": "curseforge",
     "projectId": 914482,
-    "version": "10537166",
-    "url": "https://edge.forgecdn.net/files/10537/166/Baganator-878.zip",
-    "hash": "sha256-hfChGxgk003l8M5Z9Lq2sIRrmikKcVi800NZSQ/Ry6E="
+    "version": "10692411",
+    "url": "https://edge.forgecdn.net/files/10692/411/Baganator-879.zip",
+    "hash": "sha256-UCRaprYcwCICp4zLZCd2NQbKKXbhVUekMq/K1fNx+n0="
   },
   "syndicator": {
     "source": "curseforge",
@@ -289,9 +289,9 @@
   "oneforall": {
     "source": "curseforge",
     "projectId": 1714201,
-    "version": "10645813",
-    "url": "https://edge.forgecdn.net/files/10645/813/OneForAll-6.22.0.zip",
-    "hash": "sha256-vl0JWxYiGpc/dr+/vrdez6pJz/QrXC8IFeQe3OcfiO4="
+    "version": "10686806",
+    "url": "https://edge.forgecdn.net/files/10686/806/OneForAll-6.23.0.zip",
+    "hash": "sha256-IsKdMMjx0Bl0sqJJiGXiAJNd6RWm4bJs81ysMh+q3Zw="
   },
   "simple-item-levels": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10674153",
-    "url": "https://edge.forgecdn.net/files/10674/153/TacoTip.zip",
-    "hash": "sha256-ofyB1kpYYLRZqZZdYSNwrc+vbI6soyixTIZKO1rdIEc="
+    "version": "10688961",
+    "url": "https://edge.forgecdn.net/files/10688/961/TacoTip.zip",
+    "hash": "sha256-E0YaK7iuTshongHbTEHdYSQ1hs9rI5uU1cpL68IK0Ek="
   },
   "skald": {
     "source": "curseforge",
@@ -359,9 +359,9 @@
   "guildos": {
     "source": "curseforge",
     "projectId": 1549177,
-    "version": "10512072",
-    "url": "https://edge.forgecdn.net/files/10512/72/GuildOS-v2.17.0.zip",
-    "hash": "sha256-qMF5OM66chmgtgE7003L2FtPlcOZwxr5Gr3lD4lFkFY="
+    "version": "10681039",
+    "url": "https://edge.forgecdn.net/files/10681/39/GuildOS-v2.18.0.zip",
+    "hash": "sha256-gn8kS1jL9YpTlZzLYQ9Y/8tz5zodPjo1+A4MLUaTt6k="
   },
   "spy": {
     "source": "curseforge",

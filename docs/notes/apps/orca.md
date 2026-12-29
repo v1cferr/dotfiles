@@ -205,6 +205,12 @@ A worktree goes only when ALL of these hold, and `orca-prune --dry-run` lists wh
 The removal is Orca's own `orca worktree rm --force --delete-branch`, so the card goes with the
 folder. `--force` only stops an idle agent's terminal: the tree was proven clean first.
 
+Two bugs fixed on 29/12/2026. The unit failed at every tick because Orca lists `~/Videos/Torrent`,
+a plain folder, as a repo; a folder that is not a git repo is skipped now. And the branch pass had
+NEVER deleted a branch: its fields were split on a tab, which `read` folds as whitespace, so the
+empty "held by" field of a free branch vanished and the branch read as held. The separator is
+`0x1f` now.
+
 Orca's built-in cleanup rules stay OFF, which is why this script exists. Its `merged` rule counts a
 worktree with ZERO commits ahead of its base as merged (`rev-list --count base..HEAD == 0`, read in
 `orcad-server.js` on 06/12/2026), so a worktree created a minute ago, before its agent commits

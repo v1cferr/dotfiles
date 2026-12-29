@@ -11,16 +11,23 @@ ps="$(orca worktree ps --json 2>/dev/null)" || exit 0
 
 say() { echo "orca-prune: $*"; }
 declare -A fetched=()
+# The field separator. Never a tab: `read` folds IFS whitespace, so an EMPTY field shifts the rest.
+sep=$'\x1f'
 
-# The base a branch must be inside: origin's default branch, freshly fetched once per repo.
-base_of() {
+# Orca also lists plain folders as repos, and a git that fails must never read as a clean tree.
+is_repo() { [[ -d "$1" ]] && git -C "$1" rev-parse --git-dir >/dev/null 2>&1; }
+
+# Sets `base`, what a branch must be inside: origin's default branch, freshly fetched once per repo.
+# Not a `$(...)`: a subshell would lose the `fetched` cache and mix the warning into the value.
+set_base() {
   local dir="$1" common
   common="$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir)"
   if [[ -z "${fetched[$common]:-}" ]]; then
     git -C "$dir" fetch -q --prune origin 2>/dev/null || say "fetch failed in $dir, using the last one"
     fetched[$common]=1
   fi
-  git -C "$dir" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main
+  base="$(git -C "$dir" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)" ||
+    base=origin/main
 }
 
 # Merged, and not merely NEW: a worktree made a minute ago also sits inside main, which is the trap
@@ -36,13 +43,15 @@ finished() {
     [[ -z "$(git -C "$dir" log --oneline "refs/heads/$b" --not --remotes)" ]]
 }
 
-while IFS=$'\t' read -r id dir ref status last; do
+while IFS="$sep" read -r id dir ref status last; do
   b="${ref#refs/heads/}"
-  [[ -d "$dir" && -n "$b" && "$b" != "$ref" ]] || continue
+  [[ -n "$b" && "$b" != "$ref" ]] || continue
+  is_repo "$dir" || continue
   [[ "$status" != working ]] || continue
   ((now - last >= idle_ms)) || continue
-  [[ -z "$(git -C "$dir" status --porcelain 2>/dev/null)" ]] || continue
-  base="$(base_of "$dir")"
+  changes="$(git -C "$dir" status --porcelain 2>/dev/null)" || continue
+  [[ -z "$changes" ]] || continue
+  set_base "$dir"
   finished "$dir" "$b" "$base" || continue
   if ((dry)); then
     say "would remove $dir ($b)"
@@ -58,17 +67,17 @@ while IFS=$'\t' read -r id dir ref status last; do
 done < <(jq -r '.result.worktrees[]
   | select(.workspaceKind == "git" and (.isMainWorktree | not) and (.isPinned | not))
   | [.worktreeId, .path, (.branch // ""), (.status // ""),
-     ([.lastActivityAt // 0, .lastOutputAt // 0] | max)] | @tsv' <<<"$ps")
+     ([.lastActivityAt // 0, .lastOutputAt // 0] | max | tostring)] | join("\u001f")' <<<"$ps")
 
 # The branches no worktree holds any more (a `+` or `*` in the list means one does).
 jq -r '.result.worktrees[] | select(.workspaceKind == "git" and .isMainWorktree) | .path' <<<"$ps" |
   sort -u | while read -r repo; do
-  [[ -d "$repo" ]] || continue
+  is_repo "$repo" || continue
   git -C "$repo" worktree prune
-  base="$(base_of "$repo")"
+  set_base "$repo"
   default="${base#origin/}"
-  git -C "$repo" for-each-ref --format='%(worktreepath)%09%(refname:short)' refs/heads |
-    while IFS=$'\t' read -r held b; do
+  git -C "$repo" for-each-ref --format='%(worktreepath)%1f%(refname:short)' refs/heads |
+    while IFS="$sep" read -r held b; do
       [[ -z "$held" && "$b" != "$default" ]] || continue
       finished "$repo" "$b" "$base" || continue
       if ((dry)); then

@@ -18,6 +18,7 @@ the [README](../../../README.md#where-does-a-package-go).
 | `speedtest-cli` | it follows speedtest.net's changes                                                                  |
 | `fastfetch`     | new hardware and version detection                                                                  |
 | `flameshot`     | v14 is the one with the portal capture path                                                         |
+| `jellyfin`      | it faces the internet, so always the newest release ([jellyfin](../services/jellyfin.md))           |
 | `zed-editor`    | Zed ships every week or two, and the stable channel would sit months behind ([zed](../apps/zed.md)) |
 | `llm-agents.*`  | Orca and the ACP adapters, an overlay on the unstable instance only ([orca](../apps/orca.md))       |
 

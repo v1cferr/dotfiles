@@ -62,6 +62,7 @@ in
 
   services.jellyfin = {
     enable = config.my.services.jellyfin;
+    package = pkgs.unstable.jellyfin; # layer 2: always the newest release, it faces the internet
     openFirewall = true; # it opens 8096/8920 (web) plus 1900/7359 UDP (DLNA discovery) on the LAN
   };
 

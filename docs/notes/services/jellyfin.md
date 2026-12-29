@@ -3,6 +3,16 @@
 `modules/nixos/services/jellyfin/`. A native media server on systemd, 24/7, up at boot. Migrated from
 the Arch Docker stack: isolated in the `jellyfin` user, with no container overhead.
 
+## Always the newest release
+
+`services.jellyfin.package` is `pkgs.unstable.jellyfin`, on purpose since 29/12/2026: the server
+faces the internet, so a fix should not wait for the stable channel. That day both channels and
+upstream were on 12.4, so the switch changed the source and not the version. `update` moves it.
+
+A newer server migrates its database at the first start and the older one may not read it back, so
+undoing a bad major bump can mean restoring `/var/lib/jellyfin` and not only the generation. After
+one, check the DLNA plugin too ([below](#a-major-server-bump-breaks-the-plugin)).
+
 ## Accounts: `jellyfin-user`
 
 Accounts are state (rule 6), so they are created by a command and not declared. It asks for my

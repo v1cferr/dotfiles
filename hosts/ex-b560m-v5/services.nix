@@ -171,7 +171,10 @@
   };
 
   # Orca Mobile dials the LAN address, which the VPN routes to as well: docs/notes/apps/orca.md
-  my.orca.mobileAddress = "192.168.1.10";
+  my.orca = {
+    mobileAddress = "192.168.1.10";
+    runsAutomations = true; # the only host that does; the t480s is a window to this Orca
+  };
 
   # The photos stay on disk while Immich is off (a move to another server is planned), so they
   # stay in the daily backup too; immich.nix only adds them while the service runs.

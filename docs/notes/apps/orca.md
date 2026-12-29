@@ -153,6 +153,13 @@ by name, disabled first, then holds it on or off by its `enabled` (a switch in t
 within 30 s, like any declared setting). Run now bypasses the precheck, so a manual test does
 spend quota. Other edits made in the UI stay the app's.
 
+They belong to ONE host, the desk (`my.orca.runsAutomations`, since 28/12/2026): declared for both,
+"dotfiles health" existed and was enabled on the desk and on the t480s, two runs of one check. An
+automation that merely stops being declared is left as it was, still enabled, because the script
+only looks at the names it is given. So a host that does not run them gets those names in
+`automationsOff`: it never creates one, and switches off a copy it already has. Off and not
+removed, because `orca automations remove` also deletes the run history.
+
 "dotfiles health" (06/12/2026, enabled the same day) is the first. It is weekly, Monday 09:00 São Paulo, on plain
 `claude` (the FAI wrapper) with Sonnet, in a new worktree per run with the `orca.yaml` setup. Its
 PRECHECK is the point: Orca starts the agent only when the precheck exits 0, and it is the CI's

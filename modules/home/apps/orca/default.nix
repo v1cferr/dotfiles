@@ -27,6 +27,43 @@ let
 
   tokyoNight = id: "plugin:stablyai.orca-tokyo-night-theme/${id}";
 
+  # Created by name when missing (disabled first), then held on or off by `enabled`.
+  automations = [
+    {
+      enabled = true; # turned on 06/12/2026, by request
+      # Weekly, and the agent starts ONLY when the gate is red on main (the precheck must exit 0
+      # to run), so a healthy week costs no quota. It fixes in a new worktree and never pushes.
+      name = "dotfiles health";
+      args = [
+        "--trigger"
+        "weekly"
+        "--day"
+        "1"
+        "--time"
+        "09:00"
+        "--timezone"
+        "America/Sao_Paulo"
+        "--provider"
+        "claude" # plain `claude`, the FAI wrapper
+        "--extra-agent-args=--model sonnet"
+        "--repo"
+        "path:${config.home.homeDirectory}/Projects/GitHub/v1cferr/dotfiles"
+        "--setup"
+        "run" # orca.yaml: direnv and the hooks before the agent
+        "--fresh-session"
+        # The CI already runs the gate on every commit of main: its last finished run (a
+        # superseded one is `cancelled`) says it in a second. A local `nix flake check` takes
+        # minutes, past the 600 s Orca allows a precheck.
+        "--precheck"
+        "gh run list -R v1cferr/dotfiles --workflow nix.yml --branch main --status completed --limit 20 --json conclusion --jq 'map(select(.conclusion == \"success\" or .conclusion == \"failure\"))[0].conclusion' | grep -qx failure"
+        "--precheck-timeout"
+        "60"
+        "--prompt"
+        "The Nix gate (workflow nix.yml) is failing on main. Read the last failed run (gh run view --log-failed), find the cause and fix it in this worktree, following AGENTS.md. Commit, do NOT push, and leave a checkpoint with --workspace-status in-review."
+      ];
+    }
+  ];
+
   declared = {
     # Content-only plugins from the official catalog: they install without an approval prompt, and
     # one that asks for code or access FAILS instead of being approved by a script.
@@ -108,42 +145,10 @@ let
       }
     ];
 
-    # Created by name when missing (disabled first), then held on or off by `enabled`.
-    automations = [
-      {
-        enabled = true; # turned on 06/12/2026, by request
-        # Weekly, and the agent starts ONLY when the gate is red on main (the precheck must exit 0
-        # to run), so a healthy week costs no quota. It fixes in a new worktree and never pushes.
-        name = "dotfiles health";
-        args = [
-          "--trigger"
-          "weekly"
-          "--day"
-          "1"
-          "--time"
-          "09:00"
-          "--timezone"
-          "America/Sao_Paulo"
-          "--provider"
-          "claude" # plain `claude`, the FAI wrapper
-          "--extra-agent-args=--model sonnet"
-          "--repo"
-          "path:${config.home.homeDirectory}/Projects/GitHub/v1cferr/dotfiles"
-          "--setup"
-          "run" # orca.yaml: direnv and the hooks before the agent
-          "--fresh-session"
-          # The CI already runs the gate on every commit of main: its last finished run (a
-          # superseded one is `cancelled`) says it in a second. A local `nix flake check` takes
-          # minutes, past the 600 s Orca allows a precheck.
-          "--precheck"
-          "gh run list -R v1cferr/dotfiles --workflow nix.yml --branch main --status completed --limit 20 --json conclusion --jq 'map(select(.conclusion == \"success\" or .conclusion == \"failure\"))[0].conclusion' | grep -qx failure"
-          "--precheck-timeout"
-          "60"
-          "--prompt"
-          "The Nix gate (workflow nix.yml) is failing on main. Read the last failed run (gh run view --log-failed), find the cause and fix it in this worktree, following AGENTS.md. Commit, do NOT push, and leave a checkpoint with --workspace-status in-review."
-        ];
-      }
-    ];
+    # Only the host that owns them creates and runs them; any other host switches off the ones it
+    # still has, so nothing runs twice.
+    automations = lib.optionals osConfig.my.orca.runsAutomations automations;
+    automationsOff = lib.optionals (!osConfig.my.orca.runsAutomations) (map (a: a.name) automations);
 
     # My Jira, connected through Orca's own jira.connect once `sync-secrets` holds the token
     # (Bitwarden item "Jira (Orca)": e-mail in username, API token in password). Only the PATHS

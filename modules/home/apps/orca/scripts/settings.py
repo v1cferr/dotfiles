@@ -145,27 +145,37 @@ def apply_jira(rt, jira):
     log(f"connected Jira {jira['siteUrl']}")
 
 
-def apply_automations(cli, automations):
+def apply_automations(cli, automations, off):
     """Create each declared automation that is missing, by name, and hold its on/off state to the
-    declaration. It is always created disabled, then switched on only when Nix says so."""
-    def listed():
-        out = subprocess.run([cli, "automations", "list", "--json"], capture_output=True, check=True)
-        return {a.get("name"): a for a in json.loads(out.stdout)["result"]["automations"]}
+    declaration. It is always created disabled, then switched on only when Nix says so. A name in
+    `off` belongs to another host: never created here, and any copy found is switched off."""
+    def orca(*args):
+        # `local` even under ORCA_ENVIRONMENT: a paired computer's automations are not this host's.
+        cmd = [cli, "automations", *args, "--environment", "local"]
+        return subprocess.run(cmd, capture_output=True, check=True).stdout
 
+    def fetch():
+        return json.loads(orca("list", "--json"))["result"]["automations"]
+
+    def listed():
+        return {a.get("name"): a for a in fetch()}
+
+    for auto in fetch() if off else []:
+        if auto.get("name") in off and auto.get("enabled"):
+            orca("edit", auto["id"], "--disabled")
+            log(f"automation {auto['name']}: disabled (it runs on another host)")
+    if not automations:
+        return
     have = listed()
     for auto in automations:
         if auto["name"] not in have:
-            subprocess.run(
-                [cli, "automations", "create", "--name", auto["name"], *auto["args"], "--disabled"],
-                check=True,
-                capture_output=True,
-            )
+            orca("create", "--name", auto["name"], *auto["args"], "--disabled")
             log(f"created automation {auto['name']} (disabled)")
             have = listed()
         current = have[auto["name"]]
         if bool(current.get("enabled")) != auto["enabled"]:
             flag = "--enabled" if auto["enabled"] else "--disabled"
-            subprocess.run([cli, "automations", "edit", current["id"], flag], check=True, capture_output=True)
+            orca("edit", current["id"], flag)
             log(f"automation {auto['name']}: {flag.lstrip('-')}")
 
 
@@ -336,7 +346,7 @@ def apply(want, cli, wait):
         ("plugins", lambda: install_plugins(cli, want["plugins"], want.get("localPlugins", []))),
         ("runtime settings", lambda: apply_runtime(rt, runtime)),
         ("quick commands", lambda: apply_quick_commands(rt, runtime.get("quickCommands", []))),
-        ("automations", lambda: apply_automations(cli, want.get("automations", []))),
+        ("automations", lambda: apply_automations(cli, want["automations"], want["automationsOff"])),
         ("jira", lambda: apply_jira(rt, want.get("jira"))),
     ]
     failed = []

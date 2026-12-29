@@ -19,6 +19,11 @@ in
       example = [ "wg0" ];
       description = "Interfaces that admit Orca Mobile whole, for a host that is itself a VPN peer.";
     };
+    runsAutomations = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Whether this host runs the declared Orca automations. One host only, or each runs twice.";
+    };
   };
 
   config = {

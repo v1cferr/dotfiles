@@ -21,6 +21,8 @@ I cannot read or move them. `0002` makes them inherit the `media` group with rea
 
 ## DLNA on the TV
 
+What the living room TV accepts and how to test it from here is in [jellyfin-tv](jellyfin-tv.md).
+
 It stopped being core in 10.10; it is the official "DLNA" plugin, installed through the web UI
 (Dashboard > Plugins). It discovers the network interface on its own, but it only counts as
 "virtual" what is listed in `VirtualInterfaceNames` (Dashboard > Network). With no `docker`/`br-`

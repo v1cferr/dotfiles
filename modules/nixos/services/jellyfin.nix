@@ -1,5 +1,5 @@
-# JELLYFIN: a native media server (systemd, 24/7). The library is /srv/media, shared through the
-# 'media' group. The UMask override, DLNA on the TV and the rest: docs/notes/services/jellyfin.md
+# JELLYFIN: a native media server (systemd, 24/7), its library in /srv/media.
+# The why: docs/notes/services/jellyfin.md, and the TV over DLNA: docs/notes/services/jellyfin-tv.md
 {
   config,
   lib,

@@ -68,6 +68,17 @@ nix run nixpkgs#uv -- lock --upgrade-package basic-memory --directory pkgs/basic
 resolution with and without them; and `pybars3` and `pymeta3`, the two sdists that needed a
 `setuptools` fix, are no longer in the tree. Everything installs from a wheel.
 
+**One Pillow advisory waits in `pkgs/basic-memory/osv-scanner.toml`
+since 29/12/2026.** GHSA-rr9w-vmjp-9cg9 (CVSS 5.7) is a crash in an `ImageMath` integer division by
+-1, in every Pillow up to 13.0.0, the latest release. MEASURED over the built environment: no file
+outside Pillow names `ImageMath`, and `basic_memory` uses Pillow only to open and resize an image for
+`bm_read`. The fix is merged for 13.1.0, due on 02/01/2027, so the exception ends on 15/01/2027.
+When 13.1.0 is out, this clears it and the file leaves:
+
+```bash
+nix run nixpkgs#uv -- lock --upgrade-package pillow --directory pkgs/basic-memory
+```
+
 **1.x renamed every MCP tool** to `bm_*` (`bm_search`, `bm_read`, `bm_write`, `bm_edit`,
 `bm_context`, `bm_recent`, ...), so the permissions below follow the new names. Tried on a COPY of
 the general server's config and index before the switch: the server answered MCP over HTTP, the

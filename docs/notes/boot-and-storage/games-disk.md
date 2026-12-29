@@ -282,18 +282,21 @@ in the Bottles module of the time (in git history since 06/12/2026); the prefix 
 
 Victoria 3 was the third that was never duplicated: a RUNE repack installed straight into
 `/mnt/windows/Games` on 29/08, 16 GiB. Its launcher reported 1.13.11 on 29/12/2026, when the copy
-was deleted so Hydra can own the next install under `~/Games/Hydra`. The `529340` prefix and its
-save link stay for that reinstall, but the old `my.games.hydra.executables` pin does not: Hydra
-will set the new executable itself.
+was deleted. Hydra supplied a native Linux 1.15.3 package later that day under
+`~/Games/Hydra/Victoria 3`; `my.games.hydra.executables` pins its `steam-run` wrapper. The old
+`529340` Wine prefix was removed, and the save link moved to the native data directory.
 
 The old copy ran `binaries/victoria3.exe` and NOT `launcher/dowser.exe`: the Paradox launcher opens
 on a Steam login a repack cannot pass, and what answers for Steam here is the `steam_api64.dll`
 sitting next to the exe.
 
-The save remains the case the section above did not have. Paradox writes into the Windows user
-profile and not into the game folder, and on the Windows side Documents is REDIRECTED into OneDrive:
+The save remains the case the section above did not have. On Windows, Paradox writes into the user
+profile and Documents is REDIRECTED into OneDrive:
 
 `/mnt/windows/Users/vfla1/OneDrive/Documentos/Paradox Interactive/Victoria 3/save games`
+
+The native build writes into `~/.local/share/Paradox Interactive/Victoria 3` instead. Only its
+`save games` subfolder links to that same OneDrive folder.
 
 It has lived there since 29/08 and has never been on the Kingston, so linking it moves nothing and
 costs no backup that existed. It gains one: OneDrive syncs that folder whenever Windows is the
@@ -309,7 +312,7 @@ The rest of the profile sits right beside it and none of it crosses:
 
 | What                       | Why it stays per system                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
-| `shadercache`              | compiled against the API in use, DX11 native on Windows against DXVK here |
+| `shadercache`              | compiled against each system's graphics API and GPU                       |
 | `pdx_settings.json`        | carries the other system's resolution and video adapter                   |
 | `logs`, `crashes`, `dumps` | churn, on a disk that takes none                                          |
 | `continue_game.json`       | points at a last-played path, the one thing that genuinely differs        |
@@ -332,23 +335,23 @@ its off-machine copy, and it only runs when Windows does. If that stops being en
 The Wine prefixes are out of the backup on purpose (reinstallable, tens of GiB: Hydra's
 `wine-prefixes`, `~/Games`), and until 06/12/2026 every save inside one had no copy. Now the saves
 that matter live in `~/.local/share/game-saves/<game>`, which the backup keeps, and
-`my.games.saves` links each game's save folder inside its prefix to that copy
-(`hosts/ex-b560m-v5/games.nix`). Wine follows the link like any folder.
+`my.games.saves` links each game's save folder to that copy (`hosts/ex-b560m-v5/games.nix`).
+Wine and native Linux games follow the link like any folder.
 
-| Game                | Folder in the prefix (Hydra's `wine-prefixes/<id>`)                                   | Copy                                           |
+| Game                | Linked folder                                                                         | Copy                                           |
 | ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Cities: Skylines II | `AppData/LocalLow/Colossal Order/Cities Skylines II/Saves`                            | `game-saves/cities-skylines-ii`                |
 | Valheim             | `AppData/LocalLow/IronGate/Valheim`, `Public/Documents/{OnlineFix,Steam/RUNE}/892970` | `game-saves/valheim/{irongate,onlinefix,rune}` |
-| Victoria 3          | `Documents/Paradox Interactive/Victoria 3/save games`                                 | OneDrive (shared with Windows)                 |
+| Victoria 3          | `.local/share/Paradox Interactive/Victoria 3/save games`                              | OneDrive (shared with Windows)                 |
 
 Moved on 06/12/2026 with Bottles' removal, copied and checked before anything was deleted: Cities
 II merged the 20 saves from its bottle with the 2 made under Hydra (44 files, no name clash), and
 Valheim's game folder went from inside its bottle to `/mnt/windows/Games/Valheim` (1003 files, same
 byte count both sides), which is where Hydra runs it from.
 
-A new game's saves join the same way: find the folder it writes in its prefix, move it into
-`game-saves`, add the link. The folder must not exist in the prefix when the link is created, or
-Home Manager refuses to replace it.
+A new game's saves join the same way: find the folder it writes, move it into `game-saves`, and add
+the link. The folder must not exist at the link's source when it is created, or Home Manager
+refuses to replace it.
 
 ## What left the disk on 08/10
 

@@ -14,8 +14,8 @@ let
   inherit (config.my.games) root;
 
   home = config.home.homeDirectory;
-  # Saves pulled OUT of the Wine prefixes, which the backup skips, into a folder it keeps; each game
-  # links its save folder back where it writes. docs/notes/boot-and-storage/games-disk.md
+  # Saves live outside the reinstallable game data, and each game links its save folder back where
+  # it writes. docs/notes/boot-and-storage/games-disk.md
   saves = "${home}/.local/share/game-saves";
   hydraPrefix = id: ".config/hydralauncher/wine-prefixes/${id}/drive_c/users";
 
@@ -26,6 +26,15 @@ let
     text = ''
       cd "${home}/Games/Hydra/Slay the Spire 2/game" || exit 1
       exec steam-run ./SlayTheSpire2 --rendering-driver opengl3 "$@"
+    '';
+  };
+
+  # The native binary needs Steam's X11 and zlib. Reached the main menu on 29/12/2026.
+  victoria3 = writeShellApplication {
+    name = "victoria3";
+    runtimeInputs = [ osConfig.programs.steam.package.run ];
+    text = ''
+      exec steam-run "${home}/Games/Hydra/Victoria 3/start" "$@"
     '';
   };
 in
@@ -65,12 +74,13 @@ in
     "steam:2868840" = lib.getExe slayTheSpire2;
     # The ZeiRexa repack Hydra downloaded (06/12/2026), not the older copy on the Windows disk.
     "steam:949230" = "${home}/Games/Hydra/Cities.Skylines.II.v1.7.0.f1.ZeiRexaGames.com/Cities2.exe";
+    "steam:529340" = lib.getExe victoria3;
     # Moved out of its old prefix onto the Windows disk on 06/12/2026 (4.3 GiB, BepInEx included).
     "steam:892970" = "${root}/Valheim/valheim.exe";
   };
 
   # SAVES ARE NOT UNDER `root`, which is why they need their own attrset. Each maps the folder a
-  # game writes inside its prefix to the copy that lives outside it.
+  # game writes to the copy that lives outside its reinstallable data.
   my.games.saves = {
     # Cities: Skylines II, IRREPLACEABLE (a repack, so no Steam cloud): the 20 saves from its old
     # prefix plus the first ones made under Hydra, 44 files, merged on 06/12/2026.
@@ -83,9 +93,9 @@ in
     "${hydraPrefix "892970"}/Public/Documents/OnlineFix/892970" = "${saves}/valheim/onlinefix";
     "${hydraPrefix "892970"}/Public/Documents/Steam/RUNE/892970" = "${saves}/valheim/rune";
 
-    # Victoria 3: only `save games` is shared through the Windows user's OneDrive; settings and
-    # shader caches stay per system. The Continue button needs the local `continue_game.json`.
-    "${hydraPrefix "529340"}/steamuser/Documents/Paradox Interactive/Victoria 3/save games" =
+    # Victoria 3 is native: only `save games` under XDG data is shared through the Windows user's
+    # OneDrive. Settings and shader caches stay per system; Continue needs `continue_game.json`.
+    ".local/share/Paradox Interactive/Victoria 3/save games" =
       "/mnt/windows/Users/vfla1/OneDrive/Documentos/Paradox Interactive/Victoria 3/save games";
   };
 

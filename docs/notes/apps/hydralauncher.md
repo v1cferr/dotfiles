@@ -110,12 +110,20 @@ Godot could not load Xlib or XKBcommon. Its declared wrapper runs
 `steam-run ./SlayTheSpire2 --rendering-driver opengl3` from the game directory; this reached the
 main menu on the Arc B580. OpenGL is the measured default, not a claim that Vulkan cannot work.
 
+On 29/12/2026, Victoria 3 (`steam:529340`) also reached the main menu through `steam-run`. Outside
+the FHS, `ldd` found `libX11.so.6` and `libz.so.1` missing. Its wrapper runs the package's `start`
+script, which enters `game/` before executing `binaries/victoria3`. Mesa printed `vdrm` connection
+warnings, but rendering worked on the Arc B580.
+
 ### A broken native installer
 
 The same package's YAD Simple Installer showed `No permissions for the specified path` while its
 path was `(None)`; it requires an existing writable directory. After that, its bundled `zstd`
 would not start without `liblz4.so.1`, and the payload's magic bytes identified XZ rather than
 Zstandard. Extracting the payload with `xz -dc | tar -x` worked on 28/12/2026.
+
+Victoria 3's installer had the same XZ payload. On 29/12/2026 its bundled YAD failed even under
+`steam-run`, lacking `libgtk-3.so.0`, so the same manual extraction bypassed the GUI too.
 
 Those are defects in this repack, not Hydra preferences, so no global extractor override is
 declared. A fixed package or another download option is the clean prevention; manual extraction

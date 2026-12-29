@@ -324,6 +324,16 @@ class Audit2027(unittest.TestCase):
         self.assertEqual(len(n), 14, [o["id"] for o in n])
 
 
+    def test_un_list_read_for_2027(self):
+        """The UN page as read on 29/12/2026: 248 rows, less one repeated and one with no 2027 date."""
+        days = [o for o in r.expand(REG, 2027) if o["jurisdiction"] == "UN"]
+        self.assertEqual({(o["kind"], o["status"], o["verified_at"]) for o in days}, {("observance", "verified", "2026-12-29")})
+        self.assertEqual(len(days), 246)
+        # A/RES/80/302: observed annually beginning in 2027.
+        self.assertEqual(len([o for o in days if o["date"] == "2027-08-31" and "Artificial Intelligence" in o["name"]]), 1)
+        self.assertEqual([o for o in days if "Science and Peace" in o["name"]], [])
+
+
 class FutureYears(unittest.TestCase):
     def test_no_optional_day_is_assumed(self):
         o = on(2027, "2027-02-08", id="br-fed-carnaval-segunda")[0]
@@ -340,8 +350,8 @@ class FutureYears(unittest.TestCase):
         self.assertTrue(last.startswith("2026-12") and first.startswith("2027-01"))
 
     def test_observances_only_for_the_year_read(self):
-        self.assertTrue(any(o["jurisdiction"] == "UN" for o in r.expand(REG, 2026)))
-        self.assertFalse(any(o["jurisdiction"] == "UN" for o in r.expand(REG, 2027)))
+        for year, read in ((2025, False), (2026, True), (2027, True), (2028, False)):
+            self.assertEqual(any(o["jurisdiction"] == "UN" for o in r.expand(REG, year)), read, year)
 
 
 class ImportUn(unittest.TestCase):
@@ -432,10 +442,12 @@ class ImportUn(unittest.TestCase):
         movable = r.load_movable(HERE.parent / "registry")
         events = [e for e in REG["events"] if e["jurisdiction"] == "UN"]
         self.assertEqual([e["name"] for e in events if e["name"][:2] == "A/" or " C/" in e["name"]], [])
-        for name in movable["days"]:
-            with self.subTest(name):
-                want = r.movable_dates(movable["days"][name], 2026)
-                self.assertEqual([D.fromisoformat(e["rule"]["date"]) for e in events if e["name"] == name], want)
+        for year in (2026, 2027):
+            for name in movable["days"]:
+                with self.subTest(name, year=year):
+                    want = r.movable_dates(movable["days"][name], year)
+                    dates = [D.fromisoformat(e["rule"]["date"]) for e in events if e["name"] == name]
+                    self.assertEqual([d for d in dates if d.year == year], want)
 
 
 class Build(unittest.TestCase):

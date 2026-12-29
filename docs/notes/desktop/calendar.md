@@ -79,7 +79,7 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), [6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), [14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | Planalto, revoked wording skipped                                         | the national civil holidays; religious ones are municipal law                                         |
 | [Lei SP 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html)                                                                                                                                                                                               | ALESP answered 503 on 18/10; read on 13/11/2026                           | art. 1º: 9 July, civil holiday; 2020 alone moved to 25 May (Lei 17.264/2020)                          |
 | [Decreto SP 71.128/2026](https://www.doe.sp.gov.br/executivo/decretos/decreto-n-71128-de-21-de-dezembro-de-2026-202612211182022376257)                                                                                                                                                               | the DOE's text through its public API (24/12/2026)                        | the State's optional days of 2027, for its own staff                                                  |
-| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026; re-read 24/12/2026, Vesak no longer listed                                  |
+| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026, 246 for 2027; re-read 29/12/2026, text unchanged                            |
 
 Three later portarias reworded Portaria 2083/2025, found on 24/12/2026 in the Diário Oficial's own
 search (the city's holidays page shows none of them), and all recorded:
@@ -118,6 +118,18 @@ right for a fixed day and wrong for one that moves, so `import-un`:
 
 Vesak and the Week of Science and Peace need their dates added by hand each year. The Maritime Day's
 rule was found on 29/12/2026, on IMO's own page of the 2026-2027 theme.
+
+The 2027 list was imported on 29/12/2026. The page still names no year and dates no row 2027, so each
+fixed day stands on being annual:
+
+- the 229 below, as checked on 24/12/2026;
+- nine rows dated 2026. Eight had their resolution read: each names a day of the year, and A/RES/80/302
+  (31 August, artificial intelligence) says "annually beginning in 2027". The ninth, 15 December (UNESCO
+  43 C/57), is as listed: its page could not be read.
+
+The Week of Science and Peace has no 2027 date yet and was left out: its title says 9 to 15 November,
+and no page says which seven days hold 11 November in 2027. Vesak is no longer on the page.
+
 Of the 229 rows dated in another year and taken as fixed, 222 had their day and month on their own
 page or in their title on 24/12/2026. The other seven pages could not be read: 7 April (Rwanda), 23 August,
 8 September, 27 September, 5 October, 27 October and 16 November.
@@ -191,9 +203,16 @@ Read on 24/12/2026; the test `Audit2027` asserts each act's items.
   recurring ones start in 2027, the first decree read. The year-end recess (20 to 23/12 and 27 to
   30/12, art. 2º) is not recorded: staff may take turns over it, and the act does not call it a
   ponto facultativo.
-- **Federal: not found by 24/12/2026.** The DOU's search, from 01/11 to 24/12/2026, has no MGI portaria of
-  holidays for 2027 (the same search finds 11.460/2025 on 30/12/2025), so the federal optional days
-  of 2027 stay `pending`.
+- **Federal: not published by 29/12/2026.** The DOU's search, from 01/11 to 24/12/2026 and again from
+  01/12 to 29/12/2026, has no MGI portaria of holidays for 2027 (the same search finds 11.460/2025 on
+  30/12/2025), nor do the editions of 24, 28 and 29/12 themselves, section 1 and its extras. The
+  federal optional days of 2027 stay `pending`. Portaria CJF 878/2026 (DOU of 29/12/2026) is the
+  Federal Justice Council's own calendar, for its staff, and is not recorded.
+- **UN: 246 observances**, from the list as read on 29/12/2026 ("The UN page's dates", above).
+
+Read again on 29/12/2026, both acts stand. The Diário Oficial's search shows no later act that changes
+Portaria 1576/2026, and the State's rectification of 23/12/2026 corrects only the name of one of the
+decree's signatories.
 
 The city's holidays page still showed the 2026 list on 24/12/2026: the 2027 act was found in the
 Diário Oficial (`cidadao.saocarlos.sp.gov.br/servicos/jornal/`).
@@ -311,7 +330,7 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 45 tests (24/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 47 tests (29/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
 of Portarias 2083/2025 and 1576/2026 and of Decreto SP 71.128/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
@@ -323,7 +342,7 @@ On 24/12/2026 it had changed again, in two places of its text: Vesak (1 May, A/R
 from the list, and the International Day of Forests cites DESA/UNFFS too. That is the whole
 difference: today's text with those two undone hashes to the fingerprint locked on 06/12. Vesak's 2026
 record stays, listed when it was read and its resolution not revoked. Two December days recorded by
-their document (43 C/57, A/RES/80/301) took their names. It still shows no 2027 date.
+their document (43 C/57, A/RES/80/301) took their names. It showed no 2027 date.
 
 Seen on screen on 18/10/2026: the year view (ASUS and LG), April focused with 03/04's detail and
 sources, May with International and observances on. Not tried by hand: the hover and click paths

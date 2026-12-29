@@ -25,14 +25,14 @@ export function summarize(key: KeyData, credits: CreditsData) {
   const cap = key.limit_remaining ?? Infinity
   const left = Math.min(balance, cap)
   const lines = [
-    `Balance ${usd(balance)}: ${usd(credits.total_usage)} used of ${usd(credits.total_credits)} bought`,
-    `This key: ${usd(key.usage_daily)} today, ${usd(key.usage_weekly)} this week, ${usd(key.usage_monthly)} this month (UTC)`,
+    `OpenRouter balance ${usd(balance)}: ${usd(credits.total_usage)} used of ${usd(credits.total_credits)} bought`,
+    `This key (OpenCode, Hermes, the MCP): ${usd(key.usage_daily)} today, ${usd(key.usage_weekly)} this week, ${usd(key.usage_monthly)} this month (UTC)`,
   ]
   if (key.limit !== null && key.limit_remaining !== null) {
     lines.push(`key cap: ${usd(key.limit_remaining)} left of ${usd(key.limit)}`)
   }
   return {
-    text: `${usd(key.usage_daily)} today · ${usd(left)} left`,
+    text: `OpenCode ${usd(key.usage_daily)} today · ${usd(left)} left`,
     tone: left <= DANGER_USD ? 'danger' : left <= WARN_USD ? 'warning' : 'neutral',
     tooltip: lines.join(' | '),
   }
@@ -75,7 +75,7 @@ export default function activate(orca: any) {
       shown = true
     } catch (err) {
       const why = err instanceof Error ? err.message : 'OpenRouter did not answer'
-      await show({ ...(shown ? {} : { text: 'OpenRouter: no data' }), tone: 'warning', tooltip: `Not updated: ${why}` })
+      await show({ ...(shown ? {} : { text: 'OpenCode: no data' }), tone: 'warning', tooltip: `Not updated: ${why}` })
     }
   }
 

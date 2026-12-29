@@ -24,6 +24,11 @@ in
       default = false;
       description = "Whether this host runs the declared Orca automations. One host only, or each runs twice.";
     };
+    newProjectsOn = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Id of the saved Orca environment where new projects open (`orca environment list`). Null leaves it to the UI.";
+    };
   };
 
   config = {

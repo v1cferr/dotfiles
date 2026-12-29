@@ -227,6 +227,10 @@ let
           command = "zeditor";
         }
       ];
+    }
+    # "New projects open on" (Settings > Remote hosts), on the host that is a window to another.
+    // lib.optionalAttrs (osConfig.my.orca.newProjectsOn != null) {
+      activeRuntimeEnvironmentId = osConfig.my.orca.newProjectsOn;
     };
 
     # Chromium's spellcheck languages (its Preferences file; Orca has no setting for them). The

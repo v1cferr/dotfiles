@@ -85,6 +85,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Worktree folder                | app     | `~/Projects/.worktrees` (persisted, backed up)                 |
 | Compare against upstream       | app     | ahead/behind against origin                                    |
 | Agent sleep (experimental)     | app     | on, after 30 min idle (Orca's default window)                  |
+| New projects open on           | app     | the desk, on the t480s only (`my.orca.newProjectsOn`)          |
 | Spellcheck                     | prefs   | `en-US` + `pt-BR`, in Chromium's `Preferences`                 |
 
 **When it applies, so the UI cannot drift:**
@@ -130,6 +131,21 @@ sandbox". With Approve for me, Orca launches Claude with `--permission-mode auto
 ones still stop. OpenCode has no such mode and keeps the ask-first rules of [its note](opencode.md).
 A per-agent custom argument opts that agent out of the global switch, so a bypass flag typed
 into one agent's arguments survives the declared default.
+
+## The t480s is a window to the desk
+
+Orca is centralized on the desk since 28/12/2026. On the t480s the desk is a saved environment,
+`desktop`, and `my.orca.newProjectsOn` holds its id, so a new project opens there by default. Read
+in the 1.4.324 source (28/12/2026): "New projects open on" in Settings, Remote hosts is the key
+`activeRuntimeEnvironmentId`, the id of a saved environment, or `null` for this computer.
+
+- It is an APP setting: `settings.update` does not know the key, and the app changes it only through
+  a call of its own window. So it lands at the next start of Orca, never in one already open.
+- It is a default, not a lock: the host can still be picked for each project. It also becomes the
+  first host for tasks with no project (Jira) and for the provider account settings. Existing
+  projects stay on the host that has them, and the `orca` CLI ignores it.
+- The id belongs to the PAIRING. Removing `desktop` and pairing again makes a new one, and Orca
+  resets an id it does not know to `null`: take the new one from `orca environment list`.
 
 ## A new worktree is set up before its agent
 

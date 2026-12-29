@@ -187,17 +187,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798248847,
-        "narHash": "sha256-x4lfvdSPRjti0DzUwesyJcZCWiaDQKk4XHOWA1DvCw0=",
-        "owner": "v1cferr",
-        "repo": "faxina",
-        "rev": "feb68ab18188395ccdca313ade153392a2dbc234",
+        "lastModified": 1798564205,
+        "narHash": "sha256-CawpXN7j0thZbcJaWhzOM2100aYZBioRo5hNrI5IqP0=",
+        "owner": "bezkyn",
+        "repo": "Faxina",
+        "rev": "be2b6ea6022adccc4768461fe42199e67d98f486",
         "type": "github"
       },
       "original": {
-        "owner": "v1cferr",
-        "ref": "suporte-nixos",
-        "repo": "faxina",
+        "owner": "bezkyn",
+        "repo": "Faxina",
         "type": "github"
       }
     },

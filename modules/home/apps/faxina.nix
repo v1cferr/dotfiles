@@ -1,5 +1,5 @@
 # FAXINA: cleans the system and shows what the Nix store holds, asking before it deletes anything.
-# No note: flake.nix says why it comes from my fork.
+# No note: the package is the official flake's, and flake.nix says why it is an input.
 { inputs, pkgs, ... }:
 
 {

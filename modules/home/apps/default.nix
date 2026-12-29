@@ -31,7 +31,7 @@
     ./virt-manager.nix # the libvirt GUI (the daemon is in modules/nixos/services/libvirt.nix)
     ./crypto.nix # Stack Wallet: self-custody, opened by hand (Bisq 2 is imported by the desk)
     ./livecaptions.nix # Live Captions: English captions for any audio, local; SUPER+SHIFT+C toggles it
-    ./faxina.nix # Faxina: the system cleaner, from my fork until upstream has the NixOS support
+    ./faxina.nix # Faxina: the system cleaner, from the official flake
     ./fai-meet.nix # FAI Meet: `fai-meet-latest`, the app on demand from the FAI's cache (VPN only)
   ];
 }

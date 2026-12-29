@@ -71,10 +71,9 @@
       inputs.nixpkgs.follows = "nixpkgs"; # dedup
     };
 
-    # Faxina: system cleaner, not in nixpkgs. My fork's branch until upstream takes the NixOS support,
-    # then github:bezkyn/Faxina.
+    # Faxina: system cleaner, not in nixpkgs. The official repo's main, which has the NixOS support.
     faxina = {
-      url = "github:v1cferr/faxina/suporte-nixos";
+      url = "github:bezkyn/Faxina";
       inputs.nixpkgs.follows = "nixpkgs"; # dedup
     };
 

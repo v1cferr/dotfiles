@@ -123,7 +123,7 @@ does not read them as paths that should exist on this branch.
 | `main:uv/`                       | The package in [`modules/nixos/packages.nix`](../modules/nixos/packages.nix); the receipt is state (rule 6)                                                                                                        |
 | `main:autostart/`                | [`modules/home/apps/dropbox.nix`](../modules/home/apps/dropbox.nix) plus [`modules/home/desktop/autostart.nix`](../modules/home/desktop/autostart.nix), one unit per app                                           |
 | `main:claude/`                   | `claude-desktop-fhs` in [`modules/home/packages.nix`](../modules/home/packages.nix)                                                                                                                                |
-| `main:.claude/`                  | [`.claude/settings.json`](../.claude/settings.json), plus the managed layer of [`modules/nixos/services/claude-code.nix`](../modules/nixos/services/claude-code.nix)                                               |
+| `main:.claude/`                  | The managed layer of [`modules/nixos/services/claude-code.nix`](../modules/nixos/services/claude-code.nix)                                                                                                         |
 | The root `.md` files             | The whole of [docs/](README.md). `ANOTACOES.md` was 1949 lines and became this tree                                                                                                                                |
 
 ### Replaced

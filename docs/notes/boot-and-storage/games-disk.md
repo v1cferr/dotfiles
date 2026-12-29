@@ -280,16 +280,18 @@ in the Bottles module of the time (in git history since 06/12/2026); the prefix 
 
 ## The game whose save was already on the Windows disk
 
-Victoria 3 is the third that was never duplicated: a RUNE repack installed straight into
-`/mnt/windows/Games` on 29/08, 16 GiB, which only got a bottle on 12/09. The game side holds no
-surprise. It has its own prefix (Hydra's `wine-prefixes/529340` since 06/12/2026), and the executable
-declared (`my.games.hydra.executables`) is `binaries/victoria3.exe` and NOT `launcher/dowser.exe`: the
-Paradox launcher opens on a Steam login a repack cannot pass, and what answers for Steam here is the
-`steam_api64.dll` sitting next to the exe.
+Victoria 3 was the third that was never duplicated: a RUNE repack installed straight into
+`/mnt/windows/Games` on 29/08, 16 GiB. Its launcher reported 1.13.11 on 29/12/2026, when the copy
+was deleted so Hydra can own the next install under `~/Games/Hydra`. The `529340` prefix and its
+save link stay for that reinstall, but the old `my.games.hydra.executables` pin does not: Hydra
+will set the new executable itself.
 
-The save is what is new, and it is the case the section above did not have. Paradox writes into the
-Windows user profile and not into the game folder, and on that install Documents is REDIRECTED into
-OneDrive:
+The old copy ran `binaries/victoria3.exe` and NOT `launcher/dowser.exe`: the Paradox launcher opens
+on a Steam login a repack cannot pass, and what answers for Steam here is the `steam_api64.dll`
+sitting next to the exe.
+
+The save remains the case the section above did not have. Paradox writes into the Windows user
+profile and not into the game folder, and on the Windows side Documents is REDIRECTED into OneDrive:
 
 `/mnt/windows/Users/vfla1/OneDrive/Documentos/Paradox Interactive/Victoria 3/save games`
 

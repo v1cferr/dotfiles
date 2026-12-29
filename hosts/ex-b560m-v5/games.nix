@@ -65,9 +65,6 @@ in
     "steam:2868840" = lib.getExe slayTheSpire2;
     # The ZeiRexa repack Hydra downloaded (06/12/2026), not the older copy on the Windows disk.
     "steam:949230" = "${home}/Games/Hydra/Cities.Skylines.II.v1.7.0.f1.ZeiRexaGames.com/Cities2.exe";
-    # `binaries/` and NOT `launcher/dowser.exe`: the Paradox launcher is what the repack replaced
-    # a Steam login with, and going straight to the exe skips a login that cannot succeed.
-    "steam:529340" = "${root}/Victoria 3/binaries/victoria3.exe";
     # Moved out of its old prefix onto the Windows disk on 06/12/2026 (4.3 GiB, BepInEx included).
     "steam:892970" = "${root}/Valheim/valheim.exe";
   };
@@ -86,10 +83,8 @@ in
     "${hydraPrefix "892970"}/Public/Documents/OnlineFix/892970" = "${saves}/valheim/onlinefix";
     "${hydraPrefix "892970"}/Public/Documents/Steam/RUNE/892970" = "${saves}/valheim/rune";
 
-    # Victoria 3: `save games` ALONE, onto the Windows install's OneDrive, so both systems share
-    # it. Left out on purpose: `shadercache` (built against DX11 there, DXVK here),
-    # `pdx_settings.json` (the other system's resolution and adapter), and the logs. The cost is
-    # the Continue button, which reads `continue_game.json`: the save loads from the menu.
+    # Victoria 3: only `save games` is shared through the Windows user's OneDrive; settings and
+    # shader caches stay per system. The Continue button needs the local `continue_game.json`.
     "${hydraPrefix "529340"}/steamuser/Documents/Paradox Interactive/Victoria 3/save games" =
       "/mnt/windows/Users/vfla1/OneDrive/Documentos/Paradox Interactive/Victoria 3/save games";
   };

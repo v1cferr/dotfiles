@@ -352,6 +352,10 @@ The reason `/etc` and not the user's `settings.json`: CC WRITES to the user's se
 (`/config`, permission approvals), so it can never become a read-only symlink into the store. The
 managed file is read-only by nature and does not fight those writes.
 
+**No attribution** (29/12/2026): `attribution = false` removes the `Co-Authored-By:` trailer, the
+pull request line and the session link at the source, for both accounts. The global rule below
+already forbade them, but Claude Code's own default instructions kept asking for the trailer.
+
 **The global rules** (`/etc/claude-code/CLAUDE.md`, 15/08/2026) are rule 3 applied to the agent
 contract. The three mandatory ones (incremental commits, everything in en-US, never a
 `Co-Authored-By:`) were being RETYPED BY HAND at the top of every prompt, which is the definition

@@ -94,6 +94,7 @@ in
 
   config = {
     my.claude.managedSettings = {
+      attribution = false; # no coauthor trailer, PR line or session link: the global rule, enforced
       hooks = {
         SessionStart = [ syncHook ];
         UserPromptSubmit = [ (asyncHook null) ];

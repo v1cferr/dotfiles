@@ -404,11 +404,18 @@ class ImportUn(unittest.TestCase):
         self.assertEqual(sorted(got), [(name, "2026-05-09"), (name, "2026-10-10")])
 
     def test_movable_day_with_no_known_date_is_left_out(self):
-        row = self.row("World Maritime Day", "2025-09-24")
-        self.assertEqual(list(self.run_import(2026, row)[0]), [("World Maritime Day", "2026-09-24")])
+        name = "International Week of Science and Peace, 9-15 November"
+        row = self.row(name, "2021-11-09")
+        self.assertEqual(list(self.run_import(2026, row)[0]), [(name, "2026-11-09")])
         got, _, warnings = self.run_import(2027, row)
         self.assertEqual(got, {})
-        self.assertIn("LEFT OUT: World Maritime Day", warnings)
+        self.assertIn(f"LEFT OUT: {name}", warnings)
+
+    def test_last_weekday_of_a_month(self):
+        # IMO: the final Thursday of September; 24/09/2026 and 25/09/2025 are its own published dates.
+        row = self.row("World Maritime Day", "2025-09-24")
+        for year, iso in ((2025, "2025-09-25"), (2026, "2026-09-24"), (2027, "2027-09-30")):
+            self.assertEqual(list(self.run_import(year, row)[0]), [("World Maritime Day", iso)])
 
     def test_another_years_date_is_never_stamped_in_silence(self):
         got, _, warnings = self.run_import(2026, self.row("World Braille Day", "2021-01-04"))

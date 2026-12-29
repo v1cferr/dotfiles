@@ -2017,11 +2017,11 @@
       "watch": false
     },
     "un-rule-maritime": {
-      "title": "United Nations: World Maritime Day (24 September 2026)",
-      "url": "https://www.un.org/en/observances/maritime-day",
-      "authority": "United Nations",
-      "document_id": "observances/maritime-day",
-      "checked_at": "2026-12-24",
+      "title": "IMO: World Maritime Day theme 2026-2027 (the final Thursday of September)",
+      "url": "https://www.imo.org/en/about/events/pages/world-maritime-theme-2026-2027.aspx",
+      "authority": "IMO",
+      "document_id": "events/world-maritime-theme-2026-2027",
+      "checked_at": "2026-12-29",
       "check": "read",
       "watch": false
     },

@@ -5,7 +5,7 @@ part shells out to curl and openssl, which the runners and the dev shell both ha
 
     registry.py validate  <registry-dir>
     registry.py build     <registry-dir> --from 2024 --to 2032   (JSON on stdout)
-    registry.py import-un <un.html> --year 2026 --checked 2026-10-18 > observances-un.json
+    registry.py import-un <un.html> --year 2026 --checked 2026-10-18 > observances-un-2026.json
     registry.py check-sources <registry-dir> [--lock sources.lock.json] [--update-lock]
 
 The model and the rules: docs/notes/desktop/calendar.md
@@ -14,6 +14,7 @@ The model and the rules: docs/notes/desktop/calendar.md
 from __future__ import annotations
 
 import argparse
+import calendar
 import datetime as dt
 import hashlib
 import html
@@ -145,8 +146,7 @@ def expand(registry: dict, year: int) -> list[dict]:
 # ── Validation: the schema, and the rules that keep a guess from looking like a fact ──
 def load(regdir: Path) -> dict:
     reg = json.loads((regdir / "holidays.json").read_text(encoding="utf-8"))
-    un = regdir / "observances-un.json"
-    if un.exists():
+    for un in sorted(regdir.glob("observances-un-*.json")):  # one file a year, the latest read last
         extra = json.loads(un.read_text(encoding="utf-8"))
         reg["sources"].update(extra.get("sources", {}))
         reg["events"] += extra.get("events", [])
@@ -239,15 +239,15 @@ def load_movable(regdir: Path) -> dict:
 
 
 def movable_dates(day: dict, year: int) -> list[dt.date]:
-    """From the rule (the nth weekday of a month), or the dates confirmed for that year alone."""
+    """From the rule (the nth weekday of a month, -1 the last), or the dates confirmed for that year alone."""
     rule = day.get("rule")
     if rule is None:
         return [parse_date(d) for d in day.get("dates", {}).get(str(year), [])]
     weekday = "Mon Tue Wed Thu Fri Sat Sun".split().index(rule["weekday"])
     out = []
     for month in rule["months"]:
-        first = dt.date(year, month, 1)
-        out.append(first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (rule["nth"] - 1)))
+        days = [d for d in range(1, calendar.monthrange(year, month)[1] + 1) if dt.date(year, month, d).weekday() == weekday]
+        out.append(dt.date(year, month, days[rule["nth"] if rule["nth"] < 0 else rule["nth"] - 1]))
     return out
 
 

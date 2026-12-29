@@ -110,13 +110,14 @@ right for a fixed day and wrong for one that moves, so `import-un`:
 | Vesak                                   | first full moon in May (UN)              | 01/05        | same            |
 | World Migratory Bird Day                | 2nd Saturday of May and October (CMS)    | 09/05, 10/10 | 09/05, 09/10    |
 | Day of Cooperatives                     | 1st Saturday of July (UN)                | 04/07        | 05/07           |
-| World Maritime Day                      | no rule found, confirmed each year (UN)  | 24/09        | same            |
+| World Maritime Day                      | last Thursday of September (IMO)         | 24/09        | same            |
 | World Habitat Day                       | 1st Monday of October (UN)               | 05/10        | 06/10           |
 | International Week of Science and Peace | the week in which 11 November falls (UN) | from 09/11   | same            |
 | Remembrance for Road Traffic Victims    | 3rd Sunday of November (UN)              | 15/11        | 17/11           |
 | World Philosophy Day                    | 3rd Thursday of November (UNESCO)        | 19/11        | 21/11           |
 
-Vesak, the Maritime Day and the Week of Science and Peace need their dates added by hand each year.
+Vesak and the Week of Science and Peace need their dates added by hand each year. The Maritime Day's
+rule was found on 29/12/2026, on IMO's own page of the 2026-2027 theme.
 Of the 229 rows dated in another year and taken as fixed, 222 had their day and month on their own
 page or in their title on 24/12/2026. The other seven pages could not be read: 7 April (Rwanda), 23 August,
 8 September, 27 September, 5 October, 27 October and 16 November.
@@ -347,6 +348,7 @@ cal DP-2` opens it on a named screen; `qs ipc call bar close` closes it.
 - **A divergence that changes the answer** (two acts give different dates): `disputed`, both sources, and a
   note; the detail shows it in the warning color until a person settles it.
 - **The UN list for a new year:** download the page and run
-  `registry.py import-un page.html --year Y --checked YYYY-MM-DD > registry/observances-un.json`.
+  `registry.py import-un page.html --year Y --checked YYYY-MM-DD > registry/observances-un-Y.json`.
+  One file a year, so the past year stays on the calendar.
   Read its warnings: add this year's dates to `registry/movable-un.json` for each day LEFT OUT, and
   check the listed days for one that moves.

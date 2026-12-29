@@ -281,13 +281,13 @@
     "atlassian@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true
   },
-  "tui": "fullscreen",
-  "skipWorkflowUsageWarning": true,
-  "theme": "dark-ansi",
-  "verbose": true,
   "modelSettings": {
     "claude-opus-5-6": {
       "effortLevel": "high"
     }
-  }
+  },
+  "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
+  "theme": "custom:my-theme",
+  "verbose": false
 }

@@ -42,7 +42,7 @@ let
   cmd = lib.getExe hook;
 
   # The line under the prompt: model and effort, context used (yellow at 60%, red at 80%), git branch.
-  # Only the terminal's ANSI colors, so it follows my.theme like the TUI's dark-ansi (rule 11).
+  # Only the terminal's ANSI colors, so it follows my.theme, as the TUI's own theme does (rule 11).
   statusLine = writeShellApplication {
     name = "claude-statusline";
     runtimeInputs = [

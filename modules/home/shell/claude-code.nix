@@ -25,6 +25,16 @@ let
 
   claude = unstable.claude-code;
 
+  # my.theme as a custom theme, picked in the settings as `custom:my-theme`: the slug never changes.
+  theme = writeText "claude-theme.json" (
+    builtins.toJSON (
+      import ./claude/theme.nix {
+        inherit lib;
+        inherit (config.my) theme;
+      }
+    )
+  );
+
   # Unstable's 20.0.47 links zstd-sys against the system libzstd but declares neither it nor
   # pkg-config, so it fails to build (13/11/2026). Drop the override once unstable's own builds.
   ccusage = unstable.ccusage.overrideAttrs (old: {
@@ -339,6 +349,7 @@ in
         config.lib.file.mkOutOfStoreSymlink "${repo}/settings-${name}.json";
       "${p.dir}/projects".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/projects";
+      "${p.dir}/themes/my-theme.json".source = theme;
     }) profiles
   );
 

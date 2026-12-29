@@ -30,6 +30,11 @@ For MY account, when the admin password is the one that was lost: "Forgot Passwo
 `http://localhost:8096` writes a PIN to `/var/lib/jellyfin/passwordreset*.json`, and the PIN becomes
 the password.
 
+## Watching from outside
+
+MEASURED on 28/12/2026 from a phone in another house, through the `public` vhost: a 9 Mbps 1080p
+episode direct played in the Android app at about 10 Mbps, 0.2% retransmitted, no `ffmpeg`.
+
 ## The shared group
 
 The library lives in `/srv/media` (an SSD) and is shared through the `media` group: I manage the

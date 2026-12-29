@@ -60,6 +60,21 @@ switching users and the libnotify binary would fall out of reach. The user list 
 `for u in <list>` because Nix may generate a SINGLE name, and then shellcheck complains about a
 loop that runs once.
 
+### One at a time
+
+An alert about a state that ends can be taken back (29/12/2026, for the t480s's
+[VPN reminder](../network/laptop-tunnel.md#the-reminder)): `alert --single <app> …` takes the place
+of that app's last alert, and `alert --close <app>` takes it off the screen. Without them an alert
+shows and stays, as every other caller wants.
+
+- **The mark** is `/run/user/<uid>/alert-<app>`, written by the user's own half
+  (`alert-bubble.nix`): the notification's id and the bus name of the server that showed it. The
+  close goes to that very server, because a restarted Quickshell counts its ids from 1 again and
+  the same number there is another notification. A server that is gone, or an id already closed, is
+  not an error.
+- **Closed and sent again, not `notify-send -r`**: Quickshell updates a replaced notification in
+  place, with no bubble and no unseen count (tried on 29/12/2026), so a repeat would remind nobody.
+
 ## Error counters: the watchman between one scrub and the next
 
 The scrub is monthly; an NVMe that starts failing on day 2 would go 28 days with no warning. The

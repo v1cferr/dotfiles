@@ -134,6 +134,8 @@ in
       # The reminder lives only while the tunnel is down. `-`: it can never fail the tunnel itself.
       ExecStartPre = "-${systemd}/bin/systemctl stop --no-block wg-off-reminder.service";
       ExecStopPost = "-${systemd}/bin/systemctl start --no-block wg-off-reminder.service";
+      # Only once the tunnel is really up, so a start that fails leaves the warning on screen.
+      ExecStartPost = "-${systemd}/bin/systemctl start --no-block wg-off-reminder-close.service";
     };
     unitConfig.StartLimitIntervalSec = 0;
   };
@@ -184,6 +186,16 @@ in
   systemd.services.wg-off-reminder = {
     description = "Reminds that the WireGuard tunnel is off although the internet works";
     serviceConfig.ExecStart = lib.getExe reminder;
+  };
+  # Takes the reminder's last alert off the screen. Its own unit, so the tunnel never waits for it.
+  systemd.services.wg-off-reminder-close = {
+    description = "Closes the alert that said the WireGuard tunnel is off";
+    after = [ "wg-off-reminder.service" ]; # ordered after its stop too: no alert in flight
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe config.my.alert} --close wg-off-reminder";
+      TimeoutStartSec = 30;
+    };
   };
 
   environment.systemPackages = [

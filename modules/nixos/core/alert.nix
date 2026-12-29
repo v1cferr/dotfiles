@@ -12,9 +12,19 @@ let
   inherit (pkgs)
     coreutils
     libnotify
+    systemd
     util-linux
     writeShellApplication
     ;
+
+  bubble = import ./alert-bubble.nix {
+    inherit
+      coreutils
+      libnotify
+      systemd
+      writeShellApplication
+      ;
+  };
 
   # The machine's real users (an SSOT from users.users, rule 11): who can get the bubble.
   normalUsers = lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users);
@@ -23,21 +33,24 @@ in
   options.my.alert = lib.mkOption {
     type = lib.types.package;
     readOnly = true;
-    description = "`alert <app> <icon> <title> <body>`: the journal, then a critical bubble per live session.";
+    description = ''
+      `alert <app> <icon> <title> <body>`: the journal, then a critical bubble per live session.
+      With `--single` first, it takes the place of that app's last one, and `alert --close <app>`
+      takes it off the screen.
+    '';
     default = writeShellApplication {
       name = "alert";
       runtimeInputs = [
         coreutils
-        libnotify
         util-linux
       ];
       text = ''
-        app="$1"
-        icon="$2"
-        title="$3"
-        body="$4"
+        mode=show
+        case "$1" in --single | --close) mode="''${1#--}"; shift ;; esac
 
-        printf '%s ALERT: %s\n%s\n' "''${app^^}" "$title" "$body" >&2
+        if [ "$mode" != close ]; then
+          printf '%s ALERT: %s\n%s\n' "''${1^^}" "$3" "$4" >&2
+        fi
 
         # An array, not `for u in <list>`: Nix may generate ONE name and shellcheck flags the loop.
         users=( ${lib.escapeShellArgs normalUsers} )
@@ -45,10 +58,9 @@ in
           uid="$(id -u "$u" 2>/dev/null)" || continue
           bus="/run/user/$uid/bus"
           [ -S "$bus" ] || continue   # no live session, so only the journal, and that is fine
-          # The ABSOLUTE path: runuser can rebuild the PATH and libnotify would fall out of reach.
-          runuser -u "$u" -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=$bus" \
-            ${libnotify}/bin/notify-send -a "$app" -u critical \
-            -i "$icon" "$title" "$body" || true
+          # The ABSOLUTE path: runuser can rebuild the PATH and the script would fall out of reach.
+          runuser -u "$u" -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=$bus" "XDG_RUNTIME_DIR=/run/user/$uid" \
+            ${lib.getExe bubble} "$mode" "$@" || true
         done
       '';
     };

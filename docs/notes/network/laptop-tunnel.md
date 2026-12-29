@@ -41,12 +41,14 @@ from 12:39 to 19:53 on an open Wi-Fi, since the watchdog and the reconnect both 
 tunnel alone. [`vpn-reminder.nix`](../../../hosts/t480s/vpn-reminder.nix) now raises an alert that
 says to run `vpn on`. It never turns the VPN on: `vpn off` stays off by design.
 
-| Moment                                       | What it does                                  |
-| -------------------------------------------- | --------------------------------------------- |
-| `vpn off`, or a new network while it is off  | waits 5 min, the time to log in               |
-| The internet is not open (a portal, no link) | says nothing, checks again in 5 min           |
-| The internet is open                         | the alert, then again every 30 min            |
-| `vpn on`                                     | stops; an alert already on screen stays there |
+| Moment                                        | What it does                                                               |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `vpn off`                                     | waits 5 min, the time to log in                                            |
+| A new network while it is off                 | waits 5 min again; an alert on screen stays until the next one replaces it |
+| The internet is not open (a portal, no link)  | says nothing, checks again in 5 min                                        |
+| The internet is open                          | the alert, then again every 30 min, each in the place of the last          |
+| The tunnel comes up, by `vpn on` or by itself | stops, and the alert leaves the screen and the Center                      |
+| The tunnel fails to come up                   | the alert stays: the VPN is still off                                      |
 
 "Open" is `http://connectivitycheck.gstatic.com/generate_204` answering exactly 204, redirects not
 followed. With the VPN off that request goes out through the Wi-Fi itself, so here, unlike under
@@ -56,7 +58,16 @@ It is a service that sleeps, started and stopped by `wg-quick-wg0` itself, so no
 the VPN is on. Rejected: a timer like the watchdog's, which would wake with the VPN on too and
 would need a state file to tell the grace period from the interval.
 
-The logic runs on stubs in `nix build .#checks.x86_64-linux.vpn-reminder`.
+**The alert closes with the tunnel** since 29/12/2026: it is critical, so nothing expires it, and
+after `vpn on` it stayed in the Center saying the VPN was off. `wg-quick-wg0` starts
+`wg-off-reminder-close` once it is up (`ExecStartPost`, not `ExecStartPre`: a start that fails must
+not hide the warning). `--no-block` and the `-` keep the tunnel from waiting for it or failing with
+it. How the right notification is found: [the alarm](../boot-and-storage/btrfs.md#one-at-a-time).
+
+The logic, the closing included, runs on stubs in
+`nix build .#checks.x86_64-linux.vpn-reminder`. The real units ran once in a throwaway VM
+(29/12/2026): `vpn on`, a failed start and then its own retry, a new network, a restarted, a hung
+and an absent notification server. The tunnel came up in 0.4 s at most in every case.
 
 ## A login page (bus, hotel, airport)
 

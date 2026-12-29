@@ -238,7 +238,8 @@ in
       '';
 
   # The t480s's "VPN is off" reminder on stubs: each case is the tunnel's states and what the
-  # connectivity check answers, in order. docs/notes/network/laptop-tunnel.md#the-reminder
+  # connectivity check answers, in order. Then the bubble it leaves, closed when the tunnel is up.
+  # docs/notes/network/laptop-tunnel.md#the-reminder
   vpn-reminder =
     let
       pkgs = nixpkgs.legacyPackages.${system};
@@ -255,7 +256,20 @@ in
         systemd = stub "systemctl" "states";
         curl = stub "curl" "answers";
         coreutils = pkgs.writeShellScriptBin "sleep" ''echo "sleep $1" >> log'';
-        alert = pkgs.writeShellScriptBin "alert" ''echo "alert $3: $4" >> log'';
+        alert = pkgs.writeShellScriptBin "alert" ''echo "alert $*" >> log'';
+      };
+      # A server named :1.7 that gives ids from the file `next`; `gone` makes every close fail.
+      bubble = pkgs.callPackage ../modules/nixos/core/alert-bubble.nix {
+        libnotify = pkgs.writeShellScriptBin "notify-send" ''
+          echo "send $*" >> log
+          case " $* " in *" -p "*) cat next ;; esac
+        '';
+        systemd = pkgs.writeShellScriptBin "busctl" ''
+          case "$*" in
+            *GetNameOwner*) echo 's ":1.7"' ;;
+            *) echo "close $4 ''${*: -1}" >> log; [ ! -e gone ] ;;
+          esac
+        '';
       };
     in
     pkgs.runCommand "check-vpn-reminder" { } ''
@@ -265,7 +279,7 @@ in
         printf '%s\n' $2 > states
         printf '%s\n' $3 > answers
         ${reminder}/bin/wg-off-reminder
-        got=$(grep -v systemctl log | sed 's/^alert .*vpn on.*/alert/' | paste -sd,)
+        got=$(grep -v systemctl log | sed 's/^alert --single wg-off-reminder .*vpn on.*/alert/' | paste -sd,)
         [ "$got" = "$4" ] || { echo "FAIL $1: expected '$4', got '$got'"; exit 1; }
         echo "ok   $1"
       }
@@ -278,6 +292,34 @@ in
         "sleep 300,curl,sleep 300,curl,sleep 300,curl,alert,sleep 1800"
       expect "no network (000): silent" "inactive active" "000" "sleep 300,curl,sleep 300"
       expect "VPN back during the request: silent" "inactive active active" "204" "sleep 300,curl,sleep 300"
+
+      export XDG_RUNTIME_DIR=$PWD/run
+      mkdir run
+      # name, the expected log since the last one
+      did() {
+        got=$(sed 's/^send .*-a \([^ ]*\) .*/send \1/' log | paste -sd,)
+        [ "$got" = "$2" ] || { echo "FAIL $1: expected '$2', got '$got'"; exit 1; }
+        echo "ok   $1"
+        : > log
+      }
+      show() { ${bubble}/bin/alert-bubble "$1" "$2" icon title body; }
+      close() { ${bubble}/bin/alert-bubble close wg-off-reminder; }
+      : > log
+      close
+      did "tunnel up, nothing on screen: nothing" ""
+      echo 5 > next; show single wg-off-reminder
+      did "the first reminder" "send wg-off-reminder"
+      echo 8 > next; show single wg-off-reminder
+      did "the repeat takes the first one's place" "close :1.7 5,send wg-off-reminder"
+      show show backup
+      did "another caller only shows, and marks nothing" "send backup"
+      close
+      did "tunnel up: closes the last one, on the server that showed it" "close :1.7 8"
+      close
+      did "tunnel up again: nothing" ""
+      show single wg-off-reminder; : > log; touch gone; close
+      did "that server is gone: no error" "close :1.7 8"
+      [ -z "$(ls run)" ] || { echo "FAIL a mark was left behind"; exit 1; }
       touch $out
     '';
 

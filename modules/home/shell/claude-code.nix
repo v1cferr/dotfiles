@@ -214,6 +214,8 @@ let
         # A stray token in the environment outranks the folder's login, so the account picked
         # here would not be the one that runs (and bills): only the folder's OAuth counts.
         unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
+        # Inside tmux it rounds the theme to 256 colors unless told the terminal does 24-bit.
+        export CLAUDE_CODE_TMUX_TRUECOLOR=1
 
         # The Stitch MCP expands $STITCH_API_KEY when it connects, so the key has to be in
         # THIS process. Read here and not exported from the shell: only claude needs it

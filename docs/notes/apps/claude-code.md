@@ -173,14 +173,14 @@ something is the prompt worth keeping. That is also why the systemctl verbs are 
 one: the tempting `Bash(systemctl --user *)` is a PREFIX rule, so it would quietly cover `start`
 and `stop` as well.
 
-**The theme is `my.theme`, as a Claude Code custom theme** (29/12/2026, on FAI). The module writes
+**The theme is `my.theme`, as a Claude Code custom theme** (29/12/2026, both accounts). The module writes
 `themes/my-theme.json` into both config directories from
 [`claude/theme.nix`](../../../modules/home/shell/claude/theme.nix), and the settings pick it with
 `"theme": "custom:my-theme"`. The slug is fixed on purpose: the settings file is static, so a slug
 carrying the preset's name would point at nothing after a switch of `my.theme.name`. `/theme` shows
 the preset, as `Desktop (tokyo-night)`.
 
-FAI was on `dark-ansi` until then, and Cesar's account still is. It takes the terminal's 16 ANSI
+Both were on `dark-ansi` until then. It takes the terminal's 16 ANSI
 colors, so in kitty it already followed the palette, but 16 slots have no room for the orange, the
 faint diff backgrounds or the dim grays. The custom theme sets those tokens; what it does not list
 comes from the built-in `dark`.
@@ -190,6 +190,10 @@ docs only name `~/.claude/themes`), and a read-only symlink is listed and select
 The rendered colors match the file. The base also picks the code highlighter, which no token
 overrides: `dark` brings Monokai, while `dark-ansi` uses the terminal's palette but turns the green
 and red diff backgrounds into one gray. `dark` stays, for the diffs.
+
+Inside tmux Claude Code rounds every color to the 256-color palette. The wrapper exports
+`CLAUDE_CODE_TMUX_TRUECOLOR=1`, and the same capture then showed the exact hexes (29/12/2026); tmux
+itself still rounds for a client that does not declare 24-bit color.
 
 **How the FAI settings were built**: the personal one came from Arch whole; the FAI one is a MERGE
 of the Arch file with what `~/.claude` had in use, namely the `github`, `atlassian` and

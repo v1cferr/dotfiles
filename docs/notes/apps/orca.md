@@ -76,6 +76,7 @@ revision and a content hash. Nix never writes that file. It declares three thing
 | Plugins                        | runtime | Tokyo Night, Git Sync, Material Icons; Nix, systemd, QML, HTTP |
 | Editors                        | runtime | SQLite, Excalidraw, Image Markup, Word, Spreadsheet            |
 | Community panels               | runtime | Pitwall, Agent Progress, Ballast, Git Log, Claude Memory       |
+| OpenCode spend                 | runtime | OpenRouter Credits, my own, in the status bar                  |
 | Fresh base                     | runtime | a new worktree branches from a main fetched now                |
 | Quick Commands                 | runtime | rebuild, update, flake check, orca drift (`nix-*`)             |
 | App themes                     | app     | the plugin's Tokyo Night / Tokyo Night Light                   |
@@ -285,8 +286,9 @@ It reads the sops file of the STANDARD key at each poll (rule 12); MEASURED on 2
 is enough for `/credits` on this account. Rejected: the catalog's OpenRouter Usage 1.7.0, whose bar
 shows only today's spend and which needs the MANAGEMENT key, one that can create and delete keys.
 
-It is a `trusted-worker` that asks for no Orca capability, and it is installed only once its
-fingerprint is in `localPlugins`, like Git Sync.
+It is a `trusted-worker` that asks for no Orca capability. Approved on 29/12/2026 and pinned in
+`localPlugins`, like Git Sync: any change to its files, formatting included, needs the new
+fingerprint there in the same commit, or Orca refuses the install.
 `orca plugin test modules/home/apps/orca/plugins/openrouter-credits` runs its tests.
 
 ## Community plugins: audited, then pinned

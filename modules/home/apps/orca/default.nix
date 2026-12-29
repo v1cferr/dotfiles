@@ -110,6 +110,12 @@ let
         path = "${inputs.orca-git-sync}";
         approve = "ap1-4fcb6769618312aeeda4834dec73dc41";
       }
+      {
+        # What OpenCode spends on OpenRouter: today's spend and what is left, with the sops key.
+        key = "local.openrouter-credits";
+        path = "${./plugins/openrouter-credits}";
+        approve = "ap1-c5348cd887be21682180a4b5a5124cd2";
+      }
       # Community plugins: trusted workers (a Node process with my user's access), so each is the
       # exact commit of Stably's mirror that was AUDITED on 10/12/2026 (flake.nix pins it, the
       # verdicts are in docs/notes/apps/orca.md). Approved with the fingerprint for these files.

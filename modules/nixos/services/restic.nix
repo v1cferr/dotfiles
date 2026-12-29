@@ -82,9 +82,10 @@ let
       jq
       restic
     ];
+    # --no-cache: a system unit has no $HOME, and restic 0.20 exits 1 when it finds no cache directory.
     text = ''
       latest="$(restic -r ${cfg.repo} --password-file ${config.sops.secrets.restic_password.path} \
-        --no-lock snapshots --latest 1 --host ${config.networking.hostName} --json | jq -r '.[-1].time // empty')"
+        --no-lock --no-cache snapshots --latest 1 --host ${config.networking.hostName} --json | jq -r '.[-1].time // empty')"
       [ -n "$latest" ] || { echo "backup: the repo holds no snapshot of this host" >&2; exit 1; }
       age=$(( ($(date +%s) - $(date -d "$latest" +%s)) / 86400 ))
       echo "backup: the newest snapshot is $age day(s) old ($latest)"

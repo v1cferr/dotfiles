@@ -71,6 +71,13 @@
       inputs.nixpkgs.follows = "nixpkgs"; # dedup
     };
 
+    # Faxina: system cleaner, not in nixpkgs. My fork's branch until upstream takes the NixOS support,
+    # then github:bezkyn/Faxina.
+    faxina = {
+      url = "github:v1cferr/faxina/suporte-nixos";
+      inputs.nixpkgs.follows = "nixpkgs"; # dedup
+    };
+
     # Quickshell: a shell/bar in QML, not in nixpkgs. The QML lives in the repo and hot-reloads;
     # see docs/notes/desktop/quickshell.md
     quickshell = {

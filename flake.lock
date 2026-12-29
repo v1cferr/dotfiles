@@ -180,6 +180,27 @@
         "url": "ssh://git@github.com/v1cferr/duo-streak-daemon.git"
       }
     },
+    "faxina": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798248847,
+        "narHash": "sha256-x4lfvdSPRjti0DzUwesyJcZCWiaDQKk4XHOWA1DvCw0=",
+        "owner": "v1cferr",
+        "repo": "faxina",
+        "rev": "feb68ab18188395ccdca313ade153392a2dbc234",
+        "type": "github"
+      },
+      "original": {
+        "owner": "v1cferr",
+        "ref": "suporte-nixos",
+        "repo": "faxina",
+        "type": "github"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -841,6 +862,7 @@
         "claude-desktop": "claude-desktop",
         "disko": "disko",
         "duo-streak-daemon": "duo-streak-daemon",
+        "faxina": "faxina",
         "git-hooks": "git-hooks",
         "hermes-agent": "hermes-agent",
         "hermes-nixpkgs": "hermes-nixpkgs",

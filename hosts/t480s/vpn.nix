@@ -73,7 +73,7 @@ let
       sleep 8
       up && { echo "tunnel back after the restart"; exit 0; }
       echo "the tunnel does not come up on this network: a login page or blocked UDP"
-      ${lib.getExe config.my.alert} wg-reconnect network-vpn-disconnected "VPN cannot connect on this network" \
+      ${lib.getExe config.my.alert} wg-reconnect network-vpn-disconnected-symbolic "VPN cannot connect on this network" \
         "A login page (bus, hotel)? Run 'vpn off', open http://neverssl.com, log in, then 'vpn on'. If the network blocks UDP, use the phone's 5G."
     '';
   };

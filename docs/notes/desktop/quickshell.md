@@ -177,6 +177,11 @@ avoids the checkered placeholder the provider returns when the icon is not in th
 fallback that ran `find` in `/usr/share/icons` was removed on 17/10/2026: NixOS has no `/usr/share`
 and no breeze theme is installed here, so it spawned a process per card to find nothing.
 
+The lookup is by EXACT name. Win11-dark ships some freedesktop names only as `-symbolic`, so the
+t480s's VPN alerts showed the bell until 29/12/2026: they asked for `network-vpn-disconnected`, and
+the theme has only `network-vpn-disconnected-symbolic`. The other icons `my.alert`'s callers name
+all resolve (checked the same day with `Quickshell.hasThemeIcon`).
+
 ### The OSD
 
 Volume, microphone mute and brightness, pinned bottom-center on the main monitor, gone after

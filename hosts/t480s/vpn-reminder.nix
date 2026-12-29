@@ -34,7 +34,7 @@ writeShellApplication {
     sleep ${toString grace}
     while off; do
       if open && off; then # again: `vpn on` may have run while curl waited
-        ${lib.getExe alert} wg-off-reminder network-vpn-disconnected "The VPN is off" \
+        ${lib.getExe alert} wg-off-reminder network-vpn-disconnected-symbolic "The VPN is off" \
           "The internet works here and your traffic goes out unprotected. Run 'vpn on' to protect it."
         sleep ${toString every}
       else

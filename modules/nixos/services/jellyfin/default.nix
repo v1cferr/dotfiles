@@ -1,4 +1,4 @@
-# JELLYFIN: a native media server (systemd, 24/7), its library in /srv/media.
+# JELLYFIN: a native media server (systemd, 24/7), its library in /srv/media and its accounts command.
 # The why: docs/notes/services/jellyfin.md, and the TV over DLNA: docs/notes/services/jellyfin-tv.md
 {
   config,
@@ -11,8 +11,11 @@ let
   # Rule 19: everything this module reaches for, named once. deadnix fails the build on an
   # entry that stops being used, so the list cannot rot into a lie (rule 16).
   inherit (pkgs)
+    curl
     gnugrep
     iproute2
+    jq
+    writeShellApplication
     writeShellScript
     ;
 
@@ -25,6 +28,17 @@ let
     done
     exit 0
   '';
+
+  # Accounts are state (rule 6), so this is a command over the API and not a declaration.
+  jellyfin-user = writeShellApplication {
+    name = "jellyfin-user";
+    runtimeInputs = [
+      curl
+      jq
+    ];
+    runtimeEnv.JELLYFIN_PUBLIC_URL = "https://jellyfin.${config.my.net.domain}";
+    text = builtins.readFile ./scripts/jellyfin-user.sh;
+  };
 in
 {
   # The media's shared group: the owner is me (I copy/manage), the reader is jellyfin.
@@ -50,6 +64,8 @@ in
     enable = config.my.services.jellyfin;
     openFirewall = true; # it opens 8096/8920 (web) plus 1900/7359 UDP (DLNA discovery) on the LAN
   };
+
+  environment.systemPackages = lib.optional config.my.services.jellyfin jellyfin-user;
 
   # Upstream's UMask 0077 makes the downloaded art/nfo 0600 and unreadable to me; 0002 fixes it.
   # Behind the toggle for the same reason as the user: with no service there is no unit to override.

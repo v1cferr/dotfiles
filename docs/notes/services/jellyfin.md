@@ -1,7 +1,24 @@
 # Jellyfin and the media library
 
-`modules/nixos/services/jellyfin.nix`. A native media server on systemd, 24/7, up at boot. Migrated from
+`modules/nixos/services/jellyfin/`. A native media server on systemd, 24/7, up at boot. Migrated from
 the Arch Docker stack: isolated in the `jellyfin` user, with no container overhead.
+
+## Accounts: `jellyfin-user`
+
+Accounts are state (rule 6), so they are created by a command and not declared. It asks for my
+admin password and talks to the API on loopback:
+
+| Command                       | What it does                                                               |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `jellyfin-user add <name>`    | a non-admin user with a generated password, then a test login              |
+| `jellyfin-user passwd <name>` | sets another user's password without the old one, then a test login        |
+
+`add` gives every library and remote access, no deletion, and a lockout after 10 wrong passwords:
+the vhost is `public` and has no fail2ban jail, so that lockout is the only brake on guessing.
+
+For MY account, when the admin password is the one that was lost: "Forgot Password" on
+`http://localhost:8096` writes a PIN to `/var/lib/jellyfin/passwordreset*.json`, and the PIN becomes
+the password.
 
 ## The shared group
 

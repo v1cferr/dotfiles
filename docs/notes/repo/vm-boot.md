@@ -63,7 +63,7 @@ another machine:
 
 ## What it found on the first run, before it ever booted
 
-**`my.services.jellyfin = false` did not evaluate.** `modules/nixos/services/jellyfin.nix` declared
+**`my.services.jellyfin = false` did not evaluate.** `modules/nixos/services/jellyfin/default.nix` declared
 `users.users.jellyfin.extraGroups` OUTSIDE the toggle, so with the service off the user was
 half-declared and the assertion fired: "Exactly one of isSystemUser and isNormalUser must be set".
 The panel in `hosts/<host>/services.nix` was offering a switch that did not work, and nothing could

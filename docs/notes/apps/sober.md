@@ -30,6 +30,10 @@ The password form can hang on "Verifying you're not a robot"
 workaround several users confirm: sign in to Roblox in the browser, choose **Quick Login** in Sober,
 and type its code in the browser.
 
+The one-time code by e-mail leads to a "Press and hold" challenge, which answered "Please try again"
+here (27/12/2026); Quick Login should avoid it, still to be confirmed. A suspect, not proven:
+the router's ad block answers nothing for `client.perimeterx.net`, a host of that kind of challenge.
+
 Chat needs an age check on every account, and only links similar age groups. Two people far apart in
 age have to become **Trusted Connections** first
 ([Roblox, November 2025](https://about.roblox.com/newsroom/2025/11/roblox-requires-age-checks-limits-minor-and-adult-chat)).

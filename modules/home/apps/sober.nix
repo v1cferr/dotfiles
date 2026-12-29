@@ -9,7 +9,12 @@
 }:
 
 let
-  inherit (pkgs) coreutils jq writeText;
+  inherit (pkgs)
+    coreutils
+    gnused
+    jq
+    writeText
+    ;
 
   appId = "org.vinegarhq.Sober";
   # Textures and LOD give way to frames: the laptop has only an Intel iGPU.
@@ -35,11 +40,12 @@ in
   xdg.enable = lib.mkForce false;
 
   # Sober rewrites this file, so the declared key is merged in and the rest stays its own (rule 14).
+  # It opens with `//` lines, which jq refuses: they go first, and Sober writes them back.
   home.activation.soberConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     f=${config.home.homeDirectory}/.var/app/${appId}/config/sober/config.json
     if [ ! -s "$f" ]; then
       run ${coreutils}/bin/install -Dm600 ${declared} "$f"
-    elif merged=$(${lib.getExe jq} --slurpfile want ${declared} '. + $want[0]' "$f"); then
+    elif merged=$(${lib.getExe gnused} 's|^[[:space:]]*//.*||' "$f" | ${lib.getExe jq} -e --slurpfile want ${declared} '. + $want[0]'); then
       run ${coreutils}/bin/install -m600 /dev/stdin "$f" <<<"$merged"
     else
       warnEcho "sober: $f is not plain JSON, left as it is"

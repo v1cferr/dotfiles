@@ -5,7 +5,7 @@ Modules: [`pkgs/antigravity-cli/package.nix`](../../../pkgs/antigravity-cli/pack
 [`modules/home/shell/antigravity.nix`](../../../modules/home/shell/antigravity.nix)
 
 Google's terminal agent, `agy`. Three decisions: why it is here in place of the Gemini CLI, where
-the binary comes from, and why the only thing declared under `~/.gemini` is merged in, never
+the binary comes from, and why what is declared under `~/.gemini` is merged in, never
 linked.
 
 ## Why not gemini-cli, which is what I went looking for
@@ -77,10 +77,10 @@ the patchelf took: an unpatched binary cannot start at all.
 binary that lives in the read-only store, and `agy install`, which edits shell profiles for PATH
 and aliases, is a job Nix already did.
 
-## Nothing under `~/.gemini` is declared, and that is a measurement
+## Nothing under `~/.gemini` is a link, and that is a measurement
 
-Two facts, in this order: there is nothing to declare YET, and the codex contract would not hold
-if there were.
+Two facts, in this order: there was nothing to declare on 24/08/2026, and the codex contract would
+not hold if there were.
 
 **Sparse persistence is why the repo looks empty next to codex's.** Their docs are explicit that
 the CLI writes only the values that DIFFER from the defaults, so with the settings untouched there
@@ -114,7 +114,7 @@ pointed at an empty scratch directory answered the prompt anyway. The token is i
 reached over D-Bus, and the keyring is per USER, so isolating `HOME` does not isolate auth and no
 file under `~/.gemini` carries the credential.
 
-So the declaration is the PACKAGE and nothing else. Everything the tool keeps is state and belongs
+So the declaration is the PACKAGE plus the keys merged in below. Everything else the tool keeps is state and belongs
 to restic (rule 6), which `paths = [ "/home/v1cferr" ]` already covers:
 
 | Path                         | What it holds                                                                                            |
@@ -129,6 +129,12 @@ MOVED, and wrote here that their docs described a previous layout. Wrong. The do
 live, and what keeps it from existing is the sparse persistence above, proven by writing one by
 hand and watching both keys take effect. `config.json` and `settings.json` are two different files
 with two different jobs, and only the second one would ever be mine.
+
+## The color scheme, declared by merging
+
+Since 29/12/2026 the activation merges `colorScheme` into `~/.gemini/antigravity-cli/settings.json`:
+`tokyo night`, which is built in, for that preset, and `terminal` (the terminal's own colors) for
+any other. A `/theme` pick lasts until the next rebuild.
 
 ## The MCP servers, which ARE declared, by merging
 

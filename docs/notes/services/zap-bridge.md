@@ -66,12 +66,22 @@ career-intel status # database counts, fetch policy and recent events
 
 ## Exit status 3: re-link, do not restart
 
-Status 3 means the session was logged out or replaced. The unit stays down on purpose:
+Status 3 means the session was logged out or replaced. The unit stays down on purpose, and one
+command links it again:
 
 ```sh
-zap-bridge login
-systemctl --user restart zap-bridge
+zap-relink # stops the unit, shows the QR, starts it and waits for "connected"
 ```
+
+It sets the old `session.db` aside in `old-session-<date>/` and puts it back if the login does not
+finish. `messages.db` is not touched. `zap-bridge login` alone answers "Already linked" and shows no
+QR whenever a session is stored: that is not an error, it means the unit only has to be started.
+
+**A drop is announced on the phone.** WhatsApp removed the device on 24/12/2026 at 13:50 and nobody
+noticed until 29/12/2026. Nothing written in between was in `messages.db` after the re-link, so the
+bot does not know those messages. `OnFailure` now starts `zap-bridge-alert`, which pushes through
+`notify`: at most once a day, because each rebuild starts the failed unit again (3 times on
+29/12/2026), and with another text when the unit failed for any other reason.
 
 ## Checking it
 

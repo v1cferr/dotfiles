@@ -250,8 +250,8 @@ window drag. If that ever changes, the fallback is a plain combination on the sa
   for the other account. Elsewhere the bind does nothing.
 - The screenshot submap's `1`/`2` go by ROLE: 1 is the MAIN panel and 2 the secondary, the same
   numbering `sc1`/`sc2` and `wp1`/`wp2` use. See [`flameshot.md`](../apps/flameshot.md).
-- SUPER+F9 toggles the hyprsunset SERVICE; the other three F9 binds are one-off IPC overrides that
-  hold until the schedule's next profile takes over. See [`hyprsunset.md`](hyprsunset.md).
+- The four F9 binds go through `night-light`: SUPER+F9 turns the filter off and back to the curve, and
+  the other three set a color that holds until 6:00. See [`hyprsunset.md`](hyprsunset.md).
 - The laptop's touchpad gestures (`gestures.lua`) are in [`touchpad.md`](touchpad.md). SUPER+CTRL+T,
   which turned that touchpad on and off, left on 29/12/2026 and is free.
 - Relative workspace navigation (SUPER+TAB) is KEYBOARD ONLY: the mouse wheel left here and went to

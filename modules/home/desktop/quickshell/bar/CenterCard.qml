@@ -619,8 +619,8 @@ Item {
                 }
             }
 
-            // ── The levels: two thin tracks that start and end on the same pixels (one value column
-            // for both); the volume's number leads on to the Sound page. The screen's level is a
+            // ── The levels: thin tracks that start and end on the same pixels (one value column
+            // for all); the volume's number leads on to the Sound page. The screen's level is a
             // panel's backlight where there is one, else the compositor's gamma, the same thing the
             // brightness keys set (hypr.nix's brightness-osd). ──
             ColumnLayout {
@@ -646,6 +646,37 @@ Item {
                     value: Backlight.level
                     tailWidth: 52
                     onMoved: v => Backlight.set(v)
+                }
+                // The night light: the icon turns the filter off and on, the number set by hand goes
+                // back to the curve, which the tick marks (NightLight.qml, hyprsunset.nix).
+                Slider {
+                    Layout.fillWidth: true
+                    visible: NightLight.known
+                    name: "Color temperature"
+                    icon: NightLight.neutral ? "light_mode" : "nightlight"
+                    value: NightLight.level
+                    valueText: NightLight.neutral ? "Off" : NightLight.kelvin + "K"
+                    rest: NightLight.curveLevel
+                    held: NightLight.held
+                    tailWidth: 52
+                    ramp: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: Theme.colWarmest
+                        }
+                        GradientStop {
+                            position: 0.5
+                            color: Theme.colWarm
+                        }
+                        GradientStop {
+                            position: 1
+                            color: Theme.colNeutral
+                        }
+                    }
+                    onMoved: v => NightLight.set(v)
+                    onIconClicked: NightLight.toggle()
+                    onReleased: NightLight.auto()
                 }
             }
 

@@ -18,14 +18,24 @@ Item {
     property string moreName: ""
     // The value's column, the same on two sliders stacked so their tracks start and end together.
     property int tailWidth: slider.more ? 52 : 36
+    // What the number says: a percentage, unless the level has a unit of its own.
+    property string valueText: Math.round(slider.shown * 100) + "%"
+    // A SCALE instead of an amount (a color has no empty and no full): the whole track wears this
+    // gradient, and nothing is filled.
+    property Gradient ramp: null
+    // Where the level would be by itself (0..1, under 0 for none), as a tick on the track; `held`
+    // says a hand moved it from there: the number takes the accent, and a click on it lets go.
+    property real rest: -1
+    property bool held: false
     signal moved(real value)
+    signal released
     signal iconClicked
     signal moreClicked
 
     implicitHeight: 24
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
-    Accessible.name: slider.name + ", " + Math.round(slider.value * 100) + "%"
+    Accessible.name: slider.name + ", " + slider.valueText
 
     readonly property real shown: Math.max(0, Math.min(1, slider.value))
     readonly property bool hot: trackArea.containsMouse || trackArea.pressed || slider.activeFocus
@@ -68,8 +78,19 @@ Item {
             height: 4
             radius: 2
             color: Theme.colCellHoverFill
+            gradient: slider.ramp
         }
         Rectangle {
+            visible: slider.held && slider.rest >= 0
+            x: Math.round(slider.rest * track.width) - 1
+            anchors.verticalCenter: parent.verticalCenter
+            width: 2
+            height: 10
+            radius: 1
+            color: Theme.colAccent
+        }
+        Rectangle {
+            visible: slider.ramp === null
             anchors.verticalCenter: parent.verticalCenter
             width: Math.round(slider.shown * track.width)
             height: track.height
@@ -116,7 +137,7 @@ Item {
         width: slider.tailWidth
         height: slider.height
         radius: Theme.radiusControl
-        color: slider.more && tailArea.containsMouse ? Theme.colHoverFill : "transparent"
+        color: tailArea.containsMouse ? Theme.colHoverFill : "transparent"
         // The number starts at the column's left, so two sliders stacked have their numbers aligned
         // whether one carries the chevron or not.
         Row {
@@ -125,8 +146,8 @@ Item {
             spacing: 0
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(slider.shown * 100) + "%"
-                color: slider.dimmed ? Theme.colDim : Theme.colSubtext
+                text: slider.valueText
+                color: slider.held ? Theme.colAccent : (slider.dimmed ? Theme.colDim : Theme.colSubtext)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.fontSmall
                 font.features: Theme.fontTabular
@@ -144,12 +165,12 @@ Item {
         MouseArea {
             id: tailArea
             anchors.fill: parent
-            enabled: slider.more
+            enabled: slider.more || slider.held
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: slider.moreName
-            onClicked: slider.moreClicked()
+            Accessible.name: slider.more ? slider.moreName : slider.name + ", back to automatic"
+            onClicked: slider.more ? slider.moreClicked() : slider.released()
         }
     }
 

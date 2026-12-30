@@ -129,7 +129,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [weather](desktop/weather.md)                   | one source for the bar and the lock, and the icon-by-regex trap                         |
 | [theme](desktop/theme.md)                       | dark mode, Kvantum, the Win11 icons, the palette SSOT                                   |
 | [autostart](desktop/autostart.md)               | what opens at login, and Spotify's 4145 restarts                                        |
-| [hyprsunset](desktop/hyprsunset.md)             | the blue light curve, and why 13 profiles                                               |
+| [hyprsunset](desktop/hyprsunset.md)             | the blue light curve, and why 13 steps                                                  |
 | [backlight](desktop/backlight.md)               | DDC/CI on both panels, the 10000 K that faked a broken filter                           |
 | [touchpad](desktop/touchpad.md)                 | the laptop touchpad: always on, the scroll, the gestures                                |
 | [desktop-plumbing](desktop/desktop-plumbing.md) | the polkit agent, XDG associations, the cheatsheet, clipboard-push                      |

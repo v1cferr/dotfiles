@@ -42,7 +42,7 @@ let
     "23:30" = 15;
   };
 
-  # THE TIMES ARE NOT DECLARED HERE (rule 11). The day's rhythm is hyprsunset's profile list, and
+  # THE TIMES ARE NOT DECLARED HERE (rule 11). The day's rhythm is `my.nightLight.curve`, and
   # this reads it: moving "arriving from work" there moves the lamp with it, which is the point.
   minutesOf =
     t:
@@ -51,9 +51,7 @@ let
     in
     60 * lib.toIntBase10 (builtins.elemAt p 0) + lib.toIntBase10 (builtins.elemAt p 1);
 
-  times = lib.sort (a: b: minutesOf a < minutesOf b) (
-    map (p: p.time) config.services.hyprsunset.settings.profile
-  );
+  times = lib.sort (a: b: minutesOf a < minutesOf b) (map (p: p.time) config.my.nightLight.curve);
 
   # "minutes level" per moment, chronological, with the carry-forward already resolved: only the
   # moments where the LIGHT changes need a line above.
@@ -131,7 +129,7 @@ let
       # A locked screen holds the lamp at its own level; only the unlock (`force`) brings the curve back.
       if [ "''${1:-}" != force ] && systemctl --user is-active --quiet backlight-locked.service; then exit 0; fi
 
-      # The table is generated from hyprsunset's own times; the last row of the day is the default,
+      # The table is generated from the night light's own times; the last row of the day is the default,
       # which is what makes the curve WRAP past midnight instead of falling back to daylight.
       now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) ))
       want="$(printf '%s\n' ${lib.escapeShellArg table} | awk -v n="$now" '
@@ -187,17 +185,11 @@ in
     Install.WantedBy = [ "lockscreen.service" ];
   };
 
-  # One timer, one OnCalendar per moment of the day, GENERATED from the same list of times.
+  # One timer, one OnCalendar per moment of the day, the night light's own list.
   systemd.user.timers.backlight = {
-    Unit.Description = "Walks the lamp through the day, on hyprsunset's own times";
+    Unit.Description = "Walks the lamp through the day, on the night light's own times";
     Timer = {
-      OnCalendar = map (
-        t:
-        let
-          p = lib.splitString ":" t;
-        in
-        "*-*-* ${lib.fixedWidthString 2 "0" (builtins.elemAt p 0)}:${builtins.elemAt p 1}:00"
-      ) times;
+      inherit (config.systemd.user.timers.night-light.Timer) OnCalendar;
       Persistent = true; # a machine that was asleep at 23:00 catches up on resume
     };
     Install.WantedBy = [ "timers.target" ];

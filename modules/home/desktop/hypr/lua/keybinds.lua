@@ -282,9 +282,9 @@ hl.define_submap("screenrec", function()
   hl.bind("escape", leave)                                        -- cancel
 end)
 
--- The blue light filter. The service already changes temperature by time of day; these are
--- one-off MANUAL overrides, held until the schedule's next profile takes over.
-hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("systemctl --user is-active --quiet hyprsunset && systemctl --user stop hyprsunset || systemctl --user start hyprsunset")) -- toggle the service
-hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("hyprctl hyprsunset identity"))         -- filter OFF (natural colors)
-hl.bind(mainMod .. " + CTRL + F9",  hl.dsp.exec_cmd("hyprctl hyprsunset temperature 3000")) -- night (warm)
-hl.bind(mainMod .. " + ALT + F9",   hl.dsp.exec_cmd("hyprctl hyprsunset temperature 2000")) -- the small hours (very warm)
+-- The night light (hyprsunset.nix). The curve changes the color by time of day; a color set here
+-- or on the Center's slider holds until 6:00.
+hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("night-light toggle"))   -- the filter off, and back to the curve
+hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("night-light set 6500")) -- filter OFF (natural colors)
+hl.bind(mainMod .. " + CTRL + F9",  hl.dsp.exec_cmd("night-light set 3000")) -- night (warm)
+hl.bind(mainMod .. " + ALT + F9",   hl.dsp.exec_cmd("night-light set 2000")) -- the small hours (very warm)

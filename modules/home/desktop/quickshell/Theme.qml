@@ -296,6 +296,10 @@ Singleton {
     readonly property color colAlert: pal.orange    // degraded, or something asking to be looked at
     readonly property color colCrit: pal.red        // a confirmed failure
     readonly property color colUnknown: pal.dim     // no data, stale data, or deliberately off
+    // The night light's scale, warm to neutral: what the light does to white, so not the palette's.
+    readonly property color colWarmest: "#ff8a1f"
+    readonly property color colWarm: "#ffcf9c"
+    readonly property color colNeutral: "#eef1ff"
     readonly property color colSurfaceTip: aa(pal.bg, "f2") // a tip drawn INSIDE a panel: no blur under it, so near opaque
     // Icons and the hover delay shared by the bar, the panels and the tips.
     readonly property int iconBar: 16

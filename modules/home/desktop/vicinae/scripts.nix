@@ -212,22 +212,10 @@ let
         group = "Screenshot";
         text = later "shell-screenshot secondary";
       }
-      (sunset "night-light-toggle" "Toggle night light" "md-theme_light_dark" ''
-        if systemctl --user is-active --quiet hyprsunset; then
-          systemctl --user stop hyprsunset
-        else
-          systemctl --user start hyprsunset
-        fi
-      '')
-      (sunset "night-light-off" "Night light: natural colors" "md-weather_sunny"
-        "hyprctl hyprsunset identity"
-      )
-      (sunset "night-light-3000" "Night light: 3000K" "md-weather_night"
-        "hyprctl hyprsunset temperature 3000"
-      )
-      (sunset "night-light-2000" "Night light: 2000K" "md-moon_waning_crescent"
-        "hyprctl hyprsunset temperature 2000"
-      )
+      (sunset "night-light-toggle" "Toggle night light" "md-theme_light_dark" "night-light toggle")
+      (sunset "night-light-off" "Night light: natural colors" "md-weather_sunny" "night-light set 6500")
+      (sunset "night-light-3000" "Night light: 3000K" "md-weather_night" "night-light set 3000")
+      (sunset "night-light-2000" "Night light: 2000K" "md-moon_waning_crescent" "night-light set 2000")
       {
         name = "notifications-dnd";
         glyph = "md-bell_off_outline";

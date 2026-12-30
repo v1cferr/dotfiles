@@ -14,7 +14,7 @@ in [history/](history/); what is still to do is in [open-items.md](open-items.md
 ## Blue light filter and eye strain
 
 **If hyprsunset gains a gradual transition** (the *Graduated transition* issue, opened on
-08/08/2026), the 13 profiles in `modules/home/desktop/hyprsunset.nix` collapse into 3 (day, night
+08/08/2026), the 13 steps in `modules/home/desktop/hyprsunset.nix` collapse into 3 (day, night
 and late night) and the tool interpolates. Today it jumps abruptly, and the small steps are
 what disguises the jump.
 

@@ -109,6 +109,10 @@ Scope {
         function level(value: int, max: int): void {
             Backlight.said(value, max);
         }
+        // The night light's color, the curve's own, and whether a hand set it. It never shows an OSD.
+        function warmth(kelvin: int, curve: int, held: bool): void {
+            NightLight.said(kelvin, curve, held);
+        }
         function brightness(value: int, max: int): void {
             Backlight.said(value, max);
             root.showNow("brightness");

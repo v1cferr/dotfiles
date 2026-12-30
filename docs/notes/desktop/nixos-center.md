@@ -28,7 +28,7 @@ island can never disagree.
 | The title     | the NixOS logo, grown from the bar's 20 px to 44 px as the island opens                 |
 | The day       | the date and the weather, the calendar's next date under them, the session on the right |
 | The tiles     | eight: the everyday switches, and the doors to what has more to show                    |
-| The levels    | the volume, whose chevron opens the Sound page, and the screen's level                  |
+| The levels    | the volume, whose chevron opens the Sound page, the screen's level and its color        |
 | Status        | CPU and GPU temperature, RAM, disk: four readings on one line, each opening its panel   |
 | What plays    | one row (the cover, the track, three keys); a chevron unfolds the whole media card      |
 | Notifications | the last part: the history, newest first and grouped, scrolling past 480 px             |
@@ -86,7 +86,7 @@ tabular figures. A drag or a click on the track sets the level, the wheel anywhe
 5%, a tap on the icon is the mute (the icon and the track are apart, so a mute never zeroes the
 volume). With the keyboard, Left and Right set the level and Up and Down walk the panel.
 
-The two levels share one value column, so their tracks start and end on the same pixels, and the
+The levels share one value column, so their tracks start and end on the same pixels, and the
 volume's number carries a chevron that opens the Sound page (`more`). Until 22/11/2026 they were
 tall pills filled in solid lavender with no number, the volume's shorter than the brightness's for
 the chevron beside it; the owner found them heavy, uneven, numberless and roomy, and chose thin
@@ -103,6 +103,20 @@ backlight where the machine has one and the compositor's gamma on this desk, the
 brightness keys set. The slider asks that script (`set <n>`, at most every 80 ms), which answers
 over a quiet IPC, so a level set by hand shows no OSD. It is not the monitors' own backlight,
 which is declared and held over DDC ([backlight.md](backlight.md)).
+
+**The screen's color** is the third line since 30/12/2026, `NightLight.qml` over `night-light`
+([hyprsunset.md](hyprsunset.md)). The owner chose it, in an interactive mockup, over the same line
+with a page of presets behind it and over a Display page holding brightness and color, as macOS has.
+
+- Its track is a SCALE, warm to neutral, with nothing filled: a color has no empty and no full.
+- The scale is even in mired (`data/WarmthMath.qml`), the unit in which equal steps look equal. That
+  gives 2000 to 3800K, where the evening happens, two thirds of the track; in kelvin it had 40%.
+- A color set by hand shows its number in the accent and a tick where the curve is. A click on the
+  number returns to the curve; the icon turns the filter off and back on.
+- The line appears once `night-light` has answered, so a shell without it shows two levels.
+
+Rendered on 30/12/2026 in the headless harness, held, on the curve and off. The drag, the wheel and
+the clicks were left to the owner's hand.
 
 ## Network
 

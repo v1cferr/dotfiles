@@ -62,8 +62,8 @@ levels are declared here, one line per moment where the LIGHT changes, and a mom
 carries the previous one forward.
 
 **The TIMES are not declared here, on purpose.** They are read from
-`config.services.hyprsunset.settings.profile`, the same list that generates hyprsunset's own
-config, and the timer's `OnCalendar` entries are generated from it. The day's rhythm exists once
+`my.nightLight.curve` ([hyprsunset.md](hyprsunset.md)), and the timer's `OnCalendar` is the night
+light's own. The day's rhythm exists once
 (rule 11), so moving "arriving from work" in that list moves the lamp with it. That coupling is
 the point: it is one life, not two schedules.
 

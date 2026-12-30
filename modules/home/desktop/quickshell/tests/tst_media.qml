@@ -51,8 +51,8 @@ TestCase {
         compare(m.pick([p("b")], seen), "b");
     }
     function test_with_no_history_the_key_decides_not_the_bus_order() {
-        compare(m.pick([p("org.mpris.MediaPlayer2.vlc"), p("org.mpris.MediaPlayer2.YoutubeMusic")], {}), "org.mpris.MediaPlayer2.YoutubeMusic");
-        compare(m.pick([p("org.mpris.MediaPlayer2.YoutubeMusic"), p("org.mpris.MediaPlayer2.vlc")], {}), "org.mpris.MediaPlayer2.YoutubeMusic");
+        compare(m.pick([p("org.mpris.MediaPlayer2.vlc"), p("org.mpris.MediaPlayer2.sonora")], {}), "org.mpris.MediaPlayer2.sonora");
+        compare(m.pick([p("org.mpris.MediaPlayer2.sonora"), p("org.mpris.MediaPlayer2.vlc")], {}), "org.mpris.MediaPlayer2.sonora");
     }
     function test_stamp_does_not_mutate() {
         const seen = {

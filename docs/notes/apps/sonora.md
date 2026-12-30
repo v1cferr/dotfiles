@@ -101,5 +101,7 @@ fetches new builds itself, which matters because each one EXPIRES 90 days after 
 - **Spotifast**, 24/10 to 30/12/2026: a native Spotify client, vendored in `pkgs/`, on its own
   Soloist since 22/11. It did one source, and did it well, so it is the way back if Soloist
   misbehaves in Sonora: revert the commit that brought this page.
+- **Pear Desktop**, until 30/12/2026: YouTube Music in Electron, from nixpkgs. Its in-player ad
+  blocker has no switch to declare here, and whether Sonora plays ads was not checked.
 - **The CEF client themed by spicetify**, until 24/10/2026, plus three overlays that existed only
   to make CEF open. The 4145 restarts it caused are in [autostart.md](../desktop/autostart.md).

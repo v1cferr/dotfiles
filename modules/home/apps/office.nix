@@ -57,8 +57,8 @@ in
     };
   };
 
-  # A merge, not a file: WordCraft rewrites ui.json at runtime (rule 14). Same shape as
-  # youtube-music.nix: idempotent, and a file it cannot parse is left alone with a warning.
+  # A merge, not a file: WordCraft rewrites ui.json at runtime (rule 14). Idempotent, and a file
+  # it cannot parse is left alone with a warning.
   home.activation.wordcraftDefaultLanguage = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     cfg="''${XDG_CONFIG_HOME:-$HOME/.config}/wordcraft/ui.json"
     if [ ! -e "$cfg" ]; then

@@ -26,7 +26,6 @@
     ./zen.nix # Zen: the browser plus the launch guard (a locked screen closes it)
     ./zapfast.nix # ZapFast: native WhatsApp client, the browser tab stays as the fallback
     ./sonora.nix # Sonora: Spotify, YouTube Music, Jellyfin and ~/Music in one native player
-    ./youtube-music.nix # Pear Desktop: the YouTube Music client, in the shell through MPRIS
     ./web-apps.nix # the Zen side of my.webApps: a launcher plus a profile per app (ChatGPT tabs)
     ./virt-manager.nix # the libvirt GUI (the daemon is in modules/nixos/services/libvirt.nix)
     ./crypto.nix # Stack Wallet: self-custody, opened by hand (Bisq 2 is imported by the desk)

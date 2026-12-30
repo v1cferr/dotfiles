@@ -190,7 +190,6 @@ in
         ".config/sonora"
         ".local/share/sonora" # the sign-ins, the database, and Soloist with its pairing
         ".local/state/sonora"
-        ".config/YouTube Music" # Pear Desktop: the Google session and its plugins
         ".config/zapfast"
         ".local/share/zapfast"
         ".local/state/zapfast"

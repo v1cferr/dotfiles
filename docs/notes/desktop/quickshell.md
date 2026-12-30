@@ -233,8 +233,8 @@ so a paused track is still shown; with no history, the D-Bus name decides, never
 reached the bus. Only a transition to playing moves the clock (a pause between tracks, a seek or a
 new track never does), so two players never flicker, and one that closes takes its stamp with it.
 It replaced "Spotifast when it is up", which kept a paused Spotifast, hidden in the tray, on screen
-while another player was the one playing. No player is named: Sonora, Pear Desktop, a browser
-tab, VLC and mpv all go through the same rule.
+while another player was the one playing. No player is named: Sonora, a browser tab,
+VLC and mpv all go through the same rule.
 
 ### `Pill.qml`
 

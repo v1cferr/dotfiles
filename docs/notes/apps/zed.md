@@ -64,6 +64,16 @@ OUTSIDE `background` (read in Zed 1.33's `workspace.rs`), so each carries the al
 MEASURED on 30/12/2026, Zed 1.33.0 in a headless sway with its own home, over white and then over
 black: the whole window is one color in each (`#53545c`, `#13141c`), an alpha of 0.75.
 
+**The syntax is folke's, from the palette** (30/12/2026, in every glass profile). base16 has one slot
+for variables and properties, red, and leaves the operators plain, which is not Tokyo Night. The
+overrides follow folke's treesitter groups: variables in the text color, properties teal, operators
+sky, parameters yellow, keywords purple. Types take `cyan`, since folke's `#2ac3de` has no palette key.
+Comments keep folke's `dim`, faint over a bright photo.
+
+Rejected: the "Tokyo Night Themes" extension (ssaunderss). Its text, `#a9b1d6`, falls to 4.1:1 over
+a bright background at 0.75, where the palette's holds 5.3:1 (both computed), and it would need a twin for
+each other preset.
+
 ## What was carried over from VS Code, and what was not
 
 Carried, with Zed's own key: the VS Code base keymap, autosave a second after an edit, format on

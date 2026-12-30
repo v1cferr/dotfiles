@@ -80,6 +80,33 @@ let
     "tab.inactive_background"
   ] (_: "#${pal.bg}00");
 
+  # folke's Tokyo Night syntax over base16's, which paints variables and properties red and leaves the
+  # operators plain. What is not here (functions, strings, numbers, comments) already matches.
+  color = name: { color = "#${pal.${name}}"; };
+  syntax = {
+    variable = color "text";
+    "variable.special" = color "red";
+    "variable.parameter" = color "yellow";
+    property = color "teal";
+    operator = color "sky";
+    "punctuation.delimiter" = color "sky";
+    "punctuation.special" = color "sky";
+    "punctuation.list_marker" = color "sky";
+    "punctuation.bracket" = color "subtext";
+    keyword = color "purple" // {
+      font_style = "italic";
+    };
+    type = color "cyan"; # folke's blue1 has no palette key
+    enum = color "cyan";
+    namespace = color "cyan";
+    preproc = color "cyan";
+    attribute = color "cyan";
+    constructor = color "magenta";
+    "string.escape" = color "magenta";
+    link_text = color "teal";
+    link_uri = color "teal";
+  };
+
   # Every declared top-level key, as Nix has it (Stylix's theme and fonts included).
   declared = pkgs.writeText "zed-declared-settings.json" (
     builtins.toJSON config.programs.zed-editor.userSettings
@@ -149,9 +176,10 @@ in
 
       # Zed forwards its own MCP servers to every agent, which would mix the two accounts' tools.
       context_servers = { };
-      theme_overrides = lib.mkIf (config.my.theme.glass == "liquid") {
-        "Base16 ${config.lib.stylix.colors.scheme}" = glassStyle;
-      };
+      theme_overrides."Base16 ${config.lib.stylix.colors.scheme}" = {
+        inherit syntax;
+      }
+      // lib.optionalAttrs (config.my.theme.glass == "liquid") glassStyle;
       agent_servers = {
         "Claude Code (FAI)" = claudeAgent "fai";
         "Claude Code (Cesar)" = claudeAgent "cesar";

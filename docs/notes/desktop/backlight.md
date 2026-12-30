@@ -93,11 +93,25 @@ point as well, thirteen times a day.
 The table WRAPS past midnight: the awk default is the last row of the day, so a tick at 00:30,
 before any row matches, gets 23:30's level instead of falling back to daylight.
 
-## The number is the knob, and the same number is not the same light
+## One number, two panels
 
-45 on both is where they started, not a calibration: the ASUS is 350 nits typical and the LG 300,
-so matching the digit is not matching the photons. `level` in the module is what to turn when they
-stop matching by eye.
+The same number is not the same light: the ASUS is 350 nits typical (reviews measured 390 to 440 at
+100) and the LG 300. Every level here, the slider's and the curve's, is in the ASUS's numbers, and
+the script converts it for the LG, in the panel itself and never in the picture.
+
+**Matched by eye on 30/12/2026**, both screens white with no filter and no gamma, the ASUS held and
+the LG adjusted until it looked as bright. Twice per level, from below and from above, since the eye
+stops early on the way:
+
+| ASUS | LG from below | LG from above | Mean, declared |
+| ---- | ------------- | ------------- | -------------- |
+| 15   | 13            | 29            | 21             |
+| 60   | 71            | 98            | 85             |
+
+The line through the two means is almost exactly 1.4 times the ASUS's number. The spread between the
+two directions is wide, so this is a match by eye, not a measurement; a colorimeter would settle it.
+Two points and not one offset, because panels differ in slope and floor and an offset is right at one
+level only. Past ASUS 71 the LG is at 100 and stays behind.
 
 ## Low while the screen is locked
 

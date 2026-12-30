@@ -25,8 +25,19 @@ let
   # OWN capabilities string does not list, which is what made the blue light filter look broken.
   preset = "0x05";
 
-  # The LAMP's level through the day. The same NUMBER is not the same LIGHT on both panels (350
-  # nits against 300), so this is the knob to turn the day they stop matching by eye.
+  # The LAMP's level through the day, in the MAIN panel's numbers. The same number is not the same
+  # light on both, so the side panel gets the one that looked equal by eye (30/12/2026), on the line
+  # through these two matches: docs/notes/desktop/backlight.md
+  matched = {
+    low = {
+      main = 15;
+      side = 21;
+    };
+    high = {
+      main = 60;
+      side = 85;
+    };
+  };
   dayLevel = 45; # what a moment with nothing declared before it falls back to
   # While the screen is locked nobody reads it: both panels drop to this, and the curve takes them
   # back on unlock. The real energy on these LCDs is the backlight, not the image (lockscreen.md).
@@ -125,16 +136,25 @@ let
         want=${toString lockedLevel}
       fi
 
+      # Past the side panel's 100 the two part ways: it has no more light to give.
+      side="$(awk -v w="$want" 'BEGIN {
+        l = ${toString matched.low.side} + (w - ${toString matched.low.main}) * ${
+          toString (matched.high.side - matched.low.side)
+        } / ${toString (matched.high.main - matched.low.main)}
+        printf "%.0f", l < 0 ? 0 : (l > 100 ? 100 : l) }')"
+
       # Both panels at once. The kernel links each connector to its own i2c bus, so nothing is
       # detected or guessed, and a disconnected panel has no say.
       apply() {
-        local conn dir bus pids=() pid hit=1
+        local conn level dir bus pids=() pid hit=1
         for conn in ${osConfig.my.monitors.primary} ${osConfig.my.monitors.secondary}; do
+          level="$want"
+          if [ "$conn" = ${osConfig.my.monitors.secondary} ]; then level="$side"; fi
           for dir in /sys/class/drm/card*-"$conn"; do
             [ "$(cat "$dir/status" 2>/dev/null)" = connected ] || continue
             bus="$(basename "$(readlink -f "$dir/ddc")")"
             [ -w "/dev/$bus" ] || continue
-            ddcutil --bus "''${bus#i2c-}" setvcp 10 "$want" "$@" >/dev/null 2>&1 9>&- &
+            ddcutil --bus "''${bus#i2c-}" setvcp 10 "$level" "$@" >/dev/null 2>&1 9>&- &
             pids+=("$!")
           done
         done

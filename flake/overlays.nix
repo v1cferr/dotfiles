@@ -134,10 +134,6 @@ let
     # Native WhatsApp client, the official release binary, built WHOLE from unstable: the session's
     # LD_LIBRARY_PATH carries unstable libs, and mixing glibcs aborts it. Only the bump's scope is ours.
     zapfast = final.unstable.callPackage ../pkgs/zapfast/package.nix { inherit (final) callPackage; };
-    # Native Spotify client, zapfast's sibling: the same binary layout, so the same unstable build.
-    spotifast = final.unstable.callPackage ../pkgs/spotifast/package.nix {
-      inherit (final) callPackage;
-    };
     # storytold's Craft apps (PDF, word, sheet, deck), zapfast's binary layout, so the same unstable build.
     pdfcraft = final.unstable.callPackage ../pkgs/pdfcraft/package.nix { inherit (final) mkCraftApp; };
     wordcraft = final.unstable.callPackage ../pkgs/wordcraft/package.nix {

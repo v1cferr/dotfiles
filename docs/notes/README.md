@@ -166,7 +166,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [umu-games](apps/umu-games.md)                       | Wine games through umu: a prefix each, `game <program>` and its launcher entries            |
 | [sober](apps/sober.md)                               | Roblox on the laptop: the Flatpak exception, signing in, and what to try when it breaks     |
 | [mega](apps/mega.md)                                 | megatools, the quota, and why the loop waits                                                |
-| [spotifast](apps/spotifast.md)                       | the native Spotify client, why the release binary, and the theme that must be a real file   |
+| [sonora](apps/sonora.md)                             | one native player for every music source, Soloist, and the keys Nix owns in its settings    |
 | [craft-apps](apps/craft-apps.md)                     | PdfCraft and the office three on one builder, the alpha caveat, the formats left behind     |
 | [apps-and-mime](apps/apps-and-mime.md)               | media, office, MangoHud, OpenAL, and the CANONICAL mimetype                                 |
 | [zen](apps/zen.md)                                   | the launch guard, and the NSS check that had to be written backwards                        |

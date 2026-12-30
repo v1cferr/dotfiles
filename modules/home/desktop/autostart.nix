@@ -15,7 +15,6 @@ let
     coreutils
     discord
     procps
-    spotifast
     writeShellScript
     zapfast
     ;
@@ -49,12 +48,6 @@ let
       desc = "agent IDE";
       proc = "orca-ide";
     };
-    spotifast = {
-      # `--start-hidden` = the tray only. Keep its own "start with computer" Off, which is a second
-      # owner (rule 15), the same as LocalSend's above.
-      exec = "${spotifast}/bin/spotifast --start-hidden";
-      desc = "music";
-    };
     zapfast = {
       # `--start-hidden` = the tray only. Its own "start with system" writes a .desktop pinned to a
       # store path (it dies on GC), a second owner (rule 15), so it stays Off in the app.
@@ -76,7 +69,6 @@ in
       discord = false; # chat/voice (off 30/11/2026: ~270 MiB at login, opened by hand)
       localsend = false; # the LAN file receiver, hidden in the tray
       orca = true; # the agent IDE, on workspace 2 without focus (on 09/12/2026)
-      spotifast = false; # music
       # WhatsApp: a default, so a host can turn it on. The desk does, since the Orca bot reads its
       # archive (hosts/ex-b560m-v5/home.nix).
       zapfast = lib.mkDefault false;

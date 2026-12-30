@@ -65,7 +65,7 @@ If no window shows up, look at the backend's journal, then `systemctl --user res
 ## The keyring, and the autologin interaction
 
 gnome-keyring provides `org.freedesktop.secrets`, where apps store secrets: git through libsecret,
-NetworkManager, Chrome, Spotifast, Dropbox.
+NetworkManager, Chrome, Dropbox, and the key to Sonora's track cache.
 
 MIND THE AUTOLOGIN. greetd's `initial_session` does NOT type a password, so `pam_gnome_keyring`
 NEVER receives an authtok, which means the auto-unlock does NOT come from PAM.

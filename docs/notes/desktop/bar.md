@@ -702,7 +702,7 @@ Right click on the pill is still the shortcut for taking everything down.
 
 Asked for on 10/10/2026: everything on the bar shows something under the cursor. The pills with a
 panel of their own (the clock, a pegged CPU, VPN, network) already did; the rest (the
-window title, Spotifast, volume, the bell, a stopped hypridle, the disk and each tray icon) get
+window title, the media pill, volume, the bell, a stopped hypridle, the disk and each tray icon) get
 `HintPopover.qml`, a small card with the state and what each button does. The click keeps doing
 what it did, so a hover never fires an action.
 

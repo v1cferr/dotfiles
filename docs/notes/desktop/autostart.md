@@ -8,7 +8,7 @@ true/false in the panel plus `rebuild`. It mirrors the idiom of `modules/nixos/s
 
 | Place                    | For what                                                                                              | Why separate                                                                                             |
 | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `my.autostart` (here)    | GUI apps with no service of their own: Discord, Orca, Spotifast, LocalSend, ZapFast                   | LocalSend has a NixOS module, but only for the package and the firewall; what BRINGS IT UP is this panel |
+| `my.autostart` (here)    | GUI apps with no service of their own: Discord, Orca, LocalSend, ZapFast                              | LocalSend has a NixOS module, but only for the package and the firewall; what BRINGS IT UP is this panel |
 | `my.services.<n>`        | real services with a module or daemon (dropbox, jellyfin, llama-swap, sunshine, restic)               | keys in `modules/nixos/services/toggles.nix`, values in `hosts/<host>/services.nix`                      |
 | `hypr/lua/autostart.lua` | session infrastructure that NEEDS the compositor's `exec-once`: the lock, quickshell, wl-clip-persist | only the compositor knows the right moment                                                               |
 
@@ -101,9 +101,8 @@ require walking to the PC to open the app.
   `pkgs.localsend`: if it ever becomes `unstable.localsend` in `modules/nixos/`, the autostart follows on
   its own. It is the Spotify trap solved by construction instead of by attention.
 
-**Spotifast**: `--start-hidden` leaves only the tray icon. The same warning as LocalSend applies:
-its own "start with computer" writes `~/.config/autostart/spotifast.desktop`, a second owner, so it
-stays Off in the app. It is a plain process, so it needs no `successExit`.
+**Sonora**: not in the panel. It has no tray-only flag (0.55, 30/12/2026), so it opens by hand, and
+its own "Open at login" stays Off, or it becomes a second owner of this automation (rule 15).
 
 **ZapFast**: `--start-hidden`, the tray only. Its in-app "start with system" wrote
 `~/.config/autostart/zapfast.desktop` with an `Exec` pinned to one store path and pointing at

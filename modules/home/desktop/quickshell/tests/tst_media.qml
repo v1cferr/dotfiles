@@ -22,10 +22,10 @@ TestCase {
     }
     function test_playing_beats_a_paused_player_seen_later() {
         const seen = {
-            spotifast: 200,
-            pear: 100
+            sonora: 200,
+            browser: 100
         };
-        compare(m.pick([p("spotifast"), p("pear", true)], seen), "pear", "a paused Spotifast no longer wins");
+        compare(m.pick([p("sonora"), p("browser", true)], seen), "browser", "a paused Sonora does not win");
     }
     function test_two_playing_the_newest_start_wins() {
         compare(m.pick([p("a", true), p("b", true)], {

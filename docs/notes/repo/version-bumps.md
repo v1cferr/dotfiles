@@ -9,7 +9,6 @@ Modules: [`tools/vendored-bump/package.nix`](../../../tools/vendored-bump/packag
 [`pkgs/claude-code/bump.nix`](../../../pkgs/claude-code/bump.nix),
 [`pkgs/stack-wallet/bump.nix`](../../../pkgs/stack-wallet/bump.nix),
 [`pkgs/zapfast/bump.nix`](../../../pkgs/zapfast/bump.nix),
-[`pkgs/spotifast/bump.nix`](../../../pkgs/spotifast/bump.nix),
 [`pkgs/craft/mk-craft-bump.nix`](../../../pkgs/craft/mk-craft-bump.nix),
 [`pkgs/hydralauncher/bump.nix`](../../../pkgs/hydralauncher/bump.nix),
 [`pkgs/wow-addons/bump.nix`](../../../pkgs/wow-addons/bump.nix)

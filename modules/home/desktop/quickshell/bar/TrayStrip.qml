@@ -39,7 +39,7 @@ Item {
                         duration: Theme.motionHover
                     }
                 }
-                // Some SNIs (Dropbox, Spotifast) publish image://icon/<name>?path=<dir> in a theme the provider
+                // Some SNIs (Dropbox) publish image://icon/<name>?path=<dir> in a theme the provider
                 // does not resolve, so we find the real file in <dir> (png or svg) and point at file://.
                 readonly property string rawIcon: "" + trayDel.modelData.icon
                 readonly property bool isPathIcon: /^image:\/\/icon\/[^?]+\?path=/.test(trayDel.rawIcon)

@@ -149,7 +149,7 @@
 
 - [x] Spotifast replaced Spotify and spicetify (24/10/2026): a native client (Rust/egui +
       librespot) instead of a whole CEF. How and why:
-      [spotifast.md](../../notes/apps/spotifast.md).
+      [sonora.md](../../notes/apps/sonora.md#what-it-replaced).
       • THE RELEASE BINARY, LIKE ZAPFAST. Same author and framework, same libraries, so the same
         `pkgs/` layout and bump; the upstream flake would compile Rust on every bump.
       • THE COLORS STAYED, THE LOOK DID NOT. The theme is generated from `my.theme.palette` with the

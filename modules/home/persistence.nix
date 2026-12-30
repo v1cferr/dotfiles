@@ -187,9 +187,9 @@ in
         ".config/syncthing" # device identity
         ".config/qBittorrent"
         ".local/share/qBittorrent"
-        ".config/spotifast"
-        ".local/share/spotifast"
-        ".local/state/spotifast" # also the built-in Soloist and its pairing
+        ".config/sonora"
+        ".local/share/sonora" # the sign-ins, the database, and Soloist with its pairing
+        ".local/state/sonora"
         ".config/YouTube Music" # Pear Desktop: the Google session and its plugins
         ".config/zapfast"
         ".local/share/zapfast"

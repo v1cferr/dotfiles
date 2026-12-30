@@ -102,7 +102,7 @@ carries COLOR ONLY: every `gamma` line is gone from it. The two quantities were 
 thing, and one number was standing in for both only because the hardware could not be reached.
 
 `max-gamma = 150` stays, because gamma is still the MANUAL override: SUPER+Vol moves it instantly,
-which a 650 ms DDC write per panel could never do. The measurement that motivated all of it (the
+which a command to each panel, 160 ms, is no match for while a key repeats. The measurement that motivated all of it (the
 monitor was at 100% at 20h) is in `docs/history/2026/`.
 
 So auto-dim runs ONLY at night: the day and early evening stay at full brightness, since I may be

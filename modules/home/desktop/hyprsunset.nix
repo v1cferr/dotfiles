@@ -23,7 +23,6 @@ let
   neutral = 6500; # from here up there is no filter at all (hyprsunset's identity)
   warmest = 2000; # the floor of the curve and of the Center's slider (data/WarmthMath.qml)
   evening = 3800; # what turning it on by hand means while the curve is neutral
-  nightEnds = 6; # the hour a color or a brightness set by hand is let go
 
   # "HHMM kelvin" per moment, for awk to compare with the clock.
   table = lib.concatMapStringsSep "\n" (
@@ -47,7 +46,7 @@ let
       flock 9 # a dragged slider asks faster than hyprctl answers
 
       # What the hand set belongs to ONE night: past its end the color and the gamma are let go.
-      night="$(date -d '${toString nightEnds} hours ago' +%F)"
+      night="$(date -d '${toString config.my.nightLight.endsAt} hours ago' +%F)"
       last="$(cat "$run/night" 2>/dev/null || true)"
       if [ -n "$last" ] && [ "$last" != "$night" ]; then
         rm -f "$run/hold"
@@ -104,6 +103,11 @@ let
   };
 in
 {
+  options.my.nightLight.endsAt = lib.mkOption {
+    type = lib.types.ints.between 0 12;
+    default = 6;
+    description = "The hour a color or a brightness set by hand is let go, and the curves take over again.";
+  };
   options.my.nightLight.curve = lib.mkOption {
     type = lib.types.listOf (
       lib.types.submodule {

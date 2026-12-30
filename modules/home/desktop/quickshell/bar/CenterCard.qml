@@ -620,9 +620,9 @@ Item {
             }
 
             // ── The levels: thin tracks that start and end on the same pixels (one value column
-            // for all); the volume's number leads on to the Sound page. The screen's level is a
-            // panel's backlight where there is one, else the compositor's gamma, the same thing the
-            // brightness keys set (hypr.nix's brightness-osd). ──
+            // for all); the volume's number leads on to the Sound page. The screen's level is
+            // the panels' own lamp where `backlight` drives it (Lamp.qml), else what the brightness keys
+            // set (Backlight.qml). ──
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.sp1
@@ -640,12 +640,16 @@ Item {
                     onMoreClicked: center.openPage("sound")
                 }
                 Slider {
+                    readonly property real level: Lamp.known ? Lamp.level / 100 : Backlight.level
                     Layout.fillWidth: true
                     name: "Brightness"
-                    icon: Backlight.level <= 0.34 ? "brightness_low" : (Backlight.level <= 0.67 ? "brightness_medium" : "brightness_high")
-                    value: Backlight.level
+                    icon: level <= 0.34 ? "brightness_low" : (level <= 0.67 ? "brightness_medium" : "brightness_high")
+                    value: level
+                    rest: Lamp.known ? Lamp.curve / 100 : -1
+                    held: Lamp.known && Lamp.held
                     tailWidth: 52
-                    onMoved: v => Backlight.set(v)
+                    onMoved: v => Lamp.known ? Lamp.set(v) : Backlight.set(v)
+                    onReleased: Lamp.auto()
                 }
                 // The night light: the icon turns the filter off and on, the number set by hand goes
                 // back to the curve, which the tick marks (NightLight.qml, hyprsunset.nix).

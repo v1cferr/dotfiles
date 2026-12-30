@@ -36,24 +36,39 @@ Sunshine. No `i2c` group, no udev rule of our own, no sudo.
 
 ## The retry is not defensive programming, it is a known race
 
-The ACL appears when the session takes the seat. A unit that starts before that sees NO display at
-all, and `ddcutil detect` returns empty rather than failing, so the run would be a silent no-op.
-The script retries up to ten times, two seconds apart, and gives up quietly: the same shape of
-boot race the mouse's DPI had, and the same answer.
+The ACL appears when the session takes the seat. A unit that starts before that can write to no
+bus at all. `backlight start` retries up to ten times, two seconds apart, and gives up quietly: the
+same shape of boot race the mouse's DPI had, and the same answer.
 
-## The display number is derived, never written down
+## The bus is read from the kernel, never detected
 
-`ddcutil --display N` counts its OWN enumeration, which nothing guarantees across a replug. The
-script runs `detect` once per attempt, maps `DRM connector` to that number, and looks the connector
-up from `my.monitors` (rule 11). One `detect` per attempt and not per monitor: it costs about 1.5 s
-by itself.
+`/sys/class/drm/card*-<connector>/ddc` is a link to the i2c bus of that connector, so the connector
+from `my.monitors` (rule 11) IS the address. Until 30/12/2026 the script ran `ddcutil detect` to map
+connectors to ddcutil's own display numbers, which costs about 1.5 s by itself.
 
 ## The cost, measured
 
-A full run is about 2.9 s: one `detect` plus two `setvcp` calls per panel at roughly 650 ms each.
-That is fine for a login and for an occasional `backlight-sync 30` by hand, and it is exactly why
-the instant control (SUPER+Vol, hyprsunset's gamma) stays where it is. A key held down cannot wait
-650 ms per step.
+On 30/12/2026, writing the level each panel already had: 100 to 186 ms for one panel, 164 ms for both
+in parallel. The run with `detect` and the panels in turn was about 2.9 s.
+
+## The command
+
+| Command             | What it does                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `backlight sync`    | applies what should be on now, and touches nothing if it already is   |
+| `backlight set <N>` | holds a level, 5 to 100, until 6:00                                   |
+| `backlight auto`    | lets the hand's level go and returns to the curve                     |
+| `backlight start`   | the session's and the timer's: always writes, the white point too     |
+| `backlight locked`  | the lock's                                                            |
+
+**The brightness slider of the NixOS Center is this lamp since 30/12/2026**, no longer hyprsunset's
+gamma. The gamma multiplies the picture: below 100 it takes contrast and leaves the lamp burning,
+above 100 it clips the highlights. The owner had it at 117 over a lamp at 15. The keys (SUPER+Vol)
+stay on the gamma: they repeat while held, and a write to a panel is a command, not a frame.
+
+A level set by hand lasts until `my.nightLight.endsAt` (6:00), the same rule and the same option as
+the [night light's color](hyprsunset.md). The slider writes when the hand rests for 200 ms, not along
+the drag. The wish is saved before the lock is taken, so five calls at once made one write, not five.
 
 ## The curve, and where its times come from
 
@@ -71,9 +86,9 @@ What is NOT shared is the level itself. Colour temperature and luminance are two
 quantities with independent curves, and the only reason one number (`gamma`) used to stand in for
 both was that the lamp could not be reached.
 
-**A tick that changes nothing costs 7 ms, not 2.9 s.** The level that was last applied is kept in
-`$XDG_RUNTIME_DIR`, and a tick that computes the same value exits before touching i2c. The runtime
-dir is cleared on boot, which is exactly the behaviour wanted: a fresh session always reapplies.
+The level that was last applied is kept in `$XDG_RUNTIME_DIR`, and a `sync` that computes the same
+value exits before touching i2c. The timer runs `start`, which always writes: it holds the white
+point as well, thirteen times a day.
 
 The table WRAPS past midnight: the awk default is the last row of the day, so a tick at 00:30,
 before any row matches, gets 23:30's level instead of falling back to daylight.
@@ -89,19 +104,18 @@ stop matching by eye.
 Since 21/10/2026 the lamp follows the lock. On these LCD panels a darker image saves almost nothing:
 the backlight burns the same behind black. So when `lockscreen.service` starts it pulls in
 `backlight-locked.service` (its `WantedBy`), which drops both panels to `lockedLevel` (10); the
-unit `BindsTo` the lock, and its `ExecStopPost` runs `backlight-schedule force` the moment the lock
-exits, putting the curve's level for that hour back. `BindsTo` and not `PartOf` for the reason in
+unit `BindsTo` the lock, and its `ExecStopPost` runs `backlight sync` the moment the lock
+exits, putting back the level a hand set or the curve's for that hour. `BindsTo` and not `PartOf` for the reason in
 [zen.md](../apps/zen.md): the lock ENDS by itself on unlock, and only `BindsTo` follows that.
 
-An unlock within the ~3 s DDC write (right after login, say) stops the unit while it is still
-starting. Until 02/11/2026 that killed `backlight-sync`, left the unit failed, and skipped
+An unlock within the DDC write (~3 s then; right after login, say) stops the unit while it is still
+starting. Until 02/11/2026 that killed the write, left the unit failed, and skipped
 `ExecStop`, which runs only for a unit that finished starting: the panels could stay low until the
 curve's next change. Now the write is `-`-prefixed, so the kill is not a failure, and the restore
 is `ExecStopPost`, which runs either way (both checked on throwaway user units).
 
-While the lock holds, a tick of the curve's timer would raise the panels again, so
-`backlight-schedule` exits early while `backlight-locked` is active; only the unlock's `force`
-bypasses that. The coupling lives in `backlight.nix`, as Zen's lives in `zen.nix`: the lock does not
+While the lock holds, a tick of the curve's timer would raise the panels again, so the script
+wants `lockedLevel` for as long as `backlight-locked` is active, whatever asked it. The coupling lives in `backlight.nix`, as Zen's lives in `zen.nix`: the lock does not
 need to know about the panels. It changes brightness (VCP 0x10) only, the same call the curve makes
 every day; never the power state (0xD6), which takes the LG down until its physical button.
 

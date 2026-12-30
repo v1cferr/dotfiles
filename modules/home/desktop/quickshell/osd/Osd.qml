@@ -113,6 +113,10 @@ Scope {
         function warmth(kelvin: int, curve: int, held: bool): void {
             NightLight.said(kelvin, curve, held);
         }
+        // The panels' own lamp, over DDC: the same three facts, and no OSD either.
+        function lamp(level: int, curve: int, held: bool): void {
+            Lamp.said(level, curve, held);
+        }
         function brightness(value: int, max: int): void {
             Backlight.said(value, max);
             root.showNow("brightness");

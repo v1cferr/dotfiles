@@ -98,11 +98,12 @@ found it the same day); a layer that takes no button, over the rest, has it now,
 wheel's fractions of a notch add up to a 5% step. The harness has no pointer to scroll with, so
 that one was left to the owner's hand.
 
-The screen's level is `Backlight.qml`: what `brightness-osd` (`hypr.nix`) said last, a panel's
-backlight where the machine has one and the compositor's gamma on this desk, the same thing the
-brightness keys set. The slider asks that script (`set <n>`, at most every 80 ms), which answers
-over a quiet IPC, so a level set by hand shows no OSD. It is not the monitors' own backlight,
-which is declared and held over DDC ([backlight.md](backlight.md)).
+**The screen's level** is the panels' own LAMP since 30/12/2026: `Lamp.qml` over `backlight`, by DDC
+([backlight.md](backlight.md)). It writes when the hand rests, and a level set by hand shows its tick
+and its accent number, as the color does. Until then it was the compositor's gamma, a filter over the
+picture, which is what SUPER+Vol still moves. A host without that command (the t480s) keeps
+`Backlight.qml`: what `brightness-osd` (`hypr.nix`) said last, there the laptop panel's backlight, set
+at most every 80 ms. That script answers over a quiet IPC, so a level set by hand shows no OSD.
 
 **The screen's color** is the third line since 30/12/2026, `NightLight.qml` over `night-light`
 ([hyprsunset.md](hyprsunset.md)). The owner chose it, in an interactive mockup, over the same line

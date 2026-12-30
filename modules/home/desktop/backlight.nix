@@ -2,6 +2,7 @@
 # The seat ACL, the retry and why the times are not declared here: docs/notes/desktop/backlight.md
 {
   config,
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -15,8 +16,10 @@ let
     ddcutil
     gawk
     systemd
+    util-linux
     writeShellApplication
     ;
+  qsPkg = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # 6500 K, the only white point both advertise. The LG shipped reporting 0x09 (10000 K), which its
   # OWN capabilities string does not list, which is what made the blue light filter look broken.
@@ -28,6 +31,7 @@ let
   # While the screen is locked nobody reads it: both panels drop to this, and the curve takes them
   # back on unlock. The real energy on these LCDs is the backlight, not the image (lockscreen.md).
   lockedLevel = 10;
+  lowest = 5; # what the Center's slider stops at: a black panel cannot show the way back
   levels = {
     "0:00" = 15; # the small hours: about a third of the day's light
     "6:00" = 25;
@@ -75,82 +79,95 @@ let
 
   table = lib.concatStringsSep "\n" walked.out;
 
-  sync = writeShellApplication {
-    name = "backlight-sync";
+  backlight = writeShellApplication {
+    name = "backlight";
     runtimeInputs = [
       coreutils
       ddcutil
       gawk
-    ];
-    text = ''
-      want="''${1:-${toString dayLevel}}"
-
-      # ONE detect per attempt: it costs ~1.5 s, and asking it per monitor doubles that for nothing.
-      # The display NUMBER follows ddcutil's enumeration, so it is DERIVED from the connector the
-      # SSOT holds (rule 11) instead of a literal that a replug would invalidate.
-      apply() {
-        local map hit conn n
-        map="$(ddcutil detect --brief 2>/dev/null | awk '
-          /^Display /      { d = $2 }
-          /DRM connector:/ { print d, $3 }')"
-        hit=0
-        for conn in ${osConfig.my.monitors.primary} ${osConfig.my.monitors.secondary}; do
-          n="$(printf '%s\n' "$map" | awk -v c="$conn" '$2 ~ ("-" c "$") { print $1; exit }')"
-          if [ -n "$n" ]; then
-            ddcutil --display "$n" setvcp 10 "$want" >/dev/null 2>&1 || true
-            ddcutil --display "$n" setvcp 14 ${preset} >/dev/null 2>&1 || true
-            hit=1
-          fi
-        done
-        [ "$hit" = 1 ]
-      }
-
-      # The i2c nodes are reachable through the SEAT's ACL, which logind writes when the session
-      # takes the seat. A start that wins that race sees no display at all, the same shape of race
-      # the mouse's DPI had, so it retries instead of failing silently.
-      t=0
-      while [ "$t" -lt 10 ]; do
-        if apply; then exit 0; fi
-        t=$((t + 1))
-        sleep 2
-      done
-      exit 0
-    '';
-  };
-
-  schedule = writeShellApplication {
-    name = "backlight-schedule";
-    runtimeInputs = [
-      coreutils
-      gawk
+      qsPkg # qs
       systemd # is-active: the lock holds the lamp low
+      util-linux # flock
     ];
     text = ''
-      # A locked screen holds the lamp at its own level; only the unlock (`force`) brings the curve back.
-      if [ "''${1:-}" != force ] && systemctl --user is-active --quiet backlight-locked.service; then exit 0; fi
+      # backlight [sync | set <level> | auto | start | locked]
+      cmd="''${1:-sync}"
+      run="$XDG_RUNTIME_DIR/backlight"
+      mkdir -p "$run"
+      # What the hand set belongs to ONE night, as the night light's color does.
+      night="$(date -d '${toString config.my.nightLight.endsAt} hours ago' +%F)"
+
+      # The wish is written BEFORE the lock: runs that waited for it all apply the newest one.
+      case "$cmd" in
+        set)
+          n="$(printf '%s' "''${2:-}" | tr -dc '0-9')"
+          n="''${n:-${toString dayLevel}}"
+          if [ "$n" -lt ${toString lowest} ]; then n=${toString lowest}; fi
+          if [ "$n" -gt 100 ]; then n=100; fi
+          printf '%s %s\n' "$night" "$n" >"$run/hold"
+          ;;
+        auto) rm -f "$run/hold" ;;
+        sync | start | locked) ;;
+        *) echo "usage: backlight [sync | set <level> | auto | start | locked]" >&2; exit 2 ;;
+      esac
+      exec 9>"$run/lock"
+      flock 9
 
       # The table is generated from the night light's own times; the last row of the day is the default,
       # which is what makes the curve WRAP past midnight instead of falling back to daylight.
       now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) ))
-      want="$(printf '%s\n' ${lib.escapeShellArg table} | awk -v n="$now" '
+      curve="$(printf '%s\n' ${lib.escapeShellArg table} | awk -v n="$now" '
         { mins[NR] = $1; lv[NR] = $2 }
         END { l = lv[NR]; for (i = 1; i <= NR; i++) if (mins[i] <= n) l = lv[i]; print l }')"
+      hold="$(awk -v n="$night" '$1 == n { print $2 }' "$run/hold" 2>/dev/null || true)"
+      want="''${hold:-$curve}"
+      if [ "$cmd" = locked ] || systemctl --user is-active --quiet backlight-locked.service; then
+        want=${toString lockedLevel}
+      fi
 
-      # A tick where the level did not change must not cost a 2.9 s DDC round trip. The state lives
-      # in the runtime dir, so a boot always reapplies.
-      state="''${XDG_RUNTIME_DIR:-/tmp}/backlight-level"
-      if [ "''${1:-}" = force ]; then rm -f "$state"; fi
-      if [ -f "$state" ] && [ "$(cat "$state")" = "$want" ]; then exit 0; fi
+      # Both panels at once. The kernel links each connector to its own i2c bus, so nothing is
+      # detected or guessed, and a disconnected panel has no say.
+      apply() {
+        local conn dir bus pids=() pid hit=1
+        for conn in ${osConfig.my.monitors.primary} ${osConfig.my.monitors.secondary}; do
+          for dir in /sys/class/drm/card*-"$conn"; do
+            [ "$(cat "$dir/status" 2>/dev/null)" = connected ] || continue
+            bus="$(basename "$(readlink -f "$dir/ddc")")"
+            [ -w "/dev/$bus" ] || continue
+            ddcutil --bus "''${bus#i2c-}" setvcp 10 "$want" "$@" >/dev/null 2>&1 9>&- &
+            pids+=("$!")
+          done
+        done
+        for pid in "''${pids[@]}"; do if wait "$pid"; then hit=0; fi; done
+        return "$hit"
+      }
 
-      if ${sync}/bin/backlight-sync "$want"; then printf '%s' "$want" > "$state"; fi
+      # A sync that changes nothing touches no panel. The record goes BEFORE the write, so one that
+      # is killed halfway is never taken for done.
+      if [ "$cmd" = start ] || [ "$(cat "$run/level" 2>/dev/null || true)" != "$want" ]; then
+        rm -f "$run/level"
+        tries=1
+        extra=()
+        # `start` is the session's and the timer's: it holds the white point too, and may win the race against logind's ACL on
+        # the i2c nodes, the same shape of race the mouse's DPI had: it retries for 20 s.
+        if [ "$cmd" = start ]; then tries=10; extra=(14 ${preset}); fi
+        until apply "''${extra[@]}"; do
+          tries=$((tries - 1))
+          if [ "$tries" -le 0 ]; then exit 0; fi
+          sleep 2
+        done
+        printf '%s' "$want" >"$run/level"
+      fi
+
+      # The Center's slider follows; a lamp held low by the lock is not a level anybody chose.
+      if [ "$want" = "''${hold:-$curve}" ]; then
+        qs ipc call osd lamp "$want" "$curve" "$([ -n "$hold" ] && echo true || echo false)" >/dev/null 2>&1 || true
+      fi
     '';
   };
 in
 {
-  home.packages = [
-    sync # `backlight-sync [0-100]` by hand, both panels at once
-    schedule # `backlight-schedule` applies whatever the curve says for right now
-  ];
+  home.packages = [ backlight ]; # by hand, and what the Center's slider calls
 
   systemd.user.services.backlight = {
     Unit = {
@@ -160,7 +177,7 @@ in
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "${schedule}/bin/backlight-schedule force";
+      ExecStart = "${lib.getExe backlight} start";
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
@@ -177,10 +194,10 @@ in
     Service = {
       Type = "oneshot";
       RemainAfterExit = true;
-      # An unlock inside the ~3 s DDC write kills it: `-` keeps that from failing the unit, and
+      # An unlock inside the DDC write kills it: `-` keeps that from failing the unit, and
       # ExecStopPost (unlike ExecStop) still runs after a start cut short, so the curve comes back.
-      ExecStart = "-${sync}/bin/backlight-sync ${toString lockedLevel}";
-      ExecStopPost = "${schedule}/bin/backlight-schedule force";
+      ExecStart = "-${lib.getExe backlight} locked";
+      ExecStopPost = "${lib.getExe backlight} sync";
     };
     Install.WantedBy = [ "lockscreen.service" ];
   };

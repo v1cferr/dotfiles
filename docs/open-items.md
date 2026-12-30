@@ -15,6 +15,22 @@ finished work. What was closed is in the [august history](history/2026/08-august
       floor, so it is CPU-side, likely something animating every frame at the panels' refresh.
       Find it with the QML profiler on a locked session before changing anything.
 
+- [ ] Discord Phoenix, the native client, once it is free (opened 30/12/2026). The look is done on the
+      Electron client ([discord](notes/apps/discord.md)); this item is what ends Electron. Early
+      access since 10/12/2026 is for full Nitro only, with no date for everyone else.
+      • THE TRIGGER: "Phoenix" shows up in Discord's User Settings on this account.
+      • THE PACKAGE: nixcord is the candidate, since it pairs Phoenix with the build Sunbird supports
+        and installs themes. nixpkgs has `discord-phoenix`, but on 30/12/2026 it was at 2.0.101989
+        and Sunbird recommended 2.0.101652 on Linux. Compare again, Equicord 2 included.
+      • THE THEME: system24's `phoenix/system24.theme.css`, whose `@param` colors take the palette. It
+        has to be a REAL file: Sunbird refuses a symlink that leaves its themes folder.
+      • WHAT HAS TO HOLD: voice, screen sharing on Hyprland, the tray, notifications, and the
+        `discord-ipc-0` socket Claude Code's Rich Presence needs. Upstream checked that theme on
+        macOS only. Keep both clients until all of it is proven.
+      • WHAT MOVES: the vault's class (`com.discord.libdiscord`), the autostart entry, earlyoom's
+        list, and `~/.local/share/discord-phoenix` in persistence. Electron, Vencord and the old
+        theme leave in the same commit (rule 16).
+
 - [ ] Hyprland under UWSM (opened 03/11/2026; greetd replaced LightDM on 11/12/2026, see
       [0023](decisions/0023-greetd-instead-of-lightdm.md), so UWSM is what is left). Every shutdown
       crashes the session's Wayland clients: logind stops `session-N.scope` (Hyprland) BEFORE

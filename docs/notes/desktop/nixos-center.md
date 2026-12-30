@@ -27,10 +27,10 @@ island can never disagree.
 | ------------- | --------------------------------------------------------------------------------------- |
 | The title     | the NixOS logo, grown from the bar's 20 px to 44 px as the island opens                 |
 | The day       | the date and the weather, the calendar's next date under them, the session on the right |
-| The tiles     | eight: the everyday switches, and the doors to what has more to show                    |
+| The tiles     | four wide, each with its state written in it, and four small                            |
 | The levels    | the volume, whose chevron opens the Sound page, the screen's level and its color        |
 | Status        | CPU and GPU temperature, RAM, disk: four readings on one line, each opening its panel   |
-| What plays    | one row (the cover, the track, three keys); a chevron unfolds the whole media card      |
+| What plays    | one row (the cover, the track, three keys, and a chevron that unfolds the media card)   |
 | Notifications | the last part: the history, newest first and grouped, scrolling past 480 px             |
 
 The history scrolls by itself, and nothing is under it: since 22/11/2026 the session's five icons
@@ -46,30 +46,46 @@ shutting.
 
 ## The tiles
 
-`widgets/QuickTile.qml`: an icon over one word, four to a row. Its color is its state, the accent
-while on and the warning color while something wants a look (the idle timeouts off, the boot short
-of proven or the memory under pressure, the network down); its words are in its tip, which is also
-its accessible name. A click is its one act: a switch, or its page. A tile that is a switch AND has
-a page carries a mark in its corner, and the right button opens the page.
+Two sizes since 30/12/2026: what the machine is connected to, and the mode that silences it, are
+wide, 52 px tall and two to a row (`widgets/WideTile.qml`); the rest is small, 36 px and four to a
+row (`widgets/QuickTile.qml`).
 
-| Tile      | A click                                       | Its page                                              |
-| --------- | --------------------------------------------- | ----------------------------------------------------- |
-| Network   | opens the page                                | the wired links and the Wi-Fi networks                |
-| Bluetooth | the adapter's switch                          | the devices, paired and in range                      |
-| VPN       | connects the one used last, or takes all down | the tunnels, and Tor                                  |
-| Focus     | do-not-disturb                                |                                                       |
-| Power     | opens the page                                | the battery if any, the profiles and their last apply |
-| Idle      | the idle timeouts                             |                                                       |
-| Capture   | opens the page                                | the two monitors, Both, and where the shot goes       |
-| System    | opens the page                                | the memory and GPU readings, and the boot's proof     |
+**Wide: the disc is the switch, the rest is the page.** The disc is filled while the thing is on
+and amber while it wants a look; under the name, the state is written and needs no hover. A chevron
+says that the tile opens something. The network has no switch, so its icon stands with no disc;
+Focus
+has no page, so all of it is the switch and it has no chevron. The right button opens the page from
+anywhere on the tile, as it did.
 
-A tile whose hardware is not there (no Bluetooth adapter) stays, faded, and says so; the VPN tile
-is absent on a host that has no `vpn` command at all (`Theme.hasVpn`, a fact the generated
-`shell.json` carries).
+**Small: an icon and a word.** The word is always the function (`Power`, `Awake`), never the state:
+the color says that, and the tip in full.
 
-A wider tile, an icon with a name and its state beside it, two to a row, was the Control Center's
-and was rendered against this one on the day: it reads the state without a hover and stands 36 px
-taller for the same eight.
+| Tile      | Size  | The disc, or the click                        | Its page                                              |
+| --------- | ----- | --------------------------------------------- | ----------------------------------------------------- |
+| Network   | wide  |                                               | the wired links and the Wi-Fi networks                |
+| Bluetooth | wide  | the adapter's switch                          | the devices, paired and in range                      |
+| VPN       | wide  | connects the one used last, or takes all down | the tunnels, and Tor                                  |
+| Focus     | wide  | do-not-disturb                                |                                                       |
+| Power     | small | opens the page                                | the battery if any, the profiles and their last apply |
+| Awake     | small | stops the idle timeouts, amber while stopped  |                                                       |
+| Capture   | small | opens the page                                | the two monitors, Both, and where the shot goes       |
+| System    | small | opens the page                                | the memory and GPU readings, and the boot's proof     |
+
+A tile whose hardware is not there (no Bluetooth adapter) stays, faded, and says so. The VPN tile is
+absent on a host that has no `vpn` command at all (`Theme.hasVpn`, a fact the generated `shell.json`
+carries), and Focus takes the whole row there.
+
+**Why.** Until 30/12/2026 it was eight equal tiles, an icon over a word. The owner found the panel
+without an accent, hard to understand and too full. Four of the eight opened a page with nothing to
+say so, two were a switch AND a page, the page behind the right button, and the words mixed
+functions (`Focus`) with states (`Balanced`, `Awake`). The split target is Android 16's 2x1 tile.
+Eight wide tiles had been turned down on 22/11/2026 for their 36 px more; four cost the same 36 px,
+which the hardware line and the empty notifications gave back.
+
+**Not chosen**, from an interactive mockup: the same grid with only its icons and names corrected;
+a row of icons over a panel that shows only what left the normal, since its controls would move; and
+a tinted tile for "on", since with three of four usually on nearly all of it was blue. Noctalia 5's
+sidebar of tabs was not drawn: no tabs was settled on 22/11/2026.
 
 ## The small print
 
@@ -182,10 +198,10 @@ connects the VPN used last, or takes every tunnel down.
 
 ## Do-not-disturb, the session and its commands
 
-**Do-not-disturb is a tile, never only a word.** A bell when off, a struck one on a lit tile when
+**Do-not-disturb is a tile, never only a word.** A bell when off, a struck one on a filled disc when
 on, and the notifications' own line says `Do not disturb` in its place of the count. The tile's
 tip reads `Do Not Disturb / Enabled / Click to disable`, its title also the accessible name
-(`widgets/QuickTile.qml` on `widgets/GlassTip.qml`, the shell's glass card,
+(`widgets/WideTile.qml` on `widgets/GlassTip.qml`, the shell's glass card,
 since Qt's native tooltip drew a light box off the theme), so a control shown only as a glyph still
 says what it does. The state
 **persists across restarts of the shell**: two keys in `Quickshell.statePath("notifs.json")`, read
@@ -308,8 +324,9 @@ made those rows tiles, and the System row a tile with a page.
 
 ## Driving it from the keyboard (22/10/2026)
 
-Every control in the card carries a `widgets/KeyTarget.qml`: the tiles, the two levels, the four
-readings, each notification card and group, the five session actions, and what each page holds.
+Every control in the card carries a `widgets/KeyTarget.qml`: the tiles, a wide one with a switch AND
+a page being two stops, the disc and then the rest; the levels, the four readings, each notification
+card and group, the five session actions, and what each page holds.
 Escape leaves a page before it closes the panel. One global bind opens the Center; inside it the keys are plain ones:
 
 | Key                        | Does                                                                                                    |
@@ -326,6 +343,12 @@ back to the panel, so the Center never opens with a ring left from last time. Di
 (clear with no history, a target whose monitor is off) are skipped. Not covered: a notification
 scrolled out of the list's view is focused without scrolling to it.
 
+Tested on 30/12/2026 in a headless sway, with a virtual keyboard and pointer that stay connected and
+stand-ins for every command that acts: Enter on the VPN's disc connected and on the rest opened its
+page, Escape left the page and then the panel, Enter on Focus flipped it; the pointer did the same,
+the right button on the disc opened the page, and Awake, the color's track and its icon ran their
+commands. Bluetooth was not there to try.
+
 Tested on 22/10/2026 with the whole shell in a headless sway: Down lit the do-not-disturb bell,
 Up from the panel wrapped to Shut down, Enter asked, Escape answered no, Escape again closed it.
 Enter on a power profile was NOT pressed there: it talks to the real power-profiles-daemon.
@@ -334,7 +357,7 @@ Enter on a power profile was NOT pressed there: it talks to the real power-profi
 
 `bar/PowerSection.qml`, on two pages since 22/11/2026: the profile and what its last apply did on
 the Power tile's, the memory and GPU readings on the System tile's, above the boot's proof. The
-Power tile wears the profile's name and is lit while it is not Balanced. The profiles themselves,
+Power tile wears the profile's icon and is lit while it is not Balanced. The profiles themselves,
 what each one changes and why ppd owns them: [power](../hardware/power.md).
 
 - **Three buttons, Balanced, Gaming, Eco.** A click sets `PowerProfiles.profile` through

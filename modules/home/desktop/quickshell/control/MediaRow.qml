@@ -7,6 +7,8 @@ import "root:/widgets"
 
 Rectangle {
     id: row
+    property Item tips: null
+    signal expanded
     implicitHeight: Theme.sp6 * 2 + Theme.sp1
     radius: Theme.radiusSurface
     color: Qt.alpha(Theme.colText, 0.04)
@@ -79,6 +81,14 @@ Rectangle {
             name: "Next track"
             enabled: !!Media.player && Media.player.canGoNext
             onClicked: Media.player.next()
+        }
+        IconButton {
+            glyph: "expand_more"
+            tips: row.tips
+            name: "Player"
+            stateText: Media.source
+            action: "Click for the seek bar, the wave and its volume"
+            onClicked: row.expanded()
         }
     }
 }

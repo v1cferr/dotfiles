@@ -1,6 +1,6 @@
-// The NIXOS CENTER's content, the one panel of the shell: the day, the tiles (the everyday
-// switches and what each is now), the levels, a line of status, what plays, then the notifications
-// as its body and the session at its foot. A tile's detail is a PAGE that takes the card's place.
+// The NIXOS CENTER's content, the one panel of the shell: the day and the session, the tiles (four
+// wide with their state, four small), the levels, the hardware when it is past a limit, what plays,
+// then the notifications when there are any. A tile's detail is a PAGE that takes the card's place.
 // It draws no surface and owns no window: its host does, and hands it the keys.
 // docs/notes/desktop/nixos-center.md
 import Quickshell
@@ -69,6 +69,17 @@ Item {
     readonly property var btConnected: (center.adapter && center.adapter.devices ? center.adapter.devices.values : []).filter(d => d.connected)
     readonly property var vpnUp: center.bar.vpnList.filter(v => v.connected)
     readonly property string vpnPending: Object.keys(center.bar.vpnPhase).find(id => center.bar.vpnPhase[id] === "connecting") || ""
+    readonly property string vpnFailed: Object.keys(center.bar.vpnPhase).find(id => center.bar.vpnPhase[id] === "error") || ""
+    readonly property string btState: {
+        if (!center.adapter)
+            return "No adapter";
+        if (!center.adapter.enabled)
+            return "Off";
+        const d = center.btConnected[0];
+        if (!d)
+            return "Not connected";
+        return d.name + (center.btConnected.length > 1 ? " +" + (center.btConnected.length - 1) : (d.batteryAvailable ? " · " + Math.round(d.battery * 100) + "%" : ""));
+    }
     readonly property var profileNow: ({
             [PowerProfile.Balanced]: ["Balanced", "speed"],
             [PowerProfile.Performance]: ["Gaming", "sports_esports"],
@@ -512,82 +523,88 @@ Item {
                 }
             }
 
-            // ── The tiles: the everyday switches, and the doors to what has more to show ──
+            // ── The tiles: four wide, each with its state in sight, the disc its switch and the rest
+            // its page; and four small, one act each ──
             GridLayout {
                 Layout.fillWidth: true
-                columns: 4
+                columns: 2
                 rowSpacing: Theme.sp2
                 columnSpacing: Theme.sp2
 
-                QuickTile {
+                WideTile {
                     icon: !center.bar.netConnected ? "signal_disconnected" : (center.bar.netEthernet ? "lan" : "wifi")
-                    label: !center.bar.netConnected ? "Offline" : (center.bar.netEthernet ? "Ethernet" : "Wi-Fi")
                     name: "Network"
-                    // The link's kind while it is steady; its trouble, in a word, when it is not.
-                    stateText: !center.bar.netConnected ? "Offline" : (center.bar.netQuality.label === "steady" ? "Connected" : center.bar.netQuality.label)
-                    action: "Click for the networks"
+                    stateText: !center.bar.netConnected ? "Offline" : (center.bar.netEthernet ? "Ethernet" : "Wi-Fi") + " · " + center.bar.netQuality.label
+                    opens: "Click for the networks"
                     on: center.bar.netConnected
                     warn: !center.bar.netConnected
                     toggles: false
-                    hasPage: true
                     tips: tips
                     onOpened: center.openPage("net")
                 }
-                QuickTile {
+                WideTile {
                     icon: center.adapter && center.adapter.enabled ? "bluetooth" : "bluetooth_disabled"
-                    label: center.btConnected.length > 0 ? center.btConnected[0].name : "Bluetooth"
                     name: "Bluetooth"
                     available: !!center.adapter
-                    stateText: !center.adapter ? "No adapter" : (!center.adapter.enabled ? "Off" : (center.btConnected.length === 0 ? "On, nothing connected" : center.btConnected.map(d => d.name).join(", ")))
-                    action: "Click to turn it " + (center.adapter && center.adapter.enabled ? "off" : "on") + " · right-click for the devices"
+                    stateText: center.btState
+                    detail: center.btConnected.map(d => d.name).join(", ")
+                    turns: "Click to turn it " + (center.adapter && center.adapter.enabled ? "off" : "on")
+                    opens: "Click for the devices"
                     on: !!center.adapter && center.adapter.enabled
-                    hasPage: true
                     tips: tips
                     onToggled: center.adapter.enabled = !center.adapter.enabled
                     onOpened: center.openPage("bt")
                 }
-                QuickTile {
+                WideTile {
                     visible: Theme.hasVpn
                     icon: center.vpnUp.length > 0 ? "shield_lock" : "shield"
-                    label: center.vpnUp.length > 0 ? center.vpnUp[0].name : "VPN"
                     name: "VPN"
-                    stateText: center.vpnPending !== "" ? "Connecting…" : (center.vpnUp.length > 0 ? center.vpnUp.map(v => v.name).join(", ") : "Off")
-                    action: (center.vpnUp.length > 0 ? "Click to take every tunnel down" : "Click to connect the one used last") + " · right-click for the tunnels"
+                    stateText: center.vpnPending !== "" ? "Connecting…" : (center.vpnUp.length > 0 ? center.vpnUp.map(v => v.name).join(", ") : (center.vpnFailed !== "" ? "Failed" : "Off"))
+                    turns: center.vpnUp.length > 0 ? "Click to take every tunnel down" : "Click to connect the one used last"
+                    opens: "Click for the tunnels"
                     on: center.vpnUp.length > 0
-                    hasPage: true
+                    warn: center.vpnPending !== "" || (center.vpnUp.length === 0 && center.vpnFailed !== "")
                     tips: tips
                     onToggled: center.vpnUp.length > 0 ? center.bar.runVpn("disconnect", "all") : center.bar.runVpn("connect", center.bar.vpnLast)
                     onOpened: center.openPage("vpn")
                 }
-                QuickTile {
+                WideTile {
+                    Layout.columnSpan: Theme.hasVpn ? 1 : 2 // it takes the VPN's place where there is none
                     icon: Notifs.dnd ? "do_not_disturb_on" : "notifications"
-                    label: "Focus"
-                    name: "Do Not Disturb"
-                    stateText: Notifs.dnd ? "Enabled: toasts are held, critical ones still show" : "Disabled"
-                    action: Notifs.dnd ? "Click to disable" : "Click to enable"
+                    name: "Focus"
+                    stateText: Notifs.dnd ? "On" : "Off"
+                    detail: Notifs.dnd ? "Do Not Disturb: toasts are held, critical ones still show" : "Do Not Disturb is off"
+                    turns: Notifs.dnd ? "Click to disable" : "Click to enable"
                     on: Notifs.dnd
+                    hasPage: false
                     tips: tips
                     onToggled: Notifs.toggleDnd()
                 }
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.sp2 - Theme.sp3 // one block with the four above
+                columns: 4
+                columnSpacing: Theme.sp2
+
                 QuickTile {
                     icon: center.profileNow[1]
-                    label: center.profileNow[0]
+                    label: "Power"
                     name: "Power profile"
                     stateText: center.profileNow[0] + (center.profileHold ? ", held by " + (center.profileHold.reason || center.profileHold.applicationId) : "") + (Battery.present ? " · battery " + Battery.pct + "%" : "")
                     action: Battery.present ? "Click for the battery and the profiles" : "Click for the profiles"
                     on: PowerProfiles.profile !== PowerProfile.Balanced
                     toggles: false
-                    hasPage: true
                     tips: tips
                     onOpened: center.openPage("power")
                 }
                 QuickTile {
-                    // hypridle: on is the normal state. Off shows on the bar too, so it is never forgotten.
-                    icon: center.bar.hypridleOn ? "bedtime" : "coffee"
-                    label: center.bar.hypridleOn ? "Idle" : "Awake"
-                    name: "Idle timeouts"
-                    stateText: center.bar.hypridleOn ? "Enabled: the screens lock and sleep on idle" : "Disabled: nothing happens on idle"
-                    action: center.bar.hypridleOn ? "Click to disable" : "Click to enable"
+                    // hypridle stopped. It shows on the bar too, so it is never forgotten.
+                    icon: "coffee"
+                    label: "Awake"
+                    name: "Awake"
+                    stateText: center.bar.hypridleOn ? "Off: the screens lock and sleep on idle" : "On: nothing happens on idle"
+                    action: center.bar.hypridleOn ? "Click to keep it awake" : "Click to let it sleep again"
                     warn: !center.bar.hypridleOn
                     tips: tips
                     onToggled: center.bar.toggleIdle()
@@ -599,7 +616,6 @@ Item {
                     stateText: center.shotSave ? "To a PNG in ~/Pictures/Screenshots" : "To the clipboard"
                     action: "Click for the targets"
                     toggles: false
-                    hasPage: true
                     tips: tips
                     onOpened: center.openPage("shots")
                 }
@@ -607,12 +623,10 @@ Item {
                     icon: bootSection.good && !center.memTight ? "verified_user" : "gpp_maybe"
                     label: "System"
                     name: "System"
-                    // What the folded System row said: in the warning color while something is short of fine.
                     stateText: center.bar.fmtBytes(center.bar.memAvail) + " available · " + bootSection.summary
                     action: "Click for the memory and the boot's proof"
                     warn: !bootSection.good || center.memTight
                     toggles: false
-                    hasPage: true
                     tips: tips
                     onOpened: center.openPage("system")
                 }
@@ -739,28 +753,17 @@ Item {
             }
 
             // ── What plays: one row, or the whole card when asked for (media/MediaCard.qml) ──
-            RowLayout {
+            MediaRow {
                 id: mediaRow
                 visible: Media.hasPlayer && !center.mediaOpen
                 Layout.fillWidth: true
-                spacing: Theme.sp2
+                tips: tips
+                onExpanded: center.mediaOpen = true
                 onVisibleChanged: if (visible && center.shown)
                     mediaRowIn.restart()
                 FadeIn {
                     id: mediaRowIn
                     target: mediaRow
-                }
-                MediaRow {
-                    Layout.fillWidth: true
-                }
-                IconButton {
-                    glyph: "expand_more"
-                    tint: Theme.colSubtext
-                    tips: tips
-                    name: "Player"
-                    stateText: Media.source
-                    action: "Click for the seek bar, the wave and its volume"
-                    onClicked: center.mediaOpen = true
                 }
             }
             RowLayout {

@@ -1,7 +1,6 @@
-// A QUICK TILE of the NixOS Center: an icon over one word. Its color is its state (the accent
-// while on, the warning while something wants a look); a click is its one act, a switch or a page
-// of its own, and where it has both the right button opens the page. Its words are in the tip.
-// docs/notes/desktop/nixos-center.md#the-tiles
+// A SMALL TILE of the NixOS Center: an icon beside one word, always the function's name and never
+// its state, which is the color (the accent while on, the warning while something wants a look) and
+// the tip. A click is its one act, a switch or its page. docs/notes/desktop/nixos-center.md#the-tiles
 import QtQuick
 import QtQuick.Layouts
 import "root:/"
@@ -15,8 +14,6 @@ Rectangle {
     property string action: ""
     property bool on: false
     property bool warn: false
-    property bool available: true // false: the hardware or the service is not there
-    property bool hasPage: false
     property bool toggles: true // false: the click opens the page
     property Item tips: null
     signal toggled
@@ -29,9 +26,8 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredWidth: 0 // equal columns, whatever the words hold
-    implicitHeight: Theme.sp6 * 2 + Theme.sp2
+    implicitHeight: Theme.sp6 + Theme.sp3
     radius: Theme.radiusSurface
-    opacity: tile.available ? 1 : Theme.opacityDisabled
     color: area.pressed ? Theme.colPressFill : (area.containsMouse ? Theme.colHoverFill : Qt.alpha(tile.ink, tile.on || tile.warn ? 0.14 : 0.04))
     Behavior on color {
         ColorAnimation {
@@ -41,14 +37,13 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: tile.name + ", " + tile.stateText
     Accessible.checkable: tile.toggles
-    Accessible.checked: tile.on
+    Accessible.checked: tile.on || tile.warn
 
-    ColumnLayout {
+    Row {
         anchors.centerIn: parent
-        width: parent.width - 2 * Theme.sp1
-        spacing: 2
+        spacing: Theme.sp2
         Text {
-            Layout.alignment: Qt.AlignHCenter
+            anchors.verticalCenter: parent.verticalCenter
             text: tile.icon
             color: tile.ink
             font.family: Theme.iconFont
@@ -56,40 +51,23 @@ Rectangle {
             font.variableAxes: Theme.iconAxes
         }
         Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
+            anchors.verticalCenter: parent.verticalCenter
             text: tile.label
-            color: tile.on || tile.warn ? Theme.colText : Theme.colSubtext
+            color: Theme.colText
             font.family: Theme.uiFont
-            font.pixelSize: Theme.fontSmall
-            elide: Text.ElideRight
+            font.pixelSize: Theme.fontBody
         }
-    }
-    // A tile that is a switch AND has a page says so with a mark in its corner.
-    Text {
-        visible: tile.hasPage && tile.toggles
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: Theme.sp1
-        text: "more_horiz"
-        color: Theme.colDim
-        font.family: Theme.iconFont
-        font.pixelSize: Theme.fontBody
-        font.variableAxes: Theme.iconAxes
     }
     MouseArea {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        enabled: tile.available
         cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
         onContainsMouseChanged: if (tile.tips)
             area.containsMouse ? tile.tips.show(tile, tile.name, tile.stateText, tile.action) : tile.tips.hide(tile)
-        onClicked: mouse => mouse.button === Qt.RightButton && tile.hasPage ? tile.opened() : tile.act()
+        onClicked: tile.act()
     }
     KeyTarget {
-        activeFocusOnTab: tile.available
         onActivated: tile.act()
     }
 }

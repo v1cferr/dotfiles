@@ -4,6 +4,7 @@
   config,
   inputs,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -13,10 +14,10 @@ let
   inherit (pkgs)
     coreutils
     gawk
-    hyprland
     util-linux
     writeShellApplication
     ;
+  hyprland = osConfig.programs.hyprland.package; # hyprctl from the RUNNING compositor
   qsPkg = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   neutral = 6500; # from here up there is no filter at all (hyprsunset's identity)

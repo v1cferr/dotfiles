@@ -11,7 +11,8 @@ my account needs ([below](#spotify-plays-through-soloist)). Chosen on 30/12/2026
 package and the issue tracker, before any daily use here.
 
 MEASURED on 30/12/2026, in a headless sway with its own home and no audio: 107 MiB of PSS on the
-sign-in screen, a file from `~/Music` played, and its title and cover reached MPRIS.
+sign-in screen, a file from `~/Music` played, and its title and cover reached MPRIS. In real use the
+same day, with three services signed in and Spotify playing: 294 MiB, plus 57 MiB for Soloist.
 
 | Point                  | Sonora 0.55                                      | Spotifast 0.19                 |
 | ---------------------- | ------------------------------------------------ | ------------------------------ |
@@ -65,6 +66,22 @@ box, ticked by default, that sends one installation report (version and OS): unt
   LUKS ([0006](../../decisions/0006-no-disk-encryption.md)), so whoever takes the disk takes the
   sessions: if that happens, sign out everywhere from each service's account page.
 
+## A huge YouTube playlist gets the network blocked
+
+On 30/12/2026, minutes after the YouTube Music sign-in, opening three playlists (2,891, 2,341 and
+1,086 tracks) made Sonora 0.55.0 send about 3,600 searches in one minute. Google answered 403 with its
+"sorry" page, which is a block on the public IP, and the app kept asking, some 190 to 320 times a
+minute, for over 15 minutes and with Spotify as the source being played.
+
+The cause is in its YouTube library (`swap_playable`): for every track that is a music VIDEO, it
+searches for the matching song, six at a time, with nothing that stops the queue once Google refuses.
+The development version read that day still does it, so a newer Sonora is not the fix.
+
+- **When it happens**: quit it from the tray (closing the window keeps it running), and wait before
+  opening YouTube Music again. `grep -c "sorry page" ~/.local/state/sonora/sonora.log` shows whether
+  it is still being refused.
+- **Until upstream fixes it**: open small playlists and albums, not the ones with thousands of tracks.
+
 ## Spotify plays through Soloist
 
 Spotify refuses `librespot` the audio key for many accounts, new AND old (the log says
@@ -76,6 +93,9 @@ Spotify refuses `librespot` the audio key for many accounts, new AND old (the lo
 keys through Spotify's own engine, so it plays. Sonora downloads it, runs it as a child process and
 fetches new builds itself, which matters because each one EXPIRES 90 days after it is made.
 
+- **Confirmed on this account** on 30/12/2026: `librespot` was refused the key, and within a minute
+  Sonora had installed Soloist 2.1.1.22, paired it by itself and was playing. Tracks start in about
+  half a second to one second.
 - **On NixOS** the package starts it through a launcher that supplies the loader, `libpipewire` and
   PipeWire's `client.conf`. Without those two, Soloist plays into a dummy driver and pauses some
   20 ms after every play (seen here on 22/11/2026, with spotifast).

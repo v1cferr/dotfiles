@@ -34,8 +34,20 @@ Rejected: a mirror symlink into the repo, the old VS Code contract. Zed saves by
 symlink would be replaced by a regular file on the first UI toggle, silently disconnecting the
 repo.
 
-The keymap follows the same merge. Stylix's `zed` target sets the theme (a base16 theme generated
-from the palette) and the fonts, so neither is declared here.
+The keymap follows the same merge. Stylix's `zed` target sets the fonts and the theme, a base16 one
+generated from the palette ([below](#the-theme-and-the-glass)).
+
+## The theme and the glass
+
+The theme is Stylix's `Base16 <scheme>`, the repo's own palette
+([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)).
+
+**It never loaded until 30/12/2026.** `base16Scheme` declared no `variant`, so the generated file
+said `"appearance": "unspecified"`. Zed takes only `light` or `dark` and drops the whole file: the
+log had `unknown variant` and then `theme not found: Base16 tokyo-night`, and the window ran One
+Dark, Zed's fallback, opaque (`#282c33` in a capture). The overrides are keyed by the theme's name,
+so the glass went with it. `stylix.nix` now declares the variant, from its own `polarity`. Upstream:
+nix-community/stylix#2425, open on that date.
 
 ## What was carried over from VS Code, and what was not
 

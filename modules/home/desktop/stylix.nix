@@ -35,6 +35,7 @@ in
     base16Scheme = {
       scheme = config.my.theme.name;
       author = "modules/home/desktop/palette.nix";
+      variant = config.stylix.polarity; # undeclared it reads "unspecified", and Zed refuses the theme
       base00 = p.bg;
       base01 = p.surface;
       base02 = p.track;

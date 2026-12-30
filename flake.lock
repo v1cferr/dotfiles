@@ -144,6 +144,20 @@
         "type": "github"
       }
     },
+    "disblock-origin": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796902858,
+        "narHash": "sha256-eQ4NIBvAqW/dtbgaXsasZOXzExlZc+liAD1o8Uwwusk=",
+        "rev": "cdec8814f0229acbe3a96630dae17be38515452e",
+        "type": "tarball",
+        "url": "https://codeberg.org/api/v1/repos/AllPurposeMat/Disblock-Origin/archive/cdec8814f0229acbe3a96630dae17be38515452e.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeberg.org/AllPurposeMat/Disblock-Origin/archive/master.tar.gz"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -875,6 +889,7 @@
       "inputs": {
         "browser-previews": "browser-previews",
         "claude-desktop": "claude-desktop",
+        "disblock-origin": "disblock-origin",
         "disko": "disko",
         "duo-streak-daemon": "duo-streak-daemon",
         "faxina": "faxina",

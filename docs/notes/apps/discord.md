@@ -18,8 +18,8 @@ theme alone: no optional plugin is turned on here.
 
 ## The theme
 
-One CSS file, built from two pinned inputs (`system24` and `midnight-discord`, the base it imports) and
-a block of ours at the end.
+One CSS file, built from three pinned inputs (`system24`, `midnight-discord`, the base it imports, and
+`disblock-origin`, below) and a block of ours at the end.
 
 - **Inlined.** Upstream's theme is a chain of `@import`s fetched at every start, so what runs would
   change without a commit (rule 13). The build drops those lines and fails if one is left. The ASCII
@@ -32,7 +32,21 @@ a block of ours at the end.
 - **The options** (panel labels, square corners, ASCII titles) are upstream's defaults, so they are not
   repeated in the module.
 
-**The cost of the pin**: Discord changes its page from the server, with no update here, and a theme can
+## No Nitro ads
+
+[Disblock Origin](https://codeberg.org/AllPurposeMat/Disblock-Origin) goes into the same file, asked for
+on 30/12/2026: this account will not subscribe. It is CSS, so it hides the ads and unlocks nothing, and
+it needs no plugin. Vencord has none for this: its one Nitro plugin, FakeNitro, imitates the paid
+features.
+
+- **Hidden**: the Nitro, Shop and Quests entries, the gift button, the boost bar, the banners in
+  profiles, settings and the emoji picker, and the Nitro, Billing and Subscriptions settings pages.
+- **Kept, although Disblock hides them by default**: GIF, sticker and app buttons, profile badges, other
+  people's decorations, server discovery, Help and activities in calls. They are features, not ads.
+- **Not vendored**: the repo has no license file. It is pinned as a tarball, since Codeberg's git
+  endpoint timed out that day; with Codeberg down, `nix flake update` fails on this input.
+
+**The cost of the pins**: Discord changes its page from the server, with no update here, and a theme can
 break the same day. `nix flake update` brings upstream's fix.
 
 ## What Nix owns

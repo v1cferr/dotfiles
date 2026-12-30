@@ -174,6 +174,11 @@
       url = "github:refact0r/midnight-discord";
       flake = false;
     };
+    # Hides Discord's Nitro ads. The tarball, because Codeberg's git endpoint timed out on 30/12/2026.
+    disblock-origin = {
+      url = "https://codeberg.org/AllPurposeMat/Disblock-Origin/archive/master.tar.gz";
+      flake = false;
+    };
 
     # git-hooks.nix: it makes the lint catch things BEFORE the commit, not after the push. The HOOKS
     # are in `checks` below and the installer shellHook is in devShells.

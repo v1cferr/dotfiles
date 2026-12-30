@@ -35,7 +35,14 @@ let
     --${name}-5: ${mix color "black" 24};
   '';
 
-  # Only what differs from system24's defaults, which already are the text look.
+  # Disblock's blocks that hide features instead of ads, by the comment that opens each one.
+  keptFeatures = [
+    "Hide explore servers button"
+    "Hide Help button"
+    "Animated \"Activities\" hover effect in calls"
+  ];
+
+  # Only what differs from the defaults of system24, which already are the text look, and of Disblock.
   overrides = writeText "discord-overrides.css" ''
     body {
       --font: '${osConfig.my.fonts.ui}';
@@ -63,14 +70,32 @@ let
       ${steps "blue" p.blue}
       ${steps "yellow" p.yellow}
       ${steps "purple" p.magenta}
+
+      /* Disblock also hides these, and they are not ads. */
+      --display-badges: unset;
+      --display-gif-button: flex;
+      --display-sticker-button: flex;
+      --display-app-launcher: unset;
+      --display-profile-effects: unset;
+      --display-avatar-decorations: unset;
+      --display-nameplates: unset;
+      --display-frame-border: unset;
+      --bool-super-reaction-hide-anim: false;
+    }
+    /* The note Disblock leaves where the server profile's Nitro panel was. */
+    #user-profile-editing-panel div[class^="guildProfileUpsell_"]::after {
+      content: none;
     }
   '';
 
   # One pinned file. Upstream's is a chain of @imports fetched at every start, so they are inlined here.
   theme = runCommand "discord-dotfiles.theme.css" { } ''
     {
-      printf '/**\n * @name Dotfiles\n * @description system24 in the desktop palette\n * @author refact0r, v1cferr\n */\n'
+      printf '/**\n * @name Dotfiles\n * @description system24 in the desktop palette, without the Nitro ads\n * @author refact0r, TheSunCat, v1cferr\n */\n'
       sed '/^@import/d' ${inputs.midnight-discord}/build/midnight.css ${inputs.system24}/build/system24.css
+      sed ${
+        lib.escapeShellArgs (map (c: "-e/^\\/\\* ${c}/,/^$/d") keptFeatures)
+      } ${inputs.disblock-origin}/DisblockOrigin.theme.css
       cat ${overrides}
     } >"$out"
     substituteInPlace "$out" --replace-fail \

@@ -31,7 +31,7 @@ island can never disagree.
 | The levels    | the volume, whose chevron opens the Sound page, the screen's level and its color        |
 | Hardware      | nothing, until a reading passes its limit: then one amber line that says which          |
 | What plays    | one row (the cover, the track, three keys, and a chevron that unfolds the media card)   |
-| Notifications | the last part: the history, newest first and grouped, scrolling past 480 px             |
+| Notifications | last, and only when there are any: the history, newest first, scrolling past 480 px     |
 
 The history scrolls by itself, and nothing is under it: since 22/11/2026 the session's five icons
 sit small on the right of the day's line (the owner asked for them up top and for the notifications
@@ -53,9 +53,8 @@ row (`widgets/QuickTile.qml`).
 **Wide: the disc is the switch, the rest is the page.** The disc is filled while the thing is on
 and amber while it wants a look; under the name, the state is written and needs no hover. A chevron
 says that the tile opens something. The network has no switch, so its icon stands with no disc;
-Focus
-has no page, so all of it is the switch and it has no chevron. The right button opens the page from
-anywhere on the tile, as it did.
+Focus has no page, so all of it is the switch and it has no chevron. The right button opens the page
+from anywhere on the tile, as it did.
 
 **Small: an icon and a word.** The word is always the function (`Power`, `Awake`), never the state:
 the color says that, and the tip in full.
@@ -199,7 +198,8 @@ connects the VPN used last, or takes every tunnel down.
 ## Do-not-disturb, the session and its commands
 
 **Do-not-disturb is a tile, never only a word.** A bell when off, a struck one on a filled disc when
-on, and the notifications' own line says `Do not disturb` in its place of the count. The tile's
+on, and that is the one place that says it: the notifications' own line, which repeated it in place
+of the count, says the count alone since 30/12/2026, and is not there at all with none. The tile's
 tip reads `Do Not Disturb / Enabled / Click to disable`, its title also the accessible name
 (`widgets/WideTile.qml` on `widgets/GlassTip.qml`, the shell's glass card,
 since Qt's native tooltip drew a light box off the theme), so a control shown only as a glyph still

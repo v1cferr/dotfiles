@@ -766,28 +766,30 @@ Item {
                 onRevealed: center.bar.closePanels()
             }
 
-            // ── Notifications, the body: do-not-disturb is a tile above, clear is here ──
+            // ── Notifications, last and only when there are any: do-not-disturb is the Focus tile's to say ──
             RowLayout {
+                visible: Notifs.count > 0
                 Layout.fillWidth: true
                 spacing: Theme.sp2
                 Label {
-                    Layout.fillWidth: true
                     text: "NOTIFICATIONS"
                 }
                 Text {
-                    text: Notifs.dnd ? "Do not disturb" : (Notifs.count === 0 ? "None" : Notifs.count)
-                    color: Notifs.dnd ? Theme.colAlert : Theme.colSubtext
+                    Layout.fillWidth: true
+                    text: Notifs.count
+                    color: Theme.colText
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.fontSmall
+                    font.weight: Theme.weightStrong
+                    font.features: Theme.fontTabular
                 }
                 IconButton {
                     glyph: "clear_all"
-                    tint: Theme.colSubtext
-                    enabled: Notifs.count > 0
+                    tint: Theme.colSecondaryGlass
                     tips: tips
                     name: "Clear notifications"
-                    stateText: Notifs.count > 0 ? Notifs.count + " in the history" : "Nothing to clear"
-                    action: Notifs.count > 0 ? "Click to clear them all" : ""
+                    stateText: Notifs.count + " in the history"
+                    action: "Click to clear them all"
                     onClicked: Notifs.clearAll()
                 }
             }

@@ -29,7 +29,7 @@ island can never disagree.
 | The day       | the date and the weather, the calendar's next date under them, the session on the right |
 | The tiles     | four wide, each with its state written in it, and four small                            |
 | The levels    | the volume, whose chevron opens the Sound page, the screen's level and its color        |
-| Status        | CPU and GPU temperature, RAM, disk: four readings on one line, each opening its panel   |
+| Hardware      | nothing, until a reading passes its limit: then one amber line that says which          |
 | What plays    | one row (the cover, the track, three keys, and a chevron that unfolds the media card)   |
 | Notifications | the last part: the history, newest first and grouped, scrolling past 480 px             |
 
@@ -69,7 +69,7 @@ the color says that, and the tip in full.
 | Power     | small | opens the page                                | the battery if any, the profiles and their last apply |
 | Awake     | small | stops the idle timeouts, amber while stopped  |                                                       |
 | Capture   | small | opens the page                                | the two monitors, Both, and where the shot goes       |
-| System    | small | opens the page                                | the memory and GPU readings, and the boot's proof     |
+| System    | small | opens the page                                | the four readings, the memory, and the boot's proof   |
 
 A tile whose hardware is not there (no Bluetooth adapter) stays, faded, and says so. The VPN tile is
 absent on a host that has no `vpn` command at all (`Theme.hasVpn`, a fact the generated `shell.json`
@@ -325,7 +325,7 @@ made those rows tiles, and the System row a tile with a page.
 ## Driving it from the keyboard (22/10/2026)
 
 Every control in the card carries a `widgets/KeyTarget.qml`: the tiles, a wide one with a switch AND
-a page being two stops, the disc and then the rest; the levels, the four readings, each notification
+a page being two stops, the disc and then the rest; the levels, the hardware line, each notification
 card and group, the five session actions, and what each page holds.
 Escape leaves a page before it closes the panel. One global bind opens the Center; inside it the keys are plain ones:
 
@@ -431,7 +431,22 @@ are often scaled down by the app they are pasted into; the original file is the 
 
 ## Hardware
 
-Four readings on one line since 22/11/2026 (a row of cards before): CPU and GPU temperature, RAM
+**Only when there is something to say, since 30/12/2026.** The main view shows one line, `RAM 91%`
+with what is behind it, while a reading is past its limit, and nothing otherwise; a click opens the
+System page, whose tile turns amber too. The owner chose it over the line that was always there and
+over small graphs. The limits are `data/HwMath.qml`, tested by `tests/tst_hw.qml`:
+
+| Reading  | Speaks at                                       | Goes quiet at             |
+| -------- | ----------------------------------------------- | ------------------------- |
+| CPU      | 80% of its sensor's ceiling, on a 10 s average  | 3 points under            |
+| GPU      | 80% of its sensor's ceiling                     | 3 points under            |
+| RAM      | 90%                                             | 3 points under            |
+| The disk | 90%, or under 20 GiB free                       | 3 points under, or 23 GiB |
+
+The gap between the two keeps a value on the edge from blinking the line, which would move all that
+is under it. They are weighed only while the Center is on screen.
+
+The four readings (`bar/HardwareSection.qml`) head the System page: CPU and GPU temperature, RAM
 and disk use, each saying what it is read from in its tip (`coretemp`, `xe`, the bytes used, the
 space free). The weather went up to the day's line, which is how the forecast panel opens from
 here since the weather left the bar; with no data it is not there. It READS the bar's own snapshot (the `/proc` and

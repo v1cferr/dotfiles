@@ -152,49 +152,6 @@ Item {
         center.expanded = e;
     }
 
-    // ── Hardware: a summary of the bar's own snapshot (no read of its own); the band is the full view ──
-    function tempTone(t) {
-        const r = center.bar.tempFrac(t);
-        return r >= 0.9 ? Theme.colCrit : (r >= 0.8 ? Theme.colAlert : (r >= 0.7 ? Theme.colWarn : Theme.colText));
-    }
-    readonly property var hw: {
-        const b = center.bar;
-        const cpu = b.tempList.find(t => t.name === "CPU");
-        const gpu = b.tempList.find(t => t.name === "GPU");
-        const diskCrit = b.diskTotal > 0 && (b.diskPct >= 95 || b.diskFree < 5 * 1073741824);
-        const diskWarn = b.diskTotal > 0 && (b.diskPct >= 90 || b.diskFree < 20 * 1073741824);
-        return [
-            {
-                label: "CPU",
-                value: cpu ? cpu.temp + "°" : "n/a",
-                caption: cpu ? cpu.chip : "no sensor",
-                tone: cpu ? center.tempTone(cpu) : Theme.colUnknown,
-                panel: "temp"
-            },
-            {
-                label: "GPU",
-                value: gpu ? gpu.temp + "°" : "n/a",
-                caption: gpu ? gpu.chip : "no sensor",
-                tone: gpu ? center.tempTone(gpu) : Theme.colUnknown,
-                panel: "temp"
-            },
-            {
-                label: "RAM",
-                value: b.memTotal > 0 ? b.memPct + "%" : "n/a",
-                caption: b.memTotal > 0 ? b.fmtBytes(b.memUsed) + " used" : "no data",
-                tone: b.memTotal <= 0 ? Theme.colUnknown : (b.memPct >= 90 ? Theme.colWarn : Theme.colText),
-                panel: "usage"
-            },
-            {
-                label: "Disk",
-                value: b.diskTotal > 0 ? b.diskPct + "%" : "n/a",
-                caption: b.diskTotal > 0 ? b.fmtBytes(b.diskFree) + " free" : "no data",
-                tone: b.diskTotal <= 0 ? Theme.colUnknown : (diskCrit ? Theme.colCrit : (diskWarn ? Theme.colWarn : Theme.colText)),
-                panel: "usage"
-            }
-        ];
-    }
-
     // ── The session: the five actions live in Power.qml, which asks before the three that end it ──
     function run(a) {
         // While one asks, a click on an action that does not ask is a no, not that action.
@@ -325,6 +282,11 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: link.clicked()
             }
+        }
+        // An icon by its Material Symbols name.
+        component Glyph: Text {
+            font.family: Theme.iconFont
+            font.variableAxes: Theme.iconAxes
         }
         // A section's name, in the small capitals every panel of the shell uses.
         component Label: Text {
@@ -620,12 +582,12 @@ Item {
                     onOpened: center.openPage("shots")
                 }
                 QuickTile {
-                    icon: bootSection.good && !center.memTight ? "verified_user" : "gpp_maybe"
+                    icon: bootSection.good && !center.memTight && !hwSection.alerting ? "verified_user" : "gpp_maybe"
                     label: "System"
                     name: "System"
                     stateText: center.bar.fmtBytes(center.bar.memAvail) + " available · " + bootSection.summary
-                    action: "Click for the memory and the boot's proof"
-                    warn: !bootSection.good || center.memTight
+                    action: "Click for the readings, the memory and the boot's proof"
+                    warn: !bootSection.good || center.memTight || hwSection.alerting
                     toggles: false
                     tips: tips
                     onOpened: center.openPage("system")
@@ -697,58 +659,64 @@ Item {
                 }
             }
 
-            // ── Status: four readings on one line; a click opens the panel behind each ──
-            RowLayout {
+            // ── The hardware, only when it is past a limit; its four readings live on the System page ──
+            Rectangle {
+                id: hwLine
+                visible: hwSection.alerting
+                readonly property color tone: hwSection.alerts.some(r => r.tone === Theme.colCrit) ? Theme.colCrit : Theme.colWarn
                 Layout.fillWidth: true
-                spacing: Theme.sp2
-                Repeater {
-                    // By COUNT, each reading its own entry: the snapshot behind `hw` ticks every
-                    // 2 s, and a model of objects would rebuild all four each time.
-                    model: center.hw.length
-                    delegate: Rectangle {
-                        id: hwCard
-                        required property int index
-                        readonly property var modelData: center.hw[hwCard.index]
-                        function open() {
-                            center.bar.togglePanel(hwCard.modelData.panel, null, null, center.bar.popBar);
-                        }
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 0
-                        implicitHeight: Theme.barControl
-                        radius: Theme.radiusControl
-                        color: hwArea.containsMouse ? Theme.colHoverFill : "transparent"
-                        Accessible.role: Accessible.Button
-                        Accessible.name: hwCard.modelData.label + " " + hwCard.modelData.value + ", " + hwCard.modelData.caption
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: Theme.sp1
-                            Text {
-                                text: hwCard.modelData.label
-                                color: Theme.colDim
-                                font.family: Theme.uiFont
-                                font.pixelSize: Theme.fontBody
-                            }
-                            Text {
-                                text: hwCard.modelData.value
-                                color: hwCard.modelData.tone
-                                font.family: Theme.uiFont
-                                font.pixelSize: Theme.fontBody
-                                font.weight: Theme.weightStrong
-                                font.features: Theme.fontTabular
-                            }
-                        }
-                        MouseArea {
-                            id: hwArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onContainsMouseChanged: containsMouse ? tips.show(hwCard, hwCard.modelData.label, hwCard.modelData.caption, "Click for the detail") : tips.hide(hwCard)
-                            onClicked: hwCard.open()
-                        }
-                        KeyTarget {
-                            onActivated: hwCard.open()
-                        }
+                implicitHeight: Theme.sp6 + Theme.sp2
+                radius: Theme.radiusSurface
+                color: hwArea.pressed ? Theme.colPressFill : (hwArea.containsMouse ? Theme.colHoverFill : Qt.alpha(hwLine.tone, 0.14))
+                onVisibleChanged: if (visible && center.shown)
+                    hwIn.restart()
+                FadeIn {
+                    id: hwIn
+                    target: hwLine
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: "Past its limit: " + hwSection.alerts.map(r => r.label + " " + r.value + ", " + r.caption).join("; ")
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.sp2
+                    anchors.rightMargin: Theme.sp2
+                    spacing: Theme.sp2
+                    Glyph {
+                        text: "warning"
+                        color: hwLine.tone
+                        font.pixelSize: Theme.iconSymbol
                     }
+                    Text {
+                        text: hwSection.alerts.map(r => r.label + " " + r.value).join("  ")
+                        color: hwLine.tone
+                        font.family: Theme.uiFont
+                        font.pixelSize: Theme.fontBody
+                        font.weight: Theme.weightStrong
+                        font.features: Theme.fontTabular
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: hwSection.alerts.length === 1 ? hwSection.alerts[0].caption : ""
+                        color: Theme.colSecondaryGlass
+                        font.family: Theme.uiFont
+                        font.pixelSize: Theme.fontSmall
+                        elide: Text.ElideRight
+                    }
+                    Glyph {
+                        text: "chevron_right"
+                        color: Theme.colSecondaryGlass
+                        font.pixelSize: Theme.iconBar
+                    }
+                }
+                MouseArea {
+                    id: hwArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: center.openPage("system")
+                }
+                KeyTarget {
+                    onActivated: center.openPage("system")
                 }
             }
 
@@ -934,6 +902,15 @@ Item {
                 }
             }
 
+            // ── The machine's four readings, first on the System page ──
+            HardwareSection {
+                id: hwSection
+                visible: center.page === "system"
+                Layout.fillWidth: true
+                bar: center.bar
+                active: center.shown
+                tips: tips
+            }
             // ── Power: the battery first, where there is one (BatterySection.qml), then the ppd profile;
             // System: the memory behind it (one PowerSection, two halves) ──
             BatterySection {

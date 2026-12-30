@@ -72,9 +72,9 @@
   "glowing-bars": {
     "source": "curseforge",
     "projectId": 1754997,
-    "version": "10424560",
-    "url": "https://edge.forgecdn.net/files/10424/560/GlowingBars-4.12.2.zip",
-    "hash": "sha256-mEVIvU3SBTRvDxxbIXIONK2pFVrE5wC5uxhf2gfpG3I="
+    "version": "10715201",
+    "url": "https://edge.forgecdn.net/files/10715/201/GlowingBars-4.13.0.zip",
+    "hash": "sha256-o1mS7QC75Fhy5I2WHrBt4+KKRIhL3vFzugZ7BcEvaYE="
   },
   "prettytooltip": {
     "source": "curseforge",
@@ -135,9 +135,9 @@
   "spoken": {
     "source": "curseforge",
     "projectId": 1700375,
-    "version": "10686479",
-    "url": "https://edge.forgecdn.net/files/10686/479/Spoken-3.18.0.zip",
-    "hash": "sha256-KRKL5lcZ2ZD9MsVkXWL2UhRDtnuQsiJZPB5wOas37Tc="
+    "version": "10734763",
+    "url": "https://edge.forgecdn.net/files/10734/763/Spoken-3.19.0.zip",
+    "hash": "sha256-k0gXF8a/gppatP7vgtY9F+Ir/SOVhm1Ts0xgqrL/HnI="
   },
   "spoken-ptbr-quests-shared": {
     "source": "curseforge",
@@ -212,16 +212,16 @@
   "prat": {
     "source": "curseforge",
     "projectId": 7473,
-    "version": "10706102",
-    "url": "https://edge.forgecdn.net/files/10706/102/Prat-3.0-r125.zip",
-    "hash": "sha256-U4/X7bOhTDDMKaNY9MqL1X0SmNR3+LcMf8h6P7OucyM="
+    "version": "10722835",
+    "url": "https://edge.forgecdn.net/files/10722/835/Prat-3.0-r126.zip",
+    "hash": "sha256-UuelEuRFGby7dtvkEq9D/B2LJElGofXSEDNL7ciNKPk="
   },
   "battletext-forever": {
     "source": "curseforge",
     "projectId": 1722502,
-    "version": "10699438",
-    "url": "https://edge.forgecdn.net/files/10699/438/BattleTextForever-v1.73.3-forever.zip",
-    "hash": "sha256-b+ZfFtJ18VaTS6xT2oyhs4yjTbpcjk5qSlIUv1pexCg="
+    "version": "10730266",
+    "url": "https://edge.forgecdn.net/files/10730/266/BattleTextForever-v1.74.0-forever.zip",
+    "hash": "sha256-GZUrM8hFl0RcIPHuMPYV32DVVWTECB9jj35RLNFDjlU="
   },
   "easy-experience-bar": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10665200",
-    "url": "https://edge.forgecdn.net/files/10665/200/LFGForever.zip",
-    "hash": "sha256-38xjTmTyKcTG6UAiN1c7FGlWmiFgpgExwmT1J32a6H0="
+    "version": "10714786",
+    "url": "https://edge.forgecdn.net/files/10714/786/LFGForever.zip",
+    "hash": "sha256-KtIAVv2IsKW/qI2ucV2HQV4xPrYOz8orwP9Wl2r0yhQ="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10688961",
-    "url": "https://edge.forgecdn.net/files/10688/961/TacoTip.zip",
-    "hash": "sha256-E0YaK7iuTshongHbTEHdYSQ1hs9rI5uU1cpL68IK0Ek="
+    "version": "10737097",
+    "url": "https://edge.forgecdn.net/files/10737/97/TacoTip.zip",
+    "hash": "sha256-JhpCc/+9UqPGFGofZ3p8NQsi1Nd8f+myrkpTtJIDqhU="
   },
   "skald": {
     "source": "curseforge",
@@ -345,9 +345,9 @@
   "details": {
     "source": "curseforge",
     "projectId": 61284,
-    "version": "10187926",
-    "url": "https://edge.forgecdn.net/files/10187/926/Details-Details.20261210.15472.172.zip",
-    "hash": "sha256-IZYZc2mwFIhKRu7J9nK/pZhm3zZmYgBxR+2abA6yz/M="
+    "version": "10737354",
+    "url": "https://edge.forgecdn.net/files/10737/354/Details-Detals.20261230.15473.172.zip",
+    "hash": "sha256-Tx1zs/HhCFVw0MjuL0TsAnqw08KA6rtRcOPqy10zEEc="
   },
   "gtfo": {
     "source": "curseforge",
@@ -373,9 +373,9 @@
   "forever-dungeon-routes": {
     "source": "curseforge",
     "projectId": 1735098,
-    "version": "10659727",
-    "url": "https://edge.forgecdn.net/files/10659/727/ForeverDungeonRoutes-1.8.2.zip",
-    "hash": "sha256-OWMG2Na8YI/6A1mm9CM0wC0jeE537ZdxttTYAwlS4+8="
+    "version": "9829523",
+    "url": "https://edge.forgecdn.net/files/9829/523/ForeverDungeonRoutes-1.3.16.zip",
+    "hash": "sha256-mttcwCY4LmsHE8VYnXeOr+LCD8hM5PtL5n+okLjf+AU="
   },
   "posty-forever": {
     "source": "curseforge",

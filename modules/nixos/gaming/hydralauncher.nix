@@ -3,7 +3,7 @@
 { config, ... }:
 
 let
-  # Hard-coded in the app (DEFAULT_TORRENT_PORT in torrent-client.ts), with no setting to move it.
+  # Hard-coded in the app (DEFAULT_TORRENT_PORT in services/torrent.rs), with no setting to move it.
   torrentPort = 5881;
 in
 {

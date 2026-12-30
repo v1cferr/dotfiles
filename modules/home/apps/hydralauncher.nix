@@ -47,8 +47,12 @@ let
       # overlay (apps/mangohud.nix) on every game; a game's own toggle can only add, not opt out.
       autoRunGamemode = true;
       autoRunMangohud = true;
-      # The global runner: the unversioned GE link below, which Hydra realpaths at each launch.
+      # The global runner: the unversioned GE link below.
       defaultProtonPath = geProton;
+      # One root for every prefix, the 4.x one: the subvolume, the backup and the save links know it.
+      defaultWinePrefixPath = prefixes;
+      # On Wayland a window closed to the tray never comes back (hydralauncher/hydra#3429).
+      preferQuitInsteadOfHiding = true;
     };
     # Each declared game's executable, pinned in its library entry (a host's own list).
     executables = config.my.games.hydra.executables;
@@ -63,12 +67,16 @@ let
   sync = writeShellApplication {
     name = "hydralauncher-sync";
     text = ''
-      exec ${lib.getExe syncPy} "${config.xdg.configHome}/hydralauncher/hydra-db" ${declared}
+      exec ${lib.getExe syncPy} ${declared} "${state}/hydra-db" "${legacy}/hydra-db"
     '';
   };
 
+  # Hydra 5's own folder, and the one 4.x left: 5 copies its data on the first start, never writes it.
+  state = "${config.xdg.configHome}/hydralauncher-native";
+  legacy = "${config.xdg.configHome}/hydralauncher";
+
   # Where Hydra keeps one Wine prefix per game, named after the game's Steam id.
-  prefixes = "${config.xdg.configHome}/hydralauncher/wine-prefixes";
+  prefixes = "${legacy}/wine-prefixes";
 
   # A repack's installer with NO network: the June 2026 stealer campaign rode on repack installers,
   # and Hydra's own install step runs them online with no hook to wrap. The prefix is prepared
@@ -117,7 +125,7 @@ let
         --set-default WINEDEBUG -all \
         --set-default DXVK_LOG_LEVEL none \
         --set-default VKD3D_DEBUG none \
-        --set-default PROTON_LOG_DIR "${config.xdg.configHome}/hydralauncher/logs" \
+        --set-default PROTON_LOG_DIR "${state}/logs" \
         --set-default MESA_SHADER_CACHE_MAX_SIZE 10G \
         --run '${lib.getExe sync} ||
         ${libnotify}/bin/notify-send -a Hydra Hydra "Settings not synced: run hydralauncher-sync"'
@@ -155,6 +163,6 @@ in
     ];
 
     # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
-    xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydralauncher.desktop";
+    xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydra-neo.desktop";
   };
 }

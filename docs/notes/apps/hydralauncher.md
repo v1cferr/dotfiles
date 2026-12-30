@@ -5,9 +5,10 @@ Modules: [`pkgs/hydralauncher/package.nix`](../../../pkgs/hydralauncher/package.
 [`modules/home/apps/hydralauncher.nix`](../../../modules/home/apps/hydralauncher.nix),
 [`modules/home/apps/hydralauncher/sync.py`](../../../modules/home/apps/hydralauncher/sync.py)
 
-[Hydra](https://github.com/hydralauncher/hydra) is a game launcher with its own BitTorrent client,
-an Electron app (MIT). The repo repackages the official AppImage, the same pattern as
-[`stack-wallet`](crypto.md) and [`curseforge`](curseforge.md).
+[Hydra](https://github.com/hydralauncher/hydra) is a game launcher with its own BitTorrent client.
+Since 5.0 ("Hydra Neo") it is a native Rust app and no longer Electron, source-available under
+Apache 2.0 with the Commons Clause (4.x was MIT). The repo repackages the official AppImage, the
+same pattern as [`stack-wallet`](crypto.md) and [`curseforge`](curseforge.md).
 
 ## Why not nixpkgs' `hydralauncher`
 
@@ -17,21 +18,53 @@ user wants it on the latest release, so it lives on the third layer of the versi
 [version bumps](../repo/version-bumps.md).
 
 The bump costs two small requests and no download: the redirect of `/releases/latest` gives the
-tag, and electron-builder's `latest-linux.yml` in that release carries the AppImage's sha512 in
-base64, which is already the body of the SRI hash. The URL is versioned, so the package stays in
-the `packages` check, unlike curseforge.
+tag, and the `manifest.json` in that release, the one its own updater reads, names the AppImage (a
+commit hash is part of the name) and carries its sha512 in base64, already the body of the SRI
+hash. The repo also releases a Steam Deck plugin (`decky-v*`), which its workflow never marks as
+latest. The URL is versioned, so the package stays in the `packages` check, unlike curseforge.
 
-## Python inside the sandbox
+**Upstream deletes old releases.** On 30/12/2026 every 4.x release and 5.0.0 to 5.0.2 were gone from
+GitHub, so the pinned 4.4.3 answered 404 and CI failed on every commit while this machine, with the
+file in its store, still built. A 404 on this package means a bump is due.
+
+## What the sandbox needs added
 
 The AppImage bundles `umu-run`, which Hydra uses to start Windows games through Proton. It is a
 `#!/usr/bin/env python3` zipapp, and the AppImage FHS ships no Python, so the package adds
-`python3` through `extraPkgs`.
+`python3` through `extraPkgs`. `libva` and `libepoxy` are there because the bundled FFmpeg and
+WebKitGTK link them and leave them to the distro (`ldd` inside the FHS, 30/12/2026).
+
+## From 4.x to 5
+
+Hydra 5 keeps its data in `~/.config/hydralauncher-native` and, on its first start only, copies the
+4.x database (library, session, settings, downloads) from `~/.config/hydralauncher`, which it never
+writes to. That leaves four things for this repo:
+
+- **The prefixes stay where they were.** `defaultWinePrefixPath` is pinned to the 4.x folder's
+  `wine-prefixes`, so the subvolume, the backup exclude, the save links of `my.games.saves` and
+  `hydra-offline` keep one root. `~/.config/hydralauncher` is therefore NOT leftover state.
+- **The sync must not create the new database first**, or Hydra would find one and skip the import,
+  an empty library. Until the first start it syncs the 4.x one, and the import carries the result.
+- **The two LevelDBs lock differently.** Hydra 5 uses `rusty-leveldb`, which holds `LOCK` with
+  `flock`; plyvel takes an `fcntl` lock, and neither sees the other. Measured on 30/12/2026: plyvel
+  opened a database whose `flock` was held. The sync takes the `flock` itself, so a second launch
+  still skips instead of writing under the running app.
+- **Closing quits.** On Wayland the window hidden in the tray never comes back
+  ([#3429](https://github.com/hydralauncher/hydra/issues/3429), reported on Hyprland), so
+  `preferQuitInsteadOfHiding` is pinned. It means a download stops when the window closes; drop
+  the pin once that is fixed.
+
+Tested on 30/12/2026 in a throwaway home with a copy of the library, session removed: 27 games and
+14 sources imported, all 14 matched, and the sync skipped with the app open. A game launch and the
+signed-in session were not part of that test.
+
+Hydra 5 sends usage events (on by default, off in its settings, the `usageAnalytics` preference).
 
 ## The torrent port is open end to end
 
 A peer that cannot dial in only downloads from the peers it dials itself, which on a thin swarm is
 most of the speed lost. Hydra's libtorrent (2.1, in `hydra-native`) listens on **5881**, TCP and
-UDP, hard-coded (`DEFAULT_TORRENT_PORT` in `torrent-client.ts`) with no setting to move it. Two
+UDP, hard-coded (`DEFAULT_TORRENT_PORT` in `services/torrent.rs`) with no setting to move it. Two
 places have to agree on that number:
 
 - **The host**: [`modules/nixos/gaming/hydralauncher.nix`](../../../modules/nixos/gaming/hydralauncher.nix)
@@ -40,12 +73,14 @@ places have to agree on that number:
   so nothing opens it on the app's behalf. Measured on 01/11/2026 with a download running: 883 TCP
   and 8105 UDP packets through that DNAT, a swarm that could not reach this host before.
 
-**IPv4 only, measured.** The desktop has a public IPv6 and a `hydra_torrent6` rule accepted 5881
-into the LAN for a few hours on 01/11/2026, and its counters stayed at zero: Hydra's libtorrent
+**IPv4 only, measured on 4.x.** The desktop has a public IPv6 and a `hydra_torrent6` rule accepted
+5881 into the LAN for a few hours on 01/11/2026, and its counters stayed at zero: Hydra's libtorrent
 binds 5881 on each IPv4 address only (`ss -lntu`: 192.168.1.10, lo, the Docker bridges, no IPv6
 socket). The rule opened a port nobody answers, so it was removed. If a release starts listening on
 IPv6, the rule comes back with NO destination address: the kernel announces the swarm from its
 temporary (privacy) address, which rotates, so a rule pinned to one address goes stale within a day.
+Hydra 5's source asks for `[::]:5881` as well (`validation.rs`), not yet measured on a real
+download.
 
 [`router-ssot`](../repo/router-ssot.md) fails when the router's mirror loses the redirect or
 carries another number. Rollback on the device: `uci delete firewall.hydra_torrent`, then commit
@@ -58,22 +93,23 @@ option with more seeders, or a direct download over a torrent on a thin swarm.
 
 ## Where the games live
 
-Hydra installs each Windows game through `umu-run` (UMU-Proton plus the Steam Runtime, downloaded
-on the first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam id>`,
-and the installed game sits inside that prefix. Native Linux games skip Proton and stay in the
+Hydra installs each Windows game through `umu-run` (UMU-Proton plus the Steam Runtime, downloaded on
+the first install) into a Wine prefix of its own, `~/.config/hydralauncher/wine-prefixes/<steam
+id>`, and the installed game sits inside that prefix. Native Linux games skip Proton and stay in the
 folder chosen by their installer. The repacks Hydra downloads go to the folder set in its settings,
-`~/Games/Hydra` here. That folder is pinned by the same launch sync, as the
-`downloadsPath` key of `userPreferences` (one of the preferences it pins, with GameMode, MangoHud
-and the default Proton): one changed in the app goes back on the next cold
-start, since a download outside the subvolume would land in the snapshots and the backup.
+`~/Games/Hydra` here. That folder is pinned by the same launch sync, as the `downloadsPath` key of
+`userPreferences` (one of the preferences it pins, with the prefixes' root, GameMode, MangoHud and
+the default Proton): one changed in the app goes back on the next cold start, since a download
+outside the subvolume would land in the snapshots and the backup.
 
 Both are tens of GiB per game and re-obtainable, so both are out of the hourly @home snapshots
 (nested subvolumes, through `my.disk.subvolumes` in the home module) and out of the backup (the
-prefixes through `my.backup.exclude` in the NixOS module, the downloads with the rest of
-`~/Games`). umu's own Steam Runtime, `~/.local/share/umu` (Runtime 3 for UMU-Proton 10, plus
-Runtime 4 once a GE-Proton 11 runs), gets the same treatment since 06/12/2026: about 800 MiB per
-runtime that umu updates in place and downloads again on its own. A prefix created before that is a plain directory, and the activation only warns about
-it: `convert-to-subvolume` is the deliberate way, as for any other path in that list.
+prefixes through `my.backup.exclude` in the NixOS module, the downloads with the rest of `~/Games`).
+umu's own Steam Runtime, `~/.local/share/umu` (Runtime 3 for UMU-Proton 10, plus Runtime 4 once a
+GE-Proton 11 runs), gets the same treatment since 06/12/2026: about 800 MiB per runtime that umu
+updates in place and downloads again on its own. A prefix created before that is a plain directory,
+and the activation only warns about it: `convert-to-subvolume` is the deliberate way, as for any
+other path in that list.
 
 Why not hand the install to another runner, considered on 01/11/2026: Hydra has no setting for
 one, it always spawns `umu-run`, and taking the process away from it loses the playtime and cloud
@@ -85,10 +121,11 @@ the repacks that sat in Bottles moved here, and Bottles left the repo
 
 A game Hydra did not download (a repack already on disk) runs once its library entry points at the
 `.exe`. That pointer is the entry's `executablePath` in the LevelDB, what the game page's "Select
-executable" writes, and the sync pins it from `my.games.hydra.executables` (`hosts/<host>/games.nix`),
-keyed `steam:<id>` by the id in the game's Hydra URL. The library ENTRY itself is the app's, from the
-catalog and the account, so a game is added to the library once in the app; until then the sync
-reports it (`... is not in the library; add it in Hydra first`) and pins it on the next launch.
+executable" writes, and the sync pins it from `my.games.hydra.executables`
+(`hosts/<host>/games.nix`), keyed `steam:<id>` by the id in the game's Hydra URL. The library ENTRY
+itself is the app's, from the catalog and the account, so a game is added to the library once in the
+app; until then the sync reports it (`... is not in the library; add it in Hydra first`) and pins it
+on the next launch.
 
 The .exe can live anywhere, the Windows disk included: the prefix is always
 `wine-prefixes/<steam id>` on btrfs, and only the game folder sits on NTFS. Saves are pulled out of
@@ -131,22 +168,23 @@ is only a per-package fallback.
 
 ## The runner: GE-Proton
 
-Hydra lists as runners the Proton folders it finds under each Steam root's
-`compatibilitytools.d` (and `steamapps/common`), and passes the one picked, globally or per game,
-to umu as `PROTONPATH`. Out of the box that is only the `UMU-Proton` umu downloads. The Proton-GE
-Steam gets through `programs.steam.extraCompatPackages` is invisible to it (an env var only Steam
-reads), so the home module links the same package to
-`~/.local/share/Steam/compatibilitytools.d/GE-Proton`. The name carries no version, so a bump
-never strands a game's choice on a folder that is gone. `proton-ge-bin` comes from unstable (layer
-2): on 06/12/2026 stable had GE-Proton11-1 and unstable 11-15.
+Hydra lists as runners the Proton folders it finds under each Steam root's `compatibilitytools.d`
+(and `steamapps/common`), and passes the one picked, globally or per game, to umu as `PROTONPATH`.
+Out of the box that is only the `UMU-Proton` umu downloads. The Proton-GE Steam gets through
+`programs.steam.extraCompatPackages` is invisible to it (an env var only Steam reads), so the home
+module links the same package to `~/.local/share/Steam/compatibilitytools.d/GE-Proton`. The name
+carries no version, so a bump never strands a game's choice on a folder that is gone. Hydra 5 lists
+only real folders, so the link is missing from its picker, but the pinned default below still
+resolves through it. `proton-ge-bin` comes from unstable (layer 2): on 06/12/2026 stable had
+GE-Proton11-1 and unstable 11-15.
 
 GE-Proton is also the global default, pinned by the launch sync as the `defaultProtonPath` key of
-`userPreferences` (the settings page's "default Proton version"). Hydra runs `realpath` on it at each
-launch and falls back to its own UMU-Proton if the path is gone, so the unversioned link is the
-right value. A game's own runner choice still wins over it. Measured on 06/12/2026, UMU-Proton
-10 starts on **fsync**, not on the `/dev/ntsync` the kernel loads (`modules/nixos/gaming/steam.nix`);
-GE uses ntsync by default since 10.10, with no variable (`PROTON_USE_NTSYNC` is obsolete). GE 11
-needs Steam Runtime 4 (tool appid 4183110), which umu downloads on its first launch.
+`userPreferences` (the settings page's "default Proton version"). Hydra checks it at each launch and
+falls back to its own UMU-Proton if the path is gone, so the unversioned link is the right value. A
+game's own runner choice still wins over it. Measured on 06/12/2026, UMU-Proton 10 starts on
+**fsync**, not on the `/dev/ntsync` the kernel loads (`modules/nixos/gaming/steam.nix`); GE uses
+ntsync by default since 10.10, with no variable (`PROTON_USE_NTSYNC` is obsolete). GE 11 needs Steam
+Runtime 4 (tool appid 4183110), which umu downloads on its first launch.
 
 ## Performance defaults
 
@@ -190,16 +228,16 @@ HDR, and nested gamescope on Intel under Hyprland still has open crash reports.
 
 ## Proton's log is silenced in the wrapper
 
-Hydra spawns every game with `PROTON_LOG=1`, hard-coded (`umu.ts`), with no global setting to turn
+Hydra spawns every game with `PROTON_LOG=1`, hard-coded (`umu.rs`), with no global setting to turn
 it off (a per-game `PROTON_LOG=0 %command%` launch option works, but has to be repeated per game).
 For Proton that means `WINEDEBUG=+timestamp,+pid,+tid,+seh,+unwind,...` plus DXVK and vkd3d at
 `info`/`warn`, all into `~/steam-<id>.log`. Under Cyberpunk 2077 on 01/11/2026 the `+unwind`
 trace alone wrote **26 MiB/s**: 3.9 GiB in the first minutes, eating disk, I/O and CPU from the
 game and landing in the @home snapshots.
 
-Proton only `setdefault`s those variables, so a value already in the environment wins. The
-wrapper sets `WINEDEBUG=-all`, `DXVK_LOG_LEVEL=none` and `VKD3D_DEBUG=none`, and moves the log
-that remains (a short header) to `~/.config/hydralauncher/logs` via `PROTON_LOG_DIR`. They are
+Proton only `setdefault`s those variables, so a value already in the environment wins. The wrapper
+sets `WINEDEBUG=-all`, `DXVK_LOG_LEVEL=none` and `VKD3D_DEBUG=none`, and moves the log that remains
+(a short header) to `~/.config/hydralauncher-native/logs` via `PROTON_LOG_DIR`. They are
 `--set-default`, so debugging a game is launching the app with the channels wanted, e.g.
 `WINEDEBUG=+seh hydralauncher`.
 
@@ -236,10 +274,9 @@ Steam ROM Manager.
 
 ## The internal self-updater does not work
 
-electron-updater swaps the AppImage file in place, and the store is read-only. Updating is
-`update`/`upgrade`, like everything else. On Linux it only downloads with `enableAutoInstall` on;
-the check itself always runs, which is the `APPIMAGE env is not defined` warning every ~50 minutes
-in `logs.txt`, harmless.
+It swaps the AppImage file named by `$APPIMAGE`, which the extracted package never sets, so it
+reports a manual install and leaves the store alone. Updating is `update`/`upgrade`, like everything
+else.
 
 ## The download sources are declared
 
@@ -259,31 +296,32 @@ Use is what the community guide recommends. Two deviations from the plain Truste
   games that skip Proton entirely.
 
 Hydra keeps them in its LevelDB (`hydra-db`), under the `downloadSources` sublevel
-(`!downloadSources!<id>`), and the id comes from its own API: adding a source is
-`POST /download-sources {url}` and storing the answer, removing one is deleting the key. Read
-from the app's source maps on 01/11/2026 (`add-download-source.ts`, `remove-download-source.ts`).
-`sync.py` does exactly that, so the app sees sources it could have added itself, and on
-its next start its own `/download-sources/sync` refreshes their status and game counts.
+(`!downloadSources!<id>`), with an id it makes up. Since 5.0 no source goes through its API: the app
+downloads each URL and matches it on this machine. `sync.py` writes the record the app's own "add"
+writes (`download_sources/mod.rs`), and the app fetches it on its next refresh, at startup.
 
 It runs from the wrapper the module puts around `hydralauncher`, before the app starts:
 
-- **The app open** holds LevelDB's LOCK. The sync skips, and a second launch only focuses the
+- **The app open** holds the database's lock. The sync skips, and a second launch only focuses the
   running window anyway, so the next cold start catches up.
 - **The catalog not answering** skips the sources, asked before the DB is opened: an empty
   answer must not read as "declare nothing" and wipe the list.
-- **One source failing** to register does not keep the others out; the run exits 1 and the
-  wrapper sends a notification. The app opens either way.
+- **One source failing** to download is the app's to report, as `FAILED` in its settings. A run that
+  skipped the sources or missed a declared game exits 1 and the wrapper sends a notification. The
+  app opens either way.
 - **By hand**: `hydralauncher-sync`, with the app closed, prints what it added or removed.
 
-A status of `DEAD` on a source (DODI since 01/11/2026, hence its `exclude`) is the server's
-verdict on that JSON, not a sync failure. The format is internal to Hydra, so a release that changes it breaks the sync
-loudly (an exception, a notification), not silently.
+The format is internal to Hydra, so a release that changes it breaks the sync loudly (an exception,
+a notification), not silently.
 
-The account's own source sync (`/profile/download-sources`) is for subscribers only, and stays
-out of this: the declared list is the source of truth.
+Hydra 5 imports the sources an older version kept on the account, once per account. The declared
+list is still the source of truth: the next sync removes what it does not name.
 
 ## The login scheme is declared, not registered
 
-The `.desktop` claims `x-scheme-handler/hydralauncher`, but `~/.config/mimeapps.list` is managed
-by home-manager, so the default is declared in the module instead of being left to the app.
-State lives in `~/.config/hydralauncher`, listed in [`persistence.nix`](../../../modules/home/persistence.nix).
+The `.desktop` (`hydra-neo.desktop`, after the window's app id) claims
+`x-scheme-handler/hydralauncher`, but `~/.config/mimeapps.list` is managed by home-manager, so the
+default is declared in the module instead of being left to the app. State lives in
+`~/.config/hydralauncher-native`, listed in
+[`persistence.nix`](../../../modules/home/persistence.nix) beside the 4.x folder that holds the
+prefixes.

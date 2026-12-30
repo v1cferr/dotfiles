@@ -283,11 +283,6 @@ Item {
                 onClicked: link.clicked()
             }
         }
-        // An icon by its Material Symbols name.
-        component Glyph: Text {
-            font.family: Theme.iconFont
-            font.variableAxes: Theme.iconAxes
-        }
         // A section's name, in the small capitals every panel of the shell uses.
         component Label: Text {
             color: Theme.colSecondaryGlass
@@ -681,9 +676,11 @@ Item {
                     anchors.leftMargin: Theme.sp2
                     anchors.rightMargin: Theme.sp2
                     spacing: Theme.sp2
-                    Glyph {
+                    Text {
                         text: "warning"
                         color: hwLine.tone
+                        font.family: Theme.iconFont
+                        font.variableAxes: Theme.iconAxes
                         font.pixelSize: Theme.iconSymbol
                     }
                     Text {
@@ -702,9 +699,11 @@ Item {
                         font.pixelSize: Theme.fontSmall
                         elide: Text.ElideRight
                     }
-                    Glyph {
+                    Text {
                         text: "chevron_right"
                         color: Theme.colSecondaryGlass
+                        font.family: Theme.iconFont
+                        font.variableAxes: Theme.iconAxes
                         font.pixelSize: Theme.iconBar
                     }
                 }

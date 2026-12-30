@@ -16,6 +16,11 @@ community pattern for QML ricing.
 
 ## `qs-restart` (SUPER+ESCAPE)
 
+**A new inline component does not survive a hot-reload** (30/12/2026). Qt keeps the ones a file had
+for the life of the process, so a `component Name:` added to a file already loaded fails with `Name is
+not a type`, the shell stays on the old tree, and a clean start hides it. Rehearse the RELOAD from
+the old tree, not only the start; a new type goes in a file of its own.
+
 The hot-reload does NOT reapply a Repeater delegate (the ws-pills, the notifications), so editing
 their QML is not enough: the process has to restart.
 

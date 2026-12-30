@@ -10,6 +10,9 @@ native (Rust on GPUI, the toolkit of Zed) and GPL-3.0, and it plays Spotify thro
 my account needs ([below](#spotify-plays-through-soloist)). Chosen on 30/12/2026 from the source, the
 package and the issue tracker, before any daily use here.
 
+MEASURED on 30/12/2026, in a headless sway with its own home and no audio: 107 MiB of PSS on the
+sign-in screen, a file from `~/Music` played, and its title and cover reached MPRIS.
+
 | Point                  | Sonora 0.55                                      | Spotifast 0.19                 |
 | ---------------------- | ------------------------------------------------ | ------------------------------ |
 | Sources                | Spotify, YouTube Music, Jellyfin, files and more | Spotify and local files        |
@@ -93,6 +96,9 @@ fetches new builds itself, which matters because each one EXPIRES 90 days after 
   the shell drives it and finds its window with no rule of its own
   ([quickshell.md](../desktop/quickshell.md#audio-and-media)).
 - **No autostart.** It has no tray-only flag. Closing the window keeps it playing in the tray.
+- **The tray icon turns itself off.** Started with no tray on the bus, the app writes
+  `tray_icon = false` and stays that way (seen on 30/12/2026). If the icon is gone after a start
+  with the bar down, turn it back on in Settings.
 - **Audio files** still open in mpv ([apps-and-mime.md](apps-and-mime.md)): a double click plays one
   file, and Sonora is for the library.
 

@@ -56,7 +56,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: Media.artist
-                color: Theme.colSubtext
+                color: Theme.colSecondaryGlass
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight

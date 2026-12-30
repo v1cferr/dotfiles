@@ -26,7 +26,7 @@ ColumnLayout {
     Text {
         visible: page.host.vpnList.length === 0
         text: "The vpn command did not answer"
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontBody
     }
@@ -110,7 +110,7 @@ ColumnLayout {
     Text {
         Layout.topMargin: Theme.sp1
         text: "TOR"
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontMicro
         font.letterSpacing: 1

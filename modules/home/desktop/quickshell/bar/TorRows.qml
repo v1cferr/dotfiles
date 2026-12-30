@@ -91,7 +91,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         lineHeight: 1.35
         text: "Only apps pointed at Tor use it; the rest of this machine is not on Tor. Stack Wallet's Tor is inside the app: check its own indicator."
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: 10
     }

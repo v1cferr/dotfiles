@@ -303,7 +303,7 @@ Item {
         component Link: Text {
             id: link
             signal clicked
-            color: linkArea.containsMouse ? Theme.colText : Theme.colSubtext
+            color: linkArea.containsMouse ? Theme.colText : Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: Theme.fontBody
             elide: Text.ElideRight
@@ -317,7 +317,7 @@ Item {
         }
         // A section's name, in the small capitals every panel of the shell uses.
         component Label: Text {
-            color: Theme.colDim
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: Theme.fontSmall
             font.letterSpacing: 1
@@ -367,7 +367,6 @@ Item {
                         Layout.fillWidth: true
                         visible: center.nextDate !== null
                         text: center.nextDate ? center.nextDate.display + " · " + center.inDays(Holidays.daysBetween(center.todayIso, center.nextDate.date)) : ""
-                        color: Theme.colDim
                         font.pixelSize: Theme.fontSmall
                         onClicked: center.bar.togglePanel("cal", null, null, center.bar.popBar)
                     }
@@ -643,7 +642,7 @@ Item {
                     readonly property real level: Lamp.known ? Lamp.level / 100 : Backlight.level
                     Layout.fillWidth: true
                     name: "Brightness"
-                    icon: level <= 0.34 ? "brightness_low" : (level <= 0.67 ? "brightness_medium" : "brightness_high")
+                    icon: "light_mode" // at every level: brightness_low is drawn as a gear
                     value: level
                     rest: Lamp.known ? Lamp.curve / 100 : -1
                     held: Lamp.known && Lamp.held
@@ -657,7 +656,7 @@ Item {
                     Layout.fillWidth: true
                     visible: NightLight.known
                     name: "Color temperature"
-                    icon: NightLight.neutral ? "light_mode" : "nightlight"
+                    icon: "thermostat"
                     value: NightLight.level
                     valueText: NightLight.neutral ? "Off" : NightLight.kelvin + "K"
                     rest: NightLight.curveLevel

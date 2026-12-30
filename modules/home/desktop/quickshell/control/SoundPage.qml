@@ -27,7 +27,7 @@ ColumnLayout {
 
     component Heading: Text {
         Layout.leftMargin: Theme.sp2
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontMicro
         font.letterSpacing: 1
@@ -98,7 +98,7 @@ ColumnLayout {
     Text {
         visible: page.inputs.length === 0
         text: "No microphone"
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontBody
     }

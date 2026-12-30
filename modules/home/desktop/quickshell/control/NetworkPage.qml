@@ -59,14 +59,14 @@ ColumnLayout {
     component Heading: Text {
         Layout.leftMargin: Theme.sp2
         Layout.topMargin: Theme.sp1
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontMicro
         font.letterSpacing: 1
     }
     component Note: Text {
         Layout.leftMargin: Theme.sp2
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontBody
     }
@@ -171,7 +171,7 @@ ColumnLayout {
                         visible: psk.text === ""
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Password, then Enter"
-                        color: Theme.colDim
+                        color: Theme.colSecondaryGlass
                         font: psk.font
                     }
                 }

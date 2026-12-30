@@ -106,7 +106,7 @@ ColumnLayout {
         spacing: Theme.sp2
         Text {
             text: "LAST APPLY"
-            color: Theme.colDim
+            color: Theme.colSecondaryGlass
             font.family: Theme.uiFont
             font.pixelSize: Theme.fontSmall
             font.letterSpacing: 1
@@ -232,7 +232,7 @@ ColumnLayout {
     Text {
         visible: !power.onProfile
         text: "MEMORY"
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontSmall
         font.letterSpacing: 1
@@ -265,7 +265,7 @@ ColumnLayout {
                     spacing: 0
                     Text {
                         text: card.modelData.label
-                        color: Theme.colDim
+                        color: Theme.colSecondaryGlass
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.fontMicro
                         font.letterSpacing: 1
@@ -282,7 +282,7 @@ ColumnLayout {
                     Text {
                         Layout.fillWidth: true
                         text: card.modelData.caption
-                        color: Theme.colDim
+                        color: Theme.colSecondaryGlass
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.fontMicro
                         elide: Text.ElideRight

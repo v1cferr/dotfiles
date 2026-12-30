@@ -48,7 +48,7 @@ ColumnLayout {
     component Heading: Text {
         Layout.leftMargin: Theme.sp2
         Layout.topMargin: Theme.sp1
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontMicro
         font.letterSpacing: 1
@@ -56,7 +56,7 @@ ColumnLayout {
     component Note: Text {
         Layout.leftMargin: Theme.sp2
         Layout.fillWidth: true
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontBody
         wrapMode: Text.WordWrap

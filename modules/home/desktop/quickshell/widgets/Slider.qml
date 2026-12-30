@@ -50,7 +50,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: slider.icon
-            color: slider.dimmed ? Theme.colDim : Theme.colSubtext
+            color: slider.dimmed ? Theme.colDim : Theme.colSecondaryGlass
             font.family: Theme.iconFont
             font.pixelSize: Theme.iconBar
             font.variableAxes: Theme.iconAxes
@@ -147,7 +147,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: slider.valueText
-                color: slider.held ? Theme.colAccent : (slider.dimmed ? Theme.colDim : Theme.colSubtext)
+                color: slider.held ? Theme.colAccent : (slider.dimmed ? Theme.colDim : Theme.colSecondaryGlass)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.fontSmall
                 font.features: Theme.fontTabular
@@ -156,7 +156,7 @@ Item {
                 visible: slider.more
                 anchors.verticalCenter: parent.verticalCenter
                 text: "chevron_right"
-                color: Theme.colDim
+                color: Theme.colSecondaryGlass
                 font.family: Theme.iconFont
                 font.pixelSize: Theme.iconBar
                 font.variableAxes: Theme.iconAxes

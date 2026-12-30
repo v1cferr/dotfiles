@@ -58,7 +58,7 @@ Rectangle {
         Text {
             visible: row.mark !== ""
             text: row.mark
-            color: Theme.colDim
+            color: Theme.colSecondaryGlass
             font.family: Theme.iconFont
             font.pixelSize: Theme.iconBar
             font.variableAxes: Theme.iconAxes

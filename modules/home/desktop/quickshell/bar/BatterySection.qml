@@ -55,7 +55,7 @@ ColumnLayout {
                 Accessible.name: col.modelData.label + " " + col.modelData.value + ", " + col.modelData.caption
                 Text {
                     text: col.modelData.label
-                    color: Theme.colDim
+                    color: Theme.colSecondaryGlass
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.fontMicro
                     font.letterSpacing: 1
@@ -72,7 +72,7 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     text: col.modelData.caption
-                    color: Theme.colDim
+                    color: Theme.colSecondaryGlass
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.fontMicro
                     elide: Text.ElideRight

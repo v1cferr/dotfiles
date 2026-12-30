@@ -28,7 +28,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Theme.sp2
         text: link.mark
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.iconFont
         font.pixelSize: Theme.iconBar
         font.variableAxes: Theme.iconAxes

@@ -120,7 +120,7 @@ Rectangle {
                 }
                 Text {
                     text: grp.newest ? Notifs.agoText(grp.newest) : ""
-                    color: Theme.colDim
+                    color: Theme.colSecondaryGlass
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.fontMicro
                     Layout.rightMargin: Theme.sp1

@@ -80,7 +80,7 @@ Item {
             Text {
                 visible: tip.action !== ""
                 text: tip.action
-                color: Theme.colDim
+                color: Theme.colSecondaryGlass
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.fontSmall
                 Layout.maximumWidth: 260

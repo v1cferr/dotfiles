@@ -212,7 +212,7 @@ Rectangle {
                 // When it arrived; re-read each time the list repaints, which is enough for minutes.
                 Text {
                     text: card.notif ? Notifs.agoText(card.notif) : ""
-                    color: Theme.colDim
+                    color: Theme.colSecondaryGlass
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.fontMicro
                     Layout.rightMargin: Theme.sp1

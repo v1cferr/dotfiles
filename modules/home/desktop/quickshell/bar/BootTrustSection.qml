@@ -44,7 +44,7 @@ ColumnLayout {
 
     Text {
         text: "BOOT"
-        color: Theme.colDim
+        color: Theme.colSecondaryGlass
         font.family: Theme.uiFont
         font.pixelSize: Theme.fontSmall
         font.letterSpacing: 1
@@ -80,7 +80,7 @@ ColumnLayout {
                     spacing: 0
                     Text {
                         text: bootCard.modelData.label
-                        color: Theme.colDim
+                        color: Theme.colSecondaryGlass
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.fontMicro
                         font.letterSpacing: 1
@@ -95,7 +95,7 @@ ColumnLayout {
                     Text {
                         Layout.fillWidth: true
                         text: bootCard.modelData.caption
-                        color: Theme.colDim
+                        color: Theme.colSecondaryGlass
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.fontMicro
                         elide: Text.ElideRight

@@ -71,6 +71,15 @@ A wider tile, an icon with a name and its state beside it, two to a row, was the
 and was rendered against this one on the day: it reads the state without a hover and stands 36 px
 taller for the same eight.
 
+## The small print
+
+Text that says something wears `Theme.colSecondaryGlass`, in the Center, its pages, its tips and the
+notification cards, since 30/12/2026. `colDim`, which the next date, the labels and the captions
+had, is 2.8:1 on the palette's own background, and small text wants 4.5:1. Its hierarchy is now
+size and weight, as [theme.md](theme.md) already asked of anything on glass. Measured on
+the captured pixels, over an opaque card: 7.6:1 or more. Over the real glass it was not measured.
+`colDim` stays for what is off, muted or closed.
+
 ## The pages
 
 What a tile has more to show takes the card's place, under a header with the way back
@@ -97,6 +106,12 @@ Sound page and the media card take the same slider. The first version took the w
 found it the same day); a layer that takes no button, over the rest, has it now, and a smooth
 wheel's fractions of a notch add up to a 5% step. The harness has no pointer to scroll with, so
 that one was left to the owner's hand.
+
+**An icon per level, the same at every value** (30/12/2026). The brightness wears the sun and the
+color a thermometer. Until then the brightness changed icon with its level, and Material Symbols
+draws `brightness_low` as a gear, while the color wore the sun whenever its filter was off: the sun
+was the one that was not the brightness. The owner chose the thermometer over a moon, which the
+night light shares with sleep, and a palette.
 
 **The screen's level** is the panels' own LAMP since 30/12/2026: `Lamp.qml` over `backlight`, by DDC
 ([backlight.md](backlight.md)). It writes when the hand rests, and a level set by hand shows its tick

@@ -199,6 +199,7 @@ export const navigation: NavItem[] = [
       { title: "Zen", doc: "notes/apps/zen.md" },
       { title: "ZapFast", doc: "notes/apps/zapfast.md" },
       { title: "Sonora", doc: "notes/apps/sonora.md" },
+      { title: "Discord", doc: "notes/apps/discord.md" },
       { title: "Craft apps", doc: "notes/apps/craft-apps.md" },
       { title: "Crypto", doc: "notes/apps/crypto.md" },
       { title: "Apps and MIME", doc: "notes/apps/apps-and-mime.md" },

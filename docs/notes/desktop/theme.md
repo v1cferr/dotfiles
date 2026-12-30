@@ -43,15 +43,16 @@ from `settings.ini`. A key dropped from Nix also stays in dconf. So `gtk-theme` 
 
 `autoEnable = true`: any app Stylix has a target for follows the palette when it is installed. Today
 that is GTK (on presets without their own theme), mpv (OSD), yazi, fzf, starship and MangoHud (colors only). Each exception is in
-`stylix.nix` with its reason, in three groups:
+`stylix.nix` with its reason, in four groups:
 
 - **Themed here from the same palette**, with keys base16 has no slot for: Hyprland (Lua written
   by hand), hyprlock, hyprpaper, Qt (Kvantum plus a KDE color scheme), Vicinae, Zen, VS Code (its settings.json is in the repo).
 - **An official per-app theme beats a generic base16 one**: kitty, bat (and delta through it),
   btop. Measured for kitty: base16 has no bright ANSI slots, so Stylix painted color8
   `#292e42` (zsh autosuggestions near invisible) and every bright color the same as its normal one.
-- **Not installed**: blender, forge, vencord, whose targets write files whether the app exists or
-  not.
+- **A theme with its own layout**: Vencord, which wears system24 on the same palette
+  ([discord](../apps/discord.md)).
+- **Not installed**: blender and forge, whose targets write files whether the app exists or not.
 
 To exclude one more app: `stylix.targets.<name>.enable = false;` with the reason on the same line.
 To keep only its colors: `stylix.targets.<name>.{fonts,opacity}.enable = false;`, as MangoHud does.

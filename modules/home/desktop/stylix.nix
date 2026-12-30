@@ -64,6 +64,7 @@ in
       kde.enable = false; # it would apply a Plasma look-and-feel; there is no Plasma here
       gnome.enable = false; # no GNOME session; theme.nix owns the dconf interface keys (fonts, cursor)
       vicinae.enable = false; # desktop/vicinae: its theme needs border, which base16 lacks
+      vencord.enable = false; # system24 on the same palette (apps/discord.nix)
       zen-browser.enable = false; # wrapped by hand, its theme measured in the lab (apps/zen/theme.nix)
       # An official per-app theme beats a generic base16 one: base16 has no bright ANSI slots, so
       # Stylix painted kitty's color8 #292e42 (autosuggestions near invisible) and every bright
@@ -77,7 +78,6 @@ in
       # Not installed here: these targets write their theme files whether the app exists or not.
       blender.enable = false;
       forge.enable = false; # a GNOME Shell extension
-      vencord.enable = false; # Discord runs without Vencord
       sxiv.enable = false; # an image viewer; Oculante is the one here
       xresources.enable = false; # only old X11 apps read ~/.Xresources, and xterm was the last one
       gtk.flatpakSupport.enable = false; # the one Flatpak is a game (Sober), which draws its own UI

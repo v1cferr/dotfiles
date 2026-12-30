@@ -178,6 +178,7 @@ in
         ".config/orca" # Orca's settings (profiles/*/profile-state.db) and plugins
         ".orca" # its keybindings and agent hooks
         ".config/discord"
+        ".config/Vencord" # settings.json: Nix merges its keys in, Vencord writes the rest
         ".config/obsidian"
         ".config/obs-studio" # scenes, profiles and stream keys
         ".config/OpenRGB" # the saved RGB profiles

@@ -13,7 +13,6 @@ let
   # entry that stops being used, so the list cannot rot into a lie (rule 16).
   inherit (pkgs)
     coreutils
-    discord
     procps
     writeShellScript
     zapfast
@@ -31,7 +30,7 @@ let
     discord = {
       # `--start-minimized` = the tray only, like the others. Keep the app's own "Open Discord" on
       # startup Off, which is a second owner (rule 15).
-      exec = "${discord}/bin/Discord --start-minimized";
+      exec = "${config.home.profileDirectory}/bin/Discord --start-minimized";
       desc = "chat/voice";
       proc = ".Discord-wrappe"; # the kernel's 15-char comm
     };

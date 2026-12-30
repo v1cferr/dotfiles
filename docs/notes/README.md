@@ -167,6 +167,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [sober](apps/sober.md)                               | Roblox on the laptop: the Flatpak exception, signing in, and what to try when it breaks     |
 | [mega](apps/mega.md)                                 | megatools, the quota, and why the loop waits                                                |
 | [sonora](apps/sonora.md)                             | one native player for every music source, Soloist, and the keys Nix owns in its settings    |
+| [discord](apps/discord.md)                           | the text look through Vencord, and waiting for the native client                            |
 | [craft-apps](apps/craft-apps.md)                     | PdfCraft and the office three on one builder, the alpha caveat, the formats left behind     |
 | [apps-and-mime](apps/apps-and-mime.md)               | media, office, MangoHud, OpenAL, and the CANONICAL mimetype                                 |
 | [zen](apps/zen.md)                                   | the launch guard, and the NSS check that had to be written backwards                        |

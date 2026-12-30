@@ -513,6 +513,22 @@
         "type": "github"
       }
     },
+    "midnight-discord": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797915492,
+        "narHash": "sha256-wb5be+/hheti+30elGnbX8+0mQaaltedFFB3shAB08g=",
+        "owner": "refact0r",
+        "repo": "midnight-discord",
+        "rev": "bc1e53fd47d37e2741815d6d973686e8fe654d14",
+        "type": "github"
+      },
+      "original": {
+        "owner": "refact0r",
+        "repo": "midnight-discord",
+        "type": "github"
+      }
+    },
     "nix-flatpak": {
       "locked": {
         "lastModified": 1791644091,
@@ -868,6 +884,7 @@
         "home-manager": "home-manager_2",
         "llm-agents": "llm-agents",
         "mattpocock-skills": "mattpocock-skills",
+        "midnight-discord": "midnight-discord",
         "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
@@ -885,6 +902,7 @@
         "skwd-wall": "skwd-wall",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
+        "system24": "system24",
         "uv2nix": "uv2nix_2",
         "vicinae-extensions": "vicinae-extensions",
         "zap-bridge": "zap-bridge",
@@ -981,6 +999,22 @@
         "owner": "nix-community",
         "ref": "release-26.11",
         "repo": "stylix",
+        "type": "github"
+      }
+    },
+    "system24": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797915494,
+        "narHash": "sha256-QUzarE3JelZfke9JE6A/sJAzDMiZyP1gfwXq+d4wB4U=",
+        "owner": "refact0r",
+        "repo": "system24",
+        "rev": "90b6e64361983a0fa84e8602113e7825c7a1809a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "refact0r",
+        "repo": "system24",
         "type": "github"
       }
     },

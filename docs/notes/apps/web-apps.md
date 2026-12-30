@@ -12,7 +12,8 @@ inside a browser that is already running costs a tab or a window, not another ru
 
 This is a stopgap, not a verdict on desktop apps. Discord's CTO confirmed on 04/11/2026 a full
 rewrite of its client in Rust (GPUI, not Electron or Tauri), with an internal build reported at
-about 290 MB and a 1 s start. A native app built that way would beat any web app here; when one
+about 290 MB and a 1 s start; it is in early access for Nitro since 10/12/2026
+([discord](discord.md)). A native app built that way would beat any web app here; when one
 ships for a service on this list, it replaces the entry.
 
 ## Why two engines

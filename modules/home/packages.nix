@@ -13,7 +13,7 @@
     })
 
     # ── Communication ──
-    discord # it exposes the IPC socket Claude Code's Rich Presence needs
+    # Discord owns its package in modules/home/apps/discord.nix (Vencord and the theme).
     telegram-desktop # settings and session live in tdata (binary state, rule 6); it claims tg:// on its own
 
     # ── AI ──

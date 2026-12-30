@@ -164,6 +164,17 @@
     # tag pins the MODULE, not the apps: docs/decisions/0027-flatpak-for-sober.md
     nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
 
+    # system24: Discord's text look, and midnight, the base it imports. flake = false: plain CSS, which
+    # modules/home/apps/discord.nix joins into one theme. docs/notes/apps/discord.md
+    system24 = {
+      url = "github:refact0r/system24";
+      flake = false;
+    };
+    midnight-discord = {
+      url = "github:refact0r/midnight-discord";
+      flake = false;
+    };
+
     # git-hooks.nix: it makes the lint catch things BEFORE the commit, not after the push. The HOOKS
     # are in `checks` below and the installer shellHook is in devShells.
     git-hooks = {

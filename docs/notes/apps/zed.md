@@ -49,6 +49,21 @@ Dark, Zed's fallback, opaque (`#282c33` in a capture). The overrides are keyed b
 so the glass went with it. `stylix.nix` now declares the variant, from its own `polarity`. Upstream:
 nix-community/stylix#2425, open on that date.
 
+**One layer carries the alpha.** Under the `liquid` profile the window is one sheet at
+`my.theme.appAlpha.editor` ([0026](../../decisions/0026-liquid-glass-on-the-apps.md)). Zed paints
+its surfaces on top of each other and the alphas add up (zed-industries/zed#55972): at 0.75 each,
+the editor would sit at 0.94 and a tab at 0.98. So `background` has the alpha and the editor, the
+panels, the tab bar and the terminal are clear over it. The title bar and the status bar are painted
+OUTSIDE `background` (read in Zed 1.33's `workspace.rs`), so each carries the alpha itself.
+
+- **The active tab** keeps a light tint of `track`, since its text alone barely tells it apart.
+- **The tree's sticky folders** (`panel.overlay_background`) are opaque: rows scroll under them.
+- **Menus and popovers** are opaque, Stylix's own `surface` and `elevated_surface`.
+- **A zoomed pane** shows a faint ghost of what it covers: Zed paints it with the same `background`.
+
+MEASURED on 30/12/2026, Zed 1.33.0 in a headless sway with its own home, over white and then over
+black: the whole window is one color in each (`#53545c`, `#13141c`), an alpha of 0.75.
+
 ## What was carried over from VS Code, and what was not
 
 Carried, with Zed's own key: the VS Code base keymap, autosave a second after an edit, format on

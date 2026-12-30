@@ -50,30 +50,35 @@ let
     }
   ];
 
-  # liquid: Stylix's theme ("Base16 <scheme>") with its window surfaces at the editor's alpha, so
-  # HyprGlass blurs what shows through; popovers (surface, elevated_surface) stay opaque, for reading.
+  # liquid: Stylix's theme as ONE sheet of glass. Zed paints these surfaces on top of each other and
+  # the alphas add up, so only the bottom layer and the two bars outside it carry the editor's alpha;
+  # menus and popovers stay opaque, for reading. docs/notes/apps/zed.md
   pal = config.my.theme.palette;
   alphaHex = lib.toLower (
     lib.fixedWidthString 2 "0" (
       lib.toHexString (builtins.floor (config.my.theme.appAlpha.editor * 255 + 0.5))
     )
   );
-  glass = name: "#${pal.${name}}${alphaHex}";
   glassStyle = {
     "background.appearance" = "transparent";
-    background = glass "bg";
-    "editor.background" = glass "bg";
-    "editor.gutter.background" = glass "bg";
-    "toolbar.background" = glass "bg";
-    "terminal.background" = glass "bg";
-    "tab.active_background" = glass "bg";
-    "title_bar.inactive_background" = glass "bg";
-    "panel.background" = glass "surface";
-    "tab_bar.background" = glass "surface";
-    "tab.inactive_background" = glass "surface";
-    "title_bar.background" = glass "surface";
-    "status_bar.background" = glass "surface";
-  };
+    "panel.overlay_background" = "#${pal.surface}"; # the tree's sticky folders, over scrolling rows
+    "tab.active_background" = "#${pal.track}80"; # a tint: the text alone barely tells it apart
+  }
+  // lib.genAttrs [
+    "background"
+    "title_bar.background"
+    "title_bar.inactive_background"
+    "status_bar.background"
+  ] (_: "#${pal.bg}${alphaHex}")
+  // lib.genAttrs [
+    "editor.background"
+    "editor.gutter.background"
+    "toolbar.background"
+    "terminal.background"
+    "panel.background"
+    "tab_bar.background"
+    "tab.inactive_background"
+  ] (_: "#${pal.bg}00");
 
   # Every declared top-level key, as Nix has it (Stylix's theme and fonts included).
   declared = pkgs.writeText "zed-declared-settings.json" (

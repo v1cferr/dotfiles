@@ -336,7 +336,7 @@ came from a bake-off over three frames of the real wallpapers, the worst a brigh
 | -------- | ----- | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | terminal | 0.70  | kitty's `background_opacity`                                                                  | `modules/home/shell/kitty.nix`            |
 | browser  | 0.75  | Zen's `--zen-main-browser-background*` and `zen.widget.linux.transparency`                    | `modules/home/apps/zen/theme.nix`         |
-| editor   | 0.75  | `theme_overrides` on Stylix's `Base16 <scheme>`, `background.appearance = "transparent"`      | `modules/home/apps/zed.nix`               |
+| editor   | 0.75  | `theme_overrides` on Stylix's `Base16 <scheme>`: one layer with the alpha, the rest clear     | `modules/home/apps/zed.nix`               |
 | gtk      | 0.75  | `window.background` in GTK 3 and GTK 4's extra CSS; views, lists and the header bar clear     | `modules/home/desktop/theme.nix`          |
 | qt       | 0.80  | Kvantum's `translucent_windows`, the `window-normal` element at the alpha, Kvantum's blur off | `modules/home/desktop/theme.nix`          |
 | other    | 0.88  | Hyprland's window opacity, 1.0 in fullscreen: Electron (Orca, Chrome, Obsidian) and the rest  | `modules/home/desktop/hypr/lua/rules.lua` |

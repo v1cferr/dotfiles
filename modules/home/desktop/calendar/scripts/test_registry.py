@@ -470,6 +470,16 @@ class ImportUn(unittest.TestCase):
         self.assertEqual(got, {})
         self.assertIn(f"LEFT OUT: {name}", warnings)
 
+    def test_day_is_left_out_before_its_first_year(self):
+        # A/RES/80/302, paragraph 1: "to be observed annually beginning in 2027".
+        name = "International Day of Safe, Secure and Trustworthy Artificial Intelligence"
+        row = self.row(name, "2026-08-31", "A/RES/80/302")
+        got, sources, warnings = self.run_import(2026, row)
+        self.assertEqual((got, sources), ({}, {}))
+        self.assertIn(f"not observed yet: {name} begins in 2027", warnings)
+        for year in (2027, 2028):
+            self.assertEqual(list(self.run_import(year, row)[0]), [(name, f"{year}-08-31")])
+
     def test_last_weekday_of_a_month(self):
         # IMO: the final Thursday of September; 24/09/2026 and 25/09/2025 are its own published dates.
         row = self.row("World Maritime Day", "2025-09-24")
@@ -497,6 +507,10 @@ class ImportUn(unittest.TestCase):
                     want = r.movable_dates(movable["days"][name], year)
                     dates = [D.fromisoformat(e["rule"]["date"]) for e in events if e["name"] == name]
                     self.assertEqual([d for d in dates if d.year == year], want)
+        for name, first in movable["first_year"].items():
+            with self.subTest(name):
+                years = [D.fromisoformat(e["rule"]["date"]).year for e in events if e["name"] == name]
+                self.assertEqual(min(years), first["year"])
 
 
 class Build(unittest.TestCase):

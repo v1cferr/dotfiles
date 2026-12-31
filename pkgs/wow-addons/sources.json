@@ -16,9 +16,9 @@
   "layer-swap": {
     "source": "curseforge",
     "projectId": 1710286,
-    "version": "10651745",
-    "url": "https://edge.forgecdn.net/files/10651/745/LayerSwap-1.14.92.zip",
-    "hash": "sha256-9XPj802Qu/gUZe5AZP9JZ8RuL9GlNPM7xVlmhHr8tPI="
+    "version": "10754215",
+    "url": "https://edge.forgecdn.net/files/10754/215/LayerSwap-1.14.93.zip",
+    "hash": "sha256-DDZHCPXQlj4pWjPV5gmS0b322rumONC2CtjuZYhKdHs="
   },
   "leatrix-plus": {
     "source": "curseforge",
@@ -86,9 +86,9 @@
   "keep-or-toss": {
     "source": "curseforge",
     "projectId": 1737994,
-    "version": "10661350",
-    "url": "https://edge.forgecdn.net/files/10661/350/KeepOrToss-2.11.3.zip",
-    "hash": "sha256-AtlL36zBNFx5TU1l3EB8b2gG8pSkDHx7Zh3XkRcbxfs="
+    "version": "10740753",
+    "url": "https://edge.forgecdn.net/files/10740/753/KeepOrToss-2.11.4.zip",
+    "hash": "sha256-Vfy71cbxEjMMgtTEaH9JTuM+s1ktUCWUt7jhYP3rXHg="
   },
   "social-diary": {
     "source": "curseforge",
@@ -128,9 +128,9 @@
   "dialogueui": {
     "source": "curseforge",
     "projectId": 989270,
-    "version": "10500427",
-    "url": "https://edge.forgecdn.net/files/10500/427/DialogueUI-1.0.7-e.zip",
-    "hash": "sha256-XMlKgyXGYqrvVhA8P43IfAi/p244K8rly18UIHSnJ1s="
+    "version": "10739666",
+    "url": "https://edge.forgecdn.net/files/10739/666/DialogueUI-1.0.7-f.zip",
+    "hash": "sha256-MvT3pzqXQ92GFl/j5QJ79CEXlkRgadYXFoRMtZOqQPM="
   },
   "spoken": {
     "source": "curseforge",
@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10714786",
-    "url": "https://edge.forgecdn.net/files/10714/786/LFGForever.zip",
-    "hash": "sha256-KtIAVv2IsKW/qI2ucV2HQV4xPrYOz8orwP9Wl2r0yhQ="
+    "version": "10750184",
+    "url": "https://edge.forgecdn.net/files/10750/184/LFGForever.zip",
+    "hash": "sha256-vOR3hlq/726zbp3wQZB8ceRL++GfdylIIRi1MZQbt/o="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -303,9 +303,9 @@
   "tacotip": {
     "source": "curseforge",
     "projectId": 1555962,
-    "version": "10737097",
-    "url": "https://edge.forgecdn.net/files/10737/97/TacoTip.zip",
-    "hash": "sha256-JhpCc/+9UqPGFGofZ3p8NQsi1Nd8f+myrkpTtJIDqhU="
+    "version": "10754260",
+    "url": "https://edge.forgecdn.net/files/10754/260/TacoTip.zip",
+    "hash": "sha256-1DRV2JH887BR1/qKpVsY1pPVhXryxbHIZMHV75DC5UI="
   },
   "skald": {
     "source": "curseforge",
@@ -359,9 +359,9 @@
   "guildos": {
     "source": "curseforge",
     "projectId": 1549177,
-    "version": "10681039",
-    "url": "https://edge.forgecdn.net/files/10681/39/GuildOS-v2.18.0.zip",
-    "hash": "sha256-gn8kS1jL9YpTlZzLYQ9Y/8tz5zodPjo1+A4MLUaTt6k="
+    "version": "10741336",
+    "url": "https://edge.forgecdn.net/files/10741/336/GuildOS-v2.18.1.zip",
+    "hash": "sha256-34a6GHTbr5oJN0GnKUAzA9VM627le9Q7CQh31bZKOio="
   },
   "spy": {
     "source": "curseforge",
@@ -380,8 +380,8 @@
   "posty-forever": {
     "source": "curseforge",
     "projectId": 1715921,
-    "version": "10665435",
-    "url": "https://edge.forgecdn.net/files/10665/435/Posty_Foreverv1.2.0.zip",
-    "hash": "sha256-1GQjkyr+AG8o7jvm+1w9QnkieH6Akvo6A+V9KMLODyI="
+    "version": "10753498",
+    "url": "https://edge.forgecdn.net/files/10753/498/Posty_Foreverv1.2.1.zip",
+    "hash": "sha256-oK+T63jK7ZeoSC7TBr3RSSegYL/sEkFSabxP+ymmTwU="
   }
 }

@@ -240,9 +240,9 @@ EOF
 VPN tunnel address means the TV will not reach the server: that is the `VirtualInterfaceNames`
 list in [jellyfin](jellyfin.md#dlna-on-the-tv).
 
-Since the [fence](jellyfin.md#the-fence) (31/12/2026) run it from another machine: Jellyfin no
-longer answers a search that comes from this PC. With the TV on, the server's own log is the proof
-that both found each other:
+The [fence](jellyfin.md#the-fence) (31/12/2026) lets the answer through to this PC and to the TV,
+and to no other machine. With the TV on, the server's own log is the proof that both found each
+other:
 
 ```bash
 journalctl -u jellyfin -b --grep 'DLNA Session created'

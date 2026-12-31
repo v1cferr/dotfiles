@@ -52,6 +52,7 @@ them, which has no login, and any machine of the house. My home was already clos
 | UDP multicast, and port 7359's answers | the DLNA announcement and the apps' "find my server"         |
 | port 53 on the LAN                     | the router's DNS                                             |
 | its own port 8096                      | itself                                                       |
+| UDP 32768 to 60999 on this PC's LAN IP | it hears its own DLNA search and answers it                  |
 | the internet, over IPv4                | metadata, subtitles, plugins                                 |
 
 Everything else is refused: loopback, the LAN, the tunnel, Docker, the VPNs and all IPv6. IPv6 goes
@@ -76,8 +77,9 @@ journalctl -k --grep 'jellyfin-fence blocked'
 and the internet: each refused address answers root and refuses `jellyfin`, and a firewall reload
 changes nothing.
 
-From this PC, the TV note's discovery script now times out. The answer would go to this machine's
-own address, which is refused, and not to the TV's.
+The UDP row came on the first evening: without it every start logged 27 `Error sending socket
+message` lines and set off the alarm above by itself. Those are ports the kernel hands out to
+clients, not where a service listens, and loopback's own address stays closed.
 
 ## Known Proxies: who is really visiting
 
@@ -85,7 +87,8 @@ Jellyfin only believes Caddy's `X-Forwarded-For` when `127.0.0.1` is in Dashboar
 Known proxies. Without it a visitor from the internet looks like this machine, so the log is
 useless and "allow remote connections" per user never applies. On 28 and 29/12/2026, with someone
 watching from another house, the log only had `127.0.0.1` and LAN addresses. It is the server's
-state (rule 6), set in the web UI, and it takes a `systemctl restart jellyfin`.
+state (rule 6), set in the web UI, and it takes a `systemctl restart jellyfin`. Set on 31/12/2026: a
+refused sign-in through Caddy then logged the caller's address, `192.168.1.10`, not `127.0.0.1`.
 
 ## The shared group
 

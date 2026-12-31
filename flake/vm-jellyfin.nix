@@ -103,6 +103,9 @@ pkgs.testers.runNixOSTest {
         check()
         assert udp("192.168.1.20", 40000), "the TV's discovery answer was refused"
         assert udp("239.255.255.250", 1900), "the DLNA announcement was refused"
+        assert udp("192.168.1.10", 40000), "its answer to its own discovery was refused"
+        assert not udp("192.168.1.10", 5353), "UDP to a service of this PC went out"
+        assert not udp("127.0.0.1", 40000), "UDP to loopback went out"
         assert not udp("192.168.1.40", 40000), "UDP to another PC went out"
         desk.succeed("journalctl -k --grep 'jellyfin-fence blocked'")
 

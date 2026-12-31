@@ -214,6 +214,7 @@ export const navigation: NavItem[] = [
       { title: "Jellyfin on the TV", doc: "notes/services/jellyfin-tv.md" },
       { title: "Immich", doc: "notes/services/immich.md" },
       { title: "llama-swap", doc: "notes/services/llama-swap.md" },
+      { title: "OpenCommerce", doc: "notes/services/opencommerce.md" },
       { title: "Duo", doc: "notes/services/duo.md" },
       { title: "grad-radar", doc: "notes/services/grad-radar.md" },
       { title: "credit-radar", doc: "notes/services/credit-radar.md" },

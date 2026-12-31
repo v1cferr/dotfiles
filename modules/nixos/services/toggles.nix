@@ -12,6 +12,7 @@
     "llama-swap"
     "hermes"
     "searxng"
+    "opencommerce"
     "duo"
     "grad-radar"
     "credit-radar"

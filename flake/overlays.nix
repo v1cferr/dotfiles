@@ -125,6 +125,9 @@ let
     antigravity-cli = final.callPackage ../pkgs/antigravity-cli/package.nix { }; # Google's agent CLI (`agy`)
     basic-memory = final.callPackage ../pkgs/basic-memory/package.nix { inherit inputs; }; # `bm`, the MCP memory
     google-search-mcp = final.callPackage ../pkgs/google-search-mcp/package.nix { }; # Google Search for Hermes, via Gemini
+    opencommerce-gateway = final.callPackage ../pkgs/opencommerce-gateway/package.nix {
+      src = inputs.opencommerce-gateway;
+    }; # my commerce MCP server, for Hermes
     curseforge = final.callPackage ../pkgs/curseforge/package.nix { }; # official modpack AppImage (unfree)
     curseforge-fix-perms = final.callPackage ../pkgs/curseforge-fix-perms/package.nix { }; # +x on what the app unpacks
     stack-wallet = final.callPackage ../pkgs/stack-wallet/package.nix { }; # multichain wallet, the official AppImage

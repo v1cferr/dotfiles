@@ -12,8 +12,8 @@ command without a password. So every tool the agent runs carries that uid's limi
 
 - **No home:** `ProtectHome = true`, and `/home/v1cferr` is not readable by `hermes` anyway.
 - **Loopback, by who answers:** on `lo`, a TCP connection the `hermes` uid opens gets a connmark,
-  and its SYN-ACK passes only from a listener owned by `hermes` or from the context server (8770)
-  and llama-swap (9292). Anything else is dropped, so the connect times out: Basic Memory (8765
+  and its SYN-ACK passes only from a listener owned by `hermes` or from the context server (8770),
+  llama-swap (9292), SearXNG (8888) and the commerce gateway (8085). Anything else is dropped, so the connect times out: Basic Memory (8765
   and FAI's 8766), Caddy, the FAI gateway, Orca's and OpenCode's servers. Traffic to this
   machine's LAN address also leaves through `lo`, so that is covered too.
   A destination-port list was the first design, and it broke Hermes itself (12/12/2026): its
@@ -70,7 +70,11 @@ to update, take the new Hermes rev and the `.nodes.nixpkgs.locked.rev` from its 
 
 - **MCP:** the context repo's server, over HTTP with the bearer token (`context-mcp-http`, see
   [basic-memory](basic-memory.md)). It runs with remote locality, so `restricted` facts stay out
-  of every provider, even the local one. The only other server is `searxng`, below (`google` is off).
+  of every provider, even the local one. The others are `searxng`, below (`google` is off), and
+  `opencommerce`, my [commerce gateway](../services/opencommerce.md), where every call asks me.
+- **A dropped server goes away:** Hermes' module merges its settings into `config.yaml` and never
+  removes a key, so `google`, off in the module since 13/12/2026, was still enabled on 31/12/2026.
+  An activation script empties `mcp_servers` right before that merge, so the list is only ours.
 - **No Basic Memory:** Hermes does not get it, because that server knows nothing about sensitivity.
 - **Approval:** `memory.write_approval` and `skills.write_approval` are on, so its own memories and
   skills wait for me.

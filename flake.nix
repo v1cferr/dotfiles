@@ -116,6 +116,13 @@
       inputs.nixpkgs.follows = "hermes-nixpkgs";
     };
 
+    # OpenCommerce Gateway: my commerce MCP server, its own public repo; here it is only DEPLOY. Pinned
+    # by rev, since its vendorHash moves with it: docs/notes/services/opencommerce.md
+    opencommerce-gateway = {
+      url = "github:v1cferr/opencommerce-gateway/6af59c7e71d9964d5796b9550afb8576cf895e47";
+      flake = false;
+    };
+
     # My Orca plugin Git Sync, published in its own repo; modules/home/apps/orca installs it from
     # here. flake = false: plain plugin files. Pinned to a release tag: a new one is a new approval.
     orca-git-sync = {

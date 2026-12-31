@@ -10,7 +10,12 @@
 
 let
   # Rule 19: everything this module reaches for, named once.
-  inherit (pkgs) google-search-mcp mcp-searxng writeShellApplication;
+  inherit (pkgs)
+    google-search-mcp
+    mcp-searxng
+    writeShellApplication
+    yq-go
+    ;
 
   cfg = config.services.hermes-agent;
   # One connmark bit, no other user on this host: rg connmark finds only this module.
@@ -27,6 +32,8 @@ let
   anthropic = config.sops.secrets ? anthropic_api_key;
   # The second search origin: the local SearXNG, when this host runs it.
   searx = config.my.services.searxng;
+  # My commerce gateway, when this host runs it.
+  commerce = config.my.services.opencommerce;
   llama = config.services.llama-swap;
   contextPort = config.my.memory.contextHttp.port;
   webappPort = 9120;
@@ -149,6 +156,8 @@ in
           };
           # Its own memories and skills wait for my approval too, like the context repo's inbox.
           memory.write_approval = true;
+          # Every call to the gateway asks me first. The module's `mcpServers` has no `trust` option.
+          mcp_servers = lib.optionalAttrs commerce { opencommerce.trust = "untrusted"; };
           skills = {
             write_approval = true;
             # Skills of mine, read-only from the store: deep-research.
@@ -169,6 +178,8 @@ in
           env.SEARXNG_URL = config.my.searxng.url;
           tools.include = [ "searxng_web_search" ];
         };
+        # My commerce gateway: prices with evidence, history and watches. Nothing in it can buy.
+        mcpServers.opencommerce = lib.mkIf commerce { url = config.my.opencommerce.mcpUrl; };
         # Google Search through Gemini's grounding, on the free API tier: a second source next to
         # the ChatGPT search. The child gets only what `env` names: Hermes strips the rest.
         mcpServers.google = lib.mkIf google {
@@ -197,6 +208,16 @@ in
           HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder.hermes_webapp_password}
         '';
       };
+
+      # The module MERGES its settings into config.yaml and never removes a key, so a server dropped
+      # here stayed enabled there (`google`, seen 31/12/2026). Emptying the map first leaves only ours.
+      system.activationScripts.hermes-mcp-reset = lib.stringAfter [ "users" ] ''
+        f=${cfg.stateDir}/.hermes/config.yaml
+        if [ -s "$f" ] && kept="$(${lib.getExe yq-go} 'del(.mcp_servers)' "$f")"; then
+          printf '%s\n' "$kept" > "$f"
+        fi
+      '';
+      system.activationScripts.hermes-agent-setup.deps = [ "hermes-mcp-reset" ];
 
       # The module leaves ProtectHome off; nothing of Hermes lives in /home.
       systemd.services.hermes-agent.serviceConfig.ProtectHome = lib.mkForce true;
@@ -283,8 +304,8 @@ in
         }
       ];
 
-      # On loopback the `hermes` uid reaches its OWN sockets, the context server, llama-swap and
-      # SearXNG.
+      # On loopback the `hermes` uid reaches its OWN sockets, the context server, llama-swap,
+      # SearXNG and the commerce gateway.
       # Basic Memory (both), Caddy, the FAI gateway, Orca's and OpenCode's servers and every other
       # local service stay out of reach. Traffic to this machine's LAN address also leaves through
       # `lo`, so the rule covers it too.
@@ -310,6 +331,7 @@ in
                 llama.port
               ]
               ++ lib.optional searx config.services.searx.settings.server.port
+              ++ lib.optional commerce config.my.opencommerce.port
             )
           } -j RETURN
           $cmd -A hermes-local -j DROP

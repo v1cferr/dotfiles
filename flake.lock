@@ -667,6 +667,23 @@
         "type": "github"
       }
     },
+    "opencommerce-gateway": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798745450,
+        "narHash": "sha256-fiZ0hyQEILiAvF8WhrbJuYmhVERMKwYUx7/RoeDuD+4=",
+        "owner": "v1cferr",
+        "repo": "opencommerce-gateway",
+        "rev": "6af59c7e71d9964d5796b9550afb8576cf895e47",
+        "type": "github"
+      },
+      "original": {
+        "owner": "v1cferr",
+        "repo": "opencommerce-gateway",
+        "rev": "6af59c7e71d9964d5796b9550afb8576cf895e47",
+        "type": "github"
+      }
+    },
     "orca-agent-progress": {
       "flake": false,
       "locked": {
@@ -904,6 +921,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "opencommerce-gateway": "opencommerce-gateway",
         "orca-agent-progress": "orca-agent-progress",
         "orca-ballast": "orca-ballast",
         "orca-claude-memory": "orca-claude-memory",

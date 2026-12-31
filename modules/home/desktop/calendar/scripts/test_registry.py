@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The registry's tests: the computus, civil-date arithmetic, the schema rules, and the 2026
-and 2027 audits against the acts as read (18/10/2026 and 24/12/2026). Run: python3 -m unittest discover -s scripts"""
+and 2027 audits against the acts as read (18/10/2026 to 31/12/2026). Run: python3 -m unittest discover -s scripts"""
 
 import datetime as dt
 import json
@@ -279,6 +279,29 @@ class Audit2027(unittest.TestCase):
         "2027-12-31",
     ]
 
+    # Portaria MGI 10.334/2026, art. 1º, items I and IV to XX. Items II and III (4 and 5 January) hold
+    # only for federal units in Brasília, so they have no record: a test of their own below.
+    PORTARIA_MGI_10334 = [
+        ("2027-01-01", "civil_holiday", "BR", "general"),
+        ("2027-02-08", "optional", "BR", "federal_admin"),
+        ("2027-02-09", "optional", "BR", "federal_admin"),
+        ("2027-02-10", "optional_partial", "BR", "federal_admin"),
+        ("2027-03-26", "religious_holiday", "BR-SP-SAO-CARLOS", "general"),
+        ("2027-04-21", "civil_holiday", "BR", "general"),
+        ("2027-05-01", "civil_holiday", "BR", "general"),
+        ("2027-05-27", "optional", "BR", "federal_admin"),
+        ("2027-05-28", "optional", "BR", "federal_admin"),
+        ("2027-09-07", "civil_holiday", "BR", "general"),
+        ("2027-10-12", "civil_holiday", "BR", "general"),
+        ("2027-11-01", "optional", "BR", "federal_admin"),
+        ("2027-11-02", "civil_holiday", "BR", "general"),
+        ("2027-11-15", "civil_holiday", "BR", "general"),
+        ("2027-11-20", "civil_holiday", "BR", "general"),
+        ("2027-12-24", "optional_partial", "BR", "federal_admin"),
+        ("2027-12-25", "civil_holiday", "BR", "general"),
+        ("2027-12-31", "optional_partial", "BR", "federal_admin"),
+    ]
+
     def optional_days(self, applicability):
         """The dates an act of that administration declared optional: verified, so no pending one."""
         return [
@@ -305,6 +328,31 @@ class Audit2027(unittest.TestCase):
         for iso in self.DECRETO_71128:
             self.assertEqual(len(on(2027, iso, jurisdiction="BR-SP", applicability="state_admin")), 1, iso)
 
+    def test_every_item_of_portaria_mgi_10334_and_no_other(self):
+        for iso, kind, jur, appl in self.PORTARIA_MGI_10334:
+            hits = on(2027, iso, kind=kind, jurisdiction=jur, applicability=appl)
+            self.assertEqual(len(hits), 1, f"{iso} {kind} {jur} {appl}")
+            self.assertEqual(hits[0]["status"], "verified", iso)
+            if appl == "federal_admin":
+                self.assertIn("br-portaria-mgi-10334-2026", hits[0]["sources"], iso)
+        listed = [iso for iso, kind, _, _ in self.PORTARIA_MGI_10334 if kind.startswith("optional")]
+        self.assertEqual(self.optional_days("federal_admin"), listed)
+
+    def test_federal_hours(self):
+        hours = {o["date"]: o["partial"] for o in r.expand(REG, 2027) if "federal_admin" in o["applicability"] and "partial" in o}
+        self.assertEqual(
+            hours,
+            {"2027-02-10": {"until": "14:00"}, "2027-12-24": {"after": "13:00"}, "2027-12-31": {"after": "13:00"}},
+        )
+
+    def test_federal_servant_day_is_observed_on_1_november(self):
+        self.assertEqual(on(2027, "2027-10-28", applicability="federal_admin"), [])
+        self.assertEqual(on(2027, "2027-11-01", applicability="federal_admin")[0]["id"], "br-fed-servidor-2027")
+
+    def test_inauguration_days_of_brasilia_are_not_recorded(self):
+        for iso in ("2027-01-04", "2027-01-05"):
+            self.assertEqual([o["id"] for o in on(2027, iso) if o["kind"] != "observance"], [], iso)
+
     def test_state_cinzas_hours(self):
         self.assertEqual(on(2027, "2027-02-10", id="sp-adm-cinzas")[0]["partial"], {"until": "12:00"})
 
@@ -318,6 +366,7 @@ class Audit2027(unittest.TestCase):
     def test_easter_holidays_carry_the_year_act(self):
         for iso, i in (("2027-03-26", "sc-paixao-de-cristo"), ("2027-05-27", "sc-corpus-christi")):
             self.assertIn("sc-portaria-1576-2026", on(2027, iso, id=i)[0]["sources"])
+        self.assertIn("br-portaria-mgi-10334-2026", on(2027, "2027-03-26", id="sc-paixao-de-cristo")[0]["sources"])
 
     def test_14_general_holidays_in_sao_carlos(self):
         n = [o for o in r.expand(REG, 2027) if o["kind"] in r.HOLIDAY_KINDS and "general" in o["applicability"]]
@@ -336,7 +385,7 @@ class Audit2027(unittest.TestCase):
 
 class FutureYears(unittest.TestCase):
     def test_no_optional_day_is_assumed(self):
-        o = on(2027, "2027-02-08", id="br-fed-carnaval-segunda")[0]
+        o = on(2028, "2028-02-28", id="br-fed-carnaval-segunda")[0]
         self.assertEqual(o["status"], "pending")
         self.assertEqual([x for x in r.expand(REG, 2027) if x["id"] == "sc-mun-2026-07-10"], [])
 

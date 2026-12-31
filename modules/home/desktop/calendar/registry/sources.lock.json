@@ -15,6 +15,10 @@
     "fingerprint": "sha256:71def0862b7c6785730622a41cec8644e4e70bedeb26a66a0663aeb574866455",
     "seen_at": "2026-10-18"
   },
+  "br-portaria-mgi-10334-2026": {
+    "fingerprint": "sha256:1e5e337c48655a10637e3e9628255f5f1c01458c8be987336aa056a1c3f0aec6",
+    "seen_at": "2026-12-31"
+  },
   "br-portaria-mgi-11460-2025": {
     "fingerprint": "sha256:8b7067975976808a998a8919fddbf08442d8d7b55eaf588604f426ea6a040bf9",
     "seen_at": "2026-10-18"

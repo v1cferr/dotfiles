@@ -75,6 +75,19 @@
       "check": "read",
       "watch": true
     },
+    "br-portaria-mgi-10334-2026": {
+      "title": "Portaria MGI nº 10.334, de 28 de dezembro de 2026 (DOU de 29/12/2026, edição 244-A, seção 1 - Extra A, p. 1)",
+      "url": "https://www.in.gov.br/web/dou/-/portaria-mgi-n-10.334-de-28-de-dezembro-de-2026-753080987",
+      "authority": "Ministério da Gestão e da Inovação em Serviços Públicos",
+      "document_id": "Portaria MGI 10.334/2026",
+      "checked_at": "2026-12-31",
+      "check": "read",
+      "watch": true,
+      "watch_between": [
+        "PORTARIA MGI Nº 10.334",
+        "Este conteúdo não substitui"
+      ]
+    },
     "sp-lei-9497-1997": {
       "title": "Lei estadual nº 9.497, de 5 de março de 1997",
       "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html",
@@ -423,7 +436,7 @@
         "from": 1990
       },
       "status": "verified",
-      "verified_at": "2026-12-24",
+      "verified_at": "2026-12-31",
       "basis": "Lei Municipal 10.257/1990, art. 1º (Sexta-Feira da Paixão); Lei 9.093/1995, art. 2º",
       "sources": [
         "sc-lei-10257-1990",
@@ -438,11 +451,12 @@
         },
         "2027": {
           "sources": [
-            "sc-portaria-1576-2026"
+            "sc-portaria-1576-2026",
+            "br-portaria-mgi-10334-2026"
           ]
         }
       },
-      "notes": "Naming divergence: Portaria MGI 11.460/2025 calls it a national holiday, but Lei 9.093/1995, art. 2º (which that portaria cites) defines it as a religious holiday declared in municipal law, and São Carlos declares it (Lei 10.257/1990). A holiday in São Carlos either way."
+      "notes": "Naming divergence: Portarias MGI 11.460/2025 and 10.334/2026 call it a national holiday, but Lei 9.093/1995, art. 2º (a law both portarias cite) defines it as a religious holiday declared in municipal law, and São Carlos declares it (Lei 10.257/1990). A holiday in São Carlos either way."
     },
     {
       "id": "sc-corpus-christi",
@@ -587,11 +601,16 @@
           "sources": [
             "br-portaria-mgi-11460-2025"
           ]
+        },
+        "2027": {
+          "sources": [
+            "br-portaria-mgi-10334-2026"
+          ]
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, II)",
+      "verified_at": "2026-12-31",
+      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, II; 2027: Portaria MGI 10.334/2026, art. 1º, IV)",
       "sources": [
         "br-portaria-mgi-11460-2025"
       ]
@@ -614,11 +633,16 @@
           "sources": [
             "br-portaria-mgi-11460-2025"
           ]
+        },
+        "2027": {
+          "sources": [
+            "br-portaria-mgi-10334-2026"
+          ]
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, III)",
+      "verified_at": "2026-12-31",
+      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, III; 2027: Portaria MGI 10.334/2026, art. 1º, V)",
       "sources": [
         "br-portaria-mgi-11460-2025"
       ]
@@ -644,11 +668,19 @@
           "partial": {
             "until": "14:00"
           }
+        },
+        "2027": {
+          "sources": [
+            "br-portaria-mgi-10334-2026"
+          ],
+          "partial": {
+            "until": "14:00"
+          }
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, IV)",
+      "verified_at": "2026-12-31",
+      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, IV; 2027: Portaria MGI 10.334/2026, art. 1º, VI)",
       "sources": [
         "br-portaria-mgi-11460-2025"
       ]
@@ -671,11 +703,16 @@
           "sources": [
             "br-portaria-mgi-11460-2025"
           ]
+        },
+        "2027": {
+          "sources": [
+            "br-portaria-mgi-10334-2026"
+          ]
         }
       },
       "status": "verified",
-      "verified_at": "2026-10-18",
-      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, IX)",
+      "verified_at": "2026-12-31",
+      "basis": "The MGI annual portaria (2026: Portaria MGI 11.460/2025, art. 1º, IX; 2027: Portaria MGI 10.334/2026, art. 1º, X)",
       "sources": [
         "br-portaria-mgi-11460-2025"
       ],
@@ -782,6 +819,89 @@
       "basis": "Portaria MGI 11.460/2025, art. 1º, XIX",
       "sources": [
         "br-portaria-mgi-11460-2025"
+      ]
+    },
+    {
+      "id": "br-fed-2027-05-28",
+      "name": "Ponto facultativo",
+      "jurisdiction": "BR",
+      "kind": "optional",
+      "applicability": [
+        "federal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-05-28"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-31",
+      "basis": "Portaria MGI 10.334/2026, art. 1º, XI",
+      "sources": [
+        "br-portaria-mgi-10334-2026"
+      ]
+    },
+    {
+      "id": "br-fed-servidor-2027",
+      "name": "Dia do Servidor Público federal",
+      "jurisdiction": "BR",
+      "kind": "optional",
+      "applicability": [
+        "federal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-11-01"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-31",
+      "basis": "Portaria MGI 10.334/2026, art. 1º, XIV",
+      "sources": [
+        "br-portaria-mgi-10334-2026"
+      ],
+      "notes": "28 October is the day itself; the portaria has it observed on 1 November."
+    },
+    {
+      "id": "br-fed-vespera-natal-2027",
+      "name": "Véspera do Natal",
+      "jurisdiction": "BR",
+      "kind": "optional_partial",
+      "applicability": [
+        "federal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-24"
+      },
+      "partial": {
+        "after": "13:00"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-31",
+      "basis": "Portaria MGI 10.334/2026, art. 1º, XVIII",
+      "sources": [
+        "br-portaria-mgi-10334-2026"
+      ]
+    },
+    {
+      "id": "br-fed-vespera-ano-novo-2027",
+      "name": "Véspera do Ano Novo",
+      "jurisdiction": "BR",
+      "kind": "optional_partial",
+      "applicability": [
+        "federal_admin"
+      ],
+      "rule": {
+        "type": "date",
+        "date": "2027-12-31"
+      },
+      "partial": {
+        "after": "13:00"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-31",
+      "basis": "Portaria MGI 10.334/2026, art. 1º, XX",
+      "sources": [
+        "br-portaria-mgi-10334-2026"
       ]
     },
     {

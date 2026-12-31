@@ -17,10 +17,17 @@ sep=$'\x1f'
 # Orca also lists plain folders as repos, and a git that fails must never read as a clean tree.
 is_repo() { [[ -d "$1" ]] && git -C "$1" rev-parse --git-dir >/dev/null 2>&1; }
 
-# Sets `base`, what a branch must be inside: origin's default branch, freshly fetched once per repo.
+# Sets `base`, what a branch must be inside: origin's default branch, freshly fetched once per repo,
+# or the LOCAL main (master) of a repo with no origin. Fails when there is neither: nothing to prove.
 # Not a `$(...)`: a subshell would lose the `fetched` cache and mix the warning into the value.
 set_base() {
   local dir="$1" common
+  if ! git -C "$dir" remote get-url origin >/dev/null 2>&1; then
+    for base in main master; do
+      git -C "$dir" show-ref -q --verify "refs/heads/$base" && return 0
+    done
+    return 1
+  fi
   common="$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir)"
   if [[ -z "${fetched[$common]:-}" ]]; then
     git -C "$dir" fetch -q --prune origin 2>/dev/null || say "fetch failed in $dir, using the last one"
@@ -51,7 +58,7 @@ while IFS="$sep" read -r id dir ref status last; do
   ((now - last >= idle_ms)) || continue
   changes="$(git -C "$dir" status --porcelain 2>/dev/null)" || continue
   [[ -z "$changes" ]] || continue
-  set_base "$dir"
+  set_base "$dir" || continue
   finished "$dir" "$b" "$base" || continue
   if ((dry)); then
     say "would remove $dir ($b)"
@@ -74,7 +81,7 @@ jq -r '.result.worktrees[] | select(.workspaceKind == "git" and .isMainWorktree)
   sort -u | while read -r repo; do
   is_repo "$repo" || continue
   git -C "$repo" worktree prune
-  set_base "$repo"
+  set_base "$repo" || continue
   default="${base#origin/}"
   git -C "$repo" for-each-ref --format='%(worktreepath)%1f%(refname:short)' refs/heads |
     while IFS="$sep" read -r held b; do

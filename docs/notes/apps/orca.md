@@ -211,6 +211,11 @@ NEVER deleted a branch: its fields were split on a tab, which `read` folds as wh
 empty "held by" field of a free branch vanished and the branch read as held. The separator is
 `0x1f` now.
 
+A repo with no `origin` is measured against its LOCAL `main` (or `master`), with no fetch, since
+30/12/2026. My Obsidian vault is one: every tick logged `fetch failed` and `Not a valid object name
+origin/main`, and no worktree there could ever be found finished. With neither branch, the repo is
+skipped.
+
 Orca's built-in cleanup rules stay OFF, which is why this script exists. Its `merged` rule counts a
 worktree with ZERO commits ahead of its base as merged (`rev-list --count base..HEAD == 0`, read in
 `orcad-server.js` on 06/12/2026), so a worktree created a minute ago, before its agent commits

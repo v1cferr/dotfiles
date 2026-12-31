@@ -351,8 +351,17 @@ LIVE bar draws on top, giving the "duplicated bar" effect. There is no window ru
 (an open feature request, hyprwm/Hyprland#4847), so the only path is hiding. See
 [`flameshot.md`](../apps/flameshot.md).
 
-`visible: false` unmaps the layer surface, so the 34 px strip stops capturing clicks, which matters
-for selecting a region at the top of the screen.
+Hidden, the strip stays MAPPED and only empties: its content goes to opacity 0 and its input region
+to nothing, so it draws nothing and the clicks pass, which matters for selecting a region at the top
+of the screen. Until 31/12/2026 it was `visible: false`. That unmapped the layer, its 34 px of
+`exclusiveZone` went back to the windows, and every tiled window resized twice per screenshot. World
+of Warcraft paid for it: each resize recreates its render targets, its `Logs/gx.log` answered
+`RTV view create failed` and `Device context was lost`, and the recovery reloaded the whole scene
+and left add-on icons as solid green squares (11 losses in 6 minutes).
+
+**Measured on 31/12/2026** in the headless sway, with a tiled terminal under the bar: hiding took it
+from 1406 to 1440 px tall before the change and leaves it at 1406 after, the 34 rows hold one color,
+the input region is empty while hidden and 2560x34 after, and three hot reloads kept the same layer.
 
 **Do NOT name the handler "show"**: it collides with the `qs ipc show` subcommand and the CLI never
 calls the function. The same trap is documented in `shell.qml`, in the vpn `IpcHandler`.

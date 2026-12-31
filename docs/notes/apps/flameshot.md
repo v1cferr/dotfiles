@@ -70,6 +70,9 @@ On Hyprland a normal window NEVER covers a `top` layer, and the bar lives in one
 window rule to invert that (an open feature request, hyprwm/Hyprland#4847), so hiding is the only
 path.
 
+Hiding never gives the bar's reserved space back, so no tiled window resizes during a screenshot
+(WoW lost its GPU device on that until 31/12/2026: [bar.md](../desktop/bar.md#hiding-the-bar-the-ipc-handler)).
+
 It only hides if flameshot actually opened, otherwise the bar would disappear for nothing, and it
 ALWAYS comes back, the 60 s timeout included.
 

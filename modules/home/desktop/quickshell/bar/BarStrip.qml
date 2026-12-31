@@ -20,7 +20,10 @@ PanelWindow {
         right: true
     }
     implicitHeight: Theme.barHeight
-    visible: !bar.host.hidden
+    // Hidden, it stays MAPPED and only empties (`barContent` and the mask): unmapping gave its reserved
+    // strip back, which resized every tiled window, and WoW lost its GPU device on it (31/12/2026).
+    // Still a binding: a window visible with none crashes a hot reload (bar/IslandDrop.qml).
+    visible: !!bar.host
     // On a band screen the BAR reserves the whole top share and the band draws inside it,
     // so the order the two layers map in can never stack the bar under the band. Freed, only the bar.
     exclusiveZone: bar.compact && bar.screen && !bar.host.bandFree ? Theme.bandReserve(bar.screen.height) : Theme.barHeight
@@ -52,7 +55,7 @@ PanelWindow {
     // stretch of bar it covers, whichever of the two windows the compositor stacks on top.
     readonly property bool islandOut: Island.wide && !!bar.screen && bar.screen.name === Island.where
     mask: Region {
-        item: barContent
+        item: bar.host.hidden ? nothing : barContent
         Region {
             item: islandHole
             intersection: Intersection.Subtract
@@ -71,8 +74,12 @@ PanelWindow {
         height: bar.islandOut ? Theme.barHeight : 0
     }
     Item {
+        id: nothing
+    }
+    Item {
         id: barContent
         anchors.fill: parent
+        opacity: bar.host.hidden ? 0 : 1
 
         // ── The surface: one frosted strip, a sheen on its top row, a hairline at its foot. The
         // clear bar (Theme.barClear) draws none of it: its items sit on the wallpaper. ──

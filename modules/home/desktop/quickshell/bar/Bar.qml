@@ -15,7 +15,7 @@ Scope {
     id: root
 
     // It hides the bar on demand (IPC), because a normal window never covers a `top` layer and
-    // Flameshot's frozen overlay would show a DUPLICATED bar. `visible:false` also frees the clicks.
+    // Flameshot's frozen overlay would show a DUPLICATED bar. The strip empties and stays mapped.
     property bool hidden: false
     // The band's top share handed to the windows (SUPER+U): tiled windows rise over the band, which
     // stays behind them on the bottom layer. Never persisted, so a reload is back to reserved.

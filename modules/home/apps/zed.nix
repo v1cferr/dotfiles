@@ -127,6 +127,7 @@ in
       "dockerfile"
       "haskell"
       "markdownlint" # the global ~/.markdownlint.jsonc applies, a repo's own config still wins
+      "vscode-icons" # the icon theme below
     ];
 
     userSettings = {
@@ -145,15 +146,65 @@ in
       # A project's devShell reaches the language servers, the same toolchain as the terminal's.
       load_direnv = "shell_hook";
       tab_bar.show_pinned_tabs_in_separate_row = true;
-      # VS Code's layout: the file tree and the git panel (Changes and History tabs) share the
-      # LEFT dock as tabs, like its activity bar; the agents' CLIs run in a terminal on the RIGHT
-      # (the tasks below). A dock shows one panel at a time, so the two cannot stack.
-      terminal.dock = "right";
-      project_panel.dock = "left";
-      git_panel = {
+
+      # VS Code's layout and look, as my own settings.json had them. docs/notes/apps/zed.md
+      # LEFT: the file tree, open, and the git panel one click away (a dock shows one at a time).
+      project_panel = {
         dock = "left";
         starts_open = true;
-        tree_view = true; # the staged and unstaged files as folders, like VS Code's tree
+        folder_indicator = "both"; # chevron and folder icon
+        entry_spacing = "standard";
+        indent_size = 12;
+        git_status_indicator = true; # the M beside the name
+        diagnostic_badges = true;
+      };
+      git_panel = {
+        dock = "left";
+        starts_open = false; # one dock, one panel: open, it would hide the tree
+        tree_view = true; # the staged and unstaged files as folders
+        show_count_badge = true;
+        file_icons = true;
+        folder_indicator = "both";
+        entry_primary_click_action = "file_diff"; # the clicked file's diff, not every file's
+      };
+      outline_panel.dock = "left";
+      collaboration_panel = {
+        dock = "left";
+        button = false;
+      };
+      # RIGHT: Zed's agent panel and its threads list, closed until asked for (CTRL+ALT+J).
+      agent = {
+        dock = "right";
+        threads_sidebar = {
+          position = "right";
+          auto_open = false;
+        };
+      };
+      # BOTTOM: the shell. The agents' CLIs open as editor tabs instead (the tasks below).
+      terminal = {
+        dock = "bottom";
+        font_size = 13;
+      };
+
+      icon_theme = "VSCode Icons for Zed (Dark)";
+      buffer_font_size = lib.mkForce 14; # over Stylix's sizes
+      ui_font_size = lib.mkForce 14;
+      tabs = {
+        file_icons = true;
+        git_status = true;
+        show_diagnostics = "errors";
+      };
+      minimap.show = "always";
+      sticky_scroll.enabled = true;
+      status_bar = {
+        line_endings_button = true;
+        active_encoding_button = "enabled";
+      };
+      # No show_menus: it takes a second row, and the button at the left opens the same menus.
+      title_bar = {
+        show_sign_in = false;
+        show_user_picture = false;
+        show_onboarding_banner = false;
       };
 
       file_types."Shell Script" = [
@@ -195,7 +246,7 @@ in
       };
     };
 
-    # Each agent's CLI in a new terminal of the right dock, in the project root, through the same
+    # Each agent's CLI in a terminal TAB of the editor area, in the project root, through the same
     # wrappers as everywhere else: the terminal UI instead of the ACP agent panel.
     userTasks = map (
       { label, command, ... }:
@@ -205,7 +256,7 @@ in
         use_new_terminal = true;
         allow_concurrent_runs = true;
         reveal = "always";
-        reveal_target = "dock";
+        reveal_target = "center";
         hide = "never";
         show_summary = false;
         show_command = false;

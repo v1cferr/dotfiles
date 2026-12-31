@@ -27,7 +27,8 @@ in the file. On 06/12/2026 the renamed `claude-pessoal` left "Claude Code (Pesso
 Zed failed with "native binary not found". So a second step (`zedSettingsDeclared`) runs right
 after it and lets every DECLARED top-level key replace the file's whole (`. + $declared`): inside
 `agent_servers`, `languages` or any other declared key, the file is exactly what Nix says. Keys
-Nix never names (the agent's last model, a panel width) stay Zed's.
+Nix never names stay Zed's. The other side of it: `agent` is declared since 31/12/2026, so a model
+picked in Zed's own agent panel lasts until the next activation.
 
 Rejected: a mirror symlink into the repo, the old VS Code contract. Zed saves by rename
 (zed-industries/zed#65270 is about a settings file that stops hot-reloading after one), so a
@@ -97,17 +98,45 @@ click a file, see its diff. Zed 1.30 has all three natively, read from its binar
   (`git_graph::ToggleChangedFilesView`), each one opening its diff.
 - **A file's own history** is `git: file history` on an open buffer.
 
-Layout, VS Code's: the file tree and the git panel share the LEFT dock as tabs, the git one open
-at start; the right dock is the agents' terminal (Orca cannot swap its sides, so Zed is where this
-layout lives). A dock shows one panel at a time, so they cannot stack top
-and bottom in one side, the arrangement VS Code allowed. Orca's right sidebar has the same limit (one tab of
+A dock shows one panel at a time, so the tree and the git panel cannot stack top and bottom in one
+side, the arrangement VS Code allowed. Orca's right sidebar has the same limit (one tab of
 `rightSidebarTab`); its Source Control tab lists a branch's commits and their files too.
+
+## VS Code's layout and look
+
+Chosen on 31/12/2026 from real captures of three variants. Until then the window opened with two
+columns before the code and neither was the file tree: Zed's new default docks the threads list on
+the left and opens it by itself, and the git panel was declared open on top of the tree.
+
+- **Left**: the file tree, open. The git panel is CTRL+SHIFT+G, the tree again CTRL+SHIFT+E.
+- **Bottom**: the shell (CTRL+J).
+- **Editor area**: the agents' CLIs, as tabs that split beside the code.
+- **Right**: Zed's agent panel and the threads list (CTRL+ALT+J), both closed.
+
+`starts_open` and `auto_open` only decide for a project Zed has not seen: a known one restores its
+last panels. MEASURED on 31/12/2026, Zed 1.33.0 in a headless sway: a session saved with the threads
+list and the git panel open came back with both. CTRL+ALT+J and CTRL+SHIFT+E, once per project.
+
+The look is my old `settings.json`'s: `vscode-icons`, size 14 (13 in the terminal, both over
+Stylix's sizes), and VS Code's defaults it never turned off, the minimap and the sticky scroll. The
+colors stay the palette's, since that VS Code was on Tokyo Night too.
+
+Rejected:
+
+- **An activity bar.** Zed has none: zed-industries/zed#58868 added one, off by default, and was
+  closed on 09/06/2026 as not matching its design vision. The panel buttons stay in the status bar.
+  Carrying the patch would mean building Zed from source at every release.
+- **The menu bar always shown** (`title_bar.show_menus`): it takes a whole second row.
+- **The "VSCode Dark Modern" theme**: no glass, and a palette of its own
+  ([decision 0012](../../decisions/0012-stylix-applies-the-palette.md)).
+- **`agent.enabled = false`**, which removes the threads list for good: it takes the ACP agents too.
 
 ## Languages
 
 Built in: Rust, Python, TypeScript and JavaScript (TSX included), C and C++, Bash, Markdown, JSON
 and JSONC, YAML, CSS. Added as Zed extensions, which Zed downloads on its first start (state, not
-the store): `nix`, `html`, `toml`, `sql`, `dockerfile`, `haskell` and `markdownlint`. Zsh files
+the store): `nix`, `html`, `toml`, `sql`, `dockerfile`, `haskell`, `markdownlint` and the
+`vscode-icons` theme. Zsh files
 are read as shell through `file_types`.
 
 The language servers come from the project, not from a global install:
@@ -149,10 +178,10 @@ No prompt was sent, so nothing was billed.
 
 **The CLIs in a terminal, the default way in (06/12/2026).** The ACP panel above works, but the
 agents' own terminal UI is the one used: four Zed tasks start `claude-fai`, `claude-cesar`,
-`codex` and `opencode` in a new terminal of the RIGHT dock, in the project root, through the same
-wrappers. Keys: CTRL+ALT+C (FAI), CTRL+ALT+SHIFT+C (Cesar), CTRL+ALT+X (Codex), CTRL+ALT+O
-(OpenCode); also `task: spawn` in the palette. The file tree and the git panel are the
-LEFT dock, as tabs. Shift+Enter in that terminal is a new line in Claude's prompt (the keymap).
+`codex` and `opencode` in a new terminal tab of the EDITOR area, in the project root, through the
+same wrappers (the right dock until 31/12/2026; the terminal panel has one dock, now the shell's).
+Keys: CTRL+ALT+C (FAI), CTRL+ALT+SHIFT+C (Cesar), CTRL+ALT+X (Codex), CTRL+ALT+O
+(OpenCode); also `task: spawn` in the palette. Shift+Enter in that terminal is a new line in Claude's prompt (the keymap).
 
 ## Isolation
 

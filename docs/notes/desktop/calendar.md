@@ -102,6 +102,8 @@ right for a fixed day and wrong for one that moves, so `import-un`:
 - takes a day in `registry/movable-un.json` from its RULE (the nth weekday of a month), or from the
   dates confirmed for that year when no rule can be computed, and cites the official page that says
   so; with neither for the year asked, it leaves the day out and says so;
+- leaves out a day before its `first_year` in the same file, and says so: the page lists a new day as
+  soon as it is proclaimed, even when its first observance is a later year;
 - keeps any other row on the same day and month, and lists on stderr each one dated in another year;
 - reads the name from the title field, linked or not (it once took the document's link as the name).
 
@@ -344,11 +346,11 @@ refresh the lock with `registry.py check-sources registry --lock registry/source
 
 ## Tests, and what was not
 
-`modules/home/desktop/calendar/scripts/test_registry.py`, 51 tests (31/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
+`modules/home/desktop/calendar/scripts/test_registry.py`, 52 tests (31/12/2026), run by the flake check: the computus, Carnaval on 29/02/2028,
 a fixed 29/02 that never shifts, a range across the year's turn, the schema's refusals, every item
 of Portarias 2083/2025, 1576/2026 and MGI 10.334/2026 and of Decreto SP 71.128/2026, the 14 general holidays, Good Friday's two sources, the two Corpus Christi
 records, the restricted Teachers' Day, a future optional day pending, Consciência Negra from 2024,
-observances only for the year read, the UN import's names and movable days. Two consecutive source checks on 18/10/2026: nine unchanged,
+observances only for the year read, the UN import's names, movable days and first years. Two consecutive source checks on 18/10/2026: nine unchanged,
 ALESP 503. On 06/12/2026 the UN page alone had changed: two November days it listed by their
 resolution (A/RES/80/174, A/RES/80/309) now carry their names, re-imported with today's date.
 
@@ -384,4 +386,5 @@ cal DP-2` opens it on a named screen; `qs ipc call bar close` closes it.
   `registry.py import-un page.html --year Y --checked YYYY-MM-DD > registry/observances-un-Y.json`.
   One file a year, so the past year stays on the calendar.
   Read its warnings: add this year's dates to `registry/movable-un.json` for each day LEFT OUT, and
-  check the listed days for one that moves.
+  check the listed days for one that moves. For a day proclaimed that year, read in its resolution when
+  it begins; a later year goes into `first_year`.

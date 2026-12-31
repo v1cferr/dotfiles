@@ -119,5 +119,11 @@
       "source": "un-rule-philosophy",
       "rule": { "months": [11], "weekday": "Thu", "nth": 3 }
     }
+  },
+  "first_year": {
+    "International Day of Safe, Secure and Trustworthy Artificial Intelligence": {
+      "year": 2027,
+      "basis": "A/RES/80/302, paragraph 1"
+    }
   }
 }

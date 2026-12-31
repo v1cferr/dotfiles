@@ -234,7 +234,8 @@ def slug(s: str) -> str:
 
 
 def load_movable(regdir: Path) -> dict:
-    """The UN days whose date changes every year, each with the official page that gives its rule."""
+    """What the UN page does not say: the days whose date changes every year, each with the official
+    page that gives its rule, and the `first_year` of a day listed before it is first observed."""
     return json.loads((regdir / "movable-un.json").read_text(encoding="utf-8"))
 
 
@@ -263,6 +264,10 @@ def import_un(page: str, year: int, checked: str, movable: dict) -> tuple[dict, 
         if not title:
             text = " ".join(re.sub(r"<[^>]+>", " ", row.partition(">")[2]).split())
             warnings.append(f"unreadable row, not imported: {text[:120]}")
+            continue
+        first = movable["first_year"].get(title)
+        if first and year < first["year"]:
+            warnings.append(f"not observed yet: {title} begins in {first['year']} ({first['basis']})")
             continue
         month, day = MONTHS[m["mon"]], int(m["dd"])
         known = movable["days"].get(title)

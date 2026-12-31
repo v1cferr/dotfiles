@@ -50,6 +50,33 @@ in
       ];
     };
 
+    # A glibc bump leaves the cluster on the old collation version, and then no database can be
+    # created. Not `immich`: its indexes need its own extensions. Why: the note, "The shared cluster".
+    systemd.services.postgresql-collation = {
+      description = "Reindex PostgreSQL databases left on an older collation version";
+      requires = [ "postgresql.service" ];
+      after = [ "postgresql.service" ];
+      requiredBy = [ "postgresql-setup.service" ];
+      before = [ "postgresql-setup.service" ];
+      path = [ config.services.postgresql.finalPackage ];
+      serviceConfig = {
+        User = "postgres";
+        Group = "postgres";
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        for db in postgres template1 ${name}; do
+          stale="$(psql -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$db'
+            AND datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)")"
+          if [ -n "$stale" ]; then
+            psql -d "$db" -v ON_ERROR_STOP=1 -c "REINDEX DATABASE \"$db\""
+            psql -d "$db" -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"
+          fi
+        done
+      '';
+    };
+
     users.users.${name} = {
       isSystemUser = true;
       group = name;

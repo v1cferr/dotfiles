@@ -18,6 +18,22 @@ The input is pinned by rev, so `nix flake update` never moves it: `vendorHash` c
 project's `go.sum`. To bump, edit the rev in `flake.nix`, build, and take the hash and the
 `version` date from the new rev.
 
+## The shared cluster
+
+A host has one PostgreSQL, and this one is not new: `/var/lib/postgresql/17` is the cluster
+[Immich](immich.md) left when it was turned off on 30/11/2026, with the `immich` database still in
+it. Never delete that directory to fix this service.
+
+A cluster records the glibc version its text order came from. That one was created on 2.42 and the
+system had 2.44 on 31/12/2026, so PostgreSQL refused to create any database (`template database
+"template1" has a collation version mismatch`) and the switch failed. `postgresql-collation` now runs
+before the setup: it reindexes `postgres`, `template1` and `opencommerce` when their version is old,
+then records the new one, so the next glibc bump passes by itself.
+
+It skips `immich` on purpose, because reindexing needs the vector extensions that only Immich's module
+loads. PostgreSQL logs a warning about it, harmless while nobody uses it. When Immich comes back:
+`REINDEX DATABASE immich`, then `ALTER DATABASE immich REFRESH COLLATION VERSION`.
+
 ## What works, and what waits
 
 | Tool                                         | State on 31/12/2026                                                  |

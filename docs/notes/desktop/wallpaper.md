@@ -10,7 +10,7 @@ Video wallpapers, Wallpaper Engine scenes and a gallery that browses Wallhaven a
 Why it and not the alternatives, and the trust it takes: [decision 0024](../../decisions/0024-skwd-wall-for-live-wallpapers.md).
 
 **Where it comes from.** Upstream's own flake (`github:liixini/skwd-wall/nix`), pinned in the lock,
-version 1.0.0-beta.29 (16/12/2026); not in nixpkgs, stable or unstable (checked 16/12/2026). Its
+version 1.0.1 (30/12/2026); not in nixpkgs, stable or unstable (checked 16/12/2026). Its
 nixpkgs follows unstable. The packages are prebuilt tarballs with fetchurl hashes in
 `nix/release.json`, so a bump is `nix flake update skwd-wall` plus a look at that file's diff.
 The suite is 756 MiB in the store, most of it the SigLIP 2 model behind the semantic search.

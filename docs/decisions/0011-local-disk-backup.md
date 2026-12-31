@@ -28,7 +28,7 @@ and worn mechanics ([disk health](../notes/hardware/smart.md)); a new disk repla
   with `restic copy`.
 - **Same password as the old repo** (`restic_password`): already in Bitwarden, so no new secret.
 - **Databases as logical dumps**, taken before each snapshot, never as a copy of a hot volume.
-  Immich keeps its own dumps (upstream's restore path).
+  Immich kept its own dumps until it was removed on 31/12/2026.
 
 ## Consequences
 

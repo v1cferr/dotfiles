@@ -141,7 +141,7 @@ modules/nixos/     NixOS capabilities, offered to every host
   network/         NetworkManager, SSH, VPNs, ingress, router-sync, Tor, the FAI gateway
   desktop/         LightDM, Hyprland, monitors
   gaming/          Steam + Proton-GE + gamemode
-  services/        btrbk, Caddy, Jellyfin, qBittorrent, Immich, Ollama, Docker, libvirt, ...
+  services/        btrbk, Caddy, Jellyfin, qBittorrent, Ollama, Docker, libvirt, ...
   packages.nix     the CENTRAL LIST of system packages (rescue/base + diagnostics)
 
 modules/home/      Home Manager capabilities: dotfiles + user apps

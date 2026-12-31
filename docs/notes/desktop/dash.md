@@ -345,8 +345,8 @@ heaviest, so a broken service is always on page one, and the header says `all 18
 instant CPU, and on 07/10/2026 the owner read the strip as alphabetical: it effectively was. At idle
 every service sits at 0.00% of a 16-thread machine (measured: seven services, ten seconds, all
 zero), so the ties fell back to the catalog, which Nix emits sorted by name, and the few non-zero
-readings reshuffled the pages every 3 s. RAM is what actually tells idle services apart (immich
-390 MB against tor 4 MB) and it is steady. A click on `· by RAM ⇅` switches to CPU averaged over
+readings reshuffled the pages every 3 s. RAM is what actually tells idle services apart (390 MB
+against 4 MB, measured) and it is steady. A click on `· by RAM ⇅` switches to CPU averaged over
 each service's own 2 minutes, never the instant reading. The rank is recomputed every 30 s and on
 a switch, not on every tick, so a card does not change page under the eye.
 
@@ -354,12 +354,12 @@ a switch, not on every tick, so a card does not change page under the eye.
 only trouble breathes), the name, `2/3 containers` only while it is not whole, the uptime and
 `↻N` restarts when there were any. Then CPU as a share of the WHOLE machine (two decimals under 1%,
 because idle and almost idle are different readings) with its own 2-minute sparkline scaled to its
-own peak, and RAM. The tooltip holds what it is made of (`server · machine-learning · redis ·
-postgresql`, or its kind when it is a single unit), the task count, disk read/write per second and
+own peak, and RAM. The tooltip holds what it is made of (its units, or its kind when it
+is a single one), the task count, disk read/write per second and
 where a click goes (the site or the log).
 
 **What counts as a service: a catalog, not "everything running".** `dash/services.nix` maps each
-`my.services` toggle to its units (`immich` sums four, `basic-memory` two, the user units are
+`my.services` toggle to its units (`opencommerce` and `basic-memory` sum two, the user units are
 looked up under `--user`) and to the `my.ingress` name a click opens, so a service turned off in
 the host panel leaves the strip, and the URL is the same one Caddy serves. Tunnel-only names get
 no URL, since Access has no browser login there. Docker compose projects are found LIVE by their

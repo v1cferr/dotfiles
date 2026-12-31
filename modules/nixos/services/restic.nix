@@ -153,7 +153,7 @@ let
         [ "$status" = 0 ] && echo "restore-state: the identity in the backup matches this machine"
         exit "$status"
       fi
-      echo "restore-state: done. After the first boot: restore-dbs, then Immich's own restore."
+      echo "restore-state: done. After the first boot: restore-dbs, then OpenCommerce's pg_restore (its note)."
     '';
   };
 
@@ -173,10 +173,7 @@ let
           'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' \
           < ${cfg.dumpDir}/postgres/${name}.dump
       '') cfg.postgres
-    )
-    + ''
-      echo "restore-dbs: Immich restores itself: its welcome screen offers 'Restore from backup'."
-    '';
+    );
   };
 
   alertUnit = title: body: {

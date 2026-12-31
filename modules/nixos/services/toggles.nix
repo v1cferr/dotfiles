@@ -8,7 +8,6 @@
     "tunnel"
     "ci-webhook"
     "jellyfin"
-    "immich"
     "llama-swap"
     "hermes"
     "searxng"

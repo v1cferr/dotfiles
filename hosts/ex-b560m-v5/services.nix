@@ -8,7 +8,6 @@
     tunnel = true; # the Cloudflare Tunnel (inert until `my.net.tunnel.id` and its credentials exist)
     ci-webhook = true; # the FAI GitLab pipeline hook for the glance band (inert until its secret exists)
     jellyfin = true; # the media server (/srv/media)
-    immich = false; # the photo library (/srv/photos); off 30/11/2026, unused and bound for another server
     hermes = true; # Hermes Agent, the everyday agent (its own uid; needs context_mcp_token)
     searxng = true; # local metasearch (Google, Bing, ...), Hermes' second search origin
     opencommerce = true; # OpenCommerce Gateway: prices with evidence and watches, as Hermes' MCP
@@ -169,31 +168,11 @@
       # dates and no personal data. Anything per candidate needs the app's login FIRST.
       comment = "GradRadar (V1C-72), shared with JP and César. Open: auth will come in the app itself (F2).";
     };
-  }
-  # Only while Immich runs, so a toggled-off library is no public 502.
-  // lib.optionalAttrs config.services.immich.enable {
-    photos = {
-      upstream = 2283;
-      expose = "public";
-      launcher.title = "Immich";
-      launcher.glyph = "md-image_multiple_outline";
-      comment = "Immich, the ARCHIVE next to Google Photos: its own login, the same criterion as jellyfin, so the archive is viewable from anywhere.";
-    };
   };
 
   # Orca Mobile dials the LAN address, which the VPN routes to as well: docs/notes/apps/orca.md
   my.orca = {
     mobileAddress = "192.168.1.10";
     runsAutomations = true; # the only host that does; the t480s is a window to this Orca
-  };
-
-  # The photos stay on disk while Immich is off (a move to another server is planned), so they
-  # stay in the daily backup too; immich.nix only adds them while the service runs.
-  my.backup = lib.mkIf (!config.my.services.immich) {
-    paths = [ "/srv/photos" ];
-    exclude = [
-      "${config.services.immich.mediaLocation}/thumbs"
-      "${config.services.immich.mediaLocation}/encoded-video"
-    ];
   };
 }

@@ -170,7 +170,7 @@ Plug in the backup disk labelled `BACKUP`, then:
 sudo nix run .#restore-state      # into /mnt; the age key from step 4 decrypts the repo password
 ```
 
-It puts back `~`, `/srv/photos`, the database dumps and the identity set. Doing it BEFORE
+It puts back `~`, the database dumps and the identity set. Doing it BEFORE
 `nixos-install` is the point: the system's first boot already finds its SSH host keys, its Wi-Fi,
 its uid map and its Secure Boot keys, instead of minting new ones.
 
@@ -184,8 +184,8 @@ Wine prefixes, Downloads and `/srv/media` are not in the backup on purpose
 ### 7. Bring the databases back
 
 With the stacks up, `sudo restore-dbs` loads each Postgres dump into its container (it asks first:
-`pg_restore --clean` replaces what the fresh container made). Immich restores itself: its welcome
-screen offers "Restore from backup", reading the dumps that came back inside `/srv/photos`.
+`pg_restore --clean` replaces what the fresh container made). OpenCommerce's database is native, so
+it has [its own restore line](../notes/services/opencommerce.md#backup).
 
 ### 8. Enroll Secure Boot
 

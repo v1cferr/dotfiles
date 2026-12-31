@@ -40,8 +40,8 @@ native units.
 
 - `cockpit-machines`: the libvirt guests, so the Windows VM is started, stopped and used
   (its console opens in the page) from the browser, the same "only run what I use" goal.
-- `cockpit-files`: a file browser, root-capable after sudo, for `/srv/media` and
-  `/srv/photos` from the phone.
+- `cockpit-files`: a file browser, root-capable after sudo, for `/srv/media` from
+  the phone.
 
 Left out on purpose:
 

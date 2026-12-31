@@ -51,7 +51,7 @@ in
     };
 
     # A glibc bump leaves the cluster on the old collation version, and then no database can be
-    # created. Not `immich`: its indexes need its own extensions. Why: the note, "The shared cluster".
+    # created. Measured on this host: the note, "The inherited cluster".
     systemd.services.postgresql-collation = {
       description = "Reindex PostgreSQL databases left on an older collation version";
       requires = [ "postgresql.service" ];

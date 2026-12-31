@@ -9,8 +9,7 @@ files and 120.4 GiB read in 19 min 14 s, 88.5 GiB added and 68.3 GiB stored afte
 `check` with 2% of the packs read and no errors. The same day the Arch archive was copied in and
 tagged `archive`, `restore-state --verify` matched the live identity, and both alarms were fired
 by hand and seen on screen. The run's file list then sent ~28 GiB of self-regenerating data
-(Claude Desktop's VM, VS Code's extensions, Chrome's model, package stores, Immich thumbnails) to
-the exclude list.
+(Claude Desktop's VM, VS Code's extensions, Chrome's model, package stores) to the exclude list.
 
 ## What goes in, and who says so
 
@@ -22,7 +21,7 @@ lines with it (rule 16):
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `restic.nix`                                    | `~` (minus caches, Wine prefixes, Downloads, FUSE mounts)                                    | files                                                          |
 | `restic.nix`                                    | `/var/lib/sbctl`, `/etc/ssh/ssh_host_*`, NM profiles, `/var/lib/bluetooth`, `/var/lib/nixos` | files, the IDENTITY set                                        |
-| `immich.nix`                                    | `/srv/photos`, which holds Immich's own daily database dumps                                 | files, plus a check that the newest dump is under 8 days old   |
+| `opencommerce.nix`                              | its native PostgreSQL database                                                               | `pg_dump -Fc` into `/var/backup/postgres` before each snapshot |
 | `duo.nix`, `credit-radar.nix`, `grad-radar.nix` | their Postgres                                                                               | `pg_dump -Fc` into `/var/backup/postgres` before each snapshot |
 
 `/var/lib/nixos` is the quiet one: it maps names to uid/gid, and without it a restored file can
@@ -52,8 +51,9 @@ grad-radar with 2854 of 2854 rows.
 
 From the installer, after disko and the age key: `sudo nix run .#restore-state` puts back every
 path above into `/mnt`. It decrypts the repo password with the age key it finds there, so nothing
-is typed; without a key, restic prompts. After the first boot, `sudo restore-dbs` loads the dumps,
-and Immich restores itself from its welcome screen. The full order is in
+is typed; without a key, restic prompts. After the first boot, `sudo restore-dbs` loads the
+containers' dumps, and OpenCommerce's native one has
+[its own line](../services/opencommerce.md#backup). The full order is in
 [disaster recovery](../../guides/disaster-recovery.md).
 
 `sudo restore-state --verify` is drill D4: it restores only the identity set into a temporary

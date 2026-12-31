@@ -212,7 +212,6 @@ export const navigation: NavItem[] = [
       { title: "Service toggles", doc: "notes/services/service-toggles.md" },
       { title: "Jellyfin", doc: "notes/services/jellyfin.md" },
       { title: "Jellyfin on the TV", doc: "notes/services/jellyfin-tv.md" },
-      { title: "Immich", doc: "notes/services/immich.md" },
       { title: "llama-swap", doc: "notes/services/llama-swap.md" },
       { title: "OpenCommerce", doc: "notes/services/opencommerce.md" },
       { title: "Duo", doc: "notes/services/duo.md" },

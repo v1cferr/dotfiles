@@ -35,15 +35,12 @@ let
       system = [ "jellyfin.service" ];
       ingress = "jellyfin";
     };
-    immich = {
-      label = "immich";
+    opencommerce = {
+      label = "opencommerce";
       system = [
-        "immich-server.service"
-        "immich-machine-learning.service"
-        "redis-immich.service"
-        "postgresql.service" # immich's alone on this host (immich.nix)
+        "opencommerce-gateway.service"
+        "postgresql.service" # its alone on this host (opencommerce.nix)
       ];
-      ingress = "photos";
     };
     llama-swap = {
       label = "llama-swap";

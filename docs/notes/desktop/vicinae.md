@@ -280,7 +280,7 @@ directory Vicinae scans and watches. They call the existing CLIs by name, the sa
 | Downloads     | Download a MEGA link: an argument field for the link, then `mega-dl` in kitty                                                                                                                                                                   |
 | System        | NixOS rebuild: `needsConfirmation`, then a visible kitty running `rebuild`, so nh's sudo prompt and the log stay in front of me                                                                                                                 |
 | Links         | FAI Dashboard, GitHub, dotfiles on GitHub, dotfiles in Zed                                                                                                                                                                                      |
-| Services      | one per `my.ingress` entry with a `launcher`, opening `https://<name>.<domain>`: GradRadar, Jellyfin, Immich, qBittorrent, Duolingo streak, CreditRadar ([caddy.md](../network/caddy.md)). The `lan` ones only answer at home or over WireGuard |
+| Services      | one per `my.ingress` entry with a `launcher`, opening `https://<name>.<domain>`: GradRadar, Jellyfin, qBittorrent, Duolingo streak, CreditRadar ([caddy.md](../network/caddy.md)). The `lan` ones only answer at home or over WireGuard         |
 
 **Their icons are JetBrainsMono Nerd Font glyphs**, the UI font, cut out at build time as SVGs in
 the palette's `text` color (fonttools, one `runCommand` per glyph) and named in the header with

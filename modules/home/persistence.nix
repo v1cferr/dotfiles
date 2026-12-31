@@ -126,7 +126,6 @@ in
         ".config/zap-bridge" # config.toml plus the webhook env file, both secret and hand-written
         ".config/career-intel" # the optional hand-written config.toml (allowed careers hosts, boards)
         ".config/Bitwarden CLI"
-        ".config/immich" # immich-go's server key
         ".local/share/rbw" # the Bitwarden CLI's device registration
         ".config/atuin" # the sync key (the config itself is a store link inside)
         ".local/share/com.vercel.cli" # login

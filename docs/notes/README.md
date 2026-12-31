@@ -182,7 +182,6 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [service-toggles](services/service-toggles.md) | the optional-service list, and why it is centralized                     |
 | [jellyfin](services/jellyfin.md)               | the media library, the UMask override, DLNA on the TV                    |
 | [jellyfin-tv](services/jellyfin-tv.md)         | what the living room TV plays, and testing it from here                  |
-| [immich](services/immich.md)                   | the photo library, why it lives in /srv, and why it is not a backup      |
 | [llama-swap](services/llama-swap.md)           | local models on demand, and why llama.cpp replaced Ollama                |
 | [opencommerce](services/opencommerce.md)       | my commerce gateway as Hermes' MCP, and why search is still empty        |
 | [duo](services/duo.md)                         | the compose stack declared in Nix, and the three Docker traps            |

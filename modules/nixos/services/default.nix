@@ -13,7 +13,6 @@
     ./codex.nix # the Codex CLI's declared config as its system layer (/etc/codex/config.toml)
     ./orca.nix # Orca's managed policy (/etc/orca/managed-policy.json): telemetry off
     ./jellyfin # the Jellyfin media server (native, systemd, the library in /srv/media)
-    ./immich.nix # Immich, a self-hosted Google Photos (native, systemd, the library in /srv/photos)
     ./qbittorrent.nix # the download client (a Web UI on 8080; it writes to /srv/media/torrents)
     ./hermes # Hermes Agent as its own user: ChatGPT, Anthropic, OpenRouter (ZDR), then llama-swap
     ./searxng.nix # a local metasearch engine, loopback only: Hermes' second search origin

@@ -13,10 +13,6 @@ The goal is to browse the phone's photos in Dolphin. What was weighed on 07/10/2
 - **KDE Connect.** It browses the phone live over SFTP (`kdeconnect://`), but only while the phone
   is awake and on the same network. Thumbnails for thousands of photos over SFTP are slow, and it
   has a long record of storage-permission bugs. Good for one-off browsing, which this is not.
-- **Immich's folder.** If the phone backed up to Immich, the originals would already sit in
-  `/srv/photos/immich`. But Immich here is the ARCHIVE next to Google Photos (see
-  [immich](immich.md)), its files belong to the `immich` user, and there is no rclone or WebDAV
-  view of an Immich library.
 - **Google Photos through rclone.** Its API does not hand out the originals.
 
 Syncthing leaves real files on the local disk: thumbnails are instant, it works with the phone

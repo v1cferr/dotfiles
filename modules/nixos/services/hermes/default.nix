@@ -23,6 +23,8 @@ let
   # every call only spent seconds on refusals. The MCP and the key stay; flip this to try again.
   googleSearch = false;
   google = googleSearch && config.sops.secrets ? google_search_api_key;
+  # Claude through Anthropic's API, prepaid credits: the first fallback, once its key is in the vault.
+  anthropic = config.sops.secrets ? anthropic_api_key;
   # The second search origin: the local SearXNG, when this host runs it.
   searx = config.my.services.searxng;
   llama = config.services.llama-swap;
@@ -81,24 +83,29 @@ in
           };
           # Tried in order on 429, 5xx, an auth failure or a missing model; each new message starts
           # again from the primary.
-          fallback_providers = [
-            # 2. Gemini, RESERVED. Only AI Ultra has a sanctioned OAuth outside agy (a pilot until
-            # 09/01/2027) and OpenRouter has no ZDR route for Gemini. With Ultra, uncomment:
-            # { provider = "gemini"; model = "gemini-4-neon"; }
-            #
-            # 3. OpenRouter, zero data retention: the account switch is the floor, and
-            # `provider_routing` below refuses providers that keep data.
-            {
-              provider = "openrouter";
-              model = "moonshotai/kimi-k3.1-pro";
+          # Gemini is RESERVED: only AI Ultra has a sanctioned OAuth outside agy (a pilot until
+          # 09/01/2027) and OpenRouter has no ZDR route for it. With Ultra, add before OpenRouter:
+          # { provider = "gemini"; model = "gemini-4-neon"; }
+          fallback_providers =
+            # 2. Claude, on the Anthropic API's credits. An API key and never the subscription's OAuth.
+            lib.optional anthropic {
+              provider = "anthropic";
+              model = "claude-sonnet-5-6";
             }
-            # 4. Local: llama-swap loads the model on this request and drops it 2 minutes later.
-            {
-              provider = "custom";
-              model = "qwen3.5-9b";
-              base_url = "http://127.0.0.1:${toString llama.port}/v1";
-            }
-          ];
+            ++ [
+              # 3. OpenRouter, zero data retention: the account switch is the floor, and
+              # `provider_routing` below refuses providers that keep data.
+              {
+                provider = "openrouter";
+                model = "moonshotai/kimi-k3.1-pro";
+              }
+              # 4. Local: llama-swap loads the model on this request and drops it 2 minutes later.
+              {
+                provider = "custom";
+                model = "qwen3.5-9b";
+                base_url = "http://127.0.0.1:${toString llama.port}/v1";
+              }
+            ];
           provider_routing.data_collection = "deny";
           # Web search: the ChatGPT subscription's own server-side search, the one chatgpt.com
           # uses. It only exists while the model is openai-codex; on the fallbacks the call fails
@@ -172,12 +179,15 @@ in
       };
 
       # The secrets as Hermes' .env: the OpenRouter key, the context server's token and, once in the
-      # vault, the Google Search key.
+      # vault, the Anthropic and Google Search keys.
       sops.templates."hermes.env" = {
         owner = cfg.user;
         content = ''
           OPENROUTER_API_KEY=${config.sops.placeholder.openrouter_api_key}
           CONTEXT_MCP_TOKEN=${config.sops.placeholder.context_mcp_token}
+        ''
+        + lib.optionalString anthropic ''
+          ANTHROPIC_API_KEY=${config.sops.placeholder.anthropic_api_key}
         ''
         # Not GEMINI_API_KEY: under that name Hermes would also offer Gemini as a model provider.
         + lib.optionalString google ''

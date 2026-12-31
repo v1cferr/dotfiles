@@ -30,19 +30,28 @@ user". The old `/var/lib/hermes/exports` was empty and stays behind, unused.
 
 ## The provider chain
 
-| Order | Provider                              | Model           | When it is used                                  |
-| ----- | ------------------------------------- | --------------- | ------------------------------------------------ |
-| 1     | `openai-codex` (ChatGPT subscription) | `gpt-6.1-sol`   | always first                                     |
-| 2     | Gemini (subscription)                 | reserved        | not wired: see below                             |
-| 3     | `openrouter`, zero data retention     | `kimi-k3.1-pro` | the primary answered 429, 5xx or an auth failure |
-| 4     | `custom`, llama-swap on loopback      | `qwen3.5-9b`    | OpenRouter failed as well                        |
+| Order | Provider                               | Model               | When it is used                                  |
+| ----- | -------------------------------------- | ------------------- | ------------------------------------------------ |
+| 1     | `openai-codex` (ChatGPT subscription)  | `gpt-6.1-sol`       | always first                                     |
+| 2     | `anthropic` (API key, prepaid credits) | `claude-sonnet-5-6` | the primary answered 429, 5xx or an auth failure |
+| 3     | `openrouter`, zero data retention      | `kimi-k3.1-pro`     | Anthropic failed as well                         |
+| 4     | `custom`, llama-swap on loopback       | `qwen3.5-9b`        | OpenRouter failed as well                        |
 
 `fallback_providers` is native to Hermes. Each new message starts again from the primary.
+
+**Why Claude comes before OpenRouter (31/12/2026).** The Anthropic account has credits to spend,
+and OpenRouter's balance is small and not topped up on a schedule. It takes an API key
+(`anthropic_api_key`, the one the context project uses), never the Claude subscription: Hermes
+offers that OAuth, but Anthropic
+[does not permit it](https://code.claude.com/docs/en/legal-and-compliance) in third-party apps.
+Any other Claude model is a pick in the Webapp. Measured the same day on the pinned Hermes, in a
+scratch home: `claude-sonnet-5-6` and `claude-opus-5-6` both answered. This route has no ZDR
+switch like OpenRouter's: it follows the API account's own retention terms.
 
 **Why Gemini is reserved (12/12/2026).** Google allows the subscription outside agy only for AI
 Ultra, as a pilot that ends on 09/01/2027, under the unpaid-services terms with no ZDR. The plan
 here is AI Pro. OpenRouter has no ZDR endpoint for Gemini's own models either, only for the open
-Gemma ones. The entry is commented in the module, ready for Ultra.
+Gemma ones. The entry is a comment in the module, ready for Ultra.
 
 **ZDR on OpenRouter** comes from the account setting (`openrouter.ai/settings/privacy`, ZDR only,
 every group) plus `provider_routing.data_collection = "deny"`. Hermes has no per-request `zdr`

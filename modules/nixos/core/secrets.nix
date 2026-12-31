@@ -129,7 +129,7 @@ in
       anthropic_api_key = {
         owner = "v1cferr";
         mode = "0400";
-      }; # user-readable: the context project reads it at run time for its Claude fact-extraction tier
+      }; # user-readable: the context project reads it at run time; Hermes gets it through its env template
     }
     // lib.optionalAttrs (builtins.elem "context_mcp_token" sopsKeys) {
       context_mcp_token = {

@@ -117,9 +117,14 @@ the left and opens it by itself, and the git panel was declared open on top of t
 last panels. MEASURED on 31/12/2026, Zed 1.33.0 in a headless sway: a session saved with the threads
 list and the git panel open came back with both. CTRL+ALT+J and CTRL+SHIFT+E, once per project.
 
-The look is my old `settings.json`'s: `vscode-icons`, size 14 (13 in the terminal, both over
+The look is my old `settings.json`'s: `vscode-icons`, code at 14 (13 in the terminal, both over
 Stylix's sizes), and VS Code's defaults it never turned off, the minimap and the sticky scroll. The
 colors stay the palette's, since that VS Code was on Tokyo Night too.
+
+The interface is at `ui_font_size` 18, with the `comfortable` density. Zed has no icon size of its
+own: icons are drawn in proportion to that font (a status bar one is 14 px at Zed's default of 16),
+so the 14 of the first version made them about 12 px, too small to click. Compared on 31/12/2026 at
+2560x1440: 16 is Zed's default, 20 cuts more of the names in the tree. The code's size is separate.
 
 Rejected:
 

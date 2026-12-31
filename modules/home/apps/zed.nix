@@ -152,6 +152,7 @@ in
       project_panel = {
         dock = "left";
         starts_open = true;
+        default_width = 320; # 240 cuts the file names at this font size
         folder_indicator = "both"; # chevron and folder icon
         entry_spacing = "standard";
         indent_size = 12;
@@ -188,7 +189,8 @@ in
 
       icon_theme = "VSCode Icons for Zed (Dark)";
       buffer_font_size = lib.mkForce 14; # over Stylix's sizes
-      ui_font_size = lib.mkForce 14;
+      ui_font_size = lib.mkForce 18; # the icons scale with it
+      "unstable.ui_density" = "comfortable"; # more room around each button
       tabs = {
         file_icons = true;
         git_status = true;

@@ -2007,15 +2007,6 @@
       "check": "read",
       "watch": false
     },
-    "un-doc-a-res-80-302": {
-      "title": "A/RES/80/302",
-      "url": "https://docs.un.org/A/RES/80/302",
-      "authority": "United Nations",
-      "document_id": "A/RES/80/302",
-      "checked_at": "2026-12-24",
-      "check": "listed",
-      "watch": false
-    },
     "un-rule-maritime": {
       "title": "IMO: World Maritime Day theme 2026-2027 (the final Thursday of September)",
       "url": "https://www.imo.org/en/about/events/pages/world-maritime-theme-2026-2027.aspx",
@@ -5127,26 +5118,6 @@
       "sources": [
         "un-observances",
         "un-doc-a-res-75-170"
-      ]
-    },
-    {
-      "id": "un-international-day-of-safe-secure-and-trustworthy-artificial--2026-08-31",
-      "name": "International Day of Safe, Secure and Trustworthy Artificial Intelligence",
-      "jurisdiction": "UN",
-      "kind": "observance",
-      "applicability": [
-        "observance"
-      ],
-      "rule": {
-        "type": "date",
-        "date": "2026-08-31"
-      },
-      "status": "verified",
-      "verified_at": "2026-12-24",
-      "basis": "UN observance, as listed for 2026",
-      "sources": [
-        "un-observances",
-        "un-doc-a-res-80-302"
       ]
     },
     {

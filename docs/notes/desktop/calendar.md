@@ -80,7 +80,7 @@ and Carnaval's Tuesday on 29/02/2028 is a test of its own.
 | [Lei 662/1949](https://www.planalto.gov.br/ccivil_03/leis/l0662.htm), [6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm), [9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm), [14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) | Planalto, revoked wording skipped                                         | the national civil holidays; religious ones are municipal law                                         |
 | [Lei SP 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/lei-9497-05.03.1997.html)                                                                                                                                                                                               | ALESP answered 503 on 18/10; read on 13/11/2026                           | art. 1º: 9 July, civil holiday; 2020 alone moved to 25 May (Lei 17.264/2020)                          |
 | [Decreto SP 71.128/2026](https://www.doe.sp.gov.br/executivo/decretos/decreto-n-71128-de-21-de-dezembro-de-2026-202612211182022376257)                                                                                                                                                               | the DOE's text through its public API (24/12/2026)                        | the State's optional days of 2027, for its own staff                                                  |
-| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 248 observances for 2026, 246 for 2027; re-read 29/12/2026, text unchanged                            |
+| [UN, International Days and Weeks](https://www.un.org/observances/list-days-weeks)                                                                                                                                                                                                                   | the page's rows, imported                                                 | 247 observances for 2026, 246 for 2027; re-read 29/12/2026, text unchanged                            |
 
 Three later portarias reworded Portaria 2083/2025, found on 24/12/2026 in the Diário Oficial's own
 search (the city's holidays page shows none of them), and all recorded:
@@ -119,6 +119,10 @@ right for a fixed day and wrong for one that moves, so `import-un`:
 
 Vesak and the Week of Science and Peace need their dates added by hand each year. The Maritime Day's
 rule was found on 29/12/2026, on IMO's own page of the 2026-2027 theme.
+
+The artificial intelligence day (31 August) was recorded for 2026 until 31/12/2026, as the page lists
+it. A/RES/80/302, adopted on 31/08/2026 and read on 31/12/2026, designates it "to be observed annually
+beginning in 2027" (paragraph 1), so the 2026 record was removed and the 2027 one stays.
 
 The 2027 list was imported on 29/12/2026. The page still names no year and dates no row 2027, so each
 fixed day stands on being annual:

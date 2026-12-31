@@ -202,11 +202,17 @@ finished work. What was closed is in the [august history](history/2026/08-august
       • IoT and guests share the main LAN: the Samsung TV and an unnamed `wlan0` device see every
         PC. The fix is a second SSID with its own zone, internet only. Deferred because every IoT
         device has to be re-joined to the new network, not because the risk is small.
+      • HOW, from OpenWrt's own guide (read 31/12/2026): an empty bridge, an interface and a `guest`
+        zone on it (input and forward REJECT, forwarding to wan), plus DNS and DHCP rules. No VLAN,
+        since no wired port joins. The TV stays in the LAN, because DLNA does not cross networks,
+        and Home Assistant needs a LAN to IoT forwarding and its discovery retested.
+      • A DMZ was weighed the same day and rejected: OpenWrt's is a wired port for a SEPARATE server,
+        and Jellyfin runs on the desk itself. It got a fence instead (docs/notes/services/jellyfin.md).
       • The brother's PC is exposed on 2223 (DNAT since 18/08/2026, his request: Claude Code from his
         phone), with ONLY his Microsoft account password, no second factor and no fail2ban, and it
         sits in the main LAN, so a leaked password reaches the whole house. Recommended: close 2223
         and give his phone a WireGuard peer; second best, key-only auth on that port. His PC, so his
-        call too.
+        call too. On 31/12/2026 the owner confirmed it: leave it alone, it is his.
 
 - [ ] WireGuard peer `fai-workstation` (10.10.10.5): alive or legacy? (opened on 10/08/2026; on
       08/10/2026 the owner confirmed it and `pc-nizario` are HIS, used now and then, so both stay)

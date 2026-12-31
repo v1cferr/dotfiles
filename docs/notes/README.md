@@ -180,7 +180,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | Page                                           | What you would come here asking                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------ |
 | [service-toggles](services/service-toggles.md) | the optional-service list, and why it is centralized                     |
-| [jellyfin](services/jellyfin.md)               | the media library, the UMask override, DLNA on the TV                    |
+| [jellyfin](services/jellyfin.md)               | the media library, its fence, the UMask override, DLNA on the TV         |
 | [jellyfin-tv](services/jellyfin-tv.md)         | what the living room TV plays, and testing it from here                  |
 | [llama-swap](services/llama-swap.md)           | local models on demand, and why llama.cpp replaced Ollama                |
 | [opencommerce](services/opencommerce.md)       | my commerce gateway as Hermes' MCP, and why search is still empty        |

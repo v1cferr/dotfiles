@@ -220,4 +220,8 @@ in
   # THE SSH DOOR: who is asked for the code and who is not, by source, with real logins.
   # A package for the same reason as vm-boot: docs/notes/network/network.md
   vm-ssh = import ./vm-ssh.nix { inherit pkgs; };
+
+  # THE JELLYFIN FENCE: what an intruder in Jellyfin reaches, and that the TV still works.
+  # A package for the same reason as vm-boot: docs/notes/services/jellyfin.md#the-fence
+  vm-jellyfin = import ./vm-jellyfin.nix { inherit pkgs; };
 }

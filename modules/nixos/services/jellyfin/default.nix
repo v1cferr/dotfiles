@@ -41,6 +41,8 @@ let
   };
 in
 {
+  imports = [ ./fence.nix ];
+
   # The media's shared group: the owner is me (I copy/manage), the reader is jellyfin.
   users.groups.media = { };
   # The jellyfin USER only exists when the SERVICE does, so it sits behind the toggle: with the

@@ -35,6 +35,58 @@ the password.
 MEASURED on 28/12/2026 from a phone in another house, through the `public` vhost: a 9 Mbps 1080p
 episode direct played in the Android app at about 10 Mbps, 0.2% retransmitted, no `ffmpeg`.
 
+## The fence
+
+`modules/nixos/services/jellyfin/fence.nix`, since 31/12/2026. Jellyfin is the one web service the
+internet reaches, and in 2026 it had a hole that needed no login
+([CVE-2026-35033](https://www.sonarsource.com/blog/jellyfin-remote-code-execution/), fixed in
+10.11.7, before this server's 12.4). A DMZ on the router would not help: the server is this PC, so
+the DMZ would hold my desk too. The fence is that DMZ, drawn around the process.
+
+Before it, a process of the `jellyfin` user could open any service on loopback, Basic Memory among
+them, which has no login, and any machine of the house. My home was already closed to it (0700).
+
+| It may start a connection to           | Why                                                          |
+| -------------------------------------- | ------------------------------------------------------------ |
+| the TV, `192.168.1.20`, any port       | DLNA calls the set, and answers its discovery (below)        |
+| UDP multicast, and port 7359's answers | the DLNA announcement and the apps' "find my server"         |
+| port 53 on the LAN                     | the router's DNS                                             |
+| its own port 8096                      | itself                                                       |
+| the internet, over IPv4                | metadata, subtitles, plugins                                 |
+
+Everything else is refused: loopback, the LAN, the tunnel, Docker, the VPNs and all IPv6. IPv6 goes
+whole because the house's machines have public addresses under a prefix the ISP changes, so no rule
+can tell them from the internet. Answers to whoever called it always pass, so Caddy, the apps and
+the TV's streams are untouched. `ffmpeg` runs as the same user and is inside too.
+
+**The TV is allowed by address and not by port.** The server answers the TV's search from a random
+UDP port (36093 when measured on 31/12/2026), so a rule on port 1900 would have made it vanish from
+the set. If the TV's lease changes on the router, change `tv` in the module.
+
+On the disk, the system is read-only for it, `/home` and `/mnt` do not exist, and of `/srv` it sees
+only `/srv/media`. A library anywhere else needs a `BindPaths` line first.
+
+**A refusal is a signal**, since a healthy Jellyfin has no reason to knock there:
+
+```bash
+journalctl -k --grep 'jellyfin-fence blocked'
+```
+
+`nix build .#vm-jellyfin` proves all of it in two VMs, one playing the TV, another PC, the tunnel
+and the internet: each refused address answers root and refuses `jellyfin`, and a firewall reload
+changes nothing.
+
+From this PC, the TV note's discovery script now times out. The answer would go to this machine's
+own address, which is refused, and not to the TV's.
+
+## Known Proxies: who is really visiting
+
+Jellyfin only believes Caddy's `X-Forwarded-For` when `127.0.0.1` is in Dashboard > Networking >
+Known proxies. Without it a visitor from the internet looks like this machine, so the log is
+useless and "allow remote connections" per user never applies. On 28 and 29/12/2026, with someone
+watching from another house, the log only had `127.0.0.1` and LAN addresses. It is the server's
+state (rule 6), set in the web UI, and it takes a `systemctl restart jellyfin`.
+
 ## The shared group
 
 The library lives in `/srv/media` (an SSD) and is shared through the `media` group: I manage the

@@ -123,13 +123,16 @@ several origins, and the model is told to cross them:
 
 - **Webapp** (the main one): the Desktop workspace in a browser, with the CLI's sessions, named
   agents, Routines, the Memory Graph and the MCP servers. The gateway serves it as the `hermes`
-  uid on `127.0.0.1:9120`, from the bundle in the store. Open `http://hermes.localhost:9120` and
-  sign in as `v1cferr` with the password in the Bitwarden item "Hermes Webapp".
+  uid on `127.0.0.1:9120`, from the bundle in the store. Open `https://hermes.v1cferr.dev` and
+  sign in as `v1cferr` with the password in the Bitwarden item "Hermes Webapp". With the router's
+  DNS down, `http://127.0.0.1:9120` still works on this machine.
 - **Why a password and not the one-use link:** Hermes spends a launch link only over a
   connection owned by its own uid, and my browser runs as me, so every link answered "already
   used or has expired" (13/12/2026). Its password gate engages only when `webapp.public_url`
-  names a non-loopback host; `hermes.localhost` is one by name, and the browser resolves every
-  `*.localhost` to 127.0.0.1 itself, so the page stays on this machine. The password reaches
+  names a non-loopback host, which is the Caddy name below. A host with no `hermes` entry in
+  `my.ingress` falls back to `hermes.localhost`, which the browser resolves to 127.0.0.1 itself, so
+  the page stays on that machine. Hermes answers only to the one name in `public_url` and to
+  loopback, and any other Host header gets a 400. The password reaches
   Hermes through the sops env template (`hermes_webapp_password`); the session-signing key is
   made once in `/var/lib/hermes-webapp-secret`, so a gateway restart keeps the session. Until the
   password is in the vault the Webapp has no working way in. Tested on a scratch gateway with the
@@ -139,9 +142,30 @@ several origins, and the model is told to cross them:
   my own uid, and when it cannot reach the gateway it starts its own backend outside the sandbox.
   On Linux it is a Home Manager Electron build that the flake supports only best-effort.
 - **TUI:** `hermes --tui`, for the terminal.
-- **Phone, later:** off-loopback the Webapp demands a sign-in provider, and the browser needs
-  HTTPS for the microphone and notifications. The route is a Caddy subdomain reachable only over
-  WireGuard, reusing this password gate. Whoever signs in runs commands as `hermes`.
+- **Phone:** [Conduit](https://github.com/cogwheel0/conduit), through the same
+  `https://hermes.v1cferr.dev`. Next section.
+
+## The phone, through Conduit
+
+Conduit has a Hermes mode of its own, and the Webapp's listener already speaks it. The ingress
+entry `hermes` (`hosts/ex-b560m-v5/services.nix`) is `lan`, so Caddy answers 403 to anyone outside
+the home network and WireGuard. Away from home the phone needs its tunnel up. It stays `lan`
+because whoever signs in runs commands as `hermes`.
+
+In the app: **Hermes Agent**, connection mode **Desktop Gateway**, address
+`https://hermes.v1cferr.dev`, authentication **Native** ("Sign In with Hermes"), then the
+Webapp's user and password, and the `default` profile.
+
+- **Port 9120, never 9119.** 9119 is the backend for Hermes Desktop: it reports
+  `auth_required: false`, with a session token and the loopback bind as its guards and no sign-in.
+- **Why not the Responses API mode.** It needs Hermes' API server, one more listener with one more
+  key, and it cannot pick a profile or attach files other than images.
+- **Measured on 31/12/2026**, on a scratch gateway with the pinned Hermes behind a scratch Caddy
+  with this name and gate, making the calls Conduit's source makes: 401 without sign-in and with a
+  wrong password, a token from the native (PKCE) flow, 200 on `/api/profiles` with it, and the
+  WebSocket open through Caddy with a ticket that works once. Nothing extra in the Caddyfile.
+- **Push notifications are off.** They need a third-party plugin inside Hermes
+  (`cogwheel0/conduit-hermes-push`), which would run with everything Hermes can reach.
 
 ## Turning it on
 

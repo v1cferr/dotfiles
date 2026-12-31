@@ -84,6 +84,16 @@
       comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
     };
   }
+  # The Webapp's port (9120), never the backend's (9119), which has no sign-in, only a local token.
+  // lib.optionalAttrs config.services.hermes-agent.enable {
+    hermes = {
+      upstream = config.services.hermes-agent.settings.webapp.port;
+      expose = "lan";
+      launcher.title = "Hermes";
+      launcher.glyph = "md-robot_outline";
+      comment = "Hermes' Webapp and the phone's Conduit. Whoever signs in runs commands as `hermes`, so it never leaves the house.";
+    };
+  }
   # Only while the receiver exists, so the tunnel never maps a name to a closed port.
   // lib.optionalAttrs config.services.webhook.enable {
     ci = {

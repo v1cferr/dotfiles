@@ -139,16 +139,20 @@ in
           # on loopback. Its one-use links never work here: Hermes spends one only over a
           # connection owned by its own uid, and my browser runs as me (13/12/2026: "already used
           # or has expired" on a fresh link). So it signs in with a password instead, and the gate
-          # that asks for it engages only when `public_url` names a non-loopback host:
-          # `hermes.localhost`, which the browser resolves to 127.0.0.1 on its own, keeps it
-          # on this machine. A phone over WireGuard later needs HTTPS (Caddy) on top.
+          # that asks for it engages only when `public_url` names a non-loopback host. That is the
+          # Caddy name when the host's ingress has a `hermes` entry (my phone's Conduit signs in
+          # there), else `hermes.localhost`, which the browser resolves to 127.0.0.1 on its own.
           webapp = {
             enabled = true;
             host = "127.0.0.1";
             port = webappPort;
           }
           // lib.optionalAttrs webappPassword {
-            public_url = "http://hermes.localhost:${toString webappPort}";
+            public_url =
+              if config.my.ingress ? hermes then
+                "https://hermes.${config.my.net.domain}"
+              else
+                "http://hermes.localhost:${toString webappPort}";
           };
           # The account; its password comes in through the env template.
           dashboard = lib.optionalAttrs webappPassword {

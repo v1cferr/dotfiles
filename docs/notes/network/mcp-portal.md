@@ -109,3 +109,6 @@ So signing in again does not refresh the list. In ChatGPT, open the connection u
 **Refresh**, and start a NEW conversation
 ([OpenAI's steps](https://developers.openai.com/plugins/deploy/connect-chatgpt)). Every change to
 `allow` or to a contract needs the same.
+
+It worked the same day: after the Refresh the portal counted three successful tool calls, the first in
+the week, and the hourly check went back to zero findings.

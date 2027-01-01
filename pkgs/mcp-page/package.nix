@@ -14,6 +14,7 @@ let
       ./mcp_page.py
       ./test_mcp_page.py
       ./style.css
+      ./pt-br.json
     ];
   };
 in
@@ -32,7 +33,7 @@ runCommand "mcp-page"
     flake8 --extend-ignore E501 .
     mypy --strict --no-error-summary --cache-dir=/dev/null mcp_page.py
     ${python3}/bin/python3 -m unittest -q
-    install -Dm644 mcp_page.py $out/lib/mcp-page/mcp_page.py
+    install -Dm644 -t $out/lib/mcp-page mcp_page.py pt-br.json
     install -Dm644 style.css $out/share/mcp-page/style.css
     makeWrapper ${python3}/bin/python3 $out/bin/mcp-page --add-flags "-s $out/lib/mcp-page/mcp_page.py"
   ''

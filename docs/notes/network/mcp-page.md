@@ -53,7 +53,18 @@ scripts. The price is no search box: 17 rows and the browser's own find do it.
 Three layouts were drawn before this one (a grid, a page for each server, a list by exposure), and on
 01/01/2027 I chose to join them: the grid first, the list on top, a page behind each name.
 
+## Two languages
+
+English is at `/` and Portuguese at `/pt/`, each page with a link to itself in the other. The address is
+what holds the choice: with no script and no cookie, a bookmark on `/pt/` is how it is remembered.
+
+English is the source. `pkgs/mcp-page/pt-br.json` maps each English sentence to its Portuguese, the ones
+in `catalog.nix` too, and the build fails on one that is missing, so neither language falls behind. It is
+an exception to rule 17, on purpose: the Portuguese is what the page shows, like the lock screen's, and
+the code around it stays in en-US.
+
 ## Adding a server
 
-Give it to the client as usual and add its entry to `catalog.nix`; the evaluation says so if you forget.
+Give it to the client as usual, add its entry to `catalog.nix` and its Portuguese to `pt-br.json`; the build
+says so if you forget either.
 For one behind the portal, [the portal's steps](mcp-portal.md#adding-a-server) come first.

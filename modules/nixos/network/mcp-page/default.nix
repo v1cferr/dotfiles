@@ -125,7 +125,12 @@ let
     ) exposed
   );
 
-  catalog = writeText "mcp-catalog.json" (
+  # The program refuses a catalog with a sentence that has no Portuguese (pkgs/mcp-page/pt-br.json).
+  catalog = runCommand "mcp-catalog.json" { } ''
+    ${lib.getExe mcp-page} check ${data}
+    cp ${data} $out
+  '';
+  data = writeText "mcp-catalog-data.json" (
     builtins.toJSON {
       portal = "${portal.subdomain}.${config.my.net.domain}";
       clients = map (c: {

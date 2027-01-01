@@ -150,6 +150,7 @@ let
     };
     razer-dpi = final.callPackage ../pkgs/razer-dpi/package.nix { }; # the Razer mouse's live DPI, over hidraw
     python-validity = final.callPackage ../pkgs/python-validity/package.nix { }; # the T480s fingerprint driver, behind open-fprintd
+    mcp-portal = final.callPackage ../pkgs/mcp-portal/package.nix { }; # the declared MCP servers against Cloudflare; the module adds the manifest
     notify = final.callPackage ../pkgs/notify/package.nix { }; # the ntfy push, shared by the shell and sshd's PAM
     # Orca's agent skills, from the SAME Orca the desktop runs, so a bump moves both together.
     orca-skills = final.callPackage ../pkgs/orca-skills/package.nix {

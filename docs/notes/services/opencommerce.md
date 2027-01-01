@@ -54,6 +54,27 @@ agents; Terabyte answers 403 to robots.txt itself. Only KaBuM is in.
 The server is `trust: untrusted` in Hermes, so each call asks first: once, for the session, or always for
 that one tool. `/yolo` and `approvals.mode: off` skip the question.
 
+## Behind the MCP portal, later
+
+Not exposed on 01/01/2027. The process on 8085 is the LOCAL profile: it holds my watches, and
+`watch_product` and `unwatch` write, so it is not what goes out. The project is building a second
+process, `gateway remote`, in its issue 59: only tools that read public offers, a token per client, its
+own loopback address (`OCG_REMOTE_ADDR`, 127.0.0.1:8081 by default). That one becomes the entry in
+[mcp-portal](../network/mcp-portal.md#adding-a-server):
+
+```nix
+my.mcpPortal.servers.opencommerce = {
+  subdomain = "commerce";
+  port = 8081; # `gateway remote`, never 8085
+  allow = [ ]; # the remote profile's own list, once it is merged
+  contract = ../../pkgs/mcp-portal/contracts/opencommerce.json;
+  probe.tool = "search_products";
+};
+```
+
+What it waits for: that profile merged and pinned here, a unit for it in the module, its client token
+in Bitwarden, and my yes to the Access application and the DNS route.
+
 ## Backup
 
 A `pg_dump` goes to `/var/backup/postgres/opencommerce.dump` before each restic snapshot. To restore:

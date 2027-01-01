@@ -25,6 +25,7 @@ in
     claude-desktop # someone else's flake + the keyring wrapper from here
     codex # ./pkgs: the official binary, so the check proves the fetch and the wrapper
     antigravity-cli # ./pkgs: the official binary, so the check proves the fetch and the patchelf
+    mcp-portal # ./pkgs: flake8, mypy and the tests at build; the module wraps it with the manifest
     basic-memory # ./pkgs: building it IS the proof that our uv.lock still resolves
     vendored-bump # ./tools: same, and building it proves every updateScript still resolves
     curseforge-fix-perms # ./pkgs: same

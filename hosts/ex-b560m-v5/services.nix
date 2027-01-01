@@ -46,6 +46,28 @@
   # The M51's Syncthing Device ID (paired 07/10/2026). Not a secret: it is public key material.
   my.phoneSync.deviceId = "GEVX7TN-N65J2KA-ZZM3XF3-SVVMH6Y-5WQO6A6-ENGMBXI-MLFBX2V-H7XVAQV";
 
+  # The MCP servers behind mcp.v1cferr.dev, each with its tunnel entry (docs/notes/network/mcp-portal.md).
+  # Basic Memory has NO auth of its own, and only the GENERAL server goes: the fai one is asserted out.
+  my.mcpPortal.servers.basic-memory-general = {
+    subdomain = "memory";
+    inherit (config.my.memory.servers.general) port;
+    allow = [
+      "bm_context"
+      "bm_edit"
+      "bm_find"
+      "bm_list"
+      "bm_project_list"
+      "bm_read"
+      "bm_recent"
+      "bm_search"
+      "bm_write"
+    ];
+    contract = ../../pkgs/mcp-portal/contracts/basic-memory-general.json;
+    probe.tool = "bm_project_list";
+    probe.forbid = [ "fai" ];
+    comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
+  };
+
   my.ingress = {
     jellyfin = {
       upstream = 8096;
@@ -73,14 +95,6 @@
       launcher.title = "Home Assistant";
       launcher.glyph = "md-home_automation";
       comment = "Home Assistant. It drives physical devices (a shower among them), so it never leaves the house.";
-    };
-
-    # The ChatGPT connector's upstream (V1C-82). Basic Memory has NO auth of its own, so Access at the
-    # edge is the only gate, and only the GENERAL server: the fai one never gets an entry.
-    memory = {
-      upstream = config.my.memory.servers.general.port;
-      expose = "tunnel";
-      comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
     };
   }
   # The Webapp's port (9120), never the backend's (9119), which has no sign-in, only a local token.

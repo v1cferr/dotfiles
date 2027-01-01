@@ -115,11 +115,10 @@ finished work. What was closed is in the [august history](history/2026/08-august
       [notes/apps/basic-memory.md](notes/apps/basic-memory.md)). The knowledge work itself moved to
       the context repository, which tracks it in its own ADRs and issues, so what stays here is
       runtime.
-      • THE REMOTE ENDPOINT FOR THE WEB APPS is undecided. ChatGPT web only talks to a public HTTPS
-        MCP server with OAuth, and Basic Memory has no authentication of its own, so it needs a
-        tunnel plus an OAuth layer in front of the GENERAL server only (Cloudflare Tunnel with
-        Access is the candidate). Allowed through it: reads, writes and edits; the
-        destructive tools are refused at the gateway. The FAI server is never exposed.
+      • THE PORTAL'S OWN STATE IS NOT WATCHED YET: the hourly check needs a read-only Cloudflare token
+        in Bitwarden ([notes/network/mcp-portal.md](notes/network/mcp-portal.md#the-hourly-check)).
+      • OPENCOMMERCE BEHIND THE PORTAL waits for its remote profile
+        ([notes/services/opencommerce.md](notes/services/opencommerce.md#behind-the-mcp-portal-later)).
       • GEMINI WEB IS OUT FOR NOW: its custom MCP apps are limited to the US (checked
         25/09/2026), so Gemini reaches the memory through agy, locally.
       • CODEX'S ENDPOINT IS A LITERAL in its declared config (`modules/home/shell/codex/config.toml`),

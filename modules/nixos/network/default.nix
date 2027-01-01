@@ -12,6 +12,7 @@
     ./network.nix # NetworkManager, BBR and the redirect hardening
     ./router.nix # `router-sync`: it mirrors the OpenWrt's UCI into the repo (visibility, not push)
     ./tunnel.nix # the Cloudflare Tunnel (outbound only); its ingress is the `expose = "tunnel"` entries
+    ./mcp-portal.nix # my.mcpPortal: the MCP servers behind the Cloudflare portal, their allowlist and hourly check
     ./tor.nix # the Tor client: a local SOCKS5 on 127.0.0.1:9050 (an anonymous exit for a CLI)
   ];
 }

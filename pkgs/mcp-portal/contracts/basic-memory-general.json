@@ -1,0 +1,212 @@
+{
+  "bm_context": {
+    "required": [
+      "identifier",
+      "project"
+    ],
+    "optional": [
+      "compact",
+      "depth",
+      "max_related",
+      "output_format",
+      "page",
+      "page_size",
+      "since"
+    ]
+  },
+  "bm_delete": {
+    "required": [
+      "project"
+    ],
+    "optional": [
+      "expected_checksum",
+      "identifier",
+      "output_format",
+      "path",
+      "recursive"
+    ]
+  },
+  "bm_edit": {
+    "required": [
+      "command",
+      "identifier",
+      "project"
+    ],
+    "optional": [
+      "content",
+      "expected_checksum",
+      "expected_replacements",
+      "find_text",
+      "metadata",
+      "output_format",
+      "replace_subsections",
+      "section"
+    ]
+  },
+  "bm_find": {
+    "required": [
+      "project"
+    ],
+    "optional": [
+      "depth",
+      "fields",
+      "filters",
+      "name",
+      "output_format",
+      "page",
+      "page_size",
+      "path"
+    ]
+  },
+  "bm_list": {
+    "required": [
+      "project"
+    ],
+    "optional": [
+      "glob",
+      "output_format",
+      "page",
+      "page_size",
+      "path",
+      "sort"
+    ]
+  },
+  "bm_man": {
+    "required": [],
+    "optional": [
+      "output_format",
+      "page",
+      "query"
+    ]
+  },
+  "bm_move": {
+    "required": [
+      "destination",
+      "project"
+    ],
+    "optional": [
+      "destination_project",
+      "expected_checksum",
+      "identifier",
+      "output_format",
+      "path"
+    ]
+  },
+  "bm_project_create": {
+    "required": [
+      "name",
+      "path"
+    ],
+    "optional": [
+      "output_format",
+      "set_default",
+      "workspace"
+    ]
+  },
+  "bm_project_list": {
+    "required": [],
+    "optional": [
+      "output_format"
+    ]
+  },
+  "bm_read": {
+    "required": [
+      "identifier",
+      "project"
+    ],
+    "optional": [
+      "end_line",
+      "include_content",
+      "include_frontmatter",
+      "max_tokens",
+      "output_format",
+      "section",
+      "start_line"
+    ]
+  },
+  "bm_recent": {
+    "required": [
+      "project"
+    ],
+    "optional": [
+      "items",
+      "output_format",
+      "page",
+      "page_size",
+      "since"
+    ]
+  },
+  "bm_schema_diff": {
+    "required": [
+      "note_type",
+      "project"
+    ],
+    "optional": [
+      "output_format"
+    ]
+  },
+  "bm_schema_infer": {
+    "required": [
+      "note_type",
+      "project"
+    ],
+    "optional": [
+      "output_format",
+      "threshold"
+    ]
+  },
+  "bm_schema_validate": {
+    "required": [
+      "project"
+    ],
+    "optional": [
+      "identifier",
+      "note_type",
+      "output_format"
+    ]
+  },
+  "bm_search": {
+    "required": [],
+    "optional": [
+      "all_projects",
+      "categories",
+      "compact",
+      "filters",
+      "identifier",
+      "items",
+      "lines",
+      "max_matches",
+      "min_similarity",
+      "mode",
+      "note_types",
+      "output_format",
+      "page",
+      "page_size",
+      "path",
+      "project",
+      "projects",
+      "query",
+      "since",
+      "time_kind",
+      "valid_at",
+      "valid_overlaps"
+    ]
+  },
+  "bm_write": {
+    "required": [
+      "content",
+      "project"
+    ],
+    "optional": [
+      "directory",
+      "expected_checksum",
+      "identifier",
+      "metadata",
+      "note_type",
+      "output_format",
+      "overwrite",
+      "tags",
+      "title"
+    ]
+  }
+}

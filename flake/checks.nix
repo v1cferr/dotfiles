@@ -323,6 +323,39 @@ in
       touch $out
     '';
 
+  # The MCP catalog the portal's clients were given, against the packaged server: a bump that renames
+  # a tool fails here, before the switch. docs/notes/network/mcp-portal.md#the-contract
+  mcp-contract =
+    let
+      inherit (self.nixosConfigurations.ex-b560m-v5) pkgs;
+    in
+    pkgs.runCommand "check-mcp-contract"
+      {
+        nativeBuildInputs = [
+          pkgs.basic-memory
+          pkgs.diffutils
+          pkgs.mcp-portal
+        ];
+      }
+      ''
+        export HOME=$TMPDIR BASIC_MEMORY_CONFIG_DIR=$TMPDIR/bm BASIC_MEMORY_AUTO_UPDATE=false
+        export FASTMCP_SHOW_SERVER_BANNER=false # the banner asks PyPI for a newer version
+        export BASIC_MEMORY_PROJECT_ROOT=$TMPDIR/k BASIC_MEMORY_DEFAULT_PROJECT=personal
+        export BASIC_MEMORY_PROJECTS='{"personal":{"path":"'$TMPDIR'/k/personal"}}'
+        mkdir -p k/personal
+        bm mcp --transport streamable-http --host 127.0.0.1 --port 8765 > server.log 2>&1 &
+        for _ in $(seq 60); do
+          mcp-portal snapshot 8765 > live.json 2> probe.log && break
+          sleep 1
+        done
+        [ -s live.json ] || { cat server.log probe.log; exit 1; }
+        diff -u ${../pkgs/mcp-portal/contracts/basic-memory-general.json} live.json || {
+          echo "the catalog changed: docs/notes/network/mcp-portal.md#the-contract"
+          exit 1
+        }
+        touch $out
+      '';
+
   # Quickshell's pure logic (the lock's quotes and ink, the energy and system math), run headless by
   # Qt's own test runner: the files under test import only QtQml. docs/notes/desktop/lockscreen.md#testing
   quickshell-logic =

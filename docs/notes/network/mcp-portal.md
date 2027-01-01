@@ -1,0 +1,110 @@
+# mcp-portal
+
+Modules: [`modules/nixos/network/mcp-portal.nix`](../../../modules/nixos/network/mcp-portal.nix),
+[`pkgs/mcp-portal/package.nix`](../../../pkgs/mcp-portal/package.nix)
+
+My remote MCP servers, declared once. `my.mcpPortal.servers.<id>` says which loopback port goes out,
+under which name and with which tools; the [tunnel](tunnel.md) entry, the expected allowlist and an
+hourly check come from it. Why not OpenTofu: [0028](../../decisions/0028-mcp-portal-declared-in-nix.md).
+
+## What an entry holds
+
+| Field       | What it is                                                                      |
+| ----------- | ------------------------------------------------------------------------------- |
+| the name    | the server's id on Cloudflare, which also prefixes its tools for the client     |
+| `subdomain` | the upstream's name; it becomes a `my.ingress` entry with `expose = "tunnel"`   |
+| `port`      | the loopback port, serving Streamable HTTP at `/mcp`                            |
+| `allow`     | the tools the portal exposes; every other tool and every prompt stays hidden    |
+| `contract`  | the catalog the clients were given, a JSON in `pkgs/mcp-portal/contracts/`      |
+| `probe`     | one read-only call made for real every hour, and the words it must never return |
+
+An entry opens nothing by itself. Without the DNS record nobody reaches it, and the Access
+application goes in before that record ([why the order is the gate](tunnel.md#creating-the-tunnel-once)).
+
+Two mistakes fail the evaluation: an `allow` name that is not in the contract, and any ingress entry
+that points at the FAI Basic Memory port.
+
+## The contract
+
+`contracts/<id>.json` is each tool with its required and optional parameters. The gate's
+`mcp-contract` starts the packaged Basic Memory with no network and compares. So a bump that renames
+a tool, as 1.1.0 did, fails in the gate instead of in a conversation weeks later. Checked on
+01/01/2027 both ways: it passes as it is, and fails with one old name put back.
+
+When a bump changes the catalog on purpose, run the new build on a spare port, then:
+
+```sh
+mcp-portal snapshot <port> > pkgs/mcp-portal/contracts/<id>.json
+```
+
+Fix `allow` in the host, rebuild, run `mcp-portal apply`, and refresh ChatGPT (below).
+
+## The hourly check
+
+`mcp-portal-check` runs 10 minutes after a boot and then every hour. By hand: `mcp-portal check`.
+
+| What it looks at                                                                  | Needs the token |
+| --------------------------------------------------------------------------------- | --------------- |
+| `initialize`, `tools/list` against the contract, and the probe's real call        | no              |
+| `/mcp` on each public name with no credential: anything but a refusal is an alarm | no              |
+| the portal's allowlist, `default_disabled`, prompts, and undeclared servers       | yes             |
+| sync status, and the age of the last good sync (6 hours)                          | yes             |
+| an Access application on each name, with no `bypass` and no `everyone`            | yes             |
+| service tokens with under 30 days left                                            | yes             |
+| a day on which every tool call failed: a client with an old tool list             | yes             |
+
+A finding marked `soft` (a server down, a late sync) must show in 3 runs in a row, since a boot or a
+resume heals by itself. The others ring at once. Each one repeats once a day until it is fixed. One
+server being down does not stop the checks of the others.
+
+**The token is not there yet (01/01/2027)**, so only the first two rows run. The rules for the others
+pass on the shapes the API returned that day, but the tool has not called the API with a token of its own.
+To turn them on, create an API token with exactly these account permissions: `MCP Portals Read`,
+`Access: Apps and Policies Read` and `Access: Service Tokens Read`. Save it in Bitwarden as
+"Cloudflare MCP Read", add `"cloudflare_mcp_read_token": "Cloudflare MCP Read"` to
+`secrets/bitwarden-secrets.json`, then run `sync-secrets` and `rebuild`.
+
+## Changing the portal
+
+`mcp-portal plan` shows the difference and only reads. `mcp-portal apply` writes the allowlist after
+a typed `yes`. Both take the token from `CLOUDFLARE_API_TOKEN`; `apply` needs `MCP Portals Write`,
+which is why that token is not the one the hourly check holds.
+
+The API's PUT REPLACES the whole list of servers, and a field left out goes back to its default. So
+`apply` refuses to run while a server is declared and not registered, or the other way round. It
+never touches Access, DNS or service tokens.
+
+## Adding a server
+
+1. Write its contract and its entry, build, and `rebuild`. The tunnel now knows the name, and nobody
+   can reach it yet.
+2. Create a service token for THIS upstream. Each one has its own, so revoking one stops one.
+3. Create the self-hosted Access application on the name: `only me`, plus `Service Auth` with that token.
+4. Only then, the DNS route.
+5. Register the MCP server (`auth_type: bearer`, the token's two `cf-access-client-*` headers, and
+   the server's own `Authorization` header if it asks for one), with `only me (GitHub)` on the
+   `mcp` application Cloudflare makes for it.
+6. Add it to the portal with `default_disabled: true` and the allowlist IN THE SAME request.
+7. `mcp-portal plan` must say that the portal matches.
+
+Steps 2 to 6 change who can reach what, so they are done by hand or by an agent after my yes, and
+recorded in [tunnel](tunnel.md#what-lives-on-the-cloudflare-side-not-declarative).
+
+## ChatGPT keeps its own copy of the tool list
+
+**On 01/01/2027 ChatGPT could not read a note, and nothing on this side was wrong.** It called
+`list_memory_projects` and `search_notes`, the names from before Basic Memory 1.1.0 (06/12/2026).
+Measured that day, from the inside out:
+
+| Layer                  | State                                                                       |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Basic Memory on 8765   | 16 `bm_*` tools; the old names answer `Unknown tool`; real calls worked     |
+| Cloudflare's last sync | `ready`, the same 16 tools, 17:11 UTC                                       |
+| The portal's allowlist | the nine `bm_*` tools, `default_disabled: true`                             |
+| The portal's calls     | 2 that day, both errors, none in the 7 days before; none reached the server |
+| ChatGPT                | the old names, still there after a new OAuth login at 17:29 UTC             |
+
+So signing in again does not refresh the list. In ChatGPT, open the connection under Plugins, choose
+**Refresh**, and start a NEW conversation
+([OpenAI's steps](https://developers.openai.com/plugins/deploy/connect-chatgpt)). Every change to
+`allow` or to a contract needs the same.

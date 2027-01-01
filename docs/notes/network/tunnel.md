@@ -103,7 +103,7 @@ in the dashboard or through the API.
 | Access app (upstream) | `basic-memory (general)`, `7bbdfbfb-...`, self-hosted on `memory.v1cferr.dev`: `only me` (email plus login method GitHub) and `Service Auth` (the token above)                                                                                                          |
 | MCP server            | `basic-memory-general` at `https://memory.v1cferr.dev/mcp`, bearer auth carrying the token's two `cf-access-client-*` headers. Its own Access app (`df5f0dab-...`, type `mcp`) holds `only me (GitHub)`, without which the server is hidden from me in the portal       |
 | MCP portal            | `mcp` at `mcp.v1cferr.dev`, managed OAuth (the default on a new portal), `code_mode: off` (a client could otherwise opt in through the URL; ChatGPT does not need it). Its Access app (`70ae5647-...`) holds ONLY `only me (GitHub)`                                    |
-| Tool allowlist        | `default_disabled: true`, then only the eleven tools below                                                                                                                                                                                                              |
+| Tool allowlist        | `default_disabled: true`, then only the tools of `my.mcpPortal.servers.basic-memory-general.allow`                                                                                                                                                                      |
 | DNS (ci)              | `ci.v1cferr.dev` CNAME `3376a3fe-...cfargotunnel.com`, proxied, record `c0df2c2d...` (created 06/10/2026 through the API, AFTER its Access app)                                                                                                                         |
 | Access app (ci)       | `ci (FAI GitLab pipeline hook)`, `b96afa71-8b2e-463b-8053-72ffe32c2a33`, self-hosted on `ci.v1cferr.dev`: ONLY a `non_identity` policy with the token below, no human login                                                                                             |
 | Service token (ci)    | `gitlab-webhook`, `3deac771-5b8d-44ae-93c0-1a3d7a407520`, expires 2036-10-03. Its client id and secret are in Bitwarden as "Cloudflare Access gitlab-webhook" and travel as custom headers on each FAI GitLab project's Pipeline Hook ([dash](../desktop/dash.md))      |
@@ -131,14 +131,14 @@ the UPSTREAM app, never on the portal's.
 The allowlist is inverted on purpose (`default_disabled: true`): a tool Basic Memory adds in a bump
 stays hidden until it is listed here, instead of appearing in ChatGPT by default.
 
-- **Exposed**: `bm_recent`, `bm_search`, `bm_read`, `bm_context`, `bm_list`, `bm_find`,
-  `bm_project_list`, `bm_write`, `bm_edit`.
-- **Hidden**: `bm_delete`, `bm_move`, `bm_project_create`, `bm_schema_*`, `bm_man`.
+Which tools are exposed is declared in `my.mcpPortal.servers` and compared with the portal every hour:
+[mcp-portal](mcp-portal.md).
 
 **Basic Memory 1.1.0 renamed every tool to `bm_*` (06/12/2026)**, which the inverted allowlist turns
 into an empty portal until the new names are listed. Listed through the API on 09/12/2026, after the
 rebuild that carried the Host fix below: a sync returned `ready` with the 16 `bm_*` tools, and the
-portal now enables exactly the nine above.
+portal enables nine of them. ChatGPT kept the old names until its own Refresh:
+[mcp-portal](mcp-portal.md#chatgpt-keeps-its-own-copy-of-the-tool-list).
 
 **The portal had been dark since 28/10/2026, before the rename (found 07/12/2026).** Its last good
 sync was that day; every one after it failed with `421 Misdirected Request`. The MCP SDK inside
@@ -149,4 +149,5 @@ as `httpHostHeader`, which is the whole fix: Access still gates the public name,
 keeps refusing a browser that was tricked into the loopback port.
 
 The three old tunnels on the account (`Homelab-Victor`, `ssh-tunnel`, `uptime-kuma`) are from the
-Arch era, all down, and have nothing to do with this one.
+Arch era, all down, and have nothing to do with this one. A fourth, `apuracao`, was also there and
+down on 01/01/2027.

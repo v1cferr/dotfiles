@@ -82,7 +82,9 @@ nix run nixpkgs#uv -- lock --upgrade-package pillow --directory pkgs/basic-memor
 **1.x renamed every MCP tool** to `bm_*` (`bm_search`, `bm_read`, `bm_write`, `bm_edit`,
 `bm_context`, `bm_recent`, ...), so the permissions below follow the new names. Tried on a COPY of
 the general server's config and index before the switch: the server answered MCP over HTTP, the
-three projects listed, a search returned notes, and no note was written.
+three projects listed, a search returned notes, and no note was written. Since 01/01/2027 the gate
+compares the catalog on every build, so the next rename fails there:
+[mcp-portal](../network/mcp-portal.md#the-contract).
 
 ## Two servers, split at the FAI boundary
 

@@ -39,3 +39,4 @@ Each record follows the same short shape, after [Michael Nygard's ADR](https://a
 | [0025](0025-liquid-glass-shell-profile.md)             | The shell takes Apple's Liquid Glass as a glass profile of its own   | accepted                                                                     |
 | [0026](0026-liquid-glass-on-the-apps.md)               | Under the liquid profile the apps are glass too, the whole window    | accepted                                                                     |
 | [0027](0027-flatpak-for-sober.md)                      | Flatpak comes in for Sober alone, declared through nix-flatpak       | accepted, to review by 2027-06-30                                            |
+| [0028](0028-mcp-portal-declared-in-nix.md)             | The MCP portal is declared in Nix, checked over the API, no OpenTofu | accepted                                                                     |

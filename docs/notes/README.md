@@ -107,6 +107,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [sunshine](network/sunshine.md)               | remote access, the black screen, and why dpms is forbidden                           |
 | [caddy](network/caddy.md)                     | the reverse proxy, the auto-gate, `client_ip` vs `remote_ip`                         |
 | [tunnel](network/tunnel.md)                   | the Cloudflare Tunnel behind Access, the MCP portal, what is NOT in git              |
+| [mcp-portal](network/mcp-portal.md)           | the remote MCP servers: what is exposed, its hourly check, adding one                |
 | [fai-workstation](network/fai-workstation.md) | the host SSOT, Wake-on-LAN, and the rclone mount                                     |
 
 ### desktop

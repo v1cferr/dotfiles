@@ -115,6 +115,19 @@ let
     });
   };
 
+  # python3.14's HTML docs: TEMPORARY, upstream's own fix (nixpkgs #609762) ahead of the channel, for
+  # 3.14.11 only. REMOVE when the locked nixpkgs carries it, review by 15/01/2027: docs/notes/repo/flake.md
+  overlayPythonDoc = _: prev: {
+    python3 =
+      if prev.python3.version == "3.14.11" then
+        prev.python3
+        // {
+          doc = prev.python3.doc.overrideAttrs { preBuildSphinx = "ln -s Doc/tools tools"; };
+        }
+      else
+        prev.python3;
+  };
+
   # LOCAL packages in ./pkgs, exposed as `pkgs.<name>`; callPackage injects the deps. Most are
   # outside nixpkgs, `codex` REPLACES the one there (the note says why).
   localPkgs = final: {
@@ -238,6 +251,7 @@ in
   overlayClaudeCode # AFTER overlayUnstable too: it patches that `unstable.claude-code`
   overlayBtopXe # temporary: Intel Xe GPU (Arc B580) until PR #1457 merges
   overlayOpenrgbArc # temporary: the Arc B580's RGB, until the merge requests land
+  overlayPythonDoc # temporary: python 3.14.11's docs, until nixpkgs #609762 reaches the channel
   overlayLocalPkgs
   inputs.claude-desktop.overlays.default
   overlayClaudeKeyring

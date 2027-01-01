@@ -13,7 +13,6 @@ let
 
   cfg = config.my.mcpPortal;
   inherit (config.my.net) domain;
-  secret = "cloudflare_mcp_read_token";
 
   manifest = writeText "mcp-portal.json" (
     builtins.toJSON {
@@ -144,9 +143,9 @@ in
           DynamicUser = true;
           StateDirectory = "mcp-portal";
           # Read-only on Cloudflare; without it the check covers the servers and the edge only.
-          LoadCredential =
-            lib.optional (config.sops.secrets ? ${secret})
-              "cloudflare:${config.sops.secrets.${secret}.path}";
+          LoadCredential = lib.optional (
+            config.sops.secrets ? cloudflare_mcp_read_token
+          ) "cloudflare:${config.sops.secrets.cloudflare_mcp_read_token.path}";
           CapabilityBoundingSet = "";
           NoNewPrivileges = true;
           PrivateDevices = true;

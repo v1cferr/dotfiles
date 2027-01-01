@@ -57,12 +57,13 @@ A finding marked `soft` (a server down, a late sync) must show in 3 runs in a ro
 resume heals by itself. The others ring at once. Each one repeats once a day until it is fixed. One
 server being down does not stop the checks of the others.
 
-**The token is not there yet (01/01/2027)**, so only the first two rows run. The rules for the others
-pass on the shapes the API returned that day, but the tool has not called the API with a token of its own.
-To turn them on, create an API token with exactly these account permissions: `MCP Portals Read`,
-`Access: Apps and Policies Read` and `Access: Service Tokens Read`. Save it in Bitwarden as
-"Cloudflare MCP Read", add `"cloudflare_mcp_read_token": "Cloudflare MCP Read"` to
-`secrets/bitwarden-secrets.json`, then run `sync-secrets` and `rebuild`.
+The token is "Cloudflare MCP Read" in Bitwarden, `cloudflare_mcp_read_token` in sops, created on
+01/01/2027 with no expiry and only on my account: `MCP Portals Read`, `Access: Apps and Policies Read`
+and `Access: Service Tokens Read`. Without it only the first two rows run. A token this narrow gets
+an empty list from `/accounts`, so the tool finds the account through `/zones`.
+
+Run with it on 01/01/2027, `plan` said that the portal matches, and `check` reported the day's two
+failed ChatGPT calls: the failure this was written for.
 
 ## Changing the portal
 

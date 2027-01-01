@@ -94,6 +94,7 @@ useless and "allow remote connections" per user never applies. On 28 and 29/12/2
 watching from another house, the log only had `127.0.0.1` and LAN addresses. It is the server's
 state (rule 6), set in the web UI, and it takes a `systemctl restart jellyfin`. Set on 31/12/2026: a
 refused sign-in through Caddy then logged the caller's address, `192.168.1.10`, not `127.0.0.1`.
+Saving that page breaks the TV until a list is put back: see [DLNA on the TV](#dlna-on-the-tv).
 
 ## The shared group
 
@@ -135,6 +136,13 @@ Like the libraries, this is jellyfin's state and not Nix (rule 6): it lives in
 `/var/lib/jellyfin/config/network.xml`, which the server rewrites on its own. A rebuild does not
 revert it, but a machine rebuilt from scratch starts without it, so the list is recorded here
 instead of enforced.
+
+**Saving Dashboard > Networking wipes that list** (Jellyfin 12.4, 31/12/2026). The panel has no field
+for it and sends only the fields it shows, so the server falls back to `veth` alone. Saving Known
+Proxies did it here: the next start also announced `172.18.0.1`, and the one after a boot with the
+VPN up `192.168.50.1`. After any save there, put it back over the API, signed in as an admin: `GET
+/System/Configuration/network`, set `VirtualInterfaceNames` to the list above, `POST` the whole
+object, and restart. `Registering publisher` in the journal must name `192.168.1.10` alone.
 
 ## A major server bump breaks the plugin
 

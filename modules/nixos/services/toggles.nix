@@ -13,6 +13,7 @@
     "searxng"
     "opencommerce"
     "opencommerce-remote"
+    "mcp-page"
     "duo"
     "grad-radar"
     "credit-radar"

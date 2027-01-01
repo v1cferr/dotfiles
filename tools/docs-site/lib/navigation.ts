@@ -128,6 +128,7 @@ export const navigation: NavItem[] = [
       { title: "Caddy", doc: "notes/network/caddy.md" },
       { title: "Tunnel", doc: "notes/network/tunnel.md" },
       { title: "MCP portal", doc: "notes/network/mcp-portal.md" },
+      { title: "MCP page", doc: "notes/network/mcp-page.md" },
       { title: "FAI workstation", doc: "notes/network/fai-workstation.md" },
     ],
   },

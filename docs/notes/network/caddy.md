@@ -42,6 +42,9 @@ Access at the edge", and cloudflared delivers straight to the upstream, never to
 would put the same service on the router's forwarded 443 with no Access in front, which is exactly
 the way around the gate the tunnel exists to close ([tunnel](tunnel.md)).
 
+**An entry has an `upstream` or a `root`, never both.** `root` is a folder of static files that Caddy
+serves itself, with the same gate in front; the first one is the [MCP page](mcp-page.md).
+
 **The same entries feed the launcher.** An entry with `launcher = { title; glyph; }` becomes a
 Vicinae script that opens `https://<name>.<domain>` ([vicinae.md](../desktop/vicinae.md)), so a new
 service with a web UI shows up in SUPER+Q with no second edit. APIs, the webhook and MCP endpoints

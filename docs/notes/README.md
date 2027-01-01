@@ -108,6 +108,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [caddy](network/caddy.md)                     | the reverse proxy, the auto-gate, `client_ip` vs `remote_ip`                         |
 | [tunnel](network/tunnel.md)                   | the Cloudflare Tunnel behind Access, the MCP portal, what is NOT in git              |
 | [mcp-portal](network/mcp-portal.md)           | the remote MCP servers: what is exposed, its hourly check, adding one                |
+| [mcp-page](network/mcp-page.md)               | mcps.v1cferr.dev: every MCP server, who uses it and its state                        |
 | [fai-workstation](network/fai-workstation.md) | the host SSOT, Wake-on-LAN, and the rclone mount                                     |
 
 ### desktop

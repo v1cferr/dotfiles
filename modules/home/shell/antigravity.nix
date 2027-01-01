@@ -44,10 +44,10 @@ let
 
   # `serverUrl` and NOT `url`: the legacy key is refused by 1.1.x, and the CLI says nothing when a
   # server fails to parse, it just is not there.
-  declared = builtins.toJSON {
-    mcpServers.basic-memory.serverUrl = osConfig.my.memory.servers.general.url;
+  servers = lib.optionalAttrs osConfig.my.services.basic-memory {
+    basic-memory.serverUrl = osConfig.my.memory.servers.general.url;
     # context-mcp: modules/home/services/basic-memory.nix
-    mcpServers.context = {
+    context = {
       command = "context-mcp";
       args = [
         "--agent"
@@ -57,16 +57,27 @@ let
   };
 in
 {
-  home.packages = [ antigravity-cli ];
+  options.my.agy.mcpServers = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
+    readOnly = true;
+    default = servers;
+    description = "The MCP servers agy is given, for the MCP page (docs/notes/network/mcp-page.md).";
+  };
 
-  # The machine rules every agent gets (nixos/services/agent-rules.md). agy reads
-  # ~/.gemini/AGENTS.md as global rules (in its binary); GEMINI.md is left free for its own memory.
-  home.file.".gemini/AGENTS.md".text = osConfig.my.agents.rules;
+  config = {
+    home.packages = [ antigravity-cli ];
 
-  # A MERGE and never a generated file: `agy` rewrites these paths itself, so Nix owns the keys it
-  # declares and leaves the rest alone (rule 14). Idempotent, so every rebuild reasserts them.
-  home.activation = {
-    antigravityTheme = merge settingsFile (builtins.toJSON { inherit colorScheme; });
-    antigravityMcp = lib.mkIf osConfig.my.services.basic-memory (merge mcpFile declared);
+    # The machine rules every agent gets (nixos/services/agent-rules.md). agy reads
+    # ~/.gemini/AGENTS.md as global rules (in its binary); GEMINI.md is left free for its own memory.
+    home.file.".gemini/AGENTS.md".text = osConfig.my.agents.rules;
+
+    # A MERGE and never a generated file: `agy` rewrites these paths itself, so Nix owns the keys it
+    # declares and leaves the rest alone (rule 14). Idempotent, so every rebuild reasserts them.
+    home.activation = {
+      antigravityTheme = merge settingsFile (builtins.toJSON { inherit colorScheme; });
+      antigravityMcp = lib.mkIf (servers != { }) (
+        merge mcpFile (builtins.toJSON { mcpServers = servers; })
+      );
+    };
   };
 }

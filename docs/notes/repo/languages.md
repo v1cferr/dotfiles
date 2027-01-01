@@ -99,6 +99,7 @@ program in shell is neither.
 | `tools/usage-audit/`, `tools/exposure-check/`                       | Python     | programs: each about 110 lines of logic                                                                        | 22/10/2027 |
 | `tools/android-iac/`                                                | Python     | program: parsers, redaction, a state comparison and a test suite over fixtures                                 | 07/11/2027 |
 | `pkgs/mcp-portal/`                                                  | Python     | program: an MCP client, a state comparison, dates, a test suite                                                | 01/01/2028 |
+| `pkgs/mcp-page/`                                                    | Python     | program: it renders a site from a catalog, a test suite; plain HTML and CSS, no script                         | 01/01/2028 |
 | `pkgs/razer-dpi/`                                                   | Python     | program: ioctls on hidraw                                                                                      | 22/10/2027 |
 | `modules/home/desktop/vicinae/scripts.nix` (the icon heredoc)       | Python     | it draws a glyph through fontTools' pens, an API with no command-line form                                     | 22/10/2027 |
 

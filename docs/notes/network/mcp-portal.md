@@ -91,6 +91,8 @@ an empty list from `/accounts`, so the tool finds the account through `/zones`.
 Run with it on 01/01/2027, `plan` said that the portal matches, and `check` reported the day's two
 failed ChatGPT calls: the failure this was written for.
 
+What it found also shows on [mcps.v1cferr.dev](mcp-page.md), as one sentence for each finding.
+
 ## Changing the portal
 
 `mcp-portal plan` shows the difference and only reads. `mcp-portal apply` writes the allowlist after
@@ -114,7 +116,7 @@ mistake in Access would be the only thing between it and the internet.
 
 ## Adding a server
 
-1. Write its contract and its entry, build, and `rebuild`. The tunnel now knows the name, and nobody
+1. Write its contract and its entry, describe it in the [page](mcp-page.md)'s `catalog.nix`, build, and `rebuild`. The tunnel now knows the name, and nobody
    can reach it yet.
 2. Create a service token for THIS upstream, `mcp-portal-<id>`. Each one has its own, so revoking one stops one.
 3. Create the self-hosted Access application on the name, `<id> (origin)`: `only me`, plus `Service Auth` with that token.

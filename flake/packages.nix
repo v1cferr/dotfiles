@@ -25,6 +25,7 @@ in
     claude-desktop # someone else's flake + the keyring wrapper from here
     codex # ./pkgs: the official binary, so the check proves the fetch and the wrapper
     antigravity-cli # ./pkgs: the official binary, so the check proves the fetch and the patchelf
+    mcp-page # ./pkgs: flake8, mypy and the tests at build
     mcp-portal # ./pkgs: flake8, mypy and the tests at build; the module wraps it with the manifest
     basic-memory # ./pkgs: building it IS the proof that our uv.lock still resolves
     vendored-bump # ./tools: same, and building it proves every updateScript still resolves
@@ -79,7 +80,7 @@ in
         # `auth` is dropped: it names the variables holding password hashes, and a facts
         # file that lists them teaches an attacker where to look for nothing.
         ingress = lib.mapAttrs (_: s: {
-          inherit (s) expose upstream;
+          inherit (s) expose upstream root;
           routes = lib.attrNames s.routes;
         }) cfg.my.ingress;
         monitors = cfg.my.monitors;

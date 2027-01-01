@@ -45,71 +45,67 @@ let
   # The CLONED repo, from its SSOT programs.nh.flake (rule 11): the flake itself is in the store.
   repo = "${osConfig.programs.nh.flake}/modules/home/shell/claude";
 
+  # A set of MCP servers and the `--mcp-config` file made from it, so the MCP page reads the set.
+  mcpConfig = name: servers: {
+    inherit servers;
+    file = writeText "mcp-${name}.json" (builtins.toJSON { mcpServers = servers; });
+  };
+
   # The Azure MCP. `--mode namespace` gives one tool per service (68); auth is azmcp's own
   # device code in the keyring, never here (rule 12).
-  azureMcp = writeText "mcp-azure.json" (
-    builtins.toJSON {
-      mcpServers.azure = {
-        type = "stdio";
-        command = lib.getExe azure-mcp;
-        args = [
-          "server"
-          "start"
-          "--mode"
-          "namespace"
-        ];
-        # Microsoft telemetry off: it is a personal machine, and the server runs locally.
-        env.AZURE_MCP_COLLECT_TELEMETRY = "false";
-      };
-    }
-  );
+  azureMcp = mcpConfig "azure" {
+    azure = {
+      type = "stdio";
+      command = lib.getExe azure-mcp;
+      args = [
+        "server"
+        "start"
+        "--mode"
+        "namespace"
+      ];
+      # Microsoft telemetry off: it is a personal machine, and the server runs locally.
+      env.AZURE_MCP_COLLECT_TELEMETRY = "false";
+    };
+  };
 
   # The Stitch MCP (Google's UI generator). The key is sops and the launcher puts it in the
   # environment; what lands in the store is the REFERENCE, never the credential (rule 12).
-  stitchMcp = writeText "mcp-stitch.json" (
-    builtins.toJSON {
-      mcpServers.stitch = {
-        type = "http";
-        url = "https://stitch.googleapis.com/mcp";
-        headers."X-Goog-Api-Key" = "\${STITCH_API_KEY}";
-      };
-    }
-  );
+  stitchMcp = mcpConfig "stitch" {
+    stitch = {
+      type = "http";
+      url = "https://stitch.googleapis.com/mcp";
+      headers."X-Goog-Api-Key" = "\${STITCH_API_KEY}";
+    };
+  };
 
   # The Vercel MCP, the official endpoint and the only supported one. Nothing to deliver here:
   # the OAuth runs inside the session, per account, and the token is app state (rule 6).
-  vercelMcp = writeText "mcp-vercel.json" (
-    builtins.toJSON {
-      mcpServers.vercel = {
-        type = "http";
-        url = "https://mcp.vercel.com";
-      };
-    }
-  );
+  vercelMcp = mcpConfig "vercel" {
+    vercel = {
+      type = "http";
+      url = "https://mcp.vercel.com";
+    };
+  };
 
   # The GitLab MCP, the official endpoint. Same shape as Vercel's, HTTP with OAuth, with one
   # difference that matters: the client REGISTERS ITSELF on first connect (OAuth dynamic client
   # registration), so there is no application to pre-create and still no credential here (rule 12).
-  gitlabMcp = writeText "mcp-gitlab.json" (
-    builtins.toJSON {
-      mcpServers.gitlab = {
-        type = "http";
-        url = "https://gitlab.com/api/v4/mcp";
-      };
-    }
-  );
+  gitlabMcp = mcpConfig "gitlab" {
+    gitlab = {
+      type = "http";
+      url = "https://gitlab.com/api/v4/mcp";
+    };
+  };
 
   # The OpenRouter MCP, the official endpoint. It offers OAuth, but that key dies in 7 days; the
   # sops key as a Bearer is accepted too (measured 26/10/2026), so the Stitch pattern (rule 12).
-  openrouterMcp = writeText "mcp-openrouter.json" (
-    builtins.toJSON {
-      mcpServers.openrouter = {
-        type = "http";
-        url = "https://mcp.openrouter.ai/mcp";
-        headers.Authorization = "Bearer \${OPENROUTER_API_KEY}";
-      };
-    }
-  );
+  openrouterMcp = mcpConfig "openrouter" {
+    openrouter = {
+      type = "http";
+      url = "https://mcp.openrouter.ai/mcp";
+      headers.Authorization = "Bearer \${OPENROUTER_API_KEY}";
+    };
+  };
 
   # The GitGuardian MCP in its documented "PAT env" stdio mode: the launcher reads the sops PAT
   # itself, so the token reaches only this process, never the store or the claude wrapper's env.
@@ -128,43 +124,35 @@ let
       exec ${lib.getExe' uv "uvx"} --from git+https://github.com/GitGuardian/ggmcp.git@v0.6.1 gg-mcp-server
     '';
   };
-  gitguardianMcp = writeText "mcp-gitguardian.json" (
-    builtins.toJSON {
-      mcpServers.gitguardian = {
-        type = "stdio";
-        command = lib.getExe gitguardianLauncher;
-      };
-    }
-  );
+  gitguardianMcp = mcpConfig "gitguardian" {
+    gitguardian = {
+      type = "stdio";
+      command = lib.getExe gitguardianLauncher;
+    };
+  };
 
   # The two Cloudflare MCPs (DNS of v1cferr.dev and the docs), OAuth per account like Vercel's.
   # User scope, not a repo's .mcp.json: they serve whichever project touches the domain.
-  cloudflareMcp = writeText "mcp-cloudflare.json" (
-    builtins.toJSON {
-      mcpServers = {
-        cloudflare-api = {
-          type = "http";
-          url = "https://mcp.cloudflare.com/mcp";
-        };
-        cloudflare-docs = {
-          type = "http";
-          url = "https://docs.mcp.cloudflare.com/mcp";
-        };
-      };
-    }
-  );
+  cloudflareMcp = mcpConfig "cloudflare" {
+    cloudflare-api = {
+      type = "http";
+      url = "https://mcp.cloudflare.com/mcp";
+    };
+    cloudflare-docs = {
+      type = "http";
+      url = "https://docs.mcp.cloudflare.com/mcp";
+    };
+  };
 
   # The FAI memory server (modules/home/services/basic-memory.nix). Keyed `basic-memory` so the permission
   # rules in settings-fai.json still match; it follows the service toggle, so no dead endpoint.
   faiMemory = lib.optional osConfig.my.services.basic-memory (
-    writeText "mcp-basic-memory-fai.json" (
-      builtins.toJSON {
-        mcpServers.basic-memory = {
-          type = "http";
-          url = osConfig.my.memory.servers.fai.url;
-        };
-      }
-    )
+    mcpConfig "basic-memory-fai" {
+      basic-memory = {
+        type = "http";
+        url = osConfig.my.memory.servers.fai.url;
+      };
+    }
   );
 
   # What BOTH accounts carry, so a server that serves the two is declared ONCE (rule 11).
@@ -242,7 +230,7 @@ let
           ''
         else
           let
-            flags = lib.concatMapStringsSep " " (f: "--mcp-config ${f}") p.mcp;
+            flags = lib.concatMapStringsSep " " (f: "--mcp-config ${f.file}") p.mcp;
           in
           ''
             case "''${1-}" in
@@ -328,6 +316,14 @@ in
     readOnly = true;
     default = lib.mapAttrs (_: p: "${config.home.homeDirectory}/${p.dir}") profiles;
     description = "Absolute CLAUDE_CONFIG_DIR per Claude account, keyed by profile name.";
+  };
+
+  # What each account is given, for the MCP page (docs/notes/network/mcp-page.md).
+  options.my.claude.mcpServers = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
+    readOnly = true;
+    default = lib.mapAttrs (_: p: lib.mergeAttrsList (map (c: c.servers) p.mcp)) profiles;
+    description = "The MCP servers per Claude account, keyed by profile name.";
   };
 
   config.home.packages = [

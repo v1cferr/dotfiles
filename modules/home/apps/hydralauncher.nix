@@ -71,6 +71,15 @@ let
     '';
   };
 
+  # Each library game's icon, cached where the bar looks it up (quickshell/data/GameIcons.qml).
+  icons = writers.writePython3Bin "hydralauncher-icons" {
+    libraries = [
+      python3Packages.pillow
+      python3Packages.plyvel
+    ];
+    flakeIgnore = [ "E501" ]; # as above
+  } (builtins.readFile ./hydralauncher/icons.py);
+
   # Hydra 5's own folder, and the one 4.x left: 5 copies its data on the first start, never writes it.
   state = "${config.xdg.configHome}/hydralauncher-native";
   legacy = "${config.xdg.configHome}/hydralauncher";
@@ -161,6 +170,21 @@ in
       ".local/share/umu"
       downloads
     ];
+
+    # Hydra rewrites this file whenever a game starts: a game added a minute ago gets its icon then.
+    systemd.user.paths.hydralauncher-icons = {
+      Unit.Description = "Watches for a game started by Hydra";
+      Path.PathChanged = "${state}/overlay-sessions.json";
+      Install.WantedBy = [ "default.target" ];
+    };
+    systemd.user.services.hydralauncher-icons = {
+      Unit.Description = "Caches the icons of Hydra's library for the bar";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${lib.getExe icons} ${state}/hydra-db ${config.xdg.cacheHome}/hydralauncher-icons";
+      };
+      Install.WantedBy = [ "default.target" ]; # and once at login, for the library as it stands
+    };
 
     # Merges with the associations from xdg.nix and media.nix. The login comes back through it.
     xdg.mimeApps.defaultApplications."x-scheme-handler/hydralauncher" = "hydra-neo.desktop";

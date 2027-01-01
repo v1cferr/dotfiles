@@ -3,7 +3,8 @@
 Modules: [`pkgs/hydralauncher/package.nix`](../../../pkgs/hydralauncher/package.nix),
 [`modules/nixos/gaming/hydralauncher.nix`](../../../modules/nixos/gaming/hydralauncher.nix),
 [`modules/home/apps/hydralauncher.nix`](../../../modules/home/apps/hydralauncher.nix),
-[`modules/home/apps/hydralauncher/sync.py`](../../../modules/home/apps/hydralauncher/sync.py)
+[`modules/home/apps/hydralauncher/sync.py`](../../../modules/home/apps/hydralauncher/sync.py),
+[`modules/home/apps/hydralauncher/icons.py`](../../../modules/home/apps/hydralauncher/icons.py)
 
 [Hydra](https://github.com/hydralauncher/hydra) is a game launcher with its own BitTorrent client.
 Since 5.0 ("Hydra Neo") it is a native Rust app and no longer Electron, source-available under
@@ -244,6 +245,26 @@ sets `WINEDEBUG=-all`, `DXVK_LOG_LEVEL=none` and `VKD3D_DEBUG=none`, and moves t
 A black screen on a first launch is not this: DX12 games compile their pipelines first
 (`vkd3d-proton: Pipeline ... does not exist` in the log, the game thread at several cores), and
 Cyberpunk sat on black for a few minutes before its menu.
+
+## The games' icons in the bar
+
+Hydra shows its games' icons from URLs and installs none of them into the icon theme, so until
+01/01/2027 the bar drew the neutral cube for any game Steam had not installed itself. Two pieces:
+
+- **The icon**: `hydralauncher-icons` (`icons.py`) caches the whole library as PNGs in
+  `~/.cache/hydralauncher-icons`, with an `index.json` from `<shop>:<id>` to the file. An icon
+  chosen in the app (`customIconUrl`) wins over the catalog's. It reads a COPY of the LevelDB, since
+  the app holds the real one, and downloads only what is missing.
+- **The game behind a window**: Hydra writes each running game's process to
+  `~/.config/hydralauncher-native/overlay-sessions.json` as it starts. The bar
+  ([`GameIcons.qml`](../desktop/bar.md)) matches it against the window's process and its ancestors,
+  since the window of a wrapped game belongs to a child (`bwrap`, then `victoria3`).
+
+A user path unit runs the cache on every change of that same file, so a game added to the library
+minutes ago gets its icon the first time it opens; the service also runs at login. The cache is
+disposable: `systemctl --user start hydralauncher-icons` rebuilds it, and its journal names any icon
+that failed. The library names Steam's older CDN, which answered 404 for 1 of the 27 games
+(01/01/2027), so the addresses are rewritten to the newer host, which had all of them.
 
 ## Installing a repack offline: `hydra-offline`
 

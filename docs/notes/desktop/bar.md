@@ -394,8 +394,11 @@ Hyprland's order (`wsApps` in `Bar.qml`, read from the toplevels' IPC object), e
 the cap of three (two on the LG) and its `+N` left on 09/12/2026, the owner wants to see every
 open app. Full color on the active workspace, greyed on the others (`widgets/AppIcon.qml`, the same
 lookup the lock screen uses. A Steam game's class says nothing (`hl` for Northgard,
-`steam_app_<id>` under Proton), so `data/SteamIcons.qml` reads `SteamAppId` from the window's
-process, once per pid, and shows the `steam_icon_<id>` Steam installed. A umu program (Battle.net,
+`steam_app_<id>` under Proton), so `data/GameIcons.qml` reads `SteamAppId` from the window's
+process, once per pid, and shows the `steam_icon_<id>` Steam installed. A game Hydra started has no
+such icon, and a native one (Victoria 3) no `SteamAppId` either: it is found by walking up from the
+window's process to the one Hydra recorded, and its icon comes from a cache of Hydra's library
+([hydralauncher](../apps/hydralauncher.md#the-games-icons-in-the-bar)). A umu program (Battle.net,
 WoW) has a .desktop entry of its own with the icon pulled out of its exe; since Proton names every
 window of a prefix `steam_app_<prefix>`, `wsApps` groups those by TITLE, which is the entry's name).
 `heuristicLookup` matches only ids and `StartupWMClass`, never `Name`, so `AppIcon` falls back to an

@@ -16,13 +16,13 @@ Item {
     // Greyed toward the dim text, for an app that is not the subject (an inactive workspace's windows).
     property bool tinted: false
 
-    // The window's process, when known: a Steam game is found by the app id in its environment.
+    // The window's process, when known: how a Steam or Hydra game is found (data/GameIcons.qml).
     property int pid: 0
     // What to draw when no entry answers for the name: the icon a notification brought with it.
     property string fallback: ""
 
     // The .desktop entry first (umu programs carry one, with the icon pulled out of the exe); then
-    // a Steam or Hydra game's own icon, found by the app id in its environment.
+    // a Steam or Hydra game's own icon, found by its process.
     readonly property string source: {
         const all = DesktopEntries.applications.values;
         if (all.length > 0) {
@@ -38,7 +38,7 @@ Item {
             if (e && e.icon && Quickshell.hasThemeIcon(e.icon))
                 return Quickshell.iconPath(e.icon);
         }
-        return SteamIcons.path(app.name, app.pid) || app.fallback;
+        return GameIcons.path(app.name, app.pid) || app.fallback;
     }
     implicitWidth: app.size
     implicitHeight: app.size

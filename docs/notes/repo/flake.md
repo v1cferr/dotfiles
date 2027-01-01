@@ -177,6 +177,34 @@ The `version` follows the nixpkgs convention for an unreleased snapshot
 `versionCheckHook` would fail it, hence `doInstallCheck = false`. `changelog` is overridden because
 the nixpkgs one is interpolated with the version and would point at a tag that does not exist.
 
+### python 3.14.11's docs: TEMPORARY, review by 15/01/2027
+
+The nightly of 01/01/2027 ([run 53147960647](https://github.com/v1cferr/dotfiles/actions/runs/53147960647))
+failed on `python3.14-3.14.11-doc`, and `system-path`, `etc` and `activate` only as its dependents.
+CPython 3.14.11 sets `html_search_scorer = "tools/static/search_scorer.js"`, a path relative to
+`Doc/`, and nixpkgs runs Sphinx one level up, so the file is not found
+([#607229](https://github.com/NixOS/nixpkgs/issues/607229)).
+
+**Why it is built here**: Hydra has no job for it
+([#607579](https://github.com/NixOS/nixpkgs/issues/607579)). Measured on 01/01/2027, cache.nixos.org
+has the 3.14.10 docs and answers 404 for both 3.14.11 ones, broken and fixed. So the docs seem to
+get there only when another job needs them (reasoned, not measured), and the runner builds the rest.
+
+**Who asks for it**: `python3` in `modules/nixos/packages.nix`. NixOS turns `documentation.doc` on by
+default, which makes `system-path` link the `doc` output of every system package that has one.
+
+Upstream's fix is one line, a `tools` symlink at the source root, backported to release-26.11 in
+[#609762](https://github.com/NixOS/nixpkgs/pull/609762) two commits after the revision the
+`nixos-26.11` channel was on (`32495c76`). The overlay sets that same line on `python3.doc` and
+nothing else: the interpreter, its packages and every environment built from it keep their hashes.
+It only acts on 3.14.11, so the 3.14.10 docs still come from the cache. MEASURED on 01/01/2027: on
+`32495c76` it gives the very derivation upstream's fix gives on `247c8cfa` (nixos-26.11-small), so
+it turns into a no-op by itself once the channel carries the fix.
+
+**REMOVE once the locked `nixpkgs` has #609762**: delete the overlay, its line in the list and this
+section. Rejected: turning `documentation.doc` off, which drops every package's docs to fix one, and
+holding `nixpkgs` back, which holds back its security fixes too.
+
 ### claude-desktop's keyring
 
 Electron autodetects the secret backend from `XDG_CURRENT_DESKTOP`, "Hyprland" matches no case in

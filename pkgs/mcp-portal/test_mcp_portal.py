@@ -2,6 +2,7 @@
 import copy
 import datetime as dt
 import unittest
+import unittest.mock
 
 import mcp_portal as m
 import mcp_session
@@ -103,6 +104,15 @@ class Alarm(unittest.TestCase):
         self.assertEqual(due, [["h"], [], ["s"]])
         self.assertEqual([f.key for f in m.remember(found, state, "2027-01-02")[1]], ["s", "h"])
         self.assertEqual(m.remember([], state, "2027-01-02")[0], {})
+
+
+class Account(unittest.TestCase):
+    def test_it_comes_from_the_zone(self):
+        """A narrow token sees an empty /accounts."""
+        def api(_token, path):
+            return {"/accounts": [], "/zones": [{"account": {"id": "abc"}}]}.get(path, {"series": []})
+        with unittest.mock.patch.object(m, "api", api):
+            self.assertEqual(m.cloudflare("t", "mcp")["base"], "/accounts/abc/access")
 
 
 if __name__ == "__main__":

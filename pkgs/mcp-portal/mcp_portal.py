@@ -92,7 +92,8 @@ def api(token: str, path: str, method: str = "GET", body: Json | None = None) ->
 
 
 def cloudflare(token: str, portal: str) -> Json:
-    account = api(token, "/accounts")[0]["id"]
+    # A token this narrow gets an EMPTY /accounts (01/01/2027); the zone it can see names the account.
+    account = api(token, "/zones")[0]["account"]["id"]
     base = f"/accounts/{account}/access"
     return {"base": base,
             "portal": api(token, f"{base}/ai-controls/mcp/portals/{portal}"),

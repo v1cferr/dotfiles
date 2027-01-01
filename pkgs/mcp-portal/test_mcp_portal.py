@@ -88,11 +88,48 @@ class Contract(unittest.TestCase):
         live["bm_search"] = {"required": [], "optional": ["project", "text"]}
         self.assertEqual(m.breaking(CONTRACT, live, ["bm_search", "bm_read"]), ["bm_search lost query", "bm_read now requires project"])
 
+    def test_inside_a_list(self):
+        def tool(field):
+            needs = {"type": "array", "items": {"properties": {field: {}, "not": {"items": {"type": "string"}}}, "required": [field]}}
+            return mcp_session.catalog([{"name": "plan", "inputSchema": {"properties": {"needs": needs}, "required": ["needs"]}}])
+        self.assertEqual(tool("name"), {"plan": {"required": ["needs", "needs[].name"], "optional": ["needs[].not"]}})
+        self.assertEqual(m.breaking(tool("name"), tool("title"), ["plan"]),
+                         ["plan lost needs[].name", "plan now requires needs[].title"])
+
     def test_answers(self):
         self.assertEqual(mcp_session.parse('event: message\ndata: {"id":1,"result":{"a":1}}\n\n'), {"a": 1})
         self.assertEqual(mcp_session.parse('{"id":1,"result":{"a":1}}'), {"a": 1})
         with self.assertRaises(OSError):
             mcp_session.parse('{"id":1,"error":{"message":"no"}}')
+
+
+class ClientToken(unittest.TestCase):
+    SERVER = {"port": 1, "auth": True, "contract": CONTRACT, "allow": ["bm_search"],
+              "probe": {"tool": "bm_search", "arguments": {}, "forbid": []}}
+
+    def found(self, accepts, held):
+        """The findings for a server that accepts these tokens, when the check holds this one."""
+        class Server:
+            def __init__(self, _port, token=""):
+                if token not in accepts:
+                    raise mcp_session.Refused("HTTP 401")
+
+            def tools(self):
+                return [{"name": "bm_search", "inputSchema": {"properties": {"project": {}, "query": {}}}}]
+
+            def call(self, _method, _params):
+                return {}
+        with unittest.mock.patch.object(m, "Loopback", Server), unittest.mock.patch.object(m, "credential", lambda _name: held):
+            return {f.key for f in m.check_server("shop", self.SERVER)}
+
+    def test_it_refuses_a_stranger_and_knows_the_check(self):
+        self.assertEqual(self.found(["good"], "good"), set())
+
+    def test_it_lets_a_stranger_in(self):
+        self.assertEqual(self.found(["", "good"], "good"), {"shop:unlocked"})
+
+    def test_the_check_lost_its_access(self):
+        self.assertEqual(self.found(["other"], "good"), {"shop:down"})
 
 
 class Alarm(unittest.TestCase):

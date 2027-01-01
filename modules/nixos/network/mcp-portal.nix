@@ -23,6 +23,7 @@ let
       servers = lib.mapAttrs (_: s: {
         inherit (s) port allow probe;
         hostname = "${s.subdomain}.${domain}";
+        auth = s.tokenFile != null;
         contract = lib.importJSON s.contract;
       }) cfg.servers;
     }
@@ -62,6 +63,11 @@ in
             contract = lib.mkOption {
               type = lib.types.path;
               description = "The catalog the clients were given: `mcp-portal snapshot <port>`.";
+            };
+            tokenFile = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "For a server with client tokens of its own: the hourly check's, never the portal's.";
             };
             probe = lib.mkOption {
               description = "One read-only call the hourly check makes for real.";
@@ -143,9 +149,13 @@ in
           DynamicUser = true;
           StateDirectory = "mcp-portal";
           # Read-only on Cloudflare; without it the check covers the servers and the edge only.
-          LoadCredential = lib.optional (
-            config.sops.secrets ? cloudflare_mcp_read_token
-          ) "cloudflare:${config.sops.secrets.cloudflare_mcp_read_token.path}";
+          LoadCredential =
+            lib.optional (
+              config.sops.secrets ? cloudflare_mcp_read_token
+            ) "cloudflare:${config.sops.secrets.cloudflare_mcp_read_token.path}"
+            ++ lib.mapAttrsToList (id: s: "client-${id}:${s.tokenFile}") (
+              lib.filterAttrs (_: s: s.tokenFile != null) cfg.servers
+            );
           CapabilityBoundingSet = "";
           NoNewPrivileges = true;
           PrivateDevices = true;

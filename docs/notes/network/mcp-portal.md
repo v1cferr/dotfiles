@@ -9,14 +9,15 @@ hourly check come from it. Why not OpenTofu: [0028](../../decisions/0028-mcp-por
 
 ## What an entry holds
 
-| Field       | What it is                                                                      |
-| ----------- | ------------------------------------------------------------------------------- |
-| the name    | the server's id on Cloudflare, which also prefixes its tools for the client     |
-| `subdomain` | the upstream's name; it becomes a `my.ingress` entry with `expose = "tunnel"`   |
-| `port`      | the loopback port, serving Streamable HTTP at `/mcp`                            |
-| `allow`     | the tools the portal exposes; every other tool and every prompt stays hidden    |
-| `contract`  | the catalog the clients were given, a JSON in `pkgs/mcp-portal/contracts/`      |
-| `probe`     | one read-only call made for real every hour, and the words it must never return |
+| Field       | What it is                                                                       |
+| ----------- | -------------------------------------------------------------------------------- |
+| the name    | the server's id on Cloudflare, which also prefixes its tools for the client      |
+| `subdomain` | the upstream's name; it becomes a `my.ingress` entry with `expose = "tunnel"`    |
+| `port`      | the loopback port, serving Streamable HTTP at `/mcp`                             |
+| `allow`     | the tools the portal exposes; every other tool and every prompt stays hidden     |
+| `contract`  | the catalog the clients were given, a JSON in `pkgs/mcp-portal/contracts/`       |
+| `probe`     | one read-only call made for real every hour, and the words it must never return  |
+| `tokenFile` | for a server with client tokens of its own: the hourly check's, not the portal's |
 
 An entry opens nothing by itself. Without the DNS record nobody reaches it, and the Access
 application goes in before that record ([why the order is the gate](tunnel.md#creating-the-tunnel-once)).
@@ -26,15 +27,16 @@ that points at the FAI Basic Memory port.
 
 ## The contract
 
-`contracts/<id>.json` is each tool with its required and optional parameters. The gate's
-`mcp-contract` starts the packaged Basic Memory with no network and compares. So a bump that renames
+`contracts/<id>.json` is each tool with its required and optional parameters, the ones inside lists and
+objects too (`needs[].name`). The gate's `mcp-contract` starts the packaged Basic Memory with no
+network and compares, and `mcp-contract-opencommerce` does it for OpenCommerce's remote profile. So a bump that renames
 a tool, as 1.1.0 did, fails in the gate instead of in a conversation weeks later. Checked on
 01/01/2027 both ways: it passes as it is, and fails with one old name put back.
 
 When a bump changes the catalog on purpose, run the new build on a spare port, then:
 
 ```sh
-mcp-portal snapshot <port> > pkgs/mcp-portal/contracts/<id>.json
+mcp-portal snapshot <port> [token file] > pkgs/mcp-portal/contracts/<id>.json
 ```
 
 Fix `allow` in the host, rebuild, run `mcp-portal apply`, and refresh ChatGPT (below).
@@ -46,6 +48,7 @@ Fix `allow` in the host, rebuild, run `mcp-portal apply`, and refresh ChatGPT (b
 | What it looks at                                                                  | Needs the token |
 | --------------------------------------------------------------------------------- | --------------- |
 | `initialize`, `tools/list` against the contract, and the probe's real call        | no              |
+| a server with client tokens refuses a caller that has none                        | no              |
 | `/mcp` on each public name with no credential: anything but a refusal is an alarm | no              |
 | the portal's allowlist, `default_disabled`, prompts, and undeclared servers       | yes             |
 | sync status, and the age of the last good sync (6 hours)                          | yes             |
@@ -59,7 +62,7 @@ server being down does not stop the checks of the others.
 
 The token is "Cloudflare MCP Read" in Bitwarden, `cloudflare_mcp_read_token` in sops, created on
 01/01/2027 with no expiry and only on my account: `MCP Portals Read`, `Access: Apps and Policies Read`
-and `Access: Service Tokens Read`. Without it only the first two rows run. A token this narrow gets
+and `Access: Service Tokens Read`. Without it only the first three rows run. A token this narrow gets
 an empty list from `/accounts`, so the tool finds the account through `/zones`.
 
 Run with it on 01/01/2027, `plan` said that the portal matches, and `check` reported the day's two
@@ -74,6 +77,17 @@ which is why that token is not the one the hourly check holds.
 The API's PUT REPLACES the whole list of servers, and a field left out goes back to its default. So
 `apply` refuses to run while a server is declared and not registered, or the other way round. It
 never touches Access, DNS or service tokens.
+
+By hand, `mcp-portal check` cannot read a root-only client token, so it says that the server's tools
+were not checked: `sudo systemctl start mcp-portal-check` covers them.
+
+## Two locks on a server with its own token
+
+Access and the server each want a credential, and both fit in one request: the portal sends the headers
+it was given as they are. `cf-access-client-id` and `cf-access-client-secret` open Access, and the
+server's token goes in its own header. OpenCommerce takes `X-Ocg-Client-Token` for this, and leaves
+`Authorization` free. Without the second lock, any program on this machine could use the server, and a
+mistake in Access would be the only thing between it and the internet.
 
 ## Adding a server
 

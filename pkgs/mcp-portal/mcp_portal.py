@@ -3,7 +3,7 @@
 check     probe each server, the edge with no credential and, given a token, Cloudflare's side
 plan      what `apply` would change on the portal; it only reads
 apply     write the declared allowlist to the portal, after a typed yes
-snapshot  print the catalog of a running server, the contract the repo keeps
+snapshot  <port> [token file]: print the catalog of a running server, the contract the repo keeps
 """
 import datetime as dt
 import http.client
@@ -16,7 +16,7 @@ import sys
 import urllib.request
 from typing import Any, NamedTuple
 
-from mcp_session import Json, Loopback, breaking, catalog
+from mcp_session import Json, Loopback, Refused, breaking, catalog
 
 API = "https://api.cloudflare.com/client/v4"
 SOFT_RUNS = 3  # a soft finding waits for this many runs: a boot or a resume heals by itself
@@ -30,9 +30,34 @@ class Finding(NamedTuple):
     soft: bool = False
 
 
-def check_server(sid: str, server: Json) -> list[Finding]:
+def credential(name: str) -> str:
+    """One of the unit's credentials, or nothing when run by hand."""
+    path = pathlib.Path(os.environ.get("CREDENTIALS_DIRECTORY", "/nonexistent")) / name
+    return path.read_text().strip() if path.exists() else ""
+
+
+def locked(sid: str, server: Json) -> list[Finding]:
+    """A server with its own token must refuse a caller without one, whatever is in front of it."""
     try:
-        mcp = Loopback(server["port"])
+        Loopback(server["port"])
+    except Refused:
+        return []
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        return [Finding(f"{sid}:down", f"{sid}: no MCP answer on port {server['port']} ({e})", soft=True)]
+    return [Finding(f"{sid}:unlocked", f"{sid}: it answers with NO client token")]
+
+
+def check_server(sid: str, server: Json) -> list[Finding]:
+    token = ""
+    if server.get("auth"):
+        if found := locked(sid, server):
+            return found
+        token = credential(f"client-{sid}")
+        if not token:
+            print(f"{sid}: no client token here, so its tools were NOT checked")
+            return []
+    try:
+        mcp = Loopback(server["port"], token)
         live = catalog(mcp.tools())
     except (OSError, http.client.HTTPException, ValueError, KeyError) as e:
         return [Finding(f"{sid}:down", f"{sid}: no MCP answer on port {server['port']} ({e})", soft=True)]
@@ -244,17 +269,15 @@ def check(manifest: Json, token: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "snapshot":
-        print(json.dumps(catalog(Loopback(int(argv[1])).tools()), indent=2))
+    if len(argv) in (2, 3) and argv[0] == "snapshot":
+        key = pathlib.Path(argv[2]).read_text().strip() if len(argv) == 3 else ""
+        print(json.dumps(catalog(Loopback(int(argv[1]), key).tools()), indent=2))
         return 0
     if argv not in (["check"], ["plan"], ["apply"]):
         print(__doc__, file=sys.stderr)
         return 2
     manifest = json.loads(pathlib.Path(os.environ["MCP_PORTAL_MANIFEST"]).read_text())
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
-    secret = pathlib.Path(os.environ.get("CREDENTIALS_DIRECTORY", "/nonexistent")) / "cloudflare"
-    if not token and secret.exists():
-        token = secret.read_text().strip()
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "") or credential("cloudflare")
     if argv == ["check"]:
         return check(manifest, token)
     if not token:

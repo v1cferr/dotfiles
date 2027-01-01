@@ -124,9 +124,31 @@ mistake in Access would be the only thing between it and the internet.
    `mcp` application Cloudflare makes for it.
 6. Add it to the portal with `default_disabled: true` and the allowlist IN THE SAME request.
 7. `mcp-portal plan` must say that the portal matches.
+8. Tell ChatGPT: Reconnect, Refresh, new conversation (below).
 
 Steps 2 to 6 change who can reach what, so they are done by hand or by an agent after my yes, and
 recorded in [tunnel](tunnel.md#what-lives-on-the-cloudflare-side-not-declarative).
+
+## Telling ChatGPT about a change
+
+Settings, Plugins, `v1cferr MCP`:
+
+| What changed             | Reconnect  | Refresh tools | New conversation |
+| ------------------------ | ---------- | ------------- | ---------------- |
+| a tool or its parameters | no         | yes           | yes              |
+| a new server             | yes, first | yes           | yes              |
+
+**Reconnect** is in the `...` menu of the connected account. It opens the portal's page with every
+server and a box for each: tick them and continue. Disconnecting first is not needed.
+
+A new server needs it because the portal keeps the list of servers with each sign-in. On 01/01/2027
+OpenCommerce was `ready` on the portal, ChatGPT had done its Refresh, and it still saw only Basic
+Memory: `portal_list_servers` listed one server, and `portal_toggle_single_server` answered `not found
+or no longer authorized`. After the Reconnect it saw the 9 and 7 tools, plus the portal's own 3.
+
+Then prove it with the server's log, not with the answer's text. For OpenCommerce:
+`journalctl -u opencommerce-gateway-remote | grep 'remote call'`, client `portal`. The `run` in that
+line goes out in `_meta`, which ChatGPT does not show to the model, so match by tool, order and time.
 
 ## ChatGPT keeps its own copy of the tool list
 

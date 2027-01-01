@@ -88,6 +88,12 @@ verified on the page. The project's own two-machine test passed, and so did a VM
 the role and the check. In it the role was refused on `watches` and `alerts`, and nobody but that user
 could log in as it.
 
+**From ChatGPT, through the portal, on 01/01/2027.** Asked for the wired DeathAdder V3
+(RZ01-04640100) with web search ruled out, it answered in 11 s with KaBuM at R$ 389.99 and Patoloco at
+R$ 618.30, both on Pix and in stock, and said that shipping was unknown. The log has the three calls
+behind it, client `portal`, all `ok`: `search_products` in 451 ms, then `verify_offer` twice in
+317 ms and 651 ms. Basic Memory answered in the same conversation.
+
 Lomadee stays out: it needs an affiliate key, and its prices are weeks old, so they are never
 recommended.
 

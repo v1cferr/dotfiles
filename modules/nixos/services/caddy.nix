@@ -71,12 +71,15 @@ let
   upstreamBlock =
     s:
     let
+      # `no-cache`: the browser asks every time, or a rebuild's change would wait in its cache.
+      files = "root * ${s.root}\n${indent}header Cache-Control no-cache\n${indent}file_server";
       proxy = "reverse_proxy 127.0.0.1:${toString s.upstream}${
         lib.optionalString (s.proxyConfig != "") " {\n${indent}  ${s.proxyConfig}\n${indent}}"
       }";
       indent = if s.routes == { } then "      " else "        ";
+      target = if s.root != null then files else proxy;
     in
-    if s.routes == { } then "      ${proxy}\n" else "      handle {\n        ${proxy}\n      }\n";
+    if s.routes == { } then "      ${target}\n" else "      handle {\n        ${target}\n      }\n";
 
   vhosts = lib.concatStringsSep "\n" (lib.mapAttrsToList vhostBlock svcs);
 

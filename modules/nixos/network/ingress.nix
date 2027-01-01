@@ -10,8 +10,16 @@
       lib.types.submodule {
         options = {
           upstream = lib.mkOption {
-            type = lib.types.port;
+            type = lib.types.nullOr lib.types.port;
+            default = null;
             description = "The port on 127.0.0.1 that serves everything not matching a `routes` entry.";
+          };
+
+          root = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "/run/mcp-page";
+            description = "In place of `upstream`: a directory of static files that Caddy serves itself.";
           };
 
           # A CLOSED default: forgetting to declare it cannot mean "open to the internet".
@@ -87,6 +95,14 @@
   # Caddy owns `auth`, `routes` and `proxyConfig`; on a tunnel entry they would be dead config (rule 16).
   config.assertions = lib.concatLists (
     lib.mapAttrsToList (name: s: [
+      {
+        assertion = (s.upstream == null) != (s.root == null);
+        message = "my.ingress.${name}: it needs an `upstream` or a `root`, and only one of them.";
+      }
+      {
+        assertion = s.root == null || (s.expose != "tunnel" && s.proxyConfig == "");
+        message = "my.ingress.${name}: a `root` is served by Caddy, so it takes no `tunnel` and no `proxyConfig`.";
+      }
       {
         assertion = s.expose != "tunnel" || (s.auth == { } && s.routes == { } && s.proxyConfig == "");
         message = "my.ingress.${name}: a `tunnel` entry maps one hostname to one port; `auth`, `routes` and `proxyConfig` are Caddy's and would be ignored.";

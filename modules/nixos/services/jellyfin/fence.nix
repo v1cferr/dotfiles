@@ -37,12 +37,12 @@ lib.mkIf config.my.services.jellyfin {
     # DLNA: the server also CALLS the TV, and answers its discovery from a random UDP port.
     iptables -A jellyfin-fence -d ${tv} -j RETURN
     iptables -A jellyfin-fence -d 224.0.0.0/4 -p udp -j RETURN
+    # Anyone in the house may search for it, itself included: only what reads as an answer passes.
+    iptables -A jellyfin-fence -d ${config.my.net.lanSubnet} -p udp -m string --algo bm --from 28 --to 48 --string "HTTP/1.1 200 OK" -j RETURN
     iptables -A jellyfin-fence -d ${config.my.net.lanSubnet} -p udp --sport 7359 -j RETURN # the apps' discovery
     iptables -A jellyfin-fence -d ${config.my.net.lanSubnet} -p udp --dport 53 -j RETURN
     iptables -A jellyfin-fence -d ${config.my.net.lanSubnet} -p tcp --dport 53 -j RETURN
     iptables -A jellyfin-fence -o lo -p tcp --dport ${webPort} -j RETURN # itself
-    # It hears its own DLNA search and answers it, on random ports: refused, 27 errors per start.
-    iptables -A jellyfin-fence -o lo -d ${config.my.net.lanSubnet} -p udp --dport 32768:60999 -j RETURN
     iptables -A jellyfin-fence -o lo -j jellyfin-refuse
     ${lib.concatMapStringsSep "\n" (
       net: "iptables -A jellyfin-fence -d ${net} -j jellyfin-refuse"

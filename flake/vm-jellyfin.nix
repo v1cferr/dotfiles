@@ -83,8 +83,11 @@ pkgs.testers.runNixOSTest {
     desk.wait_until_succeeds("curl -sf http://127.0.0.1:8096/health", timeout=120)
 
 
-    def udp(target, port):
-        code = f"import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b'x', ('{target}', {port}))"
+    ANSWER = "HTTP/1.1 200 OK"  # how a DLNA search is answered
+
+
+    def udp(target, port, text="x"):
+        code = f"import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b'{text}', ('{target}', {port}))"
         return desk.execute(f'{AS} ${python3}/bin/python3 -c "{code}"')[0] == 0
 
 
@@ -103,9 +106,12 @@ pkgs.testers.runNixOSTest {
         check()
         assert udp("192.168.1.20", 40000), "the TV's discovery answer was refused"
         assert udp("239.255.255.250", 1900), "the DLNA announcement was refused"
-        assert udp("192.168.1.10", 40000), "its answer to its own discovery was refused"
+        for host in ("192.168.1.10", "192.168.1.40"):
+            assert udp(host, 50000, ANSWER), f"the answer to a search from {host} was refused"
+            assert not udp(host, 50000, "x" * 40 + ANSWER), f"an answer's text further in passed to {host}"
         assert not udp("192.168.1.10", 5353), "UDP to a service of this PC went out"
-        assert not udp("127.0.0.1", 40000), "UDP to loopback went out"
+        assert not udp("127.0.0.1", 40000, ANSWER), "UDP to loopback went out"
+        assert not udp("10.10.10.4", 50000, ANSWER), "UDP to the tunnel went out"
         assert not udp("192.168.1.40", 40000), "UDP to another PC went out"
         desk.succeed("journalctl -k --grep 'jellyfin-fence blocked'")
 

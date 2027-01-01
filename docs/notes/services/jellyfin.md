@@ -52,7 +52,7 @@ them, which has no login, and any machine of the house. My home was already clos
 | UDP multicast, and port 7359's answers | the DLNA announcement and the apps' "find my server"         |
 | port 53 on the LAN                     | the router's DNS                                             |
 | its own port 8096                      | itself                                                       |
-| UDP 32768 to 60999 on this PC's LAN IP | it hears its own DLNA search and answers it                  |
+| the LAN, UDP that opens as an answer   | any DLNA player may search for it, this PC included          |
 | the internet, over IPv4                | metadata, subtitles, plugins                                 |
 
 Everything else is refused: loopback, the LAN, the tunnel, Docker, the VPNs and all IPv6. IPv6 goes
@@ -70,16 +70,21 @@ only `/srv/media`. A library anywhere else needs a `BindPaths` line first.
 **A refusal is a signal**, since a healthy Jellyfin has no reason to knock there:
 
 ```bash
-journalctl -k --grep 'jellyfin-fence blocked'
+journalctl _TRANSPORT=kernel --grep 'jellyfin-fence blocked'
 ```
+
+(`-k` would only read the current boot.) One kind is normal: IPv6 to port 443, a metadata site tried
+over IPv6 before falling back to IPv4.
 
 `nix build .#vm-jellyfin` proves all of it in two VMs, one playing the TV, another PC, the tunnel
 and the internet: each refused address answers root and refuses `jellyfin`, and a firewall reload
 changes nothing.
 
-The UDP row came on the first evening: without it every start logged 27 `Error sending socket
-message` lines and set off the alarm above by itself. Those are ports the kernel hands out to
-clients, not where a service listens, and loopback's own address stays closed.
+The answer row replaced two narrower tries. With only the TV allowed, the server could not answer
+any other device that searched (my brother's PC and `192.168.1.169`, 01/01/2027): they stopped
+finding it, and some 500 `Error sending socket message` lines buried the alarm above. The rule reads
+the packet, which must START with `HTTP/1.1 200 OK`, the first line of every DLNA answer. An intruder
+can forge that line, but gets one-way UDP with that opening and nothing else.
 
 ## Known Proxies: who is really visiting
 

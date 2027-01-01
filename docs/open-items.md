@@ -115,8 +115,8 @@ finished work. What was closed is in the [august history](history/2026/08-august
       [notes/apps/basic-memory.md](notes/apps/basic-memory.md)). The knowledge work itself moved to
       the context repository, which tracks it in its own ADRs and issues, so what stays here is
       runtime.
-      • OPENCOMMERCE BEHIND THE PORTAL waits for its remote profile
-        ([notes/services/opencommerce.md](notes/services/opencommerce.md#behind-the-mcp-portal-later)).
+      • OPENCOMMERCE BEHIND THE PORTAL runs here and waits for my yes on Cloudflare's side
+        ([notes/services/opencommerce.md](notes/services/opencommerce.md#the-remote-profile)).
       • GEMINI WEB IS OUT FOR NOW: its custom MCP apps are limited to the US (checked
         25/09/2026), so Gemini reaches the memory through agy, locally.
       • CODEX'S ENDPOINT IS A LITERAL in its declared config (`modules/home/shell/codex/config.toml`),

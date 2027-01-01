@@ -11,6 +11,7 @@
     hermes = true; # Hermes Agent, the everyday agent (its own uid; needs context_mcp_token)
     searxng = true; # local metasearch (Google, Bing, ...), Hermes' second search origin
     opencommerce = true; # OpenCommerce Gateway: prices with evidence and watches, as Hermes' MCP
+    opencommerce-remote = true; # its read-only profile for agents elsewhere, behind mcp.v1cferr.dev
     llama-swap = true; # local models on demand (llama.cpp, Vulkan), Hermes' last fallback
     duo = true; # duo-streak-daemon (the automatic Duolingo streak)
     grad-radar = false; # GradRadar: the call-for-applications monitor (V1C-72); off 09/12/2026, archived: graduate school at USP from Q3 2027

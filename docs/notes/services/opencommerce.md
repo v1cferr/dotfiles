@@ -31,13 +31,13 @@ then records the new one, so the next glibc bump passes by itself.
 
 ## What works, and what waits
 
-| Tool                                         | State on 31/12/2026                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------- |
-| `verify_offer`                               | works on the allowed stores                                          |
-| `watch_product`, `list_alerts`, `unwatch`    | on for a page of an allowed store                                    |
-| `get_offer`, `price_history`, `list_watches` | on, from the database                                                |
-| `search_products`, `recommend_products`      | answer EMPTY: no search provider is configured                       |
-| `quote_shipping`                             | absent: it needs a Melhor Envio token                                |
+| Tool                                         | State on 31/12/2026                            |
+| -------------------------------------------- | ---------------------------------------------- |
+| `verify_offer`                               | works on the allowed stores                    |
+| `watch_product`, `list_alerts`, `unwatch`    | on for a page of an allowed store              |
+| `get_offer`, `price_history`, `list_watches` | on, from the database                          |
+| `search_products`, `recommend_products`      | answer EMPTY: no search provider is configured |
+| `quote_shipping`                             | absent: it needs a Melhor Envio token          |
 
 Search needs either a Lomadee affiliate key (`OCG_LOMADEE_API_KEY_FILE`) or the search through store
 sitemaps, still in the project's pull request 25. Until then Hermes finds the pages with SearXNG
@@ -54,26 +54,48 @@ agents; Terabyte answers 403 to robots.txt itself. Only KaBuM is in.
 The server is `trust: untrusted` in Hermes, so each call asks first: once, for the session, or always for
 that one tool. `/yolo` and `approvals.mode: off` skip the question.
 
-## Behind the MCP portal, later
+## The remote profile
 
-Not exposed on 01/01/2027. The process on 8085 is the LOCAL profile: it holds my watches, and
-`watch_product` and `unwatch` write, so it is not what goes out. The project is building a second
-process, `gateway remote`, in its issue 59: only tools that read public offers, a token per client, its
-own loopback address (`OCG_REMOTE_ADDR`, 127.0.0.1:8081 by default). That one becomes the entry in
-[mcp-portal](../network/mcp-portal.md#adding-a-server):
+Module: [`modules/nixos/services/opencommerce-remote.nix`](../../../modules/nixos/services/opencommerce-remote.nix).
+`gateway remote` is another process of the same project, for agents that do not run here: seven tools
+that only read, a token per client, and no watches, alerts, postal code or REST. It listens on
+`127.0.0.1:8081`, runs as `opencommerce-remote`, and is the entry `opencommerce` in the
+[MCP portal](../network/mcp-portal.md). The gateway on 8085 never goes out: it holds my watches, and
+`watch_product` and `unwatch` write.
 
-```nix
-my.mcpPortal.servers.opencommerce = {
-  subdomain = "commerce";
-  port = 8081; # `gateway remote`, never 8085
-  allow = [ ]; # the remote profile's own list, once it is merged
-  contract = ../../pkgs/mcp-portal/contracts/opencommerce.json;
-  probe.tool = "search_products";
-};
-```
+**It has a pin of its own**, `opencommerce-gateway-remote`, on the project's own NixOS module. Hermes'
+gateway stays on 6af59c7 with its database on schema 3: the newer revision migrates to schema 7, and
+there is no way back from that without the dump. One pin would have moved both.
 
-What it waits for: that profile merged and pinned here, a unit for it in the module, its client token
-in Bitwarden, and my yes to the Access application and the DNS route.
+| Piece     | What it is                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| stores    | KaBuM and Patoloco, in `stores` (searched through their sitemap) and in `allowedDomains` (pages read)     |
+| database  | the local gateway's, as the role `ocg_remote`: it reads the offers table and nothing else, over peer auth |
+| clients   | `/var/lib/opencommerce-remote/clients`, a name, a SHA-256 and the tools: `sudo opencommerce-remote list`  |
+| `monitor` | the hourly check's client, made once on this machine and root-only                                        |
+| `portal`  | Cloudflare's client; its token exists only inside Cloudflare, so losing the file means making a new one   |
+
+`get_offer` and `price_history` only know what Hermes' gateway saw: an outside question is not stored.
+
+**The stores' rules, read on 01/01/2027.** Both robots.txt files allow product pages, and KaBuM's also
+says `ai-input=yes`. Patoloco's terms and KaBuM's site policies say nothing about automated access.
+KaBuM's full terms could not be read (403 and 404), so that one is not settled. The gateway reads at
+most 4 pages of a store for each search, and a store list once a day.
+
+Measured on 01/01/2027 at 3951181, before any tunnel: KaBuM's list took 35 s (85,958 pages), and
+"mouse razer deathadder v3" came back in 0.4 s with the wired model in both stores, price and stock
+verified on the page. The project's own two-machine test passed, and so did a VM with both gateways,
+the role and the check. In it the role was refused on `watches` and `alerts`, and nobody but that user
+could log in as it.
+
+Lomadee stays out: it needs an affiliate key, and its prices are weeks old, so they are never
+recommended.
+
+To bump it: compare `api/mcp/remote.json` of both revisions with the project's `mcpcontract diff`, edit
+the rev in `flake.nix`, and let the gate's `mcp-contract-opencommerce` say whether a client breaks.
+
+To turn it off: `my.services.opencommerce-remote = false`, drop its `my.mcpPortal` entry, rebuild. Hermes does
+not notice. `DROP OWNED BY ocg_remote; DROP ROLE ocg_remote;` takes the role away too.
 
 ## Backup
 
@@ -85,5 +107,7 @@ A `pg_dump` goes to `/var/backup/postgres/opencommerce.dump` before each restic 
 ```sh
 systemctl status opencommerce-gateway
 curl -s 127.0.0.1:8085/readyz
+curl -s 127.0.0.1:8081/healthz       # the remote profile
+sudo opencommerce-remote list        # who may use it
 hermes mcp list
 ```

@@ -123,6 +123,13 @@
       flake = false;
     };
 
+    # The same project's read-only server for agents elsewhere. A pin of its OWN, so a bump here never
+    # migrates Hermes' database: docs/notes/services/opencommerce.md#the-remote-profile
+    opencommerce-gateway-remote = {
+      url = "github:v1cferr/opencommerce-gateway/3951181f13c43f1f7c2689397b6abd3df983ee70";
+      inputs.nixpkgs.follows = "nixpkgs-unstable"; # its go.mod tracks the newest Go
+    };
+
     # My Orca plugin Git Sync, published in its own repo; modules/home/apps/orca installs it from
     # here. flake = false: plain plugin files. Pinned to a release tag: a new one is a new approval.
     orca-git-sync = {

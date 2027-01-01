@@ -184,7 +184,7 @@ rule 16 applies in full, so a note that stops being true is a bug.
 | [jellyfin](services/jellyfin.md)               | the media library, its fence, the UMask override, DLNA on the TV         |
 | [jellyfin-tv](services/jellyfin-tv.md)         | what the living room TV plays, and testing it from here                  |
 | [llama-swap](services/llama-swap.md)           | local models on demand, and why llama.cpp replaced Ollama                |
-| [opencommerce](services/opencommerce.md)       | my commerce gateway as Hermes' MCP, and why search is still empty        |
+| [opencommerce](services/opencommerce.md)       | my commerce gateway for Hermes, and its remote read-only profile         |
 | [duo](services/duo.md)                         | the compose stack declared in Nix, and the three Docker traps            |
 | [grad-radar](services/grad-radar.md)           | the stack at boot, and the monitor chain's order                         |
 | [credit-radar](services/credit-radar.md)       | why the most sensitive service never leaves the house                    |

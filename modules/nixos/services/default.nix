@@ -17,6 +17,7 @@
     ./hermes # Hermes Agent as its own user: ChatGPT, Anthropic, OpenRouter (ZDR), then llama-swap
     ./searxng.nix # a local metasearch engine, loopback only: Hermes' second search origin
     ./opencommerce.nix # OpenCommerce Gateway: my commerce MCP server, loopback only, for Hermes
+    ./opencommerce-remote.nix # its read-only profile for agents elsewhere, behind the MCP portal
     ./llama-swap.nix # local models on demand: llama.cpp (Vulkan) behind llama-swap, loopback only
     ./duo.nix # duo-streak-daemon's stack (a declarative compose; it self-activates with the secret)
     ./grad-radar.nix # GradRadar's stack at boot plus the call-for-applications monitor's timer

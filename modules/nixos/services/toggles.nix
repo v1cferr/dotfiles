@@ -12,6 +12,7 @@
     "hermes"
     "searxng"
     "opencommerce"
+    "opencommerce-remote"
     "duo"
     "grad-radar"
     "credit-radar"

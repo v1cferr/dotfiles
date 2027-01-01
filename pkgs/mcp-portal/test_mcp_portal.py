@@ -132,6 +132,13 @@ class ClientToken(unittest.TestCase):
         self.assertEqual(self.found(["other"], "good"), {"shop:down"})
 
 
+class Status(unittest.TestCase):
+    def test_it_carries_no_text(self):
+        found = [m.Finding("general:down", "general: no answer on port 8765 (refused)", soft=True)]
+        self.assertEqual(m.status(found, ["shop"], NOW),
+                         {"checked": "2027-01-01T18:00:00+00:00", "unchecked": ["shop"], "problems": ["general:down"]})
+
+
 class Alarm(unittest.TestCase):
     def test_soft_waits_and_both_repeat_daily(self):
         found, state, due = [m.Finding("s", "", soft=True), m.Finding("h", "")], {}, []

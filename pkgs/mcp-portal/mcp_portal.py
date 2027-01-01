@@ -245,6 +245,11 @@ def remember(found: list[Finding], old: Json, today: str) -> tuple[Json, list[Fi
     return state, due
 
 
+def status(found: list[Finding], unchecked: list[str], now: dt.datetime) -> Json:
+    """For the MCP page, which needs no login: each finding's key, and its text stays in the journal."""
+    return {"checked": now.isoformat(timespec="seconds"), "unchecked": unchecked, "problems": [f.key for f in found]}
+
+
 def check(manifest: Json, token: str) -> int:
     found = [f for sid, s in manifest["servers"].items() for f in check_server(sid, s)]
     found += [f for host in hosts(manifest) for f in check_edge(host)]
@@ -265,6 +270,8 @@ def check(manifest: Json, token: str) -> int:
     old = json.loads(path.read_text()) if path.exists() else {}
     state, due = remember(found, old, dt.date.today().isoformat())
     path.write_text(json.dumps(state))
+    unchecked = [sid for sid, s in manifest["servers"].items() if s.get("auth") and not credential(f"client-{sid}")]
+    (pathlib.Path(home) / "status.json").write_text(json.dumps(status(found, unchecked, dt.datetime.now().astimezone())))
     return 1 if due else 0
 
 

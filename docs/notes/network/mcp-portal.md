@@ -25,6 +25,29 @@ application goes in before that record ([why the order is the gate](tunnel.md#cr
 Two mistakes fail the evaluation: an `allow` name that is not in the contract, and any ingress entry
 that points at the FAI Basic Memory port.
 
+## What each piece is called
+
+The ChatGPT plugin was called "Basic Memory" because that was all the portal had. With a second server
+behind it the name was wrong, and nothing else followed one pattern. Since 01/01/2027:
+
+| Piece                         | Pattern                 | Today                                                |
+| ----------------------------- | ----------------------- | ---------------------------------------------------- |
+| the plugin and the portal     | whose it is, and what   | `v1cferr MCP`                                        |
+| a server's id                 | product, then its scope | `basic-memory-general`, `opencommerce`               |
+| the name a server shows       | Product (scope)         | `Basic Memory (general)`, `OpenCommerce (read-only)` |
+| `subdomain`                   | what it does            | `memory`, `commerce`                                 |
+| Access app on the public name | `<id> (origin)`         | `opencommerce (origin)`                              |
+| service token                 | `mcp-portal-<id>`       | `mcp-portal-opencommerce`                            |
+
+The portal never takes the name of one server, and its description says what is inside and what each
+one may do. Keep the plugin's name and the ids short: ChatGPT puts both in front of every tool name.
+An id cannot be edited, so a new one means registering the server again: choose it once.
+
+One plugin per server was the other option. It names each thing better and keeps store pages away from
+my notes, but costs a portal and a login for each.
+
+Renaming a service token through the API also renews it: the `duration` sent counts from that day.
+
 ## The contract
 
 `contracts/<id>.json` is each tool with its required and optional parameters, the ones inside lists and
@@ -93,8 +116,8 @@ mistake in Access would be the only thing between it and the internet.
 
 1. Write its contract and its entry, build, and `rebuild`. The tunnel now knows the name, and nobody
    can reach it yet.
-2. Create a service token for THIS upstream. Each one has its own, so revoking one stops one.
-3. Create the self-hosted Access application on the name: `only me`, plus `Service Auth` with that token.
+2. Create a service token for THIS upstream, `mcp-portal-<id>`. Each one has its own, so revoking one stops one.
+3. Create the self-hosted Access application on the name, `<id> (origin)`: `only me`, plus `Service Auth` with that token.
 4. Only then, the DNS route.
 5. Register the MCP server (`auth_type: bearer`, the token's two `cf-access-client-*` headers, and
    the server's own `Authorization` header if it asks for one), with `only me (GitHub)` on the

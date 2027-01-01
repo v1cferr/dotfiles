@@ -115,7 +115,7 @@ finished work. What was closed is in the [august history](history/2026/08-august
       [notes/apps/basic-memory.md](notes/apps/basic-memory.md)). The knowledge work itself moved to
       the context repository, which tracks it in its own ADRs and issues, so what stays here is
       runtime.
-      • OPENCOMMERCE BEHIND THE PORTAL runs here and waits for my yes on Cloudflare's side
+      • OPENCOMMERCE BEHIND THE PORTAL is live on Cloudflare's side and waits for ChatGPT to sign in again
         ([notes/services/opencommerce.md](notes/services/opencommerce.md#the-remote-profile)).
       • GEMINI WEB IS OUT FOR NOW: its custom MCP apps are limited to the US (checked
         25/09/2026), so Gemini reaches the memory through agy, locally.

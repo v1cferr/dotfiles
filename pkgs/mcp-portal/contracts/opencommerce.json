@@ -1,0 +1,81 @@
+{
+  "compare_offers": {
+    "required": [
+      "gtin",
+      "query"
+    ],
+    "optional": []
+  },
+  "get_offer": {
+    "required": [
+      "id"
+    ],
+    "optional": []
+  },
+  "plan_basket": {
+    "required": [
+      "needs",
+      "needs[].name",
+      "needs[].query",
+      "needs[].substitutes[].query",
+      "needs[].substitutes[].why"
+    ],
+    "optional": [
+      "max_markets",
+      "needs[].amount",
+      "needs[].not",
+      "needs[].packaging",
+      "needs[].recipe",
+      "needs[].recipe.amount",
+      "needs[].recipe.count",
+      "needs[].recipe.each",
+      "needs[].recipe.measure",
+      "needs[].recipe.source",
+      "needs[].recipe.up_to",
+      "needs[].substitutes",
+      "needs[].substitutes[].amount",
+      "needs[].substitutes[].approved",
+      "needs[].substitutes[].not",
+      "needs[].substitutes[].packaging"
+    ]
+  },
+  "price_history": {
+    "required": [
+      "id"
+    ],
+    "optional": [
+      "limit"
+    ]
+  },
+  "recommend_products": {
+    "required": [
+      "query"
+    ],
+    "optional": [
+      "alternatives",
+      "gtin",
+      "max_price",
+      "mpn",
+      "new_only"
+    ]
+  },
+  "search_products": {
+    "required": [
+      "query"
+    ],
+    "optional": [
+      "gtin",
+      "in_stock",
+      "limit",
+      "max_price",
+      "mpn",
+      "new_only"
+    ]
+  },
+  "verify_offer": {
+    "required": [
+      "url"
+    ],
+    "optional": []
+  }
+}

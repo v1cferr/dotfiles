@@ -356,6 +356,41 @@ in
         touch $out
       '';
 
+  # The same for OpenCommerce's remote profile, as the host runs it. A database, empty, because two of
+  # its tools exist only with one.
+  mcp-contract-opencommerce =
+    let
+      inherit (self.nixosConfigurations.ex-b560m-v5) config pkgs;
+      gateway = config.services.opencommerce-gateway-remote.package;
+    in
+    pkgs.runCommand "check-mcp-contract-opencommerce"
+      {
+        nativeBuildInputs = [
+          config.services.postgresql.package
+          gateway
+          pkgs.diffutils
+          pkgs.mcp-portal
+        ];
+      }
+      ''
+        initdb -D pg -U check --locale=C > initdb.log
+        pg_ctl -D pg -w -o "-k $TMPDIR -c listen_addresses=" -l pg.log start
+        export OCG_REMOTE_CLIENTS_FILE=$TMPDIR/clients OCG_EGRESS_ALLOWED_DOMAINS=store.example
+        export OCG_DATABASE_URL="postgres:///postgres?host=$TMPDIR&user=check"
+        gateway remote add check -token-file token
+        gateway remote > server.log 2>&1 &
+        for _ in $(seq 60); do
+          mcp-portal snapshot 8081 token > live.json 2> probe.log && break
+          sleep 1
+        done
+        [ -s live.json ] || { cat server.log probe.log pg.log; exit 1; }
+        diff -u ${../pkgs/mcp-portal/contracts/opencommerce.json} live.json || {
+          echo "the catalog changed: docs/notes/network/mcp-portal.md#the-contract"
+          exit 1
+        }
+        touch $out
+      '';
+
   # Quickshell's pure logic (the lock's quotes and ink, the energy and system math), run headless by
   # Qt's own test runner: the files under test import only QtQml. docs/notes/desktop/lockscreen.md#testing
   quickshell-logic =

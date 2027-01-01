@@ -68,6 +68,26 @@
     probe.forbid = [ "fai" ];
     comment = "Basic Memory (general), for the mcp.v1cferr.dev portal. Access (GitHub, only me) in front.";
   };
+  # The READ-ONLY profile, never the local gateway: that one holds my watches and can change them.
+  my.mcpPortal.servers.opencommerce = {
+    subdomain = "commerce";
+    inherit (config.my.opencommerce.remote) port;
+    allow = [
+      "compare_offers"
+      "get_offer"
+      "plan_basket"
+      "price_history"
+      "recommend_products"
+      "search_products"
+      "verify_offer"
+    ];
+    contract = ../../pkgs/mcp-portal/contracts/opencommerce.json;
+    tokenFile = config.my.opencommerce.remote.monitorToken;
+    # Words in no product address: the whole search runs, and no store is asked for a page.
+    probe.tool = "search_products";
+    probe.arguments.query = "zzqx wvvk";
+    comment = "OpenCommerce (remote profile), for the mcp.v1cferr.dev portal. Access in front, a client token behind.";
+  };
 
   my.ingress = {
     jellyfin = {

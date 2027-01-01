@@ -11,7 +11,7 @@ and writes only the tool allowlist. Access, DNS and tokens stay out of its reach
 The tunnel's ingress was declared, and the rest of the chain lived on Cloudflare with a table in a
 note as its record. Twice that went wrong in silence: from 28/10/2026 to 07/12/2026 every sync
 failed with a 421, and on 01/01/2027 ChatGPT was still calling tools renamed on 06/12/2026
-([mcp-portal](../notes/network/mcp-portal.md)). A second server, OpenCommerce, is on its way.
+([mcp-portal](../notes/network/mcp-portal.md)). OpenCommerce is the second server.
 
 ## Options
 
@@ -38,5 +38,5 @@ a read-only token, Cloudflare's side. `mcp-portal apply` writes the allowlist an
 - Adding a server keeps five manual steps on Cloudflare, each behind my approval.
 - There is no state file: Cloudflare is the state, read at each run.
 - Two tokens instead of one: the unit can only read, and the one that writes is never on disk.
-- The gate covers the servers this repo can start without a database. OpenCommerce needs
-  PostgreSQL, so its contract is checked at run time only.
+- The gate covers every declared server. OpenCommerce needs PostgreSQL, so its check starts an empty
+  one inside the sandbox.

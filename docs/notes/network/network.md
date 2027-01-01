@@ -383,6 +383,13 @@ live on her side, and that is not a preference. WireGuard's crypto-routing is bi
 `AllowedIPs` range that lets MY packets IN is the same one that would let her OUT. Narrowing it
 there would cost exactly the access the rule exists to protect.
 
+**Since 01/01/2027 that is true with no exception.** Until then `WG-t480-allow-desktop` sat above it and
+let her into this desk, and nothing stopped her from the other VPN devices: from her laptop, in another
+house, `mcps.v1cferr.dev` answered 200. That rule is gone, and `firewall.wg_t480_wg` REJECTs wg to wg for
+the same source. Measured from her side right after: this desk refuses, and her internet, which leaves
+through this house, still answers. From here, SSH, RDP and Sunshine on `10.10.10.6` still open. So the
+peer stays: deleting it would take her internet down with it while her tunnel is on.
+
 **`proto` is not optional in that rule**, and the first version of it was wrong. With no `proto`,
 fw4 renders TWO rules, `meta l4proto tcp` and `meta l4proto udp`, and everything else, ICMP
 included, walks past them into the `accept_to_lan` right below. `proto='all'` renders a single

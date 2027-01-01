@@ -85,7 +85,9 @@ the Access app is created first, and the route is what turns it on.
 
 The LAN does not see any of this: the router's split DNS answers `*.v1cferr.dev` with the host's
 LAN address, so `memory` over IPv4 at home lands on Caddy and gets its 404, since a `tunnel` entry
-has no vhost. Testing the edge from home means forcing IPv6 or another resolver.
+has no vhost. Testing the edge from home means forcing IPv6 or another resolver. The portal's own name
+is the exception, since a browser signs in there:
+[network](network.md#the-mcp-portal-leaves-the-override-too-01012027).
 
 The `cert.pem` is an account-wide credential for creating tunnels and editing DNS, which is why it
 does not stay on disk.

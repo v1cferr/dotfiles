@@ -356,6 +356,21 @@ repeat through it. Verified with `dig @192.168.1.1`: the apex answers the public
 control name and `ssh` still answer 192.168.1.10, and `cesar-ssh`, `vpn` and `dotfiles` are
 unchanged.
 
+### The MCP portal leaves the override too (01/01/2027)
+
+Signing ChatGPT in to `mcp.<domain>` ended twice on "Subdomain not configured", which is this
+machine's Caddy. Cloudflare serves that name, but the override answered A with 192.168.1.10 and let
+the public AAAA through, so whether the login worked depended on the browser picking IPv6. Measured:
+`curl -6` gave 401 from Cloudflare and `curl -4` gave 404 from here.
+
+The fix is the pattern `www` and `dotfiles` use, `server=/mcp.<domain>/127.0.0.1#5053` and `#5054`,
+in `server` and in `doh_backup_server`. The public answer is plain A records with no CNAME chain, so
+it cannot poison the cache. Afterwards `curl -4` gives 401, and `memory`, `commerce`, `ssh`,
+`jellyfin` and `cesar-ssh` answer as before.
+
+Testing a rule like this on a local dnsmasq needs a mock upstream: the router redirects all DNS in the
+house to itself, so a query to 1.1.1.1 from here comes back with the override already in it.
+
 ## The third machine on the tunnel, and the first one that leaves
 
 22/08/2026. My mother's ThinkPad T480 is peer `10.10.10.6`, and unlike `celular` or

@@ -9,10 +9,6 @@ let
     inherit what;
     writes = false;
   };
-  writes = what: {
-    inherit what;
-    writes = true;
-  };
 in
 {
   basic-memory-general = {
@@ -28,8 +24,6 @@ in
       bm_list = reads "List one folder";
       bm_find = reads "Find notes by name or metadata";
       bm_project_list = reads "List the projects";
-      bm_write = writes "Create a note, or replace one";
-      bm_edit = writes "Change part of a note";
     };
   };
   opencommerce = {

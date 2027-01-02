@@ -25,6 +25,18 @@ application goes in before that record ([why the order is the gate](tunnel.md#cr
 Two mistakes fail the evaluation: an `allow` name that is not in the contract, and any ingress entry
 that points at the FAI Basic Memory port.
 
+## Why my notes are read-only from outside
+
+Until 01/01/2027 the portal also gave ChatGPT `bm_write` and `bm_edit`. OpenCommerce joined it that day,
+so one conversation could read text that any seller writes and change notes that Codex, OpenCode and agy
+read later. A store page with instructions in it could have left some there. I took the two tools out:
+the agents on this machine reach the server directly and still write.
+
+Two things it does not solve. A note can still be read and end up inside a store search, and only keeping
+the two servers in separate conversations avoids that. And if I miss saving from the phone, the way back
+is `context_propose` ([basic-memory](../apps/basic-memory.md#context-mcp-the-repos-own-server-beside-these-two)),
+which leaves a proposal for me to review, not the two tools.
+
 ## What each piece is called
 
 The ChatGPT plugin was called "Basic Memory" because that was all the portal had. With a second server

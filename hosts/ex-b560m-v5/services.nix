@@ -49,20 +49,18 @@
   my.phoneSync.deviceId = "GEVX7TN-N65J2KA-ZZM3XF3-SVVMH6Y-5WQO6A6-ENGMBXI-MLFBX2V-H7XVAQV";
 
   # The MCP servers behind mcp.v1cferr.dev, each with its tunnel entry (docs/notes/network/mcp-portal.md).
-  # Basic Memory has NO auth of its own, and only the GENERAL server goes: the fai one is asserted out.
+  # Basic Memory has NO auth of its own: only the GENERAL server goes (the fai one is asserted out), and read-only.
   my.mcpPortal.servers.basic-memory-general = {
     subdomain = "memory";
     inherit (config.my.memory.servers.general) port;
     allow = [
       "bm_context"
-      "bm_edit"
       "bm_find"
       "bm_list"
       "bm_project_list"
       "bm_read"
       "bm_recent"
       "bm_search"
-      "bm_write"
     ];
     contract = ../../pkgs/mcp-portal/contracts/basic-memory-general.json;
     probe.tool = "bm_project_list";

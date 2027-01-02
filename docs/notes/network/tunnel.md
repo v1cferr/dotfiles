@@ -147,7 +147,7 @@ Which tools are exposed is declared in `my.mcpPortal.servers` and compared with 
 **Basic Memory 1.1.0 renamed every tool to `bm_*` (06/12/2026)**, which the inverted allowlist turns
 into an empty portal until the new names are listed. Listed through the API on 09/12/2026, after the
 rebuild that carried the Host fix below: a sync returned `ready` with the 16 `bm_*` tools, and the
-portal enables nine of them. ChatGPT kept the old names until its own Refresh:
+portal enabled nine of them (seven since 01/01/2027, [none that writes](mcp-portal.md#why-my-notes-are-read-only-from-outside)). ChatGPT kept the old names until its own Refresh:
 [mcp-portal](mcp-portal.md#chatgpt-keeps-its-own-copy-of-the-tool-list).
 
 **The portal had been dark since 28/10/2026, before the rename (found 07/12/2026).** Its last good

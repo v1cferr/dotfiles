@@ -137,6 +137,13 @@ loops, so an app opened mid-game is fenced too. Everything is `set-property --ru
 `/run`): stopping the unit releases each fenced scope, and a reboot never keeps the fence. The
 quota is per scope, so two heavy apps can together pass it, still idle under the game.
 
+With no game window `game-pids` holds one blank line, and a PID GameMode lists may already be dead.
+Until 02/01/2027 either one, read last, ended the script under `errexit`: the unit failed at every
+launch before the first window and at every game exit (14 times in the journal of 01 and
+02/01/2027), and the apps it had fenced kept their quota and idle weight. Both are skipped now, and
+the release runs on ANY exit of the script. So a launcher started under GameMode (Battle.net) holds
+the fence for as long as it is open, which is the design above and not a leak.
+
 To check it during a game: `cat $XDG_RUNTIME_DIR/game-fence.units`, then
 `systemctl --user show <scope> -p CPUQuotaPerSecUSec -p CPUWeight` on one of them.
 

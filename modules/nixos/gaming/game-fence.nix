@@ -45,7 +45,8 @@ let
             com.feralinteractive.GameMode ListGames 2>/dev/null | jq -r '.data[0][][0]' || true
           cat "$XDG_RUNTIME_DIR/game-pids" 2>/dev/null || true
         } | while read -r pid; do
-          [ -n "$pid" ] && cut -d: -f3 "/proc/$pid/cgroup" 2>/dev/null
+          # A dead PID or the blank line of an empty game-pids is not an error (errexit is on).
+          [ -z "$pid" ] || cut -d: -f3 "/proc/$pid/cgroup" 2>/dev/null || true
         done | sort -u
       }
 
@@ -64,14 +65,15 @@ let
       release() {
         while read -r unit; do unfence "$unit"; done <"$state"
         rm -f "$state"
-        exit 0
       }
-      trap release TERM INT
+      # On EXIT, so a crash also frees the apps instead of leaving them idle and capped.
+      trap release EXIT
+      trap 'exit 0' TERM INT
 
       quota="" last_usec="" last_t=""
       while true; do
         cgs="$(game_cgroups)"
-        games="$(while read -r cg; do [ -n "$cg" ] && basename "$cg"; done <<<"$cgs")"
+        games="$(while read -r cg; do [ -z "$cg" ] || basename "$cg"; done <<<"$cgs")"
 
         # ADAPTIVE: the rest gets every thread the game is not using, minus the headroom.
         usec="$(game_usec "$cgs")" t="$(date +%s%N)"

@@ -261,9 +261,9 @@
   "lfg-forever": {
     "source": "curseforge",
     "projectId": 1707849,
-    "version": "10750184",
-    "url": "https://edge.forgecdn.net/files/10750/184/LFGForever.zip",
-    "hash": "sha256-vOR3hlq/726zbp3wQZB8ceRL++GfdylIIRi1MZQbt/o="
+    "version": "10813520",
+    "url": "https://edge.forgecdn.net/files/10813/520/LFGForever.zip",
+    "hash": "sha256-cMx9l2ORcOWNQ+VOP6d06A+FhqAYa565G99csHRdpg8="
   },
   "lfg-bulletin-board": {
     "source": "curseforge",
@@ -331,9 +331,9 @@
   "panorama-forever": {
     "source": "curseforge",
     "projectId": 1706544,
-    "version": "10510888",
-    "url": "https://edge.forgecdn.net/files/10510/888/Panorama-1.12.0-forever.zip",
-    "hash": "sha256-2/tyj09TvAEXTyVHWlwJT2dNxDugO1AV1S8GPcESTXU="
+    "version": "10813198",
+    "url": "https://edge.forgecdn.net/files/10813/198/Panorama-1.13.0-forever.zip",
+    "hash": "sha256-qlRQsLf9F0Mv7aJnliECV43YGOTiA4yLzJXit9lfJBE="
   },
   "remove-questie": {
     "source": "curseforge",

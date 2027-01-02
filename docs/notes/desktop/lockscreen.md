@@ -380,6 +380,10 @@ The laptop runs the same module with three host options, set in `hosts/t480s/hom
 - **The login lock is a mark, not a branch in Lua.** `atLogin = false` writes
   `~/.config/lockscreen/no-lock-at-login`, and `hypr/lua/autostart.lua` skips the lock only when
   it exists, so a missing file still locks.
+- **That line must not start with `[`.** Hyprland reads a leading `[...]` in an exec as window rules
+  (`[workspace 2 silent] app`), so `[ -e mark ] || systemctl ...` lost its test, the rest was not
+  valid shell, and nothing was logged. From 21/12/2026 to 02/01/2027 the desk had that form, and all
+  8 boots from 29/12 on came up UNLOCKED. It is `test -e` now, checked on 0.57.2 on 02/01/2027.
 - **The screen goes off only when locked**: at 330 s hypridle runs `hl.dsp.dpms` only if
   `lockscreen.service` is active, so a fullscreen video that held the lock back keeps its screen.
   Any input, or a resume from the lid, turns it back on.

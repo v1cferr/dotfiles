@@ -10,8 +10,8 @@ hl.on("hyprland.start", function()
   -- LOCKING at boot, through the UNIT and not a loose hyprlock: one owner, and two session-lock
   -- surfaces break the keyboard grab. The desk autologins so Sunshine can come up; a host whose
   -- greeter asked for the password opts out with a mark (my.lockscreen.atLogin), so a missing
-  -- mark still locks.
-  hl.exec_cmd('[ -e "$HOME/.config/lockscreen/no-lock-at-login" ] || systemctl --user start lockscreen.service')
+  -- mark still locks. `test`, never a leading `[`: Hyprland eats that as window rules (02/01/2027).
+  hl.exec_cmd('test -e "$HOME/.config/lockscreen/no-lock-at-login" || systemctl --user start lockscreen.service')
   hl.exec_cmd("qs") -- Quickshell (bar/OSD/media). The QML config is in modules/home/desktop/quickshell/ (hot-reload).
   -- A persistent clipboard: on Wayland the app OWNS the copy, so without this a Flameshot image
   -- dies with flameshot. The HISTORY is Vicinae's (a --user service), not launched here.
